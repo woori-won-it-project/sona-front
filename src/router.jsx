@@ -17,7 +17,26 @@ export const router = createBrowserRouter([
   { path: '/', loader: () => replace('/login') },
   {
     path: '/login',
-    element: <LoginPage onLoginSuccess={() => router.navigate('/reviews', { replace: true })} />,
+    ...(import.meta.env.DEV
+      ? {
+          async loader({ request }) {
+            if (new URL(request.url).searchParams.get('mock') === '1') {
+              const { hasMockSession } = await import('@/api/mocks/auth');
+              if (hasMockSession()) return replace('/reviews?mock=1');
+            }
+            return null;
+          },
+        }
+      : {}),
+    element: (
+      <LoginPage
+        onLoginSuccess={(mock) =>
+          router.navigate(import.meta.env.DEV && mock ? '/reviews?mock=1' : '/reviews', {
+            replace: true,
+          })
+        }
+      />
+    ),
   },
   { path: '/reviews', element: <ReviewHomePage /> },
   {

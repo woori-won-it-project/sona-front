@@ -84,8 +84,8 @@ describe('login submission', () => {
         setLoginError,
       }),
     );
-    submit = (values = credentials) =>
-      submitLogin(values, { mutateAsync: mutation.mutate, setLoginError });
+    submit = (values = credentials, canAuthenticate) =>
+      submitLogin(values, { mutateAsync: mutation.mutate, setLoginError, canAuthenticate });
   });
 
   afterEach(() => {
@@ -100,6 +100,19 @@ describe('login submission', () => {
 
     expect(login).not.toHaveBeenCalled();
     expect(mutation.getCurrentResult().status).toBe('idle');
+  });
+
+  it('validates the form while CSRF is unavailable and waits to send valid credentials', async () => {
+    await submit({ ...credentials, employeeNumber: '123' }, false);
+    expect(setLoginError).toHaveBeenCalledTimes(1);
+
+    await submit(credentials, false);
+    expect(login).not.toHaveBeenCalled();
+    expect(mutation.getCurrentResult().status).toBe('idle');
+
+    vi.mocked(login).mockResolvedValueOnce(undefined);
+    await submit();
+    expect(login).toHaveBeenCalledTimes(1);
   });
 
   it('reports invalid input without sending it to the API', async () => {
