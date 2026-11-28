@@ -15,6 +15,15 @@ export const router = createBrowserRouter([
   { path: '/questions/:reviewId', element: <QuestionSelectionPage /> },
   { path: '/personas/:reviewId', element: <PersonaConfigurationPage /> },
   {
+    path: '/reviews/:reviewId/experiments/:experimentId/revision/:questionId?',
+    lazy: async () => ({ Component: (await import('@/pages/DocumentRevisionPage')).default }),
+    hydrateFallbackElement: (
+      <p className="p-6 text-[#52647a]" role="status">
+        설명문 수정 화면을 불러오고 있어요.
+      </p>
+    ),
+  },
+  {
     element: <AppLayout />,
     children: [
       { path: '/health', element: <HomePage /> },

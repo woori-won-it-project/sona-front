@@ -21,6 +21,7 @@ export default function ReviewWorkspaceLayout({
   children,
   homePath,
   reportPath,
+  activeSection = 'home',
   headerStart,
   waveSrc = wave,
 }) {
@@ -37,7 +38,7 @@ export default function ReviewWorkspaceLayout({
           >
             <Destination
               to={homePath}
-              className="flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] bg-white/12 px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] font-bold"
+              className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${activeSection === 'home' ? 'bg-white/12 font-bold' : 'font-medium text-[#e2e8f0]'}`}
             >
               <img
                 src={homeWhite}
@@ -50,7 +51,7 @@ export default function ReviewWorkspaceLayout({
             </Destination>
             <Destination
               to={reportPath}
-              className="flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] font-medium text-[#e2e8f0]"
+              className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${activeSection === 'report' ? 'bg-white/12 font-bold' : 'font-medium text-[#e2e8f0]'}`}
             >
               <img
                 src={reportIcon}
