@@ -225,6 +225,15 @@ function useQuestionSelectionDestination() {
 
 현재 브랜치의 09 라우트에는 외부 화면 경로를 주입하지 않습니다. 09.2의 목록 복귀는 동작하며, 홈·리포트 이동은 실제 경로 연결 후 활성화됩니다. 09에서 10으로 직접 이동하는 버튼은 제안이 저장되고 `getUploadPath`가 목적지를 반환할 때 표시합니다. 02·08·10·12의 실제 화면 경로는 각 담당자와 합의합니다. [09 화면 명세](../SPEC.md#09-설명문-수정)
 
+### 11 재실험 실행 인계와 목업
+
+11은 07의 `PersonaExperimentStatus`, 진행률·완료 판정, 상태별 전환 CSS와 공통 검수 레이아웃을 재사용합니다. 11 전용 페이드와 라우터 화면 전환을 적용하며 모션 줄이기 설정을 따릅니다. 운영에서는 공통 인증 Axios로 상태와 리포트를 조회합니다. 실행·재시도 쓰기와 02 이어하기 복원 시나리오는 개발 목업으로 확인합니다.
+
+- **10 → 11**. 수정 상품설명서 등록과 `POST /reviews/{reviewId}/experiments`의 `RERUN` 생성이 성공하면 `/reviews/:reviewId/experiments/:experimentId/rerun/:documentVersion`으로 이동합니다. `experimentId`에는 새 재실험 ID를 사용합니다. 11은 진입 시 POST를 호출하지 않습니다.
+- **02 → 11**. 서버에서 복원한 재실험 ID와 문서 버전으로 같은 경로를 엽니다. 실제 경로를 연결할 때 라우트 래퍼에서 `handoff`로 검증한 `reviewId`, `experimentId`, `experimentType: 'RERUN'`, `parentExperimentId`, `documentId`, `documentVersion`, 최초 실험의 `participantCount`를 전달하고, `homePath`를 02로 연결합니다. URL ID만으로 운영 인계를 인정하지 않습니다. 새로고침이나 02 재진입에 필요한 서버 복원 계약은 확정 대기 중입니다.
+- **11 → 12**. `getReportPath({ reviewId, experimentId, documentVersion, documentId, parentExperimentId })`로 실제 경로를 전달합니다. 상태 조회가 `COMPLETED`이고 해당 검수·재실험의 리포트가 조회되면 2초 완료 안내 후 이동합니다. 12는 해당 `experimentId`의 결과를 조회합니다.
+- 개발 서버의 [정상·홈 복귀·12 자동 이동](http://localhost:5173/reviews/1801/experiments/2/rerun/2/home?mock=1), [진행률 미확인](http://localhost:5173/reviews/1802/experiments/2/rerun/2/home?mock=1&scenario=unknown-progress), [등록 미완료](http://localhost:5173/reviews/1803/experiments/2/rerun/2/home?mock=1&scenario=no-document), [인계 없는 진입](http://localhost:5173/reviews/1804/experiments/2/rerun/2?mock=1), [실패 후 재시도](http://localhost:5173/reviews/1805/experiments/2/rerun/2/home?mock=1&scenario=failed), [재시도 응답 유실](http://localhost:5173/reviews/1806/experiments/2/rerun/2/home?mock=1&scenario=retry-response-lost), [수정본 V3](http://localhost:5173/reviews/1801/experiments/3/rerun/3/home?mock=1)을 확인할 수 있습니다. 홈 목업에서 `재실험 하기`를 눌러 10의 성공 인계를 재현하고, `기존 재실험 열기`로 새로고침과 복원을 비교합니다.
+
 ### 개발 완료 체크리스트
 
 - [ ] Figma 활성 프레임과 화면의 배치·문구·동작을 대조했다.

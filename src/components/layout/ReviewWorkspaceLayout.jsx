@@ -5,9 +5,9 @@ import reportIcon from '@/assets/document-registration/report.svg';
 import wave from '@/assets/document-registration/wave.svg';
 import './reviewWorkspace.css';
 
-function Destination({ to, className, children }) {
+function Destination({ to, className, children, viewTransition }) {
   return to ? (
-    <Link className={className} to={to}>
+    <Link className={className} to={to} viewTransition={viewTransition}>
       {children}
     </Link>
   ) : (
@@ -24,6 +24,7 @@ export default function ReviewWorkspaceLayout({
   activeSection = 'home',
   headerStart,
   waveSrc = wave,
+  viewTransition,
 }) {
   return (
     <div className="@container bg-white lg:grid lg:min-h-dvh lg:place-items-center">
@@ -38,6 +39,7 @@ export default function ReviewWorkspaceLayout({
           >
             <Destination
               to={homePath}
+              viewTransition={viewTransition}
               className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${activeSection === 'home' ? 'bg-white/12 font-bold' : 'font-medium text-[#e2e8f0]'}`}
             >
               <img
@@ -51,6 +53,7 @@ export default function ReviewWorkspaceLayout({
             </Destination>
             <Destination
               to={reportPath}
+              viewTransition={viewTransition}
               className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${activeSection === 'report' ? 'bg-white/12 font-bold' : 'font-medium text-[#e2e8f0]'}`}
             >
               <img
@@ -75,6 +78,7 @@ export default function ReviewWorkspaceLayout({
             {headerStart}
             <Destination
               to={homePath}
+              viewTransition={viewTransition}
               className="flex h-[calc(44*var(--review-pixel))] w-[calc(132*var(--review-pixel))] items-center gap-[calc(6*var(--review-pixel))] px-[calc(12*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] whitespace-nowrap text-[#0067ac]"
             >
               <img

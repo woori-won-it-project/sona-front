@@ -13,6 +13,7 @@ export default function PersonaExperimentStatus({
   retrying,
   onRetry,
   starting,
+  rerun = false,
 }) {
   const result = experiment.data;
   const completed = !uncertain && !experiment.isError && hasSavedExperimentResults(result);
@@ -40,7 +41,9 @@ export default function PersonaExperimentStatus({
     description = '기존 실험 상태를 확인해 주세요.';
   } else if (failed) {
     label = '페르소나 실험 중단';
-    title = '페르소나 실험을 완료하지 못했어요.';
+    title = rerun
+      ? '재실험을 완료하지 못했어요. 다시 시도해 주세요.'
+      : '페르소나 실험을 완료하지 못했어요.';
     description = onRetry
       ? '기존 실험 조건으로 다시 시도할 수 있어요.'
       : '기존 실험 상태를 확인해 주세요.';
@@ -63,13 +66,18 @@ export default function PersonaExperimentStatus({
     <section
       className={
         personaCard +
-        ' persona-status-card mt-[calc(58*var(--review-pixel))] min-h-[calc(330*var(--review-pixel))] bg-white px-[calc(39*var(--review-pixel))] pt-[calc(37*var(--review-pixel))] pb-[calc(36*var(--review-pixel))]'
+        ' persona-status-card bg-white pb-[calc(36*var(--review-pixel))] ' +
+        (rerun
+          ? 'mt-[calc(20*var(--review-pixel))] min-h-[calc(278*var(--review-pixel))] px-[calc(26*var(--review-pixel))] pt-[calc(26*var(--review-pixel))]'
+          : 'mt-[calc(58*var(--review-pixel))] min-h-[calc(330*var(--review-pixel))] px-[calc(39*var(--review-pixel))] pt-[calc(37*var(--review-pixel))]')
       }
       aria-busy={checking || retrying || starting}
     >
       <div role={hasError ? 'alert' : 'status'}>
         <div key={title} className="persona-content-fade">
-          <p className="flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(18*var(--review-pixel))] font-medium text-[#64748b]">
+          <p
+            className={`flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(18*var(--review-pixel))] font-medium text-[#64748b] ${rerun ? 'leading-[calc(21*var(--review-pixel))]' : ''}`}
+          >
             {label}
             {completed && (
               <span
@@ -86,15 +94,25 @@ export default function PersonaExperimentStatus({
               />
             )}
           </p>
-          <h2 className="mt-[calc(25*var(--review-pixel))] text-[length:calc(26*var(--review-pixel))] leading-[calc(35*var(--review-pixel))] font-bold">
+          <h2
+            className={`font-bold ${rerun ? 'mt-[calc(27*var(--review-pixel))] text-[length:calc(28*var(--review-pixel))] leading-[calc(33*var(--review-pixel))]' : 'mt-[calc(25*var(--review-pixel))] text-[length:calc(26*var(--review-pixel))] leading-[calc(35*var(--review-pixel))]'}`}
+          >
             {title}
           </h2>
-          <p className="mt-[calc(23*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] text-[#64748b]">
+          <p
+            className={`text-[#64748b] ${rerun ? 'mt-[calc(24*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))]' : 'mt-[calc(23*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))]'}`}
+          >
             {description}
           </p>
         </div>
       </div>
-      <div className="mt-[calc(81*var(--review-pixel))] h-[calc(7*var(--review-pixel))]">
+      <div
+        className={
+          rerun
+            ? 'mx-[calc(13*var(--review-pixel))] mt-[calc(57*var(--review-pixel))] h-[calc(8*var(--review-pixel))]'
+            : 'mt-[calc(81*var(--review-pixel))] h-[calc(7*var(--review-pixel))]'
+        }
+      >
         {showProgress && (
           <div
             role="progressbar"
