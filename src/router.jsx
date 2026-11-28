@@ -7,6 +7,11 @@ import DocumentRegistrationPage from '@/pages/DocumentRegistrationPage';
 import QuestionSelectionPage from '@/pages/QuestionSelectionPage';
 import PersonaConfigurationPage from '@/pages/PersonaConfigurationPage';
 import ReviewHomePage from '@/pages/ReviewHomePage';
+import AnalysisProgressPage from '@/pages/AnalysisProgressPage';
+import RequireAnalyzedReview from '@/components/analysis/RequireAnalyzedReview';
+import { analysisPath } from '@/pages/analysisProgressState';
+
+const getAnalysisPath = ({ reviewId, search }) => analysisPath(reviewId, search);
 
 export const router = createBrowserRouter([
   { path: '/', loader: () => replace('/login') },
@@ -15,9 +20,23 @@ export const router = createBrowserRouter([
     element: <LoginPage onLoginSuccess={() => router.navigate('/reviews', { replace: true })} />,
   },
   { path: '/reviews', element: <ReviewHomePage /> },
-  { path: '/documents', element: <DocumentRegistrationPage homePath="/reviews" /> },
-  { path: '/documents/:reviewId', element: <DocumentRegistrationPage homePath="/reviews" /> },
-  { path: '/questions/:reviewId', element: <QuestionSelectionPage homePath="/reviews" /> },
+  {
+    path: '/documents',
+    element: <DocumentRegistrationPage homePath="/reviews" getAnalysisPath={getAnalysisPath} />,
+  },
+  {
+    path: '/documents/:reviewId',
+    element: <DocumentRegistrationPage homePath="/reviews" getAnalysisPath={getAnalysisPath} />,
+  },
+  { path: '/analysis/:reviewId', element: <AnalysisProgressPage /> },
+  {
+    path: '/questions/:reviewId',
+    element: (
+      <RequireAnalyzedReview>
+        <QuestionSelectionPage homePath="/reviews" />
+      </RequireAnalyzedReview>
+    ),
+  },
   { path: '/personas/:reviewId', element: <PersonaConfigurationPage homePath="/reviews" /> },
   {
     path: '/reviews/:reviewId/experiments/compare',

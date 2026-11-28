@@ -7,6 +7,7 @@ import DocumentUploadCard from '@/components/documents/DocumentUploadCard';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { useDocumentRegistration } from '@/hooks/useDocumentRegistration';
+import { createAnalysisIntent } from './analysisProgressState';
 import { documentReviewPath, fileErrors, hasRequiredDocuments } from './documentRegistrationState';
 
 const steps = ['02 검수 홈', '03 문서 등록', '04 분석 진행'];
@@ -164,19 +165,24 @@ function DocumentRegistration({
     !detail.isError &&
     detail.data?.currentStep === 'DOC_UPLOAD' &&
     hasRequiredDocuments(documents)
-      ? getAnalysisPath?.({ reviewId: detail.data.reviewId })
+      ? getAnalysisPath?.({ reviewId: detail.data.reviewId, search })
       : null;
   const canProceed = restored ? Boolean(analysisPath) : canRegister;
 
   async function beginAnalysis() {
     if (restored) {
-      if (analysisPath) navigate(analysisPath);
+      if (analysisPath) {
+        navigate(analysisPath, { state: { analysisIntent: createAnalysisIntent(reviewId) } });
+      }
       return;
     }
     const result = await registration.register();
     if (!result) return;
-    const destination = getAnalysisPath?.({ reviewId: result.reviewId });
-    navigate(destination || documentReviewPath(result.reviewId, search), { replace: true });
+    const destination = getAnalysisPath?.({ reviewId: result.reviewId, search });
+    navigate(destination || documentReviewPath(result.reviewId, search), {
+      replace: true,
+      state: destination ? { analysisIntent: createAnalysisIntent(result.reviewId) } : undefined,
+    });
   }
 
   const hasErrors = fields.some(({ kind }) => errors[kind]);

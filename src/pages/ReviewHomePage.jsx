@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { reviewHomeApi } from '@/api/reviewHome';
 import { createMockReviewHomeApi } from '@/api/mocks/reviewHome';
 import { useReviewHome } from '@/hooks/useReviewHome';
+import { isAnalysisWriteActive } from '@/hooks/useAnalysisProgress';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import plusIcon from '@/assets/review-home/plus.svg';
 import trashIcon from '@/assets/review-home/trash.svg';
@@ -10,6 +11,7 @@ import arrowIcon from '@/assets/review-home/arrow.svg';
 import chevronIcon from '@/assets/review-home/chevron.svg';
 import documentIcon from '@/assets/review-home/document.svg';
 import emptyIcon from '@/assets/review-home/empty.svg';
+import { analysisWriteMarkers } from './analysisProgressState';
 import { canDeleteReview, resumePath, stageLabel } from './reviewHomeState';
 import './reviewHome.css';
 
@@ -29,7 +31,9 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
           {name}
         </p>
         <div className="mt-[calc(5*var(--u))] flex justify-between gap-2 text-[#64748b]">
-          <span>최근 작업 · {stageLabel(review.currentStep)}</span>
+          <span>
+            최근 작업 · {review.analysisFailed ? '분석 실패' : stageLabel(review.currentStep)}
+          </span>
           <span>{review.progress == null ? '—' : review.progress + '%'}</span>
         </div>
         <div
@@ -225,7 +229,20 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
   const suffix =
     mock && scenario ? homeSuffix + '&homeScenario=' + encodeURIComponent(scenario) : homeSuffix;
   const createPath = '/documents' + suffix;
-  const active = list.data?.filter((review) => review.status === 'IN_PROGRESS') ?? [];
+  const active =
+    list.data
+      ?.filter((review) => review.status === 'IN_PROGRESS')
+      .map((review) => ({
+        ...review,
+        currentStep:
+          isAnalysisWriteActive(review.reviewId, mock) && review.currentStep === 'DOC_UPLOAD'
+            ? 'ANALYZING'
+            : review.currentStep,
+        analysisFailed:
+          review.currentStep === 'DOC_UPLOAD' &&
+          (review.failedStage != null ||
+            analysisWriteMarkers(review.reviewId, mock).failed.isPending()),
+      })) ?? [];
   const history = list.data?.filter((review) => review.status === 'COMPLETED') ?? [];
   const replacement =
     mock && scenario === 'replace' && active.find((review) => review.reviewId === 1);
@@ -250,7 +267,16 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       if (detail?.reviewId !== review.reviewId) {
         throw new Error('선택한 검수의 상세 정보를 확인하지 못했습니다.');
       }
-      const destination = resolveResumePath?.(detail) ?? resumePath(detail);
+      const markers = analysisWriteMarkers(detail.reviewId, mock);
+      const resumeAnalysis =
+        detail.currentStep === 'DOC_UPLOAD' &&
+        (detail.failedStage != null ||
+          markers.failed.isPending() ||
+          markers.pending.isPending() ||
+          isAnalysisWriteActive(detail.reviewId, mock));
+      const destination = resumeAnalysis
+        ? '/analysis/' + detail.reviewId
+        : (resolveResumePath?.(detail) ?? resumePath(detail));
       if (!destination) {
         await list.refetch();
         setFeedback(
