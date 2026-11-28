@@ -1,0 +1,112 @@
+import { useEffect, useRef } from 'react';
+import { useParams, useSearchParams } from 'react-router';
+import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
+import {
+  RevisionBackLink,
+  RevisionComparison,
+  RevisionNotice,
+  RevisionQuestionList,
+} from '@/components/revisions/DocumentRevisionContent';
+import '@/components/revisions/revision.css';
+import { useDocumentRevision } from '@/hooks/useDocumentRevision';
+
+function DocumentRevision({
+  reviewId,
+  experimentId,
+  questionId,
+  search,
+  mock,
+  scenario,
+  homePath,
+  getReportPath,
+  getUploadPath,
+}) {
+  const revision = useDocumentRevision({ reviewId, experimentId, mock, scenario });
+  const { context } = revision;
+  const heading = useRef(null);
+  const basePath = `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(experimentId)}/revision`;
+  const query = search.toString();
+  const suffix = query ? `?${query}` : '';
+  const source = search.get('from');
+  const reportSource = source === '08' || source === '12' ? source : null;
+  const reportPath = getReportPath?.({ reviewId, experimentId, reportSource });
+  const questions = context.data?.questions;
+  const listPath = `${basePath}${suffix}`;
+  const showComparison =
+    !context.isError &&
+    context.data?.available &&
+    questions?.some((question) => question.questionId === questionId);
+
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, [questionId]);
+
+  return (
+    <ReviewWorkspaceLayout homePath={homePath} reportPath={reportPath} activeSection="report">
+      <div
+        key={questionId ?? 'list'}
+        className="revision-enter lg:-mt-[calc(3*var(--review-pixel))]"
+      >
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="text-[length:calc(32*var(--review-pixel))] leading-[calc(38*var(--review-pixel))] font-semibold focus:outline-none"
+        >
+          {questionId ? 'AI 수정 제안' : '수정할 문항 선택'}
+        </h1>
+        <p
+          className={`mt-[calc(11*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-[#64748b] ${questionId ? 'leading-[calc(20*var(--review-pixel))]' : 'leading-[calc(24*var(--review-pixel))]'}`}
+        >
+          {questionId
+            ? '기존 설명문, 관련 약관, 검증 문항의 오답 분석을 바탕으로 작성한 제안입니다.'
+            : '수정할 문항을 선택하면 해당 질문과 관련된 설명문·약관 근거를 확인할 수 있습니다.'}
+        </p>
+        <div className="mt-[calc(24*var(--review-pixel))]">
+          {context.isError || !context.data ? (
+            <RevisionNotice query={context} />
+          ) : !context.data.available ? (
+            <p role="status" className="text-[#52647a]">
+              서버 연동이 확정되면 해당 실험의 문항과 수정 제안을 확인할 수 있어요.
+            </p>
+          ) : questionId ? (
+            showComparison ? (
+              <RevisionComparison
+                revision={revision}
+                questionId={questionId}
+                getUploadPath={getUploadPath}
+                listPath={listPath}
+              />
+            ) : (
+              <p role="status" className="text-[#52647a]">
+                이 실험에서 해당 문항을 찾을 수 없어요.
+              </p>
+            )
+          ) : (
+            <RevisionQuestionList
+              questions={questions}
+              getQuestionPath={(id) => `${basePath}/${encodeURIComponent(id)}${suffix}`}
+            />
+          )}
+        </div>
+        {questionId && !showComparison && (
+          <RevisionBackLink to={listPath}>← 검증 문항 목록으로</RevisionBackLink>
+        )}
+        {!questionId && <RevisionBackLink to={reportPath}>← 분석 리포트로</RevisionBackLink>}
+      </div>
+    </ReviewWorkspaceLayout>
+  );
+}
+
+export default function DocumentRevisionPage(props) {
+  const { reviewId, experimentId, questionId } = useParams();
+  const [search] = useSearchParams();
+  const mock = import.meta.env.DEV && search.get('mock') === '1';
+  const scenario = mock ? search.get('scenario') : null;
+  return (
+    <DocumentRevision
+      key={JSON.stringify([reviewId, experimentId, mock, scenario])}
+      {...{ reviewId, experimentId, questionId, search, mock, scenario }}
+      {...props}
+    />
+  );
+}

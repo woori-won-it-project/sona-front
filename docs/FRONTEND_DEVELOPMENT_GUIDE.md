@@ -210,6 +210,21 @@ function useQuestionSelectionDestination() {
 
 `handoff`의 홈·리포트는 07 목업 전용 확인 화면입니다. 실제 02는 `homePath` 및 `activeExperimentId`, 06은 `approvalPath`와 `POST /reviews/{reviewId}/questions/approval`, 08은 `getReportPath({ reviewId, experimentId })`로 연결합니다. 운영 환경에서는 07의 공통 인증 기반 조회만 사용합니다. 참여 인원·실험 요청·복구·재시도·결과 저장 및 재실험 조건 계약은 새 백엔드 명세에서 확정합니다.
 
+### 09 설명문 수정 연결과 목업
+
+08·12는 `/reviews/:reviewId/experiments/:experimentId/revision?from=08` 또는 `?from=12`로 진입합니다. 특정 문항에서 시작할 때는 목록 경로 뒤에 `/:questionId`를 붙입니다. 복귀는 `getReportPath({ reviewId, experimentId, reportSource })`로 기존 실험·리포트를 선택합니다. 02는 `homePath`를 연결하고 `REVISION` 이어하기에 사용할 실험 ID를 서버에서 확인합니다. 10 직접 진입을 합의하면 `getUploadPath`가 `{ reviewId, experimentId, questionId, suggestionId, documentId, documentVersion }`을 받아 경로를 만듭니다. 실제 PDF 등록과 최종 버전 확정은 10에서 처리합니다.
+
+- [정상 목록·생성·새로고침](http://localhost:5173/reviews/1501/experiments/1/revision?mock=1) · [다음 실험 버전](http://localhost:5173/reviews/1501/experiments/2/revision/1?mock=1)
+- [긴 목록·본문](http://localhost:5173/reviews/1502/experiments/1/revision?mock=1&scenario=long-content) · [빈 목록](http://localhost:5173/reviews/1502/experiments/1/revision?mock=1&scenario=empty) · [조회·생성 지연](http://localhost:5173/reviews/1503/experiments/1/revision/1?mock=1&scenario=slow)
+- [원문 없음](http://localhost:5173/reviews/1504/experiments/1/revision/1?mock=1&scenario=no-source) · [목록 조회 실패](http://localhost:5173/reviews/1505/experiments/1/revision?mock=1&scenario=list-error) · [원문 조회 실패](http://localhost:5173/reviews/1505/experiments/1/revision/1?mock=1&scenario=source-error)
+- [생성 실패 후 재시도](http://localhost:5173/reviews/1506/experiments/1/revision/1?mock=1&scenario=generate-error) · [응답 유실 후 상태 확인](http://localhost:5173/reviews/1507/experiments/1/revision/1?mock=1&scenario=response-lost)
+
+같은 탭에서 같은 검수·실험·문항으로 돌아오면 목업 결과를 복원합니다. 새 실행은 검수 ID를 바꾸면 됩니다. 목업은 개발 서버에서만 동작합니다.
+
+운영 환경에서 09가 호출하는 API는 현재 인증된 공통 Axios 클라이언트의 `GET /experiments/{experimentId}/report`입니다. 응답의 검수·실험 ID를 확인합니다. 실제 문항 스냅샷, 원문, 저장 제안 조회 및 생성 요청은 백엔드 계약 확정 후 연결합니다.
+
+현재 브랜치의 09 라우트에는 외부 화면 경로를 주입하지 않습니다. 09.2의 목록 복귀는 동작하며, 홈·리포트 이동은 실제 경로 연결 후 활성화됩니다. 09에서 10으로 직접 이동하는 버튼은 제안이 저장되고 `getUploadPath`가 목적지를 반환할 때 표시합니다. 02·08·10·12의 실제 화면 경로는 각 담당자와 합의합니다. [09 화면 명세](../SPEC.md#09-설명문-수정)
+
 ### 개발 완료 체크리스트
 
 - [ ] Figma 활성 프레임과 화면의 배치·문구·동작을 대조했다.
