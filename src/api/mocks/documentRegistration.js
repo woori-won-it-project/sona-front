@@ -59,6 +59,8 @@ export function createMockDocumentRegistrationApi(scenario) {
   let failed = false;
 
   return {
+    listReviews: () => [...reviews.values()],
+    removeReview: (reviewId) => reviews.delete(reviewId),
     async getReview({ reviewId, signal }) {
       await wait(120, signal);
       const review = reviews.get(Number(reviewId));
