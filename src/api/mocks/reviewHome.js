@@ -1,0 +1,101 @@
+import { canDeleteReview } from '@/pages/reviewHomeState';
+import { createMockDocumentRegistrationApi } from './documentRegistration';
+import { getMockQuestionStep, removeMockQuestionReview } from './questionSelection';
+
+function sample(reviewId, filename, currentStep, status = 'IN_PROGRESS', progress) {
+  return { reviewId, filename, documentType: 'PRODUCT_GUIDE', currentStep, status, progress };
+}
+
+const completed = Array.from({ length: 8 }, (_, index) =>
+  sample(201 + index, `예시 상품설명서_${index + 1}.pdf`, 'REPORT', 'COMPLETED'),
+);
+const active = [
+  sample(1, '예시 상품설명서.pdf', 'DOC_UPLOAD', 'IN_PROGRESS', 50),
+  sample(102, '예시 암치료 안내장.pdf', 'ANSWER_APPROVE', 'IN_PROGRESS', 75),
+  sample(103, '예시 검증 문서.pdf', 'QUESTION_SELECT', 'IN_PROGRESS'),
+];
+const persona = sample(104, '예시 페르소나 검수.pdf', 'PERSONA_SELECT');
+const analyzing = sample(10005, '예시 자동차보험_상품설명서.pdf', 'ANALYZING', 'IN_PROGRESS', 35);
+const experimenting = sample(
+  10006,
+  '예시 여행보험_상품설명서.pdf',
+  'EXPERIMENT',
+  'IN_PROGRESS',
+  90,
+);
+const completedExperiment = {
+  ...experimenting,
+  status: 'COMPLETED',
+  currentStep: 'REPORT',
+  progress: 100,
+};
+const completedPolicy = {
+  ...sample(10007, '예시 여행보험_약관.pdf', 'REPORT', 'COMPLETED'),
+  documentType: 'TERMS',
+};
+const removedByScenario = new Map();
+
+export function createMockReviewHomeApi(scenario) {
+  const documents = createMockDocumentRegistrationApi();
+  const removed = removedByScenario.get(scenario) ?? new Set();
+  removedByScenario.set(scenario, removed);
+  let fail = scenario === 'list-error';
+
+  async function list({ signal } = {}) {
+    await new Promise((resolve) => setTimeout(resolve, 180));
+    signal?.throwIfAborted();
+    if (fail) {
+      fail = false;
+      throw { message: '검수 목록을 불러오지 못했습니다.' };
+    }
+    const saved = documents.listReviews();
+    const registered = saved
+      .filter((review) => review.reviewId !== 1)
+      .map((review) =>
+        sample(review.reviewId, review.title, review.currentStep, 'IN_PROGRESS', 50),
+      );
+    const examples =
+      scenario === 'empty'
+        ? []
+        : active.filter(
+            (review) =>
+              review.reviewId !== 1 || saved.some((entry) => entry.reviewId === review.reviewId),
+          );
+    const recheck = scenario === 'recheck' || scenario === 'recheck-completed';
+    const additional = recheck ? [persona, analyzing] : scenario === 'persona' ? [persona] : [];
+    if (scenario === 'recheck') additional.push(experimenting);
+    const history = recheck ? [completedPolicy, ...completed] : completed;
+    const rows = [...examples, ...registered, ...additional].map((review) => {
+      if (review.currentStep !== 'QUESTION_SELECT') return review;
+      const currentStep = getMockQuestionStep(review.reviewId) ?? review.currentStep;
+      return {
+        ...review,
+        currentStep,
+        progress: currentStep === 'ANSWER_APPROVE' ? 75 : undefined,
+      };
+    });
+    const finished = scenario === 'recheck-completed' ? [completedExperiment, ...history] : history;
+    return [...rows, ...finished].filter((review) => !removed.has(review.reviewId));
+  }
+
+  async function getReview({ reviewId }) {
+    const review = (await list()).find((item) => item.reviewId === reviewId);
+    if (!review) throw { status: 404, code: 'NOT_FOUND' };
+    return review;
+  }
+
+  return {
+    list,
+    getReview,
+    async remove(reviewId) {
+      const review = await getReview({ reviewId });
+      if (!canDeleteReview(review) || scenario === 'delete-error') {
+        throw { message: '검수를 삭제하지 못했습니다.' };
+      }
+      removed.add(reviewId);
+      documents.removeReview(reviewId);
+      removeMockQuestionReview(reviewId);
+    },
+    async logout() {},
+  };
+}

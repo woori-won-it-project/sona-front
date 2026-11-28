@@ -1,0 +1,36 @@
+﻿.review-home {
+  --u: var(--review-pixel);
+  font-size: calc(13 * var(--u));
+}
+
+.review-home-scroll {
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+.review-home-scroll::-webkit-scrollbar {
+  width: calc(13 * var(--u));
+}
+
+.review-home-scroll::-webkit-scrollbar-track {
+  margin-block: calc(5 * var(--u));
+  border-inline: calc(3 * var(--u)) solid white;
+  border-radius: 8px;
+  background: #e2e8f0;
+}
+
+.review-home-scroll::-webkit-scrollbar-thumb {
+  border-inline: calc(3 * var(--u)) solid white;
+  border-radius: 8px;
+  background: #64748b;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18% 16%;
+  padding-inline: calc(24 * var(--u)) calc(11 * var(--u));
+}
+
+.history-grid[role='row']:has([role='columnheader']) {
+  padding-inline-end: calc(24 * var(--u));
+}
