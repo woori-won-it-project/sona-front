@@ -62,7 +62,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
 
   return (
     <ReviewWorkspaceLayout
-      homePath={homePath ?? (mock ? demoHome : undefined)}
+      homePath={mock ? demoHome : homePath}
       reportPath={reportPath}
       viewTransition={animateNavigation}
     >

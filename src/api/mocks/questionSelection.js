@@ -67,6 +67,14 @@ function wait(signal) {
 
 const reviews = new Map();
 
+export function getMockQuestionStep(reviewId) {
+  return reviews.get(JSON.stringify([null, String(reviewId)]))?.currentStep;
+}
+
+export function removeMockQuestionReview(reviewId) {
+  reviews.delete(JSON.stringify([null, String(reviewId)]));
+}
+
 export function createMockQuestionSelectionApi(scenario) {
   const failed = new Set();
 

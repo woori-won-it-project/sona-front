@@ -6,17 +6,25 @@ import LoginPage from '@/pages/LoginPage';
 import DocumentRegistrationPage from '@/pages/DocumentRegistrationPage';
 import QuestionSelectionPage from '@/pages/QuestionSelectionPage';
 import PersonaConfigurationPage from '@/pages/PersonaConfigurationPage';
+import ReviewHomePage from '@/pages/ReviewHomePage';
 
 export const router = createBrowserRouter([
   { path: '/', loader: () => replace('/login') },
-  { path: '/login', element: <LoginPage /> },
-  { path: '/documents', element: <DocumentRegistrationPage /> },
-  { path: '/documents/:reviewId', element: <DocumentRegistrationPage /> },
-  { path: '/questions/:reviewId', element: <QuestionSelectionPage /> },
-  { path: '/personas/:reviewId', element: <PersonaConfigurationPage /> },
+  {
+    path: '/login',
+    element: <LoginPage onLoginSuccess={() => router.navigate('/reviews', { replace: true })} />,
+  },
+  { path: '/reviews', element: <ReviewHomePage /> },
+  { path: '/documents', element: <DocumentRegistrationPage homePath="/reviews" /> },
+  { path: '/documents/:reviewId', element: <DocumentRegistrationPage homePath="/reviews" /> },
+  { path: '/questions/:reviewId', element: <QuestionSelectionPage homePath="/reviews" /> },
+  { path: '/personas/:reviewId', element: <PersonaConfigurationPage homePath="/reviews" /> },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/rerun/:documentVersion/:mode?',
-    lazy: async () => ({ Component: (await import('@/pages/ReExperimentPage')).default }),
+    lazy: async () => {
+      const { default: ReExperimentPage } = await import('@/pages/ReExperimentPage');
+      return { element: <ReExperimentPage homePath="/reviews" /> };
+    },
     hydrateFallbackElement: <p role="status">재실험 화면을 불러오고 있어요.</p>,
   },
   {

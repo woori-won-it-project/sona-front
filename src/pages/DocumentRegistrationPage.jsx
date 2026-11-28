@@ -281,6 +281,7 @@ export default function DocumentRegistrationPage(props) {
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
+  const homeScenario = mock ? search.get('homeScenario') : null;
   const query = search.toString();
   return (
     <DocumentRegistration
@@ -290,6 +291,13 @@ export default function DocumentRegistrationPage(props) {
       scenario={scenario}
       search={query ? '?' + query : ''}
       {...props}
+      homePath={
+        mock && props.homePath
+          ? props.homePath +
+            '?mock=1' +
+            (homeScenario ? '&scenario=' + encodeURIComponent(homeScenario) : '')
+          : props.homePath
+      }
     />
   );
 }
