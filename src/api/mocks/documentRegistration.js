@@ -1,6 +1,6 @@
 function wait(milliseconds, signal) {
   return new Promise((resolve, reject) => {
-    if (signal.aborted) {
+    if (signal?.aborted) {
       reject(signal.reason);
       return;
     }
@@ -9,10 +9,10 @@ function wait(milliseconds, signal) {
       reject(signal.reason);
     };
     const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
+      signal?.removeEventListener('abort', onAbort);
       resolve();
     }, milliseconds);
-    signal.addEventListener('abort', onAbort, { once: true });
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
 
@@ -26,6 +26,19 @@ const failures = {
 };
 
 let nextReviewId = 2;
+const mockSequenceKey = 'sona:mock-review-next-id';
+
+function allocateMockReviewId() {
+  try {
+    const stored = Number(globalThis.sessionStorage?.getItem(mockSequenceKey));
+    if (Number.isSafeInteger(stored) && stored > nextReviewId) nextReviewId = stored;
+    globalThis.sessionStorage?.setItem(mockSequenceKey, String(nextReviewId + 1));
+  } catch {
+    // Session storage is optional for local previews.
+  }
+  return nextReviewId++;
+}
+
 const reviews = new Map([
   [
     1,
@@ -78,7 +91,7 @@ export function createMockDocumentRegistrationApi(scenario) {
         failed = true;
         throw failures[scenario];
       }
-      const reviewId = nextReviewId++;
+      const reviewId = allocateMockReviewId();
       const documents = [
         ['TERMS', files.policy],
         ['PRODUCT_GUIDE', files.summary],
