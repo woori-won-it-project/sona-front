@@ -39,6 +39,11 @@ export const router = createBrowserRouter([
   },
   { path: '/personas/:reviewId', element: <PersonaConfigurationPage homePath="/reviews" /> },
   {
+    path: '/reviews/:reviewId/experiments/compare',
+    lazy: async () => ({ Component: (await import('@/pages/ExperimentComparisonPage')).default }),
+    hydrateFallbackElement: <p role="status">실험 비교 화면을 불러오고 있어요.</p>,
+  },
+  {
     path: '/reviews/:reviewId/experiments/:experimentId/rerun/:documentVersion/:mode?',
     lazy: async () => {
       const { default: ReExperimentPage } = await import('@/pages/ReExperimentPage');
