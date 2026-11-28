@@ -47,29 +47,36 @@ export function loginMutationOptions({ requestLogin, onLoginSuccess, setLoginErr
   };
 }
 
-export function createLoginSubmission() {
+export function createLoginSubmission({
+  authenticate = login,
+  isOnline = () => onlineManager.isOnline(),
+} = {}) {
   let submitting = false;
   let credentials;
 
   async function requestLogin() {
     const input = credentials;
     credentials = undefined;
-    if (!input || !onlineManager.isOnline()) throw new Error(loginUnavailable);
+    if (!input || !isOnline()) throw new Error(loginUnavailable);
     try {
-      await login(input);
+      await authenticate(input);
     } catch (error) {
       throw toLoginError(error);
     }
   }
 
-  async function submitLogin({ employeeNumber, password }, { mutateAsync, setLoginError }) {
+  async function submitLogin(
+    { employeeNumber, password },
+    { mutateAsync, setLoginError, canAuthenticate = true },
+  ) {
     if (!employeeNumber || !password || submitting) return;
 
     if (!hasValidLoginFormat(employeeNumber, password)) {
       setLoginError(invalidCredentials);
       return;
     }
-    if (!onlineManager.isOnline()) {
+    if (!canAuthenticate) return;
+    if (!isOnline()) {
       setLoginError(loginUnavailable);
       return;
     }

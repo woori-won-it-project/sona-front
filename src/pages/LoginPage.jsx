@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import sonaWave from '@/assets/sona-wave.svg';
 import LoginField from '@/components/login/LoginField';
 import { useLogin } from '@/hooks/useLogin';
@@ -6,24 +7,42 @@ import { normalizeEmployeeNumber } from '@/pages/loginInput';
 import './login.css';
 
 export default function LoginPage({ onLoginSuccess }) {
+  const [search] = useSearchParams();
+  const mock = import.meta.env.DEV && search.get('mock') === '1';
+  return <LoginForm key={String(mock)} mock={mock} onLoginSuccess={onLoginSuccess} />;
+}
+
+function LoginForm({ mock, onLoginSuccess }) {
   const [employeeNumber, setEmployeeNumber] = useState('');
   const [password, setPassword] = useState('');
-  const [touched, setTouched] = useState({ employeeNumber: false, password: false });
+  const [missing, setMissing] = useState({ employeeNumber: false, password: false });
   const login = useLogin(() => {
     setPassword('');
-    setTouched({ employeeNumber: false, password: false });
-    return onLoginSuccess?.();
-  });
-  const { pending, complete, csrfReady, csrfPreparing, csrfError, loginError } = login;
-  const canSubmit = Boolean(employeeNumber && password) && csrfReady && !pending && !complete;
-  const error = csrfPreparing ? '' : csrfError || loginError;
-  const feedback = csrfPreparing
-    ? '로그인 연결을 준비하고 있어요.'
-    : error || (complete ? '로그인되었습니다.' : '사번과 비밀번호를 입력하세요.');
+    setMissing({ employeeNumber: false, password: false });
+    return onLoginSuccess?.(mock);
+  }, mock);
+  const { pending, complete, csrfPreparing, csrfError, loginError } = login;
+  const canSubmit = !pending && !complete;
+  const error = loginError || (!csrfPreparing && csrfError);
+  const feedback =
+    error ||
+    (csrfPreparing
+      ? '로그인 연결을 준비하고 있어요.'
+      : complete
+        ? '로그인되었습니다.'
+        : '사번과 비밀번호를 입력하세요.');
 
   function submit(event) {
     event.preventDefault();
     if (!canSubmit) return;
+    setMissing({ employeeNumber: !employeeNumber, password: !password });
+    if (!employeeNumber || !password) {
+      login.clearLoginError();
+      event.currentTarget.elements
+        .namedItem(employeeNumber ? 'password' : 'employeeNumber')
+        ?.focus();
+      return;
+    }
     void login.submitLogin({ employeeNumber, password });
   }
 
@@ -64,7 +83,7 @@ export default function LoginPage({ onLoginSuccess }) {
         <section className="flex min-w-0 justify-center px-6 py-6 lg:justify-start lg:pt-[calc(146*var(--login-pixel))] lg:pr-[calc(48*var(--login-pixel))] lg:pl-[calc(105*var(--login-pixel))]">
           <div className="w-full max-w-[calc(523*var(--login-pixel))]">
             <h2 className="text-[length:calc(32*var(--login-pixel))] leading-[calc(38*var(--login-pixel))] font-semibold lg:-ml-[var(--login-pixel)]">
-              사번 로그인
+              {import.meta.env.DEV && mock ? '개발용 목업 로그인' : '사번 로그인'}
             </h2>
             <p
               className={`mt-2 min-h-[calc(19*var(--login-pixel))] text-[length:calc(16*var(--login-pixel))] leading-[calc(19*var(--login-pixel))] lg:mt-[calc(18*var(--login-pixel))] ${error ? 'text-[#dc2626]' : 'text-[#64748b]'}`}
@@ -97,12 +116,12 @@ export default function LoginPage({ onLoginSuccess }) {
                 value={employeeNumber}
                 disabled={pending || complete}
                 placeholder="사번 입력"
-                error={touched.employeeNumber && !employeeNumber ? '사번을 입력해 주세요.' : ''}
+                error={missing.employeeNumber ? '사번을 입력해 주세요.' : ''}
                 onChange={(event) => {
                   setEmployeeNumber(normalizeEmployeeNumber(event.target.value));
+                  setMissing((current) => ({ ...current, employeeNumber: false }));
                   login.clearLoginError();
                 }}
-                onBlur={() => setTouched((current) => ({ ...current, employeeNumber: true }))}
               />
 
               <LoginField
@@ -115,12 +134,12 @@ export default function LoginPage({ onLoginSuccess }) {
                 value={password}
                 disabled={pending || complete}
                 placeholder="비밀번호 입력"
-                error={touched.password && !password ? '비밀번호를 입력해 주세요.' : ''}
+                error={missing.password ? '비밀번호를 입력해 주세요.' : ''}
                 onChange={(event) => {
                   setPassword(event.target.value);
+                  setMissing((current) => ({ ...current, password: false }));
                   login.clearLoginError();
                 }}
-                onBlur={() => setTouched((current) => ({ ...current, password: true }))}
               />
 
               <button

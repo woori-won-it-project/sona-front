@@ -314,9 +314,17 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
   function logout() {
     void run(async () => {
       await signOut.mutateAsync();
-      await queryClient.cancelQueries();
-      queryClient.clear();
-      navigate('/login', { replace: true });
+      const mockSignedOut =
+        import.meta.env.DEV && mock && (await import('@/api/mocks/auth')).logoutMock();
+      if (mock) {
+        const filters = { queryKey: ['review-home', ['mock']] };
+        await queryClient.cancelQueries(filters);
+        queryClient.removeQueries(filters);
+      } else {
+        await queryClient.cancelQueries();
+        queryClient.clear();
+      }
+      navigate(mockSignedOut ? '/login?mock=1' : '/login', { replace: true });
     }, '로그아웃하지 못했습니다. 다시 시도해 주세요.');
   }
 
