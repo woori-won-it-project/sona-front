@@ -85,6 +85,19 @@ npm run dev
 
 실제 문서 등록은 리디렉션을 차단하는 공통 전송 방식을 사용합니다. 등록 요청 중에는 로딩을 표시하고 서버가 201을 반환하면 등록을 완료합니다. [프론트엔드 개발 가이드](docs/FRONTEND_DEVELOPMENT_GUIDE.md)
 
+### 08 분석 리포트 확인
+
+개발 서버에서 다음 주소를 열면 백엔드 없이 테스트용 결과를 확인할 수 있습니다. Mock 표시는 개발 모드에서만 활성화됩니다.
+
+- [결과 요약](http://localhost:5173/reviews/201/experiments/1/report?mock=1)
+- [검증 문항 목록](http://localhost:5173/reviews/201/experiments/1/report/questions?mock=1)
+- [전체 응답표](http://localhost:5173/reviews/201/experiments/1/report/responses?mock=1)
+- [Q1](http://localhost:5173/reviews/201/experiments/1/report/questions/1?mock=1) · [Q2](http://localhost:5173/reviews/201/experiments/1/report/questions/2?mock=1) · [Q3](http://localhost:5173/reviews/201/experiments/1/report/questions/3?mock=1)
+- [V1/V2 전환](http://localhost:5173/reviews/201/experiments/1/report?mock=1&scenario=versions) · [18명×12문항 응답표](http://localhost:5173/reviews/201/experiments/1/report/responses?mock=1&scenario=many)
+- [조회 실패 후 재시도](http://localhost:5173/reviews/201/experiments/1/report?mock=1&scenario=load-error) · [집계 불일치](http://localhost:5173/reviews/201/experiments/1/report?mock=1&scenario=mismatch) · [빈 응답](http://localhost:5173/reviews/201/experiments/1/report?mock=1&scenario=empty) · [미완료 실험](http://localhost:5173/reviews/201/experiments/1/report?mock=1&scenario=incomplete)
+
+기본 예시는 3문항×3명=9응답, 정답 6·오답 1·판단 불가 2, 오답·판단 불가 33%입니다. 실제 모드에서는 URL의 검수·실험 ID로 저장된 리포트 API만 조회합니다. 현재 서버 명세에 없는 과거 승인 답안·실험 조건·완료 회차 목록은 연동 필요 상태로 남겨 두었습니다. 10 등록과 비교 대상 선택 정책이 없는 13 카드는 비활성입니다. [항목별 구현 상태와 확인 사항](SPEC.md#이슈-29-구현-및-검증-범위)을 참고하세요.
+
 ### 스크립트
 
 | 명령                   | 설명                    |
