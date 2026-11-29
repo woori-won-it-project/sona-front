@@ -66,20 +66,29 @@ function wait(signal) {
 }
 
 const reviews = new Map();
+const reviewKey = (reviewId, scenario) => JSON.stringify([scenario, String(reviewId)]);
+
+export function getMockQuestionReview(reviewId, scenario = null) {
+  return reviews.get(reviewKey(reviewId, scenario));
+}
+
+export function setMockQuestionReview(reviewId, review, scenario = null) {
+  reviews.set(reviewKey(reviewId, scenario), review);
+}
 
 export function getMockQuestionStep(reviewId) {
-  return reviews.get(JSON.stringify([null, String(reviewId)]))?.currentStep;
+  return getMockQuestionReview(reviewId)?.currentStep;
 }
 
 export function removeMockQuestionReview(reviewId) {
-  reviews.delete(JSON.stringify([null, String(reviewId)]));
+  reviews.delete(reviewKey(reviewId, null));
 }
 
 export function createMockQuestionSelectionApi(scenario) {
   const failed = new Set();
 
   function getOrCreateReview(id) {
-    const key = JSON.stringify([scenario, String(id)]);
+    const key = reviewKey(id, scenario);
     if (!reviews.has(key)) {
       const questions = scenario === 'empty' ? [] : [...recommendations];
       if (scenario === 'many') questions.push(...extraQuestions);
@@ -186,6 +195,12 @@ export function createMockQuestionSelectionApi(scenario) {
         throw { status: 409, code: 'INVALID_REVIEW_STATUS' };
       review.questions = review.questions.map((question) => ({
         ...question,
+        referenceAnswer: questionIds.includes(question.questionId)
+          ? (question.referenceAnswer ?? (question.sourceType === 'CASE_BASED' ? 'NO' : 'YES'))
+          : null,
+        aiReferenceAnswer: questionIds.includes(question.questionId)
+          ? (question.aiReferenceAnswer ?? (question.sourceType === 'CASE_BASED' ? 'NO' : 'YES'))
+          : null,
         status: questionIds.includes(question.questionId)
           ? question.status === 'APPROVED'
             ? 'APPROVED'

@@ -222,6 +222,9 @@ export default function QuestionSelectionPage(props) {
       mock={mock}
       scenario={scenario}
       {...props}
+      getApprovalPath={
+        props.getApprovalPath ? (result) => props.getApprovalPath({ ...result, search }) : undefined
+      }
       homePath={
         mock && props.homePath
           ? props.homePath +

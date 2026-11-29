@@ -2,6 +2,7 @@ import { canDeleteReview } from '@/pages/reviewHomeState';
 import { createMockDocumentRegistrationApi } from './documentRegistration';
 import { getMockQuestionStep, removeMockQuestionReview } from './questionSelection';
 import { getMockAnalysis, removeMockAnalysis } from './analysisProgress';
+import { getMockApprovalPreviewStep } from './questionApproval';
 
 function sample(reviewId, filename, currentStep, status = 'IN_PROGRESS', progress) {
   return { reviewId, filename, documentType: 'PRODUCT_GUIDE', currentStep, status, progress };
@@ -69,8 +70,11 @@ export function createMockReviewHomeApi(scenario) {
     const rows = [...examples, ...registered, ...additional].map((review) => {
       const snapshot = getMockAnalysis(review.reviewId);
       const current = snapshot ? { ...review, ...snapshot, progress: snapshot.progress } : review;
-      if (current.currentStep !== 'QUESTION_SELECT') return current;
-      const currentStep = getMockQuestionStep(current.reviewId) ?? current.currentStep;
+      if (!['QUESTION_SELECT', 'ANSWER_APPROVE'].includes(current.currentStep)) return current;
+      const currentStep =
+        getMockQuestionStep(current.reviewId) ??
+        getMockApprovalPreviewStep(current.reviewId) ??
+        current.currentStep;
       return {
         ...current,
         currentStep,

@@ -12,11 +12,14 @@ describe('review home actions', () => {
     expect(resumePath({ ...review, reviewId: 37, currentStep: 'PERSONA_SELECT' })).toBe(
       '/personas/37',
     );
+    expect(resumePath({ ...review, reviewId: 41, currentStep: 'ANSWER_APPROVE' })).toBe(
+      '/approval/41',
+    );
   });
 
   it('does not send completed or unsupported steps into an earlier screen', () => {
     expect(resumePath({ ...review, status: 'COMPLETED' })).toBeNull();
-    expect(resumePath({ ...review, currentStep: 'ANSWER_APPROVE' })).toBeNull();
+    expect(resumePath({ ...review, currentStep: 'REVISION' })).toBeNull();
     expect(resumePath({ ...review, reviewId: 0 })).toBeNull();
   });
 
