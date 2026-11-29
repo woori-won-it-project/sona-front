@@ -1,0 +1,62 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import RevisedDocumentPage from './RevisedDocumentPage';
+import { getMockRevisedContext } from '@/api/mocks/revisedDocument';
+
+const state = vi.hoisted(() => ({ context: null }));
+vi.mock('@/hooks/useRevisedDocument', () => ({ useRevisedDocument: () => state.context }));
+vi.mock('react-router', async () => {
+  const { createElement } = await import('react');
+  return {
+    useParams: () => ({ reviewId: '31', experimentId: '7' }),
+    useSearchParams: () => [new URLSearchParams('mock=1')],
+    useBlocker: () => ({ state: 'unblocked' }),
+    Link: ({ to, children, className, 'aria-current': current }) =>
+      createElement('a', { className, 'aria-current': current, href: to }, children),
+  };
+});
+
+describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
+  beforeEach(async () => {
+    state.context = {
+      data: await getMockRevisedContext({ reviewId: '31', experimentId: '7' }),
+      isPending: false,
+      isFetching: false,
+      isError: false,
+    };
+  });
+  it('공통 메뉴·제목·원본·예정 버전과 미첨부 버튼을 표시한다', () => {
+    const html = renderToStaticMarkup(<RevisedDocumentPage />);
+    for (const text of [
+      'Sona',
+      '상품설명서 업로드',
+      '최초 실험에 사용한 문서',
+      '엔젤New암치료_설명서_V1.pdf',
+      'V1 · 원본',
+      '2.1 MB',
+      'V2 · 수정본',
+      'PDF 선택하기',
+      'PDF 선택 후 이용 가능',
+    ])
+      expect(html).toContain(text);
+    expect(html).toMatch(/disabled=""[^>]*>재실험 하기/);
+    expect(html).toContain('/reviews/31/experiments/7/report?mock=1');
+    expect(html).toContain('bg-white/12 font-bold');
+    expect(html).not.toContain('첨부 해제');
+  });
+  it('조회 실패 시 원본을 꾸며내지 않고 재시도를 표시한다', () => {
+    state.context = { data: undefined, isError: true };
+    const html = renderToStaticMarkup(<RevisedDocumentPage />);
+    expect(html).toContain('최초 실험 정보를 불러오지 못했어요.');
+    expect(html).toContain('다시 시도');
+    expect(html).not.toContain('엔젤New암치료_설명서_V1.pdf');
+    expect(html).toMatch(/disabled=""[^>]*>재실험 하기/);
+  });
+  it('원본 조회 중 등록을 차단한다', () => {
+    state.context = { data: undefined, isPending: true, isFetching: true };
+    const html = renderToStaticMarkup(<RevisedDocumentPage />);
+    expect(html).toContain('최초 실험 정보를 불러오고 있어요.');
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toMatch(/disabled=""[^>]*>재실험 하기/);
+  });
+});
