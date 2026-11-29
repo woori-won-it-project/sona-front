@@ -265,22 +265,27 @@ function Summary({ report, model, path, revisionPath }) {
               </span>
             </button>
           )}
-          {[
-            ['수정 문서 등록', '수정 문서 등록 화면 연결 필요'],
-            ['실험 결과 비교하기', '비교 가능한 완료 실험 조회 연동 필요'],
-          ].map(([label, description]) => (
-            <button
-              key={label}
-              type="button"
-              disabled
-              className={`${panel} min-h-[calc(80*var(--r))] cursor-not-allowed p-[calc(16*var(--r))] text-left opacity-65`}
-            >
-              <strong className="font-semibold">{label}</strong>
-              <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
-                {description}
-              </span>
-            </button>
-          ))}
+          <Link
+            to={path().replace('/report', '/upload')}
+            className={`${panel} flex items-center justify-between p-[calc(16*var(--r))] hover:bg-[#eaf5fc]`}
+          >
+            수정 문서 등록 <span aria-hidden="true">›</span>
+          </Link>
+          {[['실험 결과 비교하기', '비교 가능한 완료 실험 조회 연동 필요']].map(
+            ([label, description]) => (
+              <button
+                key={label}
+                type="button"
+                disabled
+                className={`${panel} min-h-[calc(80*var(--r))] cursor-not-allowed p-[calc(16*var(--r))] text-left opacity-65`}
+              >
+                <strong className="font-semibold">{label}</strong>
+                <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
+                  {description}
+                </span>
+              </button>
+            ),
+          )}
         </div>
       </div>
     </>

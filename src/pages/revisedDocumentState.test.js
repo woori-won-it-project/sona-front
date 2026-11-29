@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { fileFormat, inspectRevisedFile, megabytes } from './revisedDocumentState';
+
+const pdf = (content, name = 'guide.PDF') => new File([content], name, { type: 'application/pdf' });
+describe('수정 문서 사전 검사', () => {
+  it.each(['docx', 'doc', 'hwp', 'txt', 'xlsx', 'png', 'jpg'])(
+    '비 PDF 형식을 차단한다: %s',
+    async (extension) => {
+      expect((await inspectRevisedFile(new File(['test'], `guide.${extension}`))).error).toBe(
+        'type',
+      );
+    },
+  );
+  it('파일 읽기 실패를 안내하고 파일을 변경하지 않는다', async () => {
+    const file = {
+      name: 'guide.pdf',
+      type: 'application/pdf',
+      size: 10,
+      arrayBuffer: async () => {
+        throw new Error('read error');
+      },
+    };
+    expect((await inspectRevisedFile(file)).message).toBe(
+      '파일을 읽을 수 없어요. 다른 PDF 파일을 첨부해 주세요.',
+    );
+    expect(file.name).toBe('guide.pdf');
+  });
+  it('실제 파일 정보와 MB 단위를 표시한다', () => {
+    expect(fileFormat('guide.docx')).toBe('DOCX');
+    expect(megabytes(2 * 1024 ** 2)).toBe('2.0 MB');
+    expect(megabytes(undefined)).toBe('용량 확인 필요');
+  });
+  it('비 PDF, 빈 파일, 용량 초과를 거부한다', async () => {
+    expect((await inspectRevisedFile(new File(['abc'], 'a.docx'))).error).toBe('type');
+    expect((await inspectRevisedFile(pdf(''))).error).toBe('empty');
+    expect(
+      (
+        await inspectRevisedFile({
+          name: 'a.pdf',
+          type: 'application/pdf',
+          size: 20 * 1024 ** 2 + 1,
+        })
+      ).error,
+    ).toBe('size');
+  });
+  it('위장 파일과 명백한 손상을 거부한다', async () => {
+    expect((await inspectRevisedFile(pdf('word document'))).state).toBe('invalid');
+    expect((await inspectRevisedFile(pdf('%PDF-1.7 broken'))).state).toBe('invalid');
+  });
+  it('암호화 표식을 차단한다', async () => {
+    expect((await inspectRevisedFile(pdf('%PDF-1.7 /Encrypt 1 0 R\n%%EOF'))).message).toContain(
+      '암호가 해제된',
+    );
+  });
+  it('대문자 확장자를 허용하되 표식만으로 검증 완료를 선언하지 않는다', async () => {
+    expect((await inspectRevisedFile(pdf('%PDF-1.7\n%%EOF'))).state).toBe('unverified');
+  });
+});

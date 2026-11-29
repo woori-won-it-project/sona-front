@@ -43,6 +43,10 @@ export const router = createBrowserRouter([
     ),
   },
   { path: '/reviews', element: <ReviewHomePage /> },
+  {
+    path: '/reviews/:reviewId/experiments/:experimentId/upload',
+    lazy: async () => ({ Component: (await import('@/pages/RevisedDocumentPage')).default }),
+  },
   { path: '/reports', element: <AnalysisReportEntryPage /> },
   { path: '/reviews/:reviewId/report', element: <AnalysisReportEntryPage /> },
   { path: '/reviews/:reviewId/experiments/:experimentId/report', element: <AnalysisReportPage /> },
