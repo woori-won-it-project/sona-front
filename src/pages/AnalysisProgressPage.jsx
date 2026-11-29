@@ -266,7 +266,7 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
   const blocker = useBlocker(
     ({ nextLocation }) =>
       analyzing &&
-      (/^\/(documents|questions|personas)(\/|$)/.test(nextLocation.pathname) ||
+      (/^\/(documents|questions|approval|personas)(\/|$)/.test(nextLocation.pathname) ||
         /^\/reviews\/[^/]+\/experiments\/[^/]+\/revision(\/|$)/.test(nextLocation.pathname)),
   );
 

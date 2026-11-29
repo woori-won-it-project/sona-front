@@ -8,10 +8,13 @@ import QuestionSelectionPage from '@/pages/QuestionSelectionPage';
 import PersonaConfigurationPage from '@/pages/PersonaConfigurationPage';
 import ReviewHomePage from '@/pages/ReviewHomePage';
 import AnalysisProgressPage from '@/pages/AnalysisProgressPage';
+import QuestionApprovalPage from '@/pages/QuestionApprovalPage';
 import RequireAnalyzedReview from '@/components/analysis/RequireAnalyzedReview';
 import { analysisPath } from '@/pages/analysisProgressState';
+import { approvalRoute } from '@/pages/questionApprovalState';
 
 const getAnalysisPath = ({ reviewId, search }) => analysisPath(reviewId, search);
+const getApprovalPath = ({ reviewId, search }) => approvalRoute(reviewId, search);
 
 export const router = createBrowserRouter([
   { path: '/', loader: () => replace('/login') },
@@ -52,10 +55,11 @@ export const router = createBrowserRouter([
     path: '/questions/:reviewId',
     element: (
       <RequireAnalyzedReview>
-        <QuestionSelectionPage homePath="/reviews" />
+        <QuestionSelectionPage homePath="/reviews" getApprovalPath={getApprovalPath} />
       </RequireAnalyzedReview>
     ),
   },
+  { path: '/approval/:reviewId', element: <QuestionApprovalPage /> },
   { path: '/personas/:reviewId', element: <PersonaConfigurationPage homePath="/reviews" /> },
   {
     path: '/reviews/:reviewId/experiments/compare',

@@ -13,16 +13,38 @@ export function usePersonaExperiment({
   answersRequested,
   experimentId,
   uncertain,
+  approvalMock,
 }) {
   const mockApi = useRef(null);
   const canExecute = import.meta.env.DEV && mock;
-  const scope = ['persona-experiment', reviewId, mock ? ['mock', scenario] : 'server'];
+  const scope = [
+    'persona-experiment',
+    reviewId,
+    mock ? ['mock', scenario, approvalMock] : 'server',
+  ];
   const queryOptions = { retry: false, refetchOnWindowFocus: false };
 
   async function getMockApi() {
     if (!canExecute) throw { code: 'PERSONA_EXPERIMENT_WRITE_BLOCKED' };
     mockApi.current ??= import('@/api/mocks/personaExperiment').then(
-      ({ createMockPersonaExperimentApi }) => createMockPersonaExperimentApi(scenario),
+      async ({ createMockPersonaExperimentApi }) => {
+        const base = createMockPersonaExperimentApi(scenario);
+        if (!approvalMock) return base;
+        const { createMockQuestionApprovalApi } = await import('@/api/mocks/questionApproval');
+        const approval = createMockQuestionApprovalApi(approvalMock);
+        return {
+          ...base,
+          async getReview(input) {
+            const [document, review] = await Promise.all([
+              base.getReview(input),
+              approval.getReview(input),
+            ]);
+            return { ...document, ...review };
+          },
+          listQuestions: approval.list,
+          getQuestion: approval.detail,
+        };
+      },
     );
     return mockApi.current;
   }

@@ -27,6 +27,7 @@ export function resumePath({ status, currentStep, reviewId }) {
   if (currentStep === 'DOC_UPLOAD') return '/documents/' + reviewId;
   if (currentStep === 'ANALYZING') return '/analysis/' + reviewId;
   if (currentStep === 'QUESTION_SELECT') return '/questions/' + reviewId;
+  if (currentStep === 'ANSWER_APPROVE') return '/approval/' + reviewId;
   if (currentStep === 'PERSONA_SELECT') return '/personas/' + reviewId;
   return null;
 }

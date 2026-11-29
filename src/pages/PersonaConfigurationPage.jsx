@@ -11,6 +11,11 @@ import PersonaExperimentStatus from '@/components/personas/PersonaExperimentStat
 import '@/components/personas/personaMotion.css';
 import { usePersonaExperiment } from '@/hooks/usePersonaExperiment';
 import {
+  getMockApprovalPreviewStep,
+  questionApprovalMockContext,
+} from '@/api/mocks/questionApproval';
+import { getMockQuestionReview } from '@/api/mocks/questionSelection';
+import {
   hasAllConditions,
   hasCompleteConditions,
   hasSavedExperimentResults,
@@ -68,6 +73,7 @@ function PersonaConfiguration({
   approvalPath,
   getReportPath,
   activeExperimentId,
+  approvalMock,
 }) {
   const navigate = useNavigate();
   const heading = useRef(null);
@@ -97,6 +103,7 @@ function PersonaConfiguration({
     answersRequested,
     experimentId,
     uncertain,
+    approvalMock,
   });
   const experimenting = uncertain || currentExperimentId != null;
   const starting = startState === 'pending';
@@ -308,6 +315,13 @@ export default function PersonaConfigurationPage(props) {
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
   const homeScenario = mock ? search.get('homeScenario') : null;
+  const approvalMock =
+    mock &&
+    (search.has('approvalSource') ||
+      getMockQuestionReview(reviewId) ||
+      getMockApprovalPreviewStep(reviewId, search.get('approvalScenario') ?? scenario))
+      ? questionApprovalMockContext(search, reviewId)
+      : undefined;
   const demo = PersonaHandoffDemo && scenario === 'handoff';
   const resumePath = `/personas/${encodeURIComponent(reviewId)}?mock=1&scenario=handoff`;
   const destination = search.get('demo');
@@ -325,7 +339,7 @@ export default function PersonaConfigurationPage(props) {
   }
   return (
     <PersonaConfiguration
-      key={JSON.stringify([reviewId, mock, scenario, props.activeExperimentId])}
+      key={JSON.stringify([reviewId, mock, scenario, props.activeExperimentId, approvalMock])}
       reviewId={reviewId}
       mock={mock}
       scenario={scenario}
@@ -336,6 +350,7 @@ export default function PersonaConfigurationPage(props) {
           : undefined
       }
       {...props}
+      approvalMock={approvalMock}
       homePath={
         demo
           ? `${resumePath}&demo=home`
