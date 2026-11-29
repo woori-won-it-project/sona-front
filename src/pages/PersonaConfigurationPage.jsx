@@ -15,6 +15,7 @@ import {
   questionApprovalMockContext,
 } from '@/api/mocks/questionApproval';
 import { getMockQuestionReview } from '@/api/mocks/questionSelection';
+import { reportRoute } from './analysisReportState';
 import {
   hasAllConditions,
   hasCompleteConditions,
@@ -347,7 +348,15 @@ export default function PersonaConfigurationPage(props) {
         demo
           ? ({ experimentId }) =>
               `${resumePath}&demo=report&experimentId=${encodeURIComponent(experimentId)}`
-          : undefined
+          : ({ experimentId }) => {
+              const reportSearch = new URLSearchParams();
+              if (mock) {
+                reportSearch.set('mock', '1');
+                reportSearch.set('personaSource', '1');
+                if (scenario) reportSearch.set('personaScenario', scenario);
+              }
+              return reportRoute({ reviewId, experimentId, search: reportSearch });
+            }
       }
       {...props}
       approvalMock={approvalMock}

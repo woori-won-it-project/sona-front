@@ -10,6 +10,7 @@ import ReviewHomePage from '@/pages/ReviewHomePage';
 import AnalysisProgressPage from '@/pages/AnalysisProgressPage';
 import QuestionApprovalPage from '@/pages/QuestionApprovalPage';
 import RequireAnalyzedReview from '@/components/analysis/RequireAnalyzedReview';
+import AnalysisReportPage, { AnalysisReportEntryPage } from '@/pages/AnalysisReportPage';
 import { analysisPath } from '@/pages/analysisProgressState';
 import { approvalRoute } from '@/pages/questionApprovalState';
 
@@ -42,6 +43,17 @@ export const router = createBrowserRouter([
     ),
   },
   { path: '/reviews', element: <ReviewHomePage /> },
+  { path: '/reports', element: <AnalysisReportEntryPage /> },
+  { path: '/reviews/:reviewId/report', element: <AnalysisReportEntryPage /> },
+  { path: '/reviews/:reviewId/experiments/:experimentId/report', element: <AnalysisReportPage /> },
+  {
+    path: '/reviews/:reviewId/experiments/:experimentId/report/:view',
+    element: <AnalysisReportPage />,
+  },
+  {
+    path: '/reviews/:reviewId/experiments/:experimentId/report/questions/:questionId',
+    element: <AnalysisReportPage />,
+  },
   {
     path: '/documents',
     element: <DocumentRegistrationPage homePath="/reviews" getAnalysisPath={getAnalysisPath} />,

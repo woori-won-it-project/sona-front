@@ -9,6 +9,7 @@ import {
 } from '@/components/revisions/DocumentRevisionContent';
 import '@/components/revisions/revision.css';
 import { useDocumentRevision } from '@/hooks/useDocumentRevision';
+import { reportRoute } from './analysisReportState';
 
 function DocumentRevision({
   reviewId,
@@ -106,6 +107,8 @@ export default function DocumentRevisionPage(props) {
     <DocumentRevision
       key={JSON.stringify([reviewId, experimentId, mock, scenario])}
       {...{ reviewId, experimentId, questionId, search, mock, scenario }}
+      homePath={'/reviews' + (mock ? '?mock=1' : '')}
+      getReportPath={(scope) => reportRoute({ ...scope, search })}
       {...props}
     />
   );
