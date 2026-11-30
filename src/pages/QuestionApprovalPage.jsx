@@ -136,7 +136,7 @@ function AnswerEvidence({ item, answer }) {
   );
 }
 
-function QuestionDetail({ item, answer, editing, canEdit, disabled, onEdit, onCancel, onAnswer }) {
+function QuestionDetail({ item, answer, editing, disabled, onCancel, onAnswer }) {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto p-[calc(18*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))]">
       <p className="mb-[calc(12*var(--review-pixel))] border-l-[3px] border-[#64748b] pl-2 text-[length:calc(13*var(--review-pixel))]">
@@ -146,7 +146,7 @@ function QuestionDetail({ item, answer, editing, canEdit, disabled, onEdit, onCa
         {item.questionText}
       </h2>
       <div className="mt-[calc(14*var(--review-pixel))] min-h-[calc(36*var(--review-pixel))]">
-        {editing ? (
+        {editing && (
           <div className="flex items-center justify-between gap-2 rounded-lg bg-[#d9f5de] px-3 py-1 text-[#15803d]">
             <span>수정 중 · 기준답안을 다시 선택하세요</span>
             <button
@@ -158,19 +158,6 @@ function QuestionDetail({ item, answer, editing, canEdit, disabled, onEdit, onCa
               수정 취소
             </button>
           </div>
-        ) : (
-          canEdit && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={onEdit}
-                disabled={disabled}
-                className="rounded-lg bg-[#e8f3fa] px-3 py-1 text-[#0067ac]"
-              >
-                답안 수정
-              </button>
-            </div>
-          )
         )}
       </div>
       <fieldset
@@ -319,11 +306,6 @@ function QuestionApproval({ reviewId, mockContext, homeScenario }) {
   const editing = Boolean(edit);
   const answer = editing ? edit.answer : (answers[questionId] ?? item?.referenceAnswer);
   const unavailable = busy || review.isFetching || list.isFetching;
-  const canEdit =
-    !readOnly &&
-    item &&
-    (mock || selected?.status === 'SELECTED') &&
-    (mock || item.status === 'SELECTED');
   const dirty = editing || Object.keys(answers).length > 0;
   const approvedExit = useRef(false);
   const blocker = useBlocker(() => dirty && !busy && !approvedExit.current);
@@ -518,12 +500,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario }) {
               item={item}
               answer={answer}
               editing={editing}
-              canEdit={canEdit}
               disabled={unavailable || readOnly}
-              onEdit={() => {
-                setFeedback('');
-                setEdit({ answer });
-              }}
               onCancel={() => {
                 setFeedback('');
                 setEdit(null);
