@@ -8,7 +8,7 @@ import {
 import { personaCard } from './PersonaConfiguration';
 
 const recheckButton =
-  'persona-status-action persona-content-fade persona-action persona-action--secondary mt-4 rounded-md border border-[#dce5ef] bg-white px-4 py-2 font-semibold text-[#0067ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
+  'persona-status-action persona-action--secondary mt-4 rounded-md border border-[#dce5ef] bg-white px-4 py-2 font-semibold text-[#0067ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
 
 const experimentCopy = {
   initial: {
@@ -45,6 +45,23 @@ function ExperimentCopy({ copy, title, description, waiting }) {
       titles={titles}
       descriptions={descriptions}
     />
+  );
+}
+
+export function PersonaExperimentHeading({ headingRef }) {
+  return (
+    <>
+      <h1
+        ref={headingRef}
+        tabIndex={headingRef ? -1 : undefined}
+        className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold focus:outline-none"
+      >
+        페르소나 실험 진행
+      </h1>
+      <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
+        선택한 페르소나별 응답을 생성하고 담당자 기준답안과 비교해요.
+      </p>
+    </>
   );
 }
 
@@ -122,13 +139,19 @@ export default function PersonaExperimentStatus({
     >
       <div role={hasError ? 'alert' : 'status'}>
         <p
-          className={`flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ${completed ? 'text-[#15803d]' : hasError ? 'text-[#dc2626]' : 'text-[#0067ac]'}`}
+          className={`${rerun ? 'workflow-control ' : ''}flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ${completed ? 'text-[#15803d]' : hasError ? 'text-[#dc2626]' : 'text-[#0067ac]'}`}
         >
           <span
             aria-hidden="true"
             className="size-[calc(6*var(--review-pixel))] rounded-full bg-current"
           />
-          {label}
+          {rerun ? (
+            <span key={label} className="workflow-feedback">
+              {label}
+            </span>
+          ) : (
+            label
+          )}
         </p>
         <ExperimentCopy
           key={hasError ? 'error' : 'experiment'}
@@ -149,7 +172,12 @@ export default function PersonaExperimentStatus({
       {onRetry && (
         <button
           type="button"
-          className={recheckButton}
+          className={
+            recheckButton +
+            (rerun
+              ? ' workflow-control workflow-press workflow-swap'
+              : ' persona-content-fade persona-action')
+          }
           onClick={onRetry}
           disabled={retrying || checking}
         >
@@ -159,7 +187,12 @@ export default function PersonaExperimentStatus({
       {!starting && !completed && !onRetry && onCheck && (hasError || !mock) && (
         <button
           type="button"
-          className={recheckButton}
+          className={
+            recheckButton +
+            (rerun
+              ? ' workflow-control workflow-press workflow-swap'
+              : ' persona-content-fade persona-action')
+          }
           onClick={() => void onCheck()}
           disabled={checking || retrying}
         >

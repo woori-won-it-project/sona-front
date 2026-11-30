@@ -1,17 +1,21 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
-import PersonaExperimentStatus from '@/components/personas/PersonaExperimentStatus';
+import PersonaExperimentStatus, {
+  PersonaExperimentHeading,
+} from '@/components/personas/PersonaExperimentStatus';
 import '@/components/personas/personaMotion.css';
 import './reExperimentMotion.css';
 import { useReExperiment } from '@/hooks/useReExperiment';
 import { hasSavedExperimentResults } from './personaConfigurationState';
 import { reviewHomeRoute } from './reviewHomeState';
 import { reportRoute } from './analysisReportState';
+import { workflowMotionAllowed } from './workflowMotion';
 
 const reportDelay = 2000;
 const demoAction =
   'inline-block rounded-md bg-[#0067ac] px-5 py-2 font-semibold text-white disabled:opacity-60';
+const startAction = `workflow-control workflow-press ${demoAction} enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80]`;
 const motionPreference = '(prefers-reduced-motion: no-preference)';
 
 function subscribeToMotionPreference(listener) {
@@ -20,13 +24,12 @@ function subscribeToMotionPreference(listener) {
   return () => preference.removeEventListener('change', listener);
 }
 
-function allowsMotion() {
-  return window.matchMedia(motionPreference).matches;
-}
-
 function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getReportPath }) {
   const navigate = useNavigate();
-  const animateNavigation = useSyncExternalStore(subscribeToMotionPreference, allowsMotion);
+  const animateNavigation = useSyncExternalStore(
+    subscribeToMotionPreference,
+    workflowMotionAllowed,
+  );
   const [search] = useSearchParams();
   const path = `/reviews/${scope.reviewId}/experiments/${scope.experimentId}/rerun/${scope.documentVersion}`;
   const suffix = `?${search}`;
@@ -57,7 +60,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
   useEffect(() => {
     if (!redirect) return;
     const timer = window.setTimeout(
-      () => navigate(redirect, { replace: true, viewTransition: allowsMotion() }),
+      () => navigate(redirect, { replace: true, viewTransition: workflowMotionAllowed() }),
       reportDelay,
     );
     return () => window.clearTimeout(timer);
@@ -73,7 +76,9 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
       reportPath={reportPath ?? false}
       viewTransition={animateNavigation}
     >
-      <div className="persona-motion rerun-motion">
+      <div
+        className={`persona-motion experiment-progress-motion ${mode === 'report' ? '' : 'workflow-swap'}`}
+      >
         {import.meta.env.DEV && mock && mode === 'home' ? (
           <section className="space-y-4">
             <h1 className="text-2xl font-semibold">재실험 목업 · 검수 {scope.reviewId}</h1>
@@ -81,15 +86,17 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
-                className={demoAction}
+                className={startAction}
+                aria-busy={pending}
                 disabled={pending}
                 onClick={async () => {
-                  if (await submit(true)) navigate(demoRun, { viewTransition: allowsMotion() });
+                  if (await submit(true))
+                    navigate(demoRun, { viewTransition: workflowMotionAllowed() });
                 }}
               >
-                재실험 하기
+                {pending ? <span className="workflow-feedback">재실험 하기</span> : '재실험 하기'}
               </button>
-              <Link to={demoRun} className={demoAction} viewTransition={animateNavigation}>
+              <Link to={demoRun} className={startAction} viewTransition={animateNavigation}>
                 기존 재실험 열기
               </Link>
             </div>
@@ -112,14 +119,9 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
           </section>
         ) : (
           <div className="lg:-mt-[calc(3*var(--review-pixel))]">
-            <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold">
-              페르소나 실험 진행
-            </h1>
-            <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
-              선택한 페르소나별 응답을 생성하고 담당자 기준답안과 비교해요.
-            </p>
+            <PersonaExperimentHeading />
             {missing ? (
-              <p className="mt-6" role="status">
+              <p className="workflow-swap mt-6" role="status">
                 수정 상품설명서 등록과 재실험 실행을 확인할 수 없어요.
               </p>
             ) : (

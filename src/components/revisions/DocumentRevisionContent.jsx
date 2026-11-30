@@ -4,15 +4,19 @@ import { useRevisionQuestion } from '@/hooks/useDocumentRevision';
 const card =
   'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] bg-white shadow-[0_2px_8px_#172b4d14]';
 const primary =
-  'inline-flex items-center justify-center rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-[calc(18*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-semibold text-white transition-colors hover:bg-[#005b99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:bg-[#e8f3fa] disabled:text-[#52647a] motion-reduce:transition-none';
+  'inline-flex items-center justify-center rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-[calc(18*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-semibold text-white hover:bg-[#005b99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:bg-[#e8f3fa] disabled:text-[#52647a]';
 const secondary =
-  'inline-flex items-center justify-center rounded-md border border-[#dce5ef] bg-white px-[calc(20*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-medium text-[#52647a] transition-colors hover:bg-[#eef6fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60 motion-reduce:transition-none';
+  'inline-flex items-center justify-center rounded-md border border-[#dce5ef] bg-white px-[calc(20*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-medium text-[#52647a] hover:bg-[#eef6fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
 const badge =
   'self-start rounded-md bg-[#e8f3fa] px-[calc(12*var(--review-pixel))] py-[calc(4*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-medium';
 const scroll =
   'revision-scroll min-h-0 overflow-y-auto rounded-sm focus-visible:outline-2 focus-visible:outline-[#0067ac]';
 
-export function RevisionLink({ to, children, className = secondary }) {
+export function RevisionLink({
+  to,
+  children,
+  className = 'workflow-control workflow-press ' + secondary,
+}) {
   return to ? (
     <Link className={className} to={to}>
       {children}
@@ -33,7 +37,7 @@ export function RevisionBackLink({
     <div className={className}>
       <RevisionLink
         to={to}
-        className="inline-flex h-[calc(38*var(--review-pixel))] w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(6*var(--review-pixel))] border border-[#e2e8f0] bg-white text-[length:calc(14*var(--review-pixel))] font-semibold text-[#64748b] hover:bg-[#eef6fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60"
+        className="workflow-control workflow-press inline-flex h-[calc(38*var(--review-pixel))] w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(6*var(--review-pixel))] border border-[#e2e8f0] bg-white text-[length:calc(14*var(--review-pixel))] font-semibold text-[#64748b] hover:bg-[#eef6fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60"
       >
         {children}
       </RevisionLink>
@@ -44,11 +48,11 @@ export function RevisionBackLink({
 export function RevisionNotice({ query }) {
   if (query.isError) {
     return (
-      <div className="revision-enter my-3 flex flex-wrap items-center gap-3" role="alert">
+      <div className="workflow-swap my-3 flex flex-wrap items-center gap-3" role="alert">
         <p className="text-red-700">문항 정보를 불러오지 못했어요. 다시 시도해 주세요.</p>
         <button
           type="button"
-          className={secondary}
+          className={'workflow-control workflow-press ' + secondary}
           disabled={query.isFetching}
           onClick={() => void query.refetch({ cancelRefetch: false })}
         >
@@ -77,12 +81,12 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
     );
   return (
     <ol
-      className={`${scroll} revision-question-list -m-1 grid max-h-[calc(495*var(--review-pixel))] gap-[calc(12*var(--review-pixel))] p-1`}
+      className={`${scroll} workflow-swap revision-question-list -m-1 grid max-h-[calc(495*var(--review-pixel))] gap-[calc(12*var(--review-pixel))] p-1`}
     >
       {questions.map(({ questionId, number, questionText }) => (
         <li
           key={questionId}
-          className={`${card} relative flex min-h-[calc(86*var(--review-pixel))] items-center gap-[calc(18*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-3`}
+          className={`${card} revision-question-card workflow-control relative flex min-h-[calc(86*var(--review-pixel))] items-center gap-[calc(18*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-3`}
         >
           <span className="shrink-0 rounded-xl bg-[#e8f3fa] px-3 py-2 text-[length:calc(16*var(--review-pixel))] font-medium text-[#0067ac]">
             Q{number}
@@ -91,7 +95,7 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
             {questionText}
           </span>
           <Link
-            className={`${primary} shrink-0 after:absolute after:inset-0`}
+            className={`workflow-control ${primary} shrink-0 after:absolute after:inset-0 enabled:active:bg-[#004c80]`}
             to={getQuestionPath(questionId)}
             aria-label={`Q${number} 수정 대상 보기`}
           >
@@ -129,7 +133,7 @@ function Source({ original }) {
 function RevisionNote({ title, children }) {
   return (
     <section
-      className={`${card} revision-enter flex h-[calc(120*var(--review-pixel))] flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] text-[#52647a]`}
+      className={`${card} workflow-swap flex h-[calc(120*var(--review-pixel))] flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] text-[#52647a]`}
     >
       <h2 className="shrink-0 font-medium text-[#334155]">{title}</h2>
       <div
@@ -162,7 +166,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
 
   return (
     <>
-      <div className="grid gap-x-[calc(20*var(--review-pixel))] gap-y-[calc(22*var(--review-pixel))] md:grid-cols-2">
+      <div className="workflow-swap grid gap-x-[calc(20*var(--review-pixel))] gap-y-[calc(22*var(--review-pixel))] md:grid-cols-2">
         <section className={panel} aria-label="기존 설명문" aria-busy={detail.isFetching}>
           <h2 className={`${badge} text-[#52647a]`}>
             기존 설명문{original?.version != null ? `(V${original.version})` : ''}
@@ -172,7 +176,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
           ) : original ? (
             <>
               <div
-                className={`${scroll} revision-enter flex-1 text-[length:calc(18*var(--review-pixel))] wrap-anywhere whitespace-pre-wrap`}
+                className={`${scroll} flex-1 text-[length:calc(18*var(--review-pixel))] wrap-anywhere whitespace-pre-wrap`}
                 tabIndex={0}
               >
                 {original.text}
@@ -189,7 +193,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
           </h2>
           {suggestion ? (
             <div
-              className={`${scroll} revision-enter flex-1 border-l-[calc(3*var(--review-pixel))] border-[#0067ac] bg-[#f1f7fb] px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(20*var(--review-pixel))] leading-normal font-medium wrap-anywhere whitespace-pre-wrap text-[#172b4d]`}
+              className={`${scroll} workflow-swap flex-1 border-l-[calc(3*var(--review-pixel))] border-[#0067ac] bg-[#f1f7fb] px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(20*var(--review-pixel))] leading-normal font-medium wrap-anywhere whitespace-pre-wrap text-[#172b4d]`}
               tabIndex={0}
             >
               {suggestion.text}
@@ -198,12 +202,12 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
             <div className="grid flex-1 content-center justify-items-center gap-2 text-center text-[length:calc(14*var(--review-pixel))] lg:absolute lg:inset-0 lg:px-[calc(22*var(--review-pixel))]">
               {uncertain ? (
                 <>
-                  <p className="revision-enter text-[#52647a]" role="alert">
+                  <p className="workflow-swap text-[#52647a]" role="alert">
                     생성 요청의 처리 여부를 확인하지 못했어요. 저장 상태를 확인해 주세요.
                   </p>
                   <button
                     type="button"
-                    className={secondary}
+                    className={'workflow-control workflow-press ' + secondary}
                     disabled={detail.isFetching}
                     onClick={() => void check()}
                   >
@@ -214,7 +218,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
                 <>
                   <button
                     type="button"
-                    className={`${primary} min-w-[calc(230*var(--review-pixel))]`}
+                    className={`workflow-control workflow-press ${primary} min-w-[calc(230*var(--review-pixel))]`}
                     disabled={!ready}
                     onClick={() => void generate()}
                   >
@@ -222,7 +226,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
                       <span role="status" className="flex items-center gap-2">
                         <span
                           aria-hidden="true"
-                          className="revision-loading-dot size-1.5 rounded-full bg-[#0067ac]"
+                          className="revision-loading-dot size-1.5 rounded-full bg-current"
                         />
                         수정 문구 생성 중...
                       </span>
@@ -231,7 +235,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
                     )}
                   </button>
                   {failed && !generating && (
-                    <p role="alert" className="revision-enter text-red-700">
+                    <p role="alert" className="workflow-swap text-red-700">
                       수정 문구를 생성하지 못했어요. 다시 시도해 주세요.
                     </p>
                   )}
@@ -254,7 +258,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
         )}
       </div>
       {uploadPath && (
-        <div className="mt-5">
+        <div className="workflow-swap mt-5">
           <RevisionLink to={uploadPath}>수정 문서 등록으로</RevisionLink>
         </div>
       )}

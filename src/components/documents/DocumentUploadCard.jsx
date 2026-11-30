@@ -1,5 +1,7 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 import { documentSize } from '@/pages/documentRegistrationState';
+
+import useDocumentDropZone from './useDocumentDropZone';
 
 const primaryButton =
   'h-[calc(38*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-[#004c80] bg-[#0067ac] px-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-white shadow-[0_2px_4px_#172b4d17] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
@@ -18,8 +20,8 @@ export default function DocumentUploadCard({
 }) {
   const headingId = useId();
   const picker = useRef(null);
-  const [dragging, setDragging] = useState(false);
   const locked = disabled || uploading;
+  const dropZone = useDocumentDropZone({ locked, onDrop: onAttach });
   const status = uploading
     ? '업로드 중'
     : document
@@ -33,21 +35,8 @@ export default function DocumentUploadCard({
       aria-labelledby={headingId}
       aria-describedby={errorId}
       aria-busy={uploading}
-      className={`flex min-h-[calc(310*var(--review-pixel))] min-w-0 flex-col rounded-[calc(14*var(--review-pixel))] border bg-white shadow-[0_2px_8px_#172b4d14] ${dragging && !locked ? 'border-[#0067ac]' : 'border-[#e2e8f0]'}`}
-      onDragOver={(event) => {
-        if (!event.dataTransfer.types.includes('Files')) return;
-        event.preventDefault();
-        event.dataTransfer.dropEffect = locked ? 'none' : 'copy';
-        if (!locked) setDragging(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        setDragging(false);
-        if (!locked) void onAttach(Array.from(event.dataTransfer.files));
-      }}
+      className={`flex min-h-[calc(310*var(--review-pixel))] min-w-0 flex-col rounded-[calc(14*var(--review-pixel))] border bg-white shadow-[0_2px_8px_#172b4d14] ${dropZone['data-dragging'] ? 'border-[#0067ac]' : 'border-[#e2e8f0]'}`}
+      {...dropZone}
     >
       <div className="flex items-start justify-between gap-[calc(8*var(--review-pixel))] pt-[calc(20*var(--review-pixel))] pr-[calc(24*var(--review-pixel))] pl-[calc(18*var(--review-pixel))]">
         <h2

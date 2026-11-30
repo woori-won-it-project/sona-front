@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
+import useDocumentDropZone from '@/components/documents/useDocumentDropZone';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { useRevisedDocument } from '@/hooks/useRevisedDocument';
 import { createRevisedFileSelection, fileFormat, megabytes } from './revisedDocumentState';
 import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
+import { fileErrors } from './documentRegistrationState';
+import './documentRegistration.css';
 
 const card =
   'rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] bg-white p-[calc(20*var(--review-pixel))] shadow-[0_2px_8px_#172b4d14]';
 const heading = 'text-[length:calc(18*var(--review-pixel))] font-semibold';
 const buttonBase =
-  'inline-flex min-h-[calc(40*var(--review-pixel))] items-center justify-center rounded-[calc(10*var(--review-pixel))] border px-[calc(16*var(--review-pixel))] text-center text-[length:calc(14*var(--review-pixel))] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]';
+  'workflow-control workflow-press inline-flex min-h-[calc(40*var(--review-pixel))] items-center justify-center rounded-[calc(10*var(--review-pixel))] border px-[calc(16*var(--review-pixel))] text-center text-[length:calc(14*var(--review-pixel))] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]';
 const button = `${buttonBase} cursor-pointer border-[#e2e8f0] bg-white text-[#64748b] hover:bg-[#eaf5fc] disabled:cursor-not-allowed`;
 const primary = `${buttonBase} cursor-pointer border-[#004c80] bg-[#0067ac] text-white hover:bg-[#004c80] shadow-[0_2px_4px_#172b4d17]`;
 
@@ -45,6 +48,7 @@ function Upload({ reviewId, experimentId, search }) {
   const [{ file, validation }, setSelection] = useState({ file: null, validation: null });
   const [selection] = useState(() => createRevisedFileSelection(setSelection));
   const picker = useRef(null);
+  const [dropError, setDropError] = useState(null);
   const submitting = useRef(false);
   const registrationSucceeded = useRef(false);
   const blocker = useBlocker(() => Boolean(file) && !registrationSucceeded.current);
@@ -72,12 +76,19 @@ function Upload({ reviewId, experimentId, search }) {
     },
     [selection],
   );
-  async function select(event) {
+  async function select(files) {
+    if (!files.length || submitting.current) return;
     context.start.reset();
-    await selection.select(event.target.files?.[0]);
+    if (files.length !== 1) {
+      setDropError(fileErrors.count);
+      return;
+    }
+    setDropError(null);
+    await selection.select(files[0]);
   }
   function remove() {
     context.start.reset();
+    setDropError(null);
     selection.remove();
     picker.current.value = '';
   }
@@ -89,13 +100,18 @@ function Upload({ reviewId, experimentId, search }) {
     context.isSuccess &&
     context.data.available &&
     version >= 2 &&
+    !dropError &&
     validation?.state === 'unverified';
   const pending = context.start?.isPending;
   const error = context.start?.error;
-  const validationMessage = error
-    ? ((error.state === 'invalid' ? error.message : null) ??
-      '수정 문서를 등록하지 못했어요. 다시 시도해 주세요.')
-    : validation?.message;
+  const dropZone = useDocumentDropZone({ locked: pending, onDrop: select });
+  const invalid = Boolean(dropError || error || validation?.state === 'invalid');
+  const validationMessage =
+    dropError ??
+    (error
+      ? ((error.state === 'invalid' ? error.message : null) ??
+        '수정 문서를 등록하지 못했어요. 다시 시도해 주세요.')
+      : validation?.message);
 
   async function startMock() {
     if (!canStart || submitting.current) return;
@@ -116,6 +132,7 @@ function Upload({ reviewId, experimentId, search }) {
       homePath={reviewHomeRoute(mock, search)}
       reportPath={reportPath}
       activeSection="report"
+      contentClassName="workflow-swap"
     >
       <h1 className="text-[length:calc(32*var(--review-pixel))] leading-tight font-semibold">
         상품설명서 업로드
@@ -129,7 +146,9 @@ function Upload({ reviewId, experimentId, search }) {
       >
         <h2 className={heading}>최초 실험에 사용한 문서</h2>
         {original ? (
-          <FileRow {...original} version="V1 · 원본" />
+          <div className="workflow-swap">
+            <FileRow {...original} version="V1 · 원본" />
+          </div>
         ) : (
           <p role={context.isError ? 'alert' : 'status'} className="my-3 text-[#64748b]">
             {context.isPending
@@ -153,7 +172,12 @@ function Upload({ reviewId, experimentId, search }) {
           최초 실험과 동일한 검증 질문과 페르소나로 수정 문서를 재실험해요.
         </p>
       </section>
-      <section className={`${card} mt-[calc(16*var(--review-pixel))]`}>
+      <section
+        {...dropZone}
+        data-editable={Boolean(file) && !pending}
+        aria-busy={pending}
+        className={`${card} workflow-control mt-[calc(16*var(--review-pixel))] ${file ? 'document-upload-card' : ''}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className={heading}>수정 상품설명서 등록</h2>
           {version && (
@@ -168,21 +192,32 @@ function Upload({ reviewId, experimentId, search }) {
           accept=".pdf,application/pdf"
           aria-label="수정 상품설명서 파일 선택"
           className="hidden"
-          onChange={select}
+          disabled={pending}
+          onChange={(event) => {
+            const files = Array.from(event.currentTarget.files);
+            event.currentTarget.value = '';
+            void select(files);
+          }}
         />
         {file ? (
           <>
-            <FileRow
-              name={file.name}
-              size={file.size}
-              version={version ? `V${version} · 수정본` : '예정 버전 확인 필요'}
-            />
+            <div
+              key={JSON.stringify([file.name, file.size, file.lastModified])}
+              className="workflow-swap"
+            >
+              <FileRow
+                name={file.name}
+                size={file.size}
+                version={version ? `V${version} · 수정본` : '예정 버전 확인 필요'}
+              />
+            </div>
             <div className="mt-[calc(8*var(--review-pixel))] flex flex-wrap items-center justify-end gap-[calc(10*var(--review-pixel))]">
               {validationMessage && (
                 <p
                   id="revised-file-validation"
-                  role={error || validation?.state === 'invalid' ? 'alert' : 'status'}
-                  className={`min-w-0 flex-1 text-[length:calc(13*var(--review-pixel))] ${error || validation?.state === 'invalid' ? 'text-[#b91c1c]' : 'text-[#64748b]'}`}
+                  key={validationMessage}
+                  role={invalid ? 'alert' : 'status'}
+                  className={`workflow-feedback min-w-0 flex-1 text-[length:calc(13*var(--review-pixel))] ${invalid ? 'text-[#b91c1c]' : 'text-[#64748b]'}`}
                 >
                   {validationMessage}
                 </p>
@@ -198,7 +233,11 @@ function Upload({ reviewId, experimentId, search }) {
             </div>
           </>
         ) : (
-          <div className="mt-[calc(12*var(--review-pixel))] flex flex-col items-center gap-[calc(8*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-dashed border-[#b8d5e8] bg-[#f7f9fc] p-[calc(16*var(--review-pixel))] text-center">
+          <div
+            data-dragging={dropZone['data-dragging']}
+            data-editable={!pending}
+            className="workflow-control workflow-swap document-upload-card mt-[calc(12*var(--review-pixel))] flex flex-col items-center gap-[calc(8*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-dashed border-[#b8d5e8] bg-[#f7f9fc] p-[calc(16*var(--review-pixel))] text-center"
+          >
             <svg
               className="size-[calc(24*var(--review-pixel))] text-[#0067ac]"
               viewBox="0 0 24 24"
@@ -217,6 +256,15 @@ function Upload({ reviewId, experimentId, search }) {
             <button type="button" className={primary} onClick={() => picker.current.click()}>
               PDF 선택하기
             </button>
+            {dropError && (
+              <p
+                id="revised-file-validation"
+                role="alert"
+                className="workflow-feedback text-[length:calc(13*var(--review-pixel))] text-[#b91c1c]"
+              >
+                {dropError}
+              </p>
+            )}
           </div>
         )}
       </section>
@@ -236,7 +284,7 @@ function Upload({ reviewId, experimentId, search }) {
               : `${buttonBase} cursor-not-allowed border-[#e2e8f0] bg-[#e2e8f0] text-[#64748b]`
           }
         >
-          {pending ? '등록 중…' : '재실험 하기'}
+          {pending ? <span className="workflow-feedback">등록 중…</span> : '재실험 하기'}
         </button>
       </footer>
     </ReviewWorkspaceLayout>

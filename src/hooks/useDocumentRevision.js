@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { documentRevisionApi } from '@/api/documentRevision';
 
 const queryOptions = { retry: false, refetchOnWindowFocus: false };
@@ -52,7 +52,10 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, qu
     refetchOnMount: 'always',
     refetchInterval: ({ state }) => (state.data?.state === 'processing' ? 600 : false),
   });
+  const mutationFilter = { mutationKey: [...queryKey, 'generate'], exact: true };
+  const inFlight = useIsMutating(mutationFilter) > 0;
   const generation = useMutation({
+    mutationKey: mutationFilter.mutationKey,
     retry: false,
     networkMode: 'always',
     mutationFn: async () => {
@@ -62,7 +65,7 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, qu
     onSuccess: (result) => queryClient.setQueryData(queryKey, result),
   });
   const uncertain = generation.isError && generation.error?.code !== 'AI_GENERATION_FAILED';
-  const generating = generation.isPending || detail.data?.state === 'processing';
+  const generating = inFlight || generation.isPending || detail.data?.state === 'processing';
   const ready =
     canGenerate &&
     detail.isSuccess &&
@@ -73,7 +76,7 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, qu
     !uncertain;
 
   async function generate() {
-    if (!ready || dispatching.current) return;
+    if (!ready || dispatching.current || queryClient.isMutating(mutationFilter)) return;
     dispatching.current = true;
     try {
       await generation.mutateAsync();

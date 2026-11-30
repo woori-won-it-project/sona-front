@@ -1,0 +1,11 @@
+@media (hover: hover) {
+  .document-upload-card[data-editable='true']:hover {
+    border-color: #b8d5e8;
+    box-shadow: 0 3px 10px #172b4d1f;
+  }
+}
+
+.document-upload-card[data-dragging='true'] {
+  border-color: #0067ac;
+  background-color: #eaf5fc;
+}

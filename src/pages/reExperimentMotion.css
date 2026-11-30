@@ -1,9 +1,13 @@
 @media (prefers-reduced-motion: no-preference) {
-  .rerun-motion {
+  .experiment-progress-motion:not(.workflow-swap) {
     animation: persona-fade-in 300ms var(--persona-ease) both;
   }
 
-  :root:has(.rerun-motion)::view-transition-group(root) {
+  .experiment-progress-motion.workflow-swap {
+    animation-duration: 300ms;
+  }
+
+  :root:has(.experiment-progress-motion)::view-transition-group(root) {
     animation-duration: 300ms;
   }
 }

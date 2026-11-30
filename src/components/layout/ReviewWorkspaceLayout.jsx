@@ -33,6 +33,7 @@ export default function ReviewWorkspaceLayout({
   homeCurrent,
   waveSrc = wave,
   viewTransition,
+  contentClassName,
 }) {
   const [search] = useSearchParams();
   const reportSearch = new URLSearchParams();
@@ -120,7 +121,9 @@ export default function ReviewWorkspaceLayout({
               </Destination>
             )}
           </header>
-          <main className="px-4 pt-[calc(19*var(--review-pixel))] pb-[calc(32*var(--review-pixel))] sm:px-6 lg:pr-[calc(48*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))]">
+          <main
+            className={`px-4 pt-[calc(19*var(--review-pixel))] pb-[calc(32*var(--review-pixel))] sm:px-6 lg:pr-[calc(48*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${contentClassName ?? ''}`}
+          >
             {children}
           </main>
         </div>
