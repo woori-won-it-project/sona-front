@@ -1,0 +1,112 @@
+:root {
+  --workflow-feedback-duration: 160ms;
+  --workflow-transition-duration: 240ms;
+  --workflow-progress-duration: 200ms;
+  --workflow-ease: cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
+.workflow-control {
+  transition:
+    background-color var(--workflow-feedback-duration) var(--workflow-ease),
+    border-color var(--workflow-feedback-duration) var(--workflow-ease),
+    box-shadow var(--workflow-feedback-duration) var(--workflow-ease),
+    color var(--workflow-feedback-duration) var(--workflow-ease),
+    opacity var(--workflow-feedback-duration) var(--workflow-ease),
+    translate var(--workflow-feedback-duration) var(--workflow-ease);
+}
+
+.workflow-press:active:not(:disabled) {
+  translate: 0 1px;
+}
+
+.workflow-feedback {
+  animation: workflow-appear var(--workflow-feedback-duration) var(--workflow-ease);
+}
+
+.workflow-enter {
+  animation: workflow-appear var(--workflow-transition-duration) var(--workflow-ease);
+}
+
+.workflow-progress {
+  transform-origin: left;
+  transition: transform var(--workflow-progress-duration) var(--workflow-ease);
+}
+
+.workflow-dialog {
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity var(--workflow-transition-duration) var(--workflow-ease),
+    translate var(--workflow-transition-duration) var(--workflow-ease),
+    display var(--workflow-transition-duration) allow-discrete,
+    overlay var(--workflow-transition-duration) allow-discrete;
+}
+
+.workflow-dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.workflow-dialog:not([open]) {
+  pointer-events: none;
+}
+
+.workflow-dialog::backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--workflow-transition-duration) var(--workflow-ease),
+    display var(--workflow-transition-duration) allow-discrete,
+    overlay var(--workflow-transition-duration) allow-discrete;
+}
+
+.workflow-dialog[open]::backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@starting-style {
+  .workflow-dialog[open] {
+    opacity: 0;
+    translate: 0 4px;
+  }
+
+  .workflow-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.workflow-swap {
+  animation: workflow-refresh var(--workflow-transition-duration) var(--workflow-ease);
+}
+
+@keyframes workflow-refresh {
+  from {
+    opacity: 0.72;
+  }
+}
+
+@keyframes workflow-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-control,
+  .workflow-progress,
+  .workflow-dialog,
+  .workflow-dialog::backdrop {
+    transition: none;
+  }
+
+  .workflow-press:active:not(:disabled) {
+    translate: none;
+  }
+
+  .workflow-feedback,
+  .workflow-enter,
+  .workflow-swap {
+    animation: none;
+  }
+}
