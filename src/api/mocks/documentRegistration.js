@@ -67,6 +67,41 @@ const reviews = new Map([
   ],
 ]);
 
+// Review 103 is seeded by the review-home preview, outside the upload list.
+const questionPreview = {
+  reviewId: 103,
+  title: '예시 검증 문서.pdf',
+  status: 'IN_PROGRESS',
+  currentStep: 'QUESTION_SELECT',
+  documents: [
+    {
+      documentId: 205,
+      documentType: 'TERMS',
+      filename: '예시 보험약관.pdf',
+      version: 1,
+      fileSize: 2048,
+    },
+    {
+      documentId: 206,
+      documentType: 'PRODUCT_GUIDE',
+      filename: '예시 검증 문서.pdf',
+      version: 1,
+      fileSize: 4096,
+    },
+  ],
+};
+
+const analyzingPreview = {
+  reviewId: 10005,
+  status: 'IN_PROGRESS',
+  currentStep: 'ANALYZING',
+};
+
+const previewDetails = new Map([
+  [questionPreview.reviewId, questionPreview],
+  [analyzingPreview.reviewId, analyzingPreview],
+]);
+
 // Development only. Retain metadata for detail navigation within this browser session.
 export function createMockDocumentRegistrationApi(scenario) {
   let failed = false;
@@ -76,7 +111,8 @@ export function createMockDocumentRegistrationApi(scenario) {
     removeReview: (reviewId) => reviews.delete(reviewId),
     async getReview({ reviewId, signal }) {
       await wait(120, signal);
-      const review = reviews.get(Number(reviewId));
+      const id = Number(reviewId);
+      const review = reviews.get(id) ?? previewDetails.get(id);
       if (!review) throw { status: 404, code: 'NOT_FOUND' };
       return review;
     },

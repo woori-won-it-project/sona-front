@@ -47,10 +47,7 @@ export async function inspectRevisedFile(file) {
     if (/\/Encrypt\b/.test(text)) {
       return { state: 'invalid', message: '암호가 해제된 PDF 파일을 첨부해 주세요.' };
     }
-    return {
-      state: 'unverified',
-      message: 'PDF 내용 검증 연동이 필요해요. 현재는 등록할 수 없어요.',
-    };
+    return { state: 'unverified' };
   } catch {
     return { state: 'invalid', message: unreadablePdf };
   }

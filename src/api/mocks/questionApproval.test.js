@@ -3,6 +3,21 @@ import { createMockQuestionApprovalApi } from './questionApproval';
 import { canCompleteApproval, nextApprovalAction } from '@/pages/questionApprovalState';
 
 describe('mock question approval workflow', () => {
+  it('shows the same saved questions when returning from a direct 07 fixture', async () => {
+    const api = createMockQuestionApprovalApi({ source: 'persona', scenario: 'many-questions' });
+    const input = { reviewId: 61004, questionId: 18 };
+    await expect(api.getReview(input)).resolves.toMatchObject({ currentStep: 'PERSONA_SELECT' });
+    await expect(api.list(input)).resolves.toHaveLength(18);
+    await expect(api.detail(input)).resolves.toMatchObject({
+      questionId: 18,
+      status: 'APPROVED',
+      referenceAnswer: 'YES',
+    });
+    await expect(api.approve({ ...input, referenceAnswer: 'NO' })).rejects.toMatchObject({
+      code: 'INVALID_REVIEW_STATUS',
+    });
+  });
+
   it('requires approval of every selected question, including a manually authored one', async () => {
     const api = createMockQuestionApprovalApi({ source: 'preview', scenario: 'test-manual' });
     const reviewId = 61001;
@@ -23,17 +38,25 @@ describe('mock question approval workflow', () => {
     });
   });
 
-  it('preserves the original AI answer and returns an edited approved answer to review', async () => {
-    const api = createMockQuestionApprovalApi({ source: 'preview', scenario: 'save-error' });
+  it('allows changing the AI answer before approval and keeps it read-only after approval', async () => {
+    const context = { source: 'preview', scenario: 'test-approved-answer' };
+    const api = createMockQuestionApprovalApi(context);
     const input = { reviewId: 61002, questionId: 1, referenceAnswer: 'YES' };
-    await api.approve({ ...input, referenceAnswer: 'NO' });
-    await expect(api.save(input)).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
     await expect(api.detail(input)).resolves.toMatchObject({
-      status: 'APPROVED',
+      status: 'SELECTED',
       referenceAnswer: 'NO',
     });
-    await expect(api.save(input)).resolves.toMatchObject({
-      status: 'SELECTED',
+    await expect(api.approve(input)).resolves.toMatchObject({
+      status: 'APPROVED',
+      referenceAnswer: 'YES',
+      aiReferenceAnswer: 'NO',
+    });
+    expect(api).not.toHaveProperty('save');
+    await expect(api.approve({ ...input, referenceAnswer: 'NO' })).rejects.toMatchObject({
+      code: 'INVALID_QUESTION_STATUS',
+    });
+    await expect(createMockQuestionApprovalApi(context).detail(input)).resolves.toMatchObject({
+      status: 'APPROVED',
       referenceAnswer: 'YES',
       aiReferenceAnswer: 'NO',
     });

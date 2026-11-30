@@ -38,6 +38,7 @@ export function useAnalysisReport({
   const options = { retry: false, staleTime: 30000, refetchOnWindowFocus: false };
   const report = useQuery({
     ...options,
+    ...(mock ? { refetchOnMount: 'always' } : {}),
     queryKey: [...key, 'report'],
     enabled: isReportId(reviewId) && isReportId(experimentId),
     queryFn: async ({ signal }) => {

@@ -8,6 +8,7 @@ vi.mock('@/hooks/useRevisedDocument', () => ({ useRevisedDocument: () => state.c
 vi.mock('react-router', async () => {
   const { createElement } = await import('react');
   return {
+    useNavigate: () => vi.fn(),
     useParams: () => ({ reviewId: '31', experimentId: '7' }),
     useSearchParams: () => [new URLSearchParams('mock=1')],
     useBlocker: () => ({ state: 'unblocked' }),
@@ -36,13 +37,14 @@ describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
       '2.1 MB',
       'V2 · 수정본',
       'PDF 선택하기',
-      'PDF 선택 후 이용 가능',
+      '수정 상품설명서 등록',
     ])
       expect(html).toContain(text);
     expect(html).toMatch(/disabled=""[^>]*>재실험 하기/);
     expect(html).toContain('/reviews/31/experiments/7/report?mock=1');
     expect(html).toContain('bg-white/12 font-bold');
     expect(html).not.toContain('첨부 해제');
+    expect(html).not.toContain('PDF 선택 후 이용 가능');
   });
   it('조회 실패 시 원본을 꾸며내지 않고 재시도를 표시한다', () => {
     state.context = { data: undefined, isError: true };

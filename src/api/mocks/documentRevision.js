@@ -1,3 +1,5 @@
+import { createMockAnalysisReportApi } from './analysisReport';
+
 const questionTexts = [
   '암 진단만으로 암주요치료비를 받을 수 있나요?',
   '면역력 강화 치료는 암 주요치료에서 제외되나요?',
@@ -21,6 +23,8 @@ export function createMockDocumentRevisionApi(
     storage,
     now = Date.now,
     wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    personaSource,
+    personaScenario,
   } = {},
 ) {
   const count = scenario === 'long-content' ? 18 : scenario === 'empty' ? 0 : 3;
@@ -30,10 +34,31 @@ export function createMockDocumentRevisionApi(
     questionText: questionTexts[index % questionTexts.length],
   }));
   const duration = scenario === 'slow' ? 2400 : 850;
+  const reportApi = personaSource
+    ? createMockAnalysisReportApi({ scenario, personaSource, personaScenario })
+    : null;
   let listFailed = false;
   let detailFailed = false;
   const key = ({ reviewId, experimentId, questionId }) =>
-    'sona:mock-revision:' + JSON.stringify([scenario, reviewId, experimentId, questionId]);
+    'sona:mock-revision:' +
+    JSON.stringify(
+      personaSource
+        ? [scenario, reviewId, experimentId, questionId, personaSource, personaScenario]
+        : [scenario, reviewId, experimentId, questionId],
+    );
+
+  async function readContext(scope) {
+    if (!reportApi) return { version: scope.experimentId === '2' ? 2 : 1, questions };
+    const report = await reportApi.getReport(scope, scope.signal);
+    return {
+      version: report.documentVersion ?? report.roundNumber,
+      questions: report.questionSummaries.map(({ questionId, questionText }, index) => ({
+        questionId: String(questionId),
+        questionText,
+        number: index + 1,
+      })),
+    };
+  }
 
   function read(scope) {
     const id = key(scope);
@@ -59,15 +84,15 @@ export function createMockDocumentRevisionApi(
     fallbackRuns.set(id, run);
   }
 
-  function detail(scope) {
-    const question = questions.find(({ questionId }) => questionId === scope.questionId);
+  function detail(scope, context) {
+    const question = context.questions.find(({ questionId }) => questionId === scope.questionId);
     if (!question) throw { code: 'QUESTION_NOT_FOUND' };
-    const index = (question.number - 1) % questionTexts.length;
-    const version = scope.experimentId === '2' ? 2 : 1;
+    const index = questionTexts.indexOf(question.questionText);
+    const { version } = context;
     const expand = (text) =>
       scenario === 'long-content' ? Array(12).fill(text).join('\n\n') : text;
     const original =
-      scenario === 'no-source'
+      scenario === 'no-source' || index < 0
         ? null
         : {
             text: expand(excerpts[index]),
@@ -84,7 +109,7 @@ export function createMockDocumentRevisionApi(
       nextVersion: version + 1,
       state,
       suggestion:
-        state === 'saved'
+        state === 'saved' && original
           ? {
               suggestionId: `${scope.experimentId}-${scope.questionId}`,
               text: expand(suggestions[index]),
@@ -102,14 +127,14 @@ export function createMockDocumentRevisionApi(
   }
 
   return {
-    async getContext({ signal } = {}) {
+    async getContext(scope = {}) {
       if (scenario === 'slow') await wait(900);
-      signal?.throwIfAborted();
+      scope.signal?.throwIfAborted();
       if (scenario === 'list-error' && !listFailed) {
         listFailed = true;
         throw { code: 'MOCK_READ_FAILED' };
       }
-      return { available: true, questions };
+      return { available: true, questions: (await readContext(scope)).questions };
     },
     async getDetail(scope) {
       if (scenario === 'slow') await wait(900);
@@ -118,10 +143,11 @@ export function createMockDocumentRevisionApi(
         detailFailed = true;
         throw { code: 'MOCK_READ_FAILED' };
       }
-      return detail(scope);
+      return detail(scope, await readContext(scope));
     },
     async generate(scope) {
-      const current = detail(scope);
+      const context = await readContext(scope);
+      const current = detail(scope, context);
       if (!current.original || ['saved', 'processing'].includes(current.state)) {
         throw { code: 'REVISION_RECHECK_REQUIRED' };
       }
@@ -130,7 +156,7 @@ export function createMockDocumentRevisionApi(
       await wait(duration);
       if (firstFailure) throw { code: 'AI_GENERATION_FAILED' };
       if (scenario === 'response-lost') throw { code: 'ERR_NETWORK' };
-      return detail(scope);
+      return detail(scope, context);
     },
   };
 }

@@ -67,13 +67,13 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
         markers.pending.clear();
         return { kind: 'state', review: result };
       } catch (error) {
-        if (!submitted) return { kind: 'lookup-error' };
+        if (!submitted) return { kind: 'lookup-error', code: error?.code };
         if (isDefiniteAnalysisFailure(error)) {
           markers.pending.clear();
           markers.failed.mark();
           return { kind: 'failed', code: error.code };
         }
-        return { kind: 'unconfirmed' };
+        return { kind: 'unconfirmed', code: error?.code };
       } finally {
         // Retain the lock until the fresh detail has been requested after the write.
         await queryClient.invalidateQueries({ queryKey: ['analysis-review', scope, reviewId] });

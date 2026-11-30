@@ -2,13 +2,56 @@ import { describe, expect, it } from 'vitest';
 import { createMockAnalysisReportApi } from '../api/mocks/analysisReport';
 import { createMockPersonaExperimentApi } from '../api/mocks/personaExperiment';
 import {
+  comparisonReportVersions,
   percentage,
   readReportModel,
+  reportComparisonRoute,
   reportRoute,
+  revisedDocumentRoute,
   validateQuestionAnalysis,
 } from './analysisReportState';
 
 const scope = { reviewId: '201', experimentId: '1' };
+
+it('offers other versions from the same review and keeps the report context', () => {
+  const versions = [
+    { ...scope, roundNumber: 1 },
+    { ...scope, experimentId: '2', roundNumber: 2 },
+    { ...scope, experimentId: '3', roundNumber: 3 },
+    { reviewId: '202', experimentId: '4', roundNumber: 1 },
+  ];
+  expect(comparisonReportVersions({ ...scope, roundNumber: 1, versions })).toEqual([
+    versions[2],
+    versions[1],
+  ]);
+  expect(
+    comparisonReportVersions({ ...scope, experimentId: '2', roundNumber: 2, versions }),
+  ).toEqual([versions[2], versions[0]]);
+  const route = reportComparisonRoute({
+    ...scope,
+    experimentId: '2',
+    baselineExperimentId: '1',
+    search: 'mock=1&scenario=versions&homeScenario=recheck&view=report&targetExperimentId=999',
+  });
+  expect(route).toBe(
+    '/reviews/201/experiments/compare?mock=1&scenario=versions&homeScenario=recheck&from=12&baselineExperimentId=1&targetExperimentId=2',
+  );
+});
+it('keeps the selected experiment and read-only context on the upload round trip', () => {
+  const input = {
+    reviewId: '201',
+    experimentId: '2',
+    search:
+      'mock=1&scenario=versions&personaSource=1&homeScenario=recheck&from=12&documentVersion=99',
+  };
+  const upload = revisedDocumentRoute(input);
+  const context = 'mock=1&scenario=versions&personaSource=1&homeScenario=recheck&from=12';
+  expect(upload).toBe('/reviews/201/experiments/2/upload?' + context);
+  expect(reportRoute({ ...input, search: upload.split('?')[1] })).toBe(
+    '/reviews/201/experiments/2/report?' + context,
+  );
+});
+
 async function fixture(scenario) {
   const api = createMockAnalysisReportApi({ scenario });
   const report = await api.getReport(scope);

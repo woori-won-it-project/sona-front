@@ -7,10 +7,25 @@ import {
   readComparison,
 } from './experimentComparison';
 import { createMockExperimentComparison } from './mocks/experimentComparison';
+import { createMockAnalysisReportApi } from './mocks/analysisReport';
 
 vi.mock('./client', () => ({ default: { get: vi.fn() } }));
 
 const scope = { reviewId: '1301', baselineExperimentId: '1', targetExperimentId: '2' };
+
+it('reuses the selected report versions for the linked mock comparison totals', async () => {
+  const reviewId = '201';
+  const reportApi = createMockAnalysisReportApi({ scenario: 'versions' });
+  const [comparison, baseline, target] = await Promise.all([
+    createMockExperimentComparison('versions')({ ...scope, reviewId }),
+    reportApi.getReport({ reviewId, experimentId: scope.baselineExperimentId }),
+    reportApi.getReport({ reviewId, experimentId: scope.targetExperimentId }),
+  ]);
+  for (const field of ['correctCount', 'incorrectCount', 'undeterminedCount']) {
+    expect(comparison.baseline[field]).toBe(baseline.summary[field]);
+    expect(comparison.target[field]).toBe(target.summary[field]);
+  }
+});
 const payload = {
   reviewId: 1301,
   baseline: { experimentId: 1, roundNumber: 1, incorrectCount: 3 },

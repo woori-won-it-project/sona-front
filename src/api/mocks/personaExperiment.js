@@ -29,8 +29,9 @@ const documents = [
 const inMemoryRuns = new Map();
 const inMemoryConditions = new Map();
 
-export function createMockPersonaExperimentApi(scenario, { storage, now = Date.now } = {}) {
-  const questionFixtures =
+export function mockPersonaApprovalQuestions(scenario) {
+  if (scenario === 'empty-questions') return [];
+  const fixtures =
     scenario === 'many-questions'
       ? Array.from({ length: 18 }, (_, index) => ({
           ...questions[index % questions.length],
@@ -38,6 +39,14 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
           questionText: `검증 사례 ${index + 1} · ${questions[index % questions.length].questionText}`,
         }))
       : questions;
+  return fixtures.map((question, index) => ({
+    ...question,
+    status: scenario === 'unapproved' && index === 1 ? 'SELECTED' : question.status,
+  }));
+}
+
+export function createMockPersonaExperimentApi(scenario, { storage, now = Date.now } = {}) {
+  const questionFixtures = mockPersonaApprovalQuestions(scenario);
   const progressInterval = ['slow', 'handoff'].includes(scenario) ? 2500 : 450;
   const waitForResponse = () => new Promise((resolve) => setTimeout(resolve, 1100));
   let rejectedStart = false;
@@ -97,7 +106,13 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
       reviewId,
       experimentId,
       status: failed ? 'FAILED' : completed ? 'COMPLETED' : 'RUNNING',
+      stage: !fails && !completed && elapsed >= progressInterval * 3 ? 'FINALIZING' : null,
       resultsSaved: completed,
+      progressTimeline: {
+        startedAt,
+        duration: progressInterval * 4,
+        stoppedAt: failed ? startedAt + 900 : null,
+      },
       retryable: failed,
       participantCount,
       completedResponses: Math.floor(totalResponses * fraction),
@@ -115,14 +130,11 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
       };
     },
     async listQuestions() {
-      if (scenario === 'empty-questions') return [];
-      const list = questionFixtures.map(({ questionId, questionText, status }) => ({
+      return questionFixtures.map(({ questionId, questionText, status }) => ({
         questionId,
         questionText,
         status,
       }));
-      if (scenario === 'unapproved') list[1].status = 'SELECTED';
-      return list;
     },
     async getQuestion({ questionId }) {
       if (scenario === 'slow') await waitForResponse();

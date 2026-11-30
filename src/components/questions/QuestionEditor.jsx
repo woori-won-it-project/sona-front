@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import alertIcon from '@/assets/document-registration/alert.svg';
 import {
   checkQuestionText,
   maxQuestionLength,
@@ -10,14 +11,16 @@ export default function QuestionEditor({ question, validating, onClose, onSubmit
   const [value, setValue] = useState(question?.text ?? '');
   const [showInputError, setShowInputError] = useState(false);
   const [serverError, setServerError] = useState('');
+  const [advisory, setAdvisory] = useState('');
   const dialog = useRef(null);
+  const field = useRef(null);
   const titleId = useId();
   const fieldId = useId();
   const inputError = checkQuestionText(value);
   const message =
     (showInputError || inputError === 'length') && inputError
       ? validationErrors[inputError]
-      : serverError;
+      : serverError || advisory;
 
   useEffect(() => {
     const element = dialog.current;
@@ -25,14 +28,22 @@ export default function QuestionEditor({ question, validating, onClose, onSubmit
     return () => element.close();
   }, []);
 
+  useEffect(() => {
+    if ((serverError || advisory) && !validating) field.current.focus();
+  }, [serverError, advisory, validating]);
+
   async function submit(event) {
     event.preventDefault();
     setShowInputError(true);
     if (validating || inputError) return;
     setServerError('');
-    const result = await onSubmit(value.trim(), question?.id);
+    const result = await onSubmit(value.trim(), question?.id, Boolean(advisory));
     if (result.status === 'success') onClose();
-    if (result.status === 'invalid') setServerError(validationErrors[result.reason]);
+    if (result.status === 'advisory') setAdvisory(validationErrors[result.reason]);
+    if (result.status === 'invalid') {
+      setAdvisory('');
+      setServerError(result.message ?? validationErrors[result.reason]);
+    }
     if (result.status === 'limit') setServerError(selectionLimitMessage);
   }
 
@@ -61,23 +72,30 @@ export default function QuestionEditor({ question, validating, onClose, onSubmit
         </label>
         <textarea
           id={fieldId}
+          ref={field}
           rows={3}
           value={value}
           disabled={validating}
-          aria-invalid={Boolean(message)}
+          aria-invalid={Boolean(message && message !== advisory)}
           aria-describedby={message ? fieldId + '-count ' + fieldId + '-error' : fieldId + '-count'}
           placeholder="검증하고 싶은 질문을 입력하세요."
           onChange={(event) => {
             setValue(event.target.value);
             setServerError('');
+            setAdvisory('');
             setShowInputError(false);
           }}
           onBlur={() => setShowInputError(true)}
           className="mt-[calc(8*var(--q))] block h-[calc(112*var(--q))] w-full resize-none rounded-[calc(14*var(--q))] border border-[#dce5ef] px-[calc(15*var(--q))] py-[calc(10*var(--q))] text-[length:calc(16*var(--q))] shadow-[0_2px_8px_#172b4d14] placeholder:text-[#64748b] focus-visible:outline-2 focus-visible:outline-[#0067ac] aria-invalid:border-red-600"
         />
         <div className="mt-1 flex min-h-[calc(21*var(--q))] justify-between gap-2 text-[length:calc(12*var(--q))]">
-          <p id={fieldId + '-error'} role="alert" className="text-red-700">
-            {message}
+          <p id={fieldId + '-error'} role="alert" className="flex items-start gap-1 text-red-700">
+            {message && (
+              <>
+                <img src={alertIcon} alt="" className="size-[calc(14*var(--q))] shrink-0" />
+                <span>{message}</span>
+              </>
+            )}
           </p>
           <span id={fieldId + '-count'} className="shrink-0 text-[#64748b]">
             {[...value.trim()].length}/{maxQuestionLength}
@@ -97,7 +115,13 @@ export default function QuestionEditor({ question, validating, onClose, onSubmit
             disabled={Boolean(inputError) || validating}
             className="h-[calc(40*var(--q))] w-[calc(156*var(--q))] rounded-[calc(10*var(--q))] bg-[#0067ac] text-white shadow-[0_2px_4px_#172b4d17] disabled:text-[#dbe7f1]"
           >
-            {validating ? '저장 중...' : question ? '수정 저장' : '추가하고 선택'}
+            {validating
+              ? '질문 확인 중…'
+              : advisory
+                ? '그대로 저장'
+                : question
+                  ? '수정 저장'
+                  : '추가하고 선택'}
           </button>
         </div>
       </form>

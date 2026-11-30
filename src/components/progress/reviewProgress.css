@@ -1,0 +1,43 @@
+.analysis-copy-layer,
+.analysis-progress-fill {
+  opacity: 0;
+  transition: opacity 320ms ease-in-out;
+}
+
+.analysis-copy-layer {
+  grid-area: 1 / 1;
+}
+
+.analysis-copy-layer[aria-hidden='false'],
+.analysis-progress-fill[data-active='true'] {
+  opacity: 1;
+}
+
+.analysis-indeterminate {
+  width: 30%;
+}
+
+.analysis-indeterminate[data-active='true'] {
+  animation: analysis-indeterminate 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes analysis-indeterminate {
+  to {
+    transform: translateX(233.33%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-copy-layer,
+  .analysis-progress-fill {
+    transition: none;
+  }
+
+  .analysis-indeterminate[data-active='true'] {
+    animation: none;
+  }
+
+  .analysis-indeterminate {
+    transform: translateX(116.67%);
+  }
+}

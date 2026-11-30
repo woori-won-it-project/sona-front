@@ -1,3 +1,5 @@
+import { mockQuestionValidationIssue } from './questionValidation';
+
 const recommendations = [
   {
     questionId: 1,
@@ -130,6 +132,13 @@ export function createMockQuestionSelectionApi(scenario) {
     return question;
   }
 
+  function validateCustomQuestion(questionText, acceptAdvisory) {
+    const mockQuestionIssue = import.meta.env.DEV
+      ? mockQuestionValidationIssue(questionText, acceptAdvisory)
+      : null;
+    if (mockQuestionIssue) throw { status: 400, code: 'INVALID_INPUT', mockQuestionIssue };
+  }
+
   return {
     async list({ reviewId, signal }) {
       await wait(signal);
@@ -157,9 +166,10 @@ export function createMockQuestionSelectionApi(scenario) {
         mock: true,
       };
     },
-    async create({ reviewId, questionText, signal }) {
+    async create({ reviewId, questionText, signal, acceptAdvisory }) {
       await wait(signal);
       failOnce('create', { status: 400, code: 'INVALID_INPUT' });
+      validateCustomQuestion(questionText, acceptAdvisory);
       const review = getOrCreateReview(reviewId);
       const question = {
         questionId: review.nextId++,
@@ -170,11 +180,13 @@ export function createMockQuestionSelectionApi(scenario) {
       review.questions.push(question);
       return question;
     },
-    async update({ reviewId, questionId, questionText, signal }) {
+    async update({ reviewId, questionId, questionText, signal, acceptAdvisory }) {
       await wait(signal);
       failOnce('update', { status: 400, code: 'INVALID_INPUT' });
       const review = getOrCreateReview(reviewId);
-      const updated = { ...findEditable(review, questionId), questionText };
+      const question = findEditable(review, questionId);
+      validateCustomQuestion(questionText, acceptAdvisory);
+      const updated = { ...question, questionText };
       review.questions = review.questions.map((item) =>
         item.questionId === questionId ? updated : item,
       );

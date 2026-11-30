@@ -45,17 +45,30 @@ export function hasSavedExperimentResults(experiment) {
   return experiment?.status === 'COMPLETED' && experiment.resultsSaved === true;
 }
 
+export function experimentActivity(experiment, starting) {
+  if (
+    experiment?.status === 'COMPLETED' ||
+    (experiment?.status === 'RUNNING' && experiment.stage === 'FINALIZING')
+  ) {
+    return 'finalizing';
+  }
+  if (starting || experiment?.completedResponses === 0) return 'preparing';
+  return experiment?.status === 'RUNNING' ? 'responding' : 'loading';
+}
+
 export function experimentProgress(experiment) {
   if (hasSavedExperimentResults(experiment)) return 100;
   const { completedResponses, totalResponses } = experiment ?? {};
   if (
     !Number.isFinite(completedResponses) ||
     !Number.isFinite(totalResponses) ||
-    totalResponses <= 0
+    totalResponses <= 0 ||
+    completedResponses < 0 ||
+    completedResponses >= totalResponses
   ) {
     return null;
   }
-  return Math.min(99, Math.max(0, Math.floor((completedResponses / totalResponses) * 100)));
+  return Math.floor((completedResponses / totalResponses) * 100);
 }
 
 function normalizedSelection(selection) {

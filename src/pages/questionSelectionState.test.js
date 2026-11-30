@@ -3,6 +3,7 @@ import { createMockQuestionSelectionApi } from '@/api/mocks/questionSelection';
 import {
   canManageQuestion,
   checkQuestionText,
+  isDuplicateQuestion,
   confirmQuestionSelection,
   getSelectedQuestions,
   maxQuestionLength,
@@ -180,19 +181,80 @@ describe('question mock API', () => {
   it('creates, edits and deletes persistent manual questions without altering another review', async () => {
     const api = createMockQuestionSelectionApi();
     const input = { reviewId: '101', signal };
-    const created = await complete(api.create({ ...input, questionText: 'New question?' }));
+    const created = await complete(
+      api.create({ ...input, questionText: '통원 치료도 보장 대상인가요?' }),
+    );
     expect(created).toMatchObject({
       questionId: expect.any(Number),
       sourceType: 'MANUAL',
       status: 'DRAFT',
     });
-    const update = { ...input, questionId: created.questionId, questionText: 'Edited question?' };
+    const update = {
+      ...input,
+      questionId: created.questionId,
+      questionText: '외래 진료에도 같은 한도가 적용되나요?',
+    };
     const edited = await complete(api.update(update));
     expect(edited).toEqual({ ...created, questionText: update.questionText });
     expect(await complete(api.list(input))).toContainEqual(edited);
     expect(await complete(api.list({ ...input, reviewId: '102' }))).not.toContainEqual(edited);
     await complete(api.remove(update));
     expect(await complete(api.list(input))).not.toContainEqual(edited);
+  });
+
+  it.each([
+    ['1+1은 뭐야?', 'unrelated'],
+    ['오늘 날씨는 어때?', 'unrelated'],
+    ['삼성전자 주식을 사도 되나요?', 'unrelated'],
+    ['여행자보험에서 항공권 취소도 보장되나요?', 'unrelated'],
+    ['보험금은 언제 청구할 수 있나요?', 'format'],
+    ['입원 치료의 보장 한도는 얼마인가요?', 'format'],
+    ['입원 치료도 보장되나요? 통원 치료에도 적용되나요?', 'format'],
+    ['입원 치료가 보장되나요, 아니면 통원 치료만 보장되나요?', 'format'],
+    ['ㅋㅋㅋㅋ', 'unsuitable'],
+    ['asdf', 'unsuitable'],
+    ['보헙금을 청구할 수 있나요?', 'spelling'],
+    ['보험금을 청구할 수 잇나요?', 'spelling'],
+  ])(
+    'rejects %s without creating or replacing a saved manual question',
+    async (questionText, reason) => {
+      const api = createMockQuestionSelectionApi('validation-coverage');
+      const input = { reviewId: '301', signal };
+      const saved = await complete(
+        api.create({ ...input, questionText: '입원 치료도 보장되나요?' }),
+      );
+      const before = await complete(api.list(input));
+      const failure = { code: 'INVALID_INPUT', mockQuestionIssue: { reason } };
+      await complete(expect(api.create({ ...input, questionText })).rejects.toMatchObject(failure));
+      await complete(
+        expect(
+          api.update({ ...input, questionId: saved.questionId, questionText }),
+        ).rejects.toMatchObject(failure),
+      );
+      expect(await complete(api.list(input))).toEqual(before);
+      await complete(api.remove({ ...input, questionId: saved.questionId }));
+    },
+  );
+
+  it('shows a spacing advisory before saving and preserves explicitly accepted wording', async () => {
+    const api = createMockQuestionSelectionApi('validation-coverage');
+    const request = { reviewId: '302', signal, questionText: '보험금을 청구할수 있나요?' };
+    const before = await complete(api.list(request));
+    await complete(
+      expect(api.create(request)).rejects.toMatchObject({
+        code: 'INVALID_INPUT',
+        mockQuestionIssue: { reason: 'spellingAdvisory' },
+      }),
+    );
+    expect(await complete(api.list(request))).toEqual(before);
+    const saved = await complete(api.create({ ...request, acceptAdvisory: true }));
+    expect(saved.questionText).toBe(request.questionText);
+    const corrected = '기왕증이 있으면 보험금 지급에서 제외되나요?';
+    expect(
+      await complete(
+        api.update({ ...request, questionId: saved.questionId, questionText: corrected }),
+      ),
+    ).toMatchObject({ questionText: corrected });
   });
 
   it('returns approval state on reentry and prevents modification of approved questions', async () => {
@@ -211,4 +273,17 @@ describe('question mock API', () => {
     expect(storedQuestionIds(reopened.map(toQuestion))).toEqual([2, 3]);
     expect(reopened.find(({ questionId }) => questionId === 3).status).toBe('APPROVED');
   });
+});
+
+it('checks every question, normalizes whitespace and question marks, and excludes the edited ID', () => {
+  const questions = [
+    { id: 1, text: 'Is this covered?', status: 'DRAFT', type: 'CASE_BASED' },
+    { id: 2, text: 'Is it excluded?', status: 'SELECTED', type: 'MANUAL' },
+  ];
+  expect(isDuplicateQuestion(questions, '  Is  this covered ？  ')).toBe(true);
+  expect(isDuplicateQuestion(questions, '  Is  this covered ? ？  ')).toBe(true);
+  expect(isDuplicateQuestion(questions, 'Is it excluded')).toBe(true);
+  expect(isDuplicateQuestion(questions, 'Is this covered?', 2)).toBe(true);
+  expect(isDuplicateQuestion(questions, 'Is it excluded', '2')).toBe(false);
+  expect(isDuplicateQuestion(questions, 'Is it payable?')).toBe(false);
 });

@@ -4,6 +4,7 @@ import { questionSelectionApi } from '@/api/questionSelection';
 import {
   canManageQuestion,
   checkQuestionText,
+  isDuplicateQuestion,
   confirmQuestionSelection,
   getSelectedQuestions,
   maxSelectedQuestions,
@@ -101,7 +102,7 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     return true;
   }
 
-  async function submitCustom(text, questionId) {
+  async function submitCustom(text, questionId, acceptAdvisory) {
     if (activeRequest.current || locked || !ready) return { status: 'ignored' };
     const editing = questionId != null;
     if (editing && !canManageQuestion(questions.find(({ id }) => id === questionId))) {
@@ -110,20 +111,31 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     if (!editing && selectedIds.length >= maxSelectedQuestions) return { status: 'limit' };
     const reason = checkQuestionText(text);
     if (reason) return { status: 'invalid', reason };
+    if (isDuplicateQuestion(questions, text, questionId)) {
+      return { status: 'invalid', reason: 'duplicate' };
+    }
 
     const { data, error, aborted } = await execute(editing ? 'update' : 'create', {
       questionId,
       questionText: text.trim(),
+      ...(import.meta.env.DEV && mock ? { acceptAdvisory } : {}),
     });
     if (aborted) return { status: 'ignored' };
     if (error || !data) {
+      const mockIssue =
+        import.meta.env.DEV && mock && error?.code === 'INVALID_INPUT'
+          ? error.mockQuestionIssue
+          : undefined;
+      if (mockIssue?.reason === 'spellingAdvisory') {
+        return { status: 'advisory', reason: mockIssue.reason };
+      }
       const reason =
         error?.code === 'INVALID_INPUT'
-          ? 'input'
+          ? (mockIssue?.reason ?? 'input')
           : error?.code === 'INVALID_QUESTION_STATUS'
             ? 'status'
             : 'request';
-      return { status: 'invalid', reason };
+      return { status: 'invalid', reason, message: mockIssue?.message };
     }
     const question = toQuestion(data);
     queryClient.setQueryData(listKey, (current) =>

@@ -5,6 +5,8 @@ import { RevisionLink } from '@/components/revisions/DocumentRevisionContent';
 import '@/components/personas/personaMotion.css';
 import { isComparisonSelectionValid, isComparisonUnavailable } from '@/api/experimentComparison';
 import { useExperimentComparison } from '@/hooks/useExperimentComparison';
+import { reportRoute } from './analysisReportState';
+import { reviewHomeRoute } from './reviewHomeState';
 
 const reportButton =
   'inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(6*var(--review-pixel))] border border-[#dce5ef] bg-white px-3 text-[length:calc(14*var(--review-pixel))] font-semibold text-[#64748b] hover:bg-[#eef6fb] focus-visible:outline-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
@@ -12,7 +14,14 @@ const notice = 'mt-6 rounded-xl border border-[#dce5ef] bg-white p-5 text-[#5264
 
 function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) {
   const valid = isComparisonSelectionValid(scope);
-  const query = useExperimentComparison({ scope, mock, scenario, enabled: valid });
+  const query = useExperimentComparison({
+    scope,
+    mock,
+    scenario,
+    personaSource: search.get('personaSource') === '1',
+    personaScenario: search.get('personaScenario'),
+    enabled: valid,
+  });
   const demoReport = import.meta.env.DEV && mock && search.get('view') === 'report';
   const reportPath = valid
     ? getReportPath?.({
@@ -23,15 +32,25 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
     : undefined;
   const reportSearch = new URLSearchParams(search);
   reportSearch.set('view', 'report');
+  const fromReport = valid && search.get('from') === '12';
+  const returnExperimentId =
+    fromReport && search.get('returnToBaseline') === '1'
+      ? scope.baselineExperimentId
+      : scope.targetExperimentId;
   const backPath =
-    reportPath ?? (import.meta.env.DEV && mock && valid ? `?${reportSearch}` : undefined);
+    reportPath ??
+    (fromReport || (!mock && query.data)
+      ? reportRoute({ reviewId: scope.reviewId, experimentId: returnExperimentId, search })
+      : mock && valid
+        ? `?${reportSearch}`
+        : undefined);
   const returnToComparison = new URLSearchParams(search);
   returnToComparison.delete('view');
   const unavailable = !valid || isComparisonUnavailable(query.error);
 
   return (
     <ReviewWorkspaceLayout
-      homePath="/reviews"
+      homePath={reviewHomeRoute(mock, search)}
       reportPath={backPath}
       activeSection="report"
       headerStart={
@@ -113,7 +132,13 @@ export default function ExperimentComparisonPage({ getReportPath } = {}) {
   const scenario = mock ? search.get('scenario') : null;
   return (
     <ExperimentComparison
-      key={JSON.stringify([scope, mock, scenario])}
+      key={JSON.stringify([
+        scope,
+        mock,
+        scenario,
+        search.get('personaSource'),
+        search.get('personaScenario'),
+      ])}
       {...{ scope, mock, scenario, search, getReportPath }}
     />
   );

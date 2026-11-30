@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { createInitialExperimentConditions } from '@/api/personaExperiment';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
@@ -16,6 +16,8 @@ import {
 } from '@/api/mocks/questionApproval';
 import { getMockQuestionReview } from '@/api/mocks/questionSelection';
 import { reportRoute } from './analysisReportState';
+import { approvalFromPersonaRoute } from './questionApprovalState';
+import { reviewHomeRoute } from './reviewHomeState';
 import {
   hasAllConditions,
   hasCompleteConditions,
@@ -229,7 +231,11 @@ function PersonaConfiguration({
     ) : undefined;
 
   return (
-    <ReviewWorkspaceLayout homePath={homePath} reportPath={reportPath} headerStart={headerStart}>
+    <ReviewWorkspaceLayout
+      homePath={homePath}
+      reportPath={reportPath ?? false}
+      headerStart={headerStart}
+    >
       <div
         className="persona-motion"
         data-report-ready={reportPath ? true : undefined}
@@ -316,8 +322,12 @@ export default function PersonaConfigurationPage(props) {
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
   const homeScenario = mock ? search.get('homeScenario') : null;
+  if (!/^[1-9]\d*$/.test(reviewId ?? '') || !Number.isSafeInteger(Number(reviewId))) {
+    return <Navigate replace to={reviewHomeRoute(mock, search)} />;
+  }
   const approvalMock =
     mock &&
+    search.get('approvalSource') !== 'persona' &&
     (search.has('approvalSource') ||
       getMockQuestionReview(reviewId) ||
       getMockApprovalPreviewStep(reviewId, search.get('approvalScenario') ?? scenario))
@@ -354,11 +364,15 @@ export default function PersonaConfigurationPage(props) {
                 reportSearch.set('mock', '1');
                 reportSearch.set('personaSource', '1');
                 if (scenario) reportSearch.set('personaScenario', scenario);
+                if (homeScenario) reportSearch.set('homeScenario', homeScenario);
               }
               return reportRoute({ reviewId, experimentId, search: reportSearch });
             }
       }
       {...props}
+      approvalPath={
+        props.approvalPath ?? approvalFromPersonaRoute(reviewId, mock, approvalMock, search)
+      }
       approvalMock={approvalMock}
       homePath={
         demo

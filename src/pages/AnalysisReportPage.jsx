@@ -7,9 +7,17 @@ import personasIcon from '@/assets/analysis-report/personas.svg';
 import correctDot from '@/assets/analysis-report/correct-dot.svg';
 import incorrectDot from '@/assets/analysis-report/incorrect-dot.svg';
 import undeterminedDot from '@/assets/analysis-report/undetermined-dot.svg';
+import chevronIcon from '@/assets/review-home/chevron.svg';
 import { useAnalysisReport } from '@/hooks/useAnalysisReport';
 import { isReportId } from '@/api/analysisReport';
-import { answerLabel, percentage, reportGrades, reportRoute } from './analysisReportState';
+import {
+  answerLabel,
+  percentage,
+  reportGrades,
+  reportRoute,
+  revisedDocumentRoute,
+} from './analysisReportState';
+import { reviewHomeRoute } from './reviewHomeState';
 
 const panelBase =
   'rounded-[calc(14*var(--r))] border border-[#e2e8f0] shadow-[0_2px_8px_#172b4d14]';
@@ -21,12 +29,60 @@ const buttonBase =
 const button = `${buttonBase} border-[#e2e8f0] bg-white px-[calc(20*var(--r))] text-[length:calc(14*var(--r))] text-[#64748b] hover:bg-[#eaf5fc]`;
 const primary = `${buttonBase} border-[#0067ac] bg-[#0067ac] px-[calc(20*var(--r))] text-[length:calc(14*var(--r))] text-white hover:bg-[#004c80]`;
 const summaryButton = `${buttonBase} border-[#e2e8f0] bg-white px-[calc(12*var(--r))] text-[length:calc(13*var(--r))] text-[#0067ac] hover:bg-[#eaf5fc]`;
-const missing = '실험 당시 데이터 조회 연동 필요';
 const gradeDots = { CORRECT: correctDot, INCORRECT: incorrectDot, UNDETERMINED: undeterminedDot };
 const gradeTextColor = (result) =>
   result === 'UNDETERMINED'
     ? '#d97706'
     : reportGrades.find((grade) => grade.result === result)?.color;
+
+const actionIconPaths = {
+  revision:
+    'M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6M10 14l1-4 7-7a2 2 0 0 1 3 3l-7 7-4 1Z',
+  upload:
+    'M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10m-7-7 7 7h-5a2 2 0 0 1-2-2V3m-1 14v-5m-3 3 3-3 3 3',
+  compare: 'M4 19v-3m5 3v-6m6 6v-4m5 4V9M3 12l6-6 5 4 7-7',
+};
+
+function ReportActionCard({ icon, label, description, to, onClick, disabledReason }) {
+  const Component = to ? Link : 'button';
+  const enabled = Boolean(to || onClick);
+  const props = to ? { to } : { type: 'button', onClick, disabled: !enabled };
+  return (
+    <Component
+      {...props}
+      title={disabledReason}
+      className={`${panelBase} grid min-h-[calc(96*var(--r))] min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-[calc(12*var(--r))] p-[calc(16*var(--r))] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] ${enabled ? 'cursor-pointer bg-white text-[#172b4d] transition-colors hover:border-[#b8d5e8] hover:bg-[#eaf5fc] motion-reduce:transition-none' : 'cursor-not-allowed bg-[#eef2f6] text-[#52647a]'}`}
+    >
+      <span className="min-w-0 self-start">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`mb-[calc(8*var(--r))] size-[calc(22*var(--r))] ${enabled ? 'text-[#0067ac]' : 'text-[#94a3b8]'}`}
+        >
+          <path d={actionIconPaths[icon]} />
+        </svg>
+        <span className="block text-[length:calc(15*var(--r))] leading-[calc(20*var(--r))] font-semibold break-keep">
+          {label}
+        </span>
+        <span className="mt-[calc(4*var(--r))] block text-[length:calc(13*var(--r))] leading-[calc(18*var(--r))] break-keep text-[#64748b]">
+          {description}
+        </span>
+      </span>
+      <img
+        src={chevronIcon}
+        alt=""
+        width={15}
+        height={15}
+        className="size-[calc(15*var(--r))] shrink-0"
+      />
+    </Component>
+  );
+}
 
 function ReportNotice({ children, retry, pending }) {
   return (
@@ -53,20 +109,22 @@ function Grade({ response }) {
 function Distribution({ counts, bars = false }) {
   const total = counts.totalResponses ?? counts.totalCount;
   return (
-    <div className="grid grid-cols-3 gap-[calc(16*var(--r))]">
+    <div
+      className={`grid grid-cols-3 ${bars ? 'gap-[calc(16*var(--r))]' : 'gap-[calc(12*var(--r))]'}`}
+    >
       {reportGrades.map(({ key, result, label, color }) => (
         <div
           key={key}
           className={
             bars
               ? ''
-              : 'min-h-[calc(96*var(--r))] rounded-[calc(12*var(--r))] bg-[#f7f9fc] px-[calc(16*var(--r))] py-[calc(10*var(--r))]'
+              : 'grid min-w-0 content-between gap-[calc(10*var(--r))] rounded-[calc(10*var(--r))] bg-[#f7f9fc] p-[calc(12*var(--r))]'
           }
         >
-          <div className="flex items-center justify-between">
+          <div className="flex min-w-0 items-center justify-between gap-1">
             <p
               style={{ color: !bars && result === 'UNDETERMINED' ? '#172b4d' : color }}
-              className="text-[length:calc(15*var(--r))] leading-tight"
+              className={`text-[length:calc(15*var(--r))] leading-tight ${bars ? '' : 'font-medium break-keep'}`}
             >
               {label}
             </p>
@@ -76,16 +134,16 @@ function Distribution({ counts, bars = false }) {
                 alt=""
                 width={8}
                 height={8}
-                className="size-[calc(8*var(--r))]"
+                className="size-[calc(8*var(--r))] shrink-0"
               />
             )}
           </div>
           <div
-            className={`flex flex-wrap items-baseline leading-tight ${bars ? 'mt-[calc(4*var(--r))] gap-1' : 'mt-[calc(8*var(--r))] justify-between gap-2'}`}
+            className={`flex flex-wrap items-baseline leading-tight ${bars ? 'mt-[calc(4*var(--r))] gap-1' : 'justify-between gap-x-2 gap-y-1 tabular-nums'}`}
           >
             <strong
               style={{ color: !bars && result === 'UNDETERMINED' ? '#172b4d' : color }}
-              className={`leading-tight font-semibold ${bars ? 'text-[length:calc(24*var(--r))]' : 'text-[length:calc(34*var(--r))]'}`}
+              className={`leading-tight font-semibold ${bars ? 'text-[length:calc(24*var(--r))]' : 'text-[length:calc(28*var(--r))]'}`}
             >
               {counts[key]}
               {bars ? '명 ·' : ''}
@@ -94,7 +152,7 @@ function Distribution({ counts, bars = false }) {
               className={
                 bars
                   ? 'text-[length:calc(24*var(--r))] leading-tight font-semibold'
-                  : 'text-[length:calc(16*var(--r))]'
+                  : 'text-[length:calc(14*var(--r))] font-medium'
               }
               style={bars ? { color } : undefined}
             >
@@ -122,50 +180,72 @@ function Distribution({ counts, bars = false }) {
   );
 }
 
-function Summary({ report, model, path, revisionPath, onCompare }) {
+const summaryMetricCard =
+  'flex min-h-[calc(80*var(--r))] min-w-0 items-center justify-between gap-[calc(8*var(--r))] p-[calc(14*var(--r))]';
+const summaryMetricLabel =
+  'min-w-0 text-[length:calc(14*var(--r))] leading-tight break-keep text-[#64748b]';
+const summaryMetricValue =
+  'shrink-0 text-[length:calc(21*var(--r))] leading-tight font-semibold text-[#004c80] tabular-nums';
+const summaryOperator =
+  'hidden w-[calc(16*var(--r))] self-center text-center text-[length:calc(19*var(--r))] leading-none text-[#64748b] md:block';
+
+function Summary({ report, model, path, revisionPath, search, onCompare }) {
   const { summary, riskRate, personas, expected } = model;
   const conditions = report.experimentConditions;
   return (
     <>
-      <div className="mt-[calc(37*var(--r))] grid gap-[calc(16*var(--r))] sm:grid-cols-[minmax(0,310fr)_minmax(0,654fr)]">
-        <section className="flex min-h-[calc(164*var(--r))] flex-col rounded-[calc(16*var(--r))] bg-[#004c80] px-[calc(26*var(--r))] py-[calc(18*var(--r))] text-white shadow-sm">
-          <h2 className="text-[length:calc(16*var(--r))] text-[#eaf5fc]">오답·판단 불가 비율</h2>
-          <p className="text-[length:calc(48*var(--r))] leading-tight font-semibold">{riskRate}%</p>
-          <p className="mt-auto pt-[calc(12*var(--r))] text-[length:calc(14*var(--r))] text-[#eaf5fc]">
+      <div className="mt-[calc(20*var(--r))] grid items-stretch gap-[calc(16*var(--r))] sm:grid-cols-[minmax(0,310fr)_minmax(0,654fr)]">
+        <section className="flex flex-col justify-center gap-[calc(6*var(--r))] rounded-[calc(14*var(--r))] bg-[#004c80] p-[calc(18*var(--r))] text-white shadow-sm">
+          <h2 className="text-[length:calc(17*var(--r))] leading-tight font-semibold text-[#eaf5fc]">
+            오답·판단 불가 비율
+          </h2>
+          <p className="text-[length:calc(42*var(--r))] leading-none font-semibold tabular-nums">
+            {riskRate}%
+          </p>
+          <p className="mt-[calc(4*var(--r))] text-[length:calc(13*var(--r))] leading-snug break-keep text-[#eaf5fc]">
             전체 응답 중 오답 또는 판단 불가로 채점된 비율
           </p>
         </section>
-        <section className={`${panel} px-[calc(25*var(--r))] py-[calc(14*var(--r))]`}>
-          <div className="mb-[calc(12*var(--r))] flex justify-between">
-            <h2 className="text-[length:calc(19*var(--r))] font-medium">응답 분포</h2>
+        <section className={`${panel} flex flex-col justify-center p-[calc(18*var(--r))]`}>
+          <div className="mb-[calc(10*var(--r))] flex items-baseline justify-between gap-2">
+            <h2 className="text-[length:calc(17*var(--r))] leading-tight font-semibold">
+              응답 분포
+            </h2>
             <p className={muted}>{summary.totalResponses}건 응답</p>
           </div>
           <Distribution counts={summary} />
+          {summary.totalResponses > 0 && (
+            <div
+              aria-hidden="true"
+              className="mt-[calc(12*var(--r))] flex h-[calc(7*var(--r))] overflow-hidden rounded-full"
+            >
+              {reportGrades.map(({ key, result, color }) => (
+                <span
+                  key={key}
+                  style={{
+                    flex: `${summary[key]} 1 0%`,
+                    backgroundColor: result === 'UNDETERMINED' ? '#d97706' : color,
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </section>
       </div>
-      <div className="mt-[calc(18*var(--r))] grid items-stretch gap-[calc(10*var(--r))] md:grid-cols-[1fr_auto_1fr_auto_1fr]">
-        <div
-          className={`${panel} flex min-h-[calc(83*var(--r))] flex-wrap items-center justify-between gap-2 p-[calc(16*var(--r))]`}
-        >
-          <div>
-            <p className={muted}>승인 문항</p>
-            <strong className="text-[length:calc(22*var(--r))] leading-tight font-medium text-[#004c80]">
-              {summary.questionCount}개
-            </strong>
+      <div className="mt-[calc(18*var(--r))] grid items-stretch gap-[calc(10*var(--r))] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <div className={`${panel} ${summaryMetricCard}`}>
+          <div className="grid min-w-0 gap-[calc(3*var(--r))]">
+            <p className={summaryMetricLabel}>승인 문항</p>
+            <strong className={summaryMetricValue}>{summary.questionCount}개</strong>
           </div>
-          <Link className={summaryButton} to={path('questions')}>
+          <Link className={`${summaryButton} shrink-0 whitespace-nowrap`} to={path('questions')}>
             검증 문항 목록 보기 ›
           </Link>
         </div>
-        <span
-          className="hidden self-center text-[length:calc(19*var(--r))] text-[#64748b] md:block"
-          aria-hidden="true"
-        >
+        <span className={summaryOperator} aria-hidden="true">
           ×
         </span>
-        <div
-          className={`${panel} flex items-center gap-[calc(10*var(--r))] px-[calc(24*var(--r))] py-[calc(20*var(--r))]`}
-        >
+        <div className={`${panel} ${summaryMetricCard}`}>
           <img
             src={personasIcon}
             alt=""
@@ -173,27 +253,18 @@ function Summary({ report, model, path, revisionPath, onCompare }) {
             height={36}
             className="size-[calc(36*var(--r))] shrink-0"
           />
-          <p className={`${muted} min-w-0 flex-1`}>실험 대상 소비자</p>
-          <strong className="shrink-0 text-[length:calc(19*var(--r))] font-medium text-[#004c80]">
-            {summary.personaCount}명 선택
-          </strong>
+          <p className={`${summaryMetricLabel} flex-1`}>실험 대상 소비자</p>
+          <strong className={summaryMetricValue}>{summary.personaCount}명</strong>
         </div>
-        <span
-          className="hidden self-center text-[length:calc(19*var(--r))] text-[#64748b] md:block"
-          aria-hidden="true"
-        >
+        <span className={summaryOperator} aria-hidden="true">
           =
         </span>
-        <div
-          className={`${panelBase} flex min-h-[calc(83*var(--r))] flex-wrap items-center justify-between gap-2 bg-[#eaf5fc] p-[calc(16*var(--r))]`}
-        >
-          <div>
-            <p className={muted}>전체 응답</p>
-            <strong className="text-[length:calc(22*var(--r))] leading-tight font-medium text-[#004c80]">
-              {summary.totalResponses}개
-            </strong>
+        <div className={`${panelBase} ${summaryMetricCard} bg-[#eaf5fc]`}>
+          <div className="grid min-w-0 gap-[calc(3*var(--r))]">
+            <p className={summaryMetricLabel}>전체 응답</p>
+            <strong className={summaryMetricValue}>{summary.totalResponses}개</strong>
           </div>
-          <Link className={summaryButton} to={path('responses')}>
+          <Link className={`${summaryButton} shrink-0 whitespace-nowrap`} to={path('responses')}>
             전체 응답표 보기 ›
           </Link>
         </div>
@@ -202,102 +273,65 @@ function Summary({ report, model, path, revisionPath, onCompare }) {
         승인 문항 {summary.questionCount}개 × 참여 페르소나 {summary.personaCount}명 = 전체 예상
         응답 {expected}개, 실제 응답 {summary.totalResponses}개
       </p>
-      <section
-        className={`${panel} mt-[calc(16*var(--r))] px-[calc(24*var(--r))] pt-[calc(16*var(--r))] pb-[calc(10*var(--r))]`}
-      >
-        <h2 className="mb-[calc(10*var(--r))] text-[length:calc(16*var(--r))] leading-tight">
-          실험 대상 소비자
+      <section className={`${panel} mt-[calc(16*var(--r))] p-[calc(18*var(--r))]`}>
+        <h2 className="mb-[calc(10*var(--r))] text-[length:calc(17*var(--r))] leading-tight font-semibold">
+          페르소나 구성
         </h2>
         <div
-          className="flex max-h-[calc(96*var(--r))] flex-wrap gap-[calc(7*var(--r))] overflow-y-auto"
-          tabIndex={0}
+          className="flex flex-wrap gap-[calc(7*var(--r))]"
+          role="group"
           aria-label="참여 페르소나"
         >
           {personas.map((p) => (
             <span
               key={p.reviewPersonaId}
-              className="rounded-[calc(7*var(--r))] bg-[#eaf5fc] px-[calc(12*var(--r))] py-[calc(8*var(--r))] text-[length:calc(11*var(--r))] leading-tight"
+              className="max-w-full rounded-[calc(7*var(--r))] bg-[#eaf5fc] px-[calc(10*var(--r))] py-[calc(6*var(--r))] text-[length:calc(13*var(--r))] leading-tight wrap-anywhere"
             >
               {p.personaName}
               {p.characteristics && ` · ${p.characteristics}`}
             </span>
           ))}
         </div>
-        <div className="mt-[calc(10*var(--r))] border-t border-[#e2e8f0] pt-[calc(10*var(--r))] text-[length:calc(13*var(--r))] leading-tight text-[#64748b]">
+        <div className="mt-[calc(10*var(--r))] border-t border-[#e2e8f0] pt-[calc(10*var(--r))] text-[length:calc(13*var(--r))] leading-snug text-[#64748b]">
           {conditions ? (
-            <p>
+            <p title={conditions.appliedTerms}>
               {conditions.misunderstandingThreshold != null &&
                 `오해 기준선 ${conditions.misunderstandingThreshold}% · `}
               {conditions.decisionRule}
               {conditions.gradingPolicy && ` · ${conditions.gradingPolicy}`}
-              {conditions.appliedTerms && ` · 적용 약관: ${conditions.appliedTerms}`}
             </p>
           ) : (
-            <p>{missing} · 오해 기준선 및 판정 조건</p>
+            <p>실험 당시 오해 기준선과 판정 조건을 확인할 수 없어요.</p>
           )}
         </div>
       </section>
-      <div className="mt-[calc(14*var(--r))] border-t border-[#e2e8f0] pt-[calc(14*var(--r))]">
+      <div className="mt-[calc(16*var(--r))] border-t border-[#e2e8f0] pt-[calc(12*var(--r))]">
         <p className="mb-[calc(14*var(--r))] text-[length:calc(13*var(--r))] leading-tight text-[#64748b]">
           선택한 소비자 조건을 바탕으로 생성한 AI 응답 예시예요. 실제 소비자 오해율과는 차이가
           있어요.
         </p>
         <div className="grid gap-[calc(16*var(--r))] sm:grid-cols-3">
-          {revisionPath ? (
-            <Link
-              to={revisionPath}
-              className={`${panel} flex min-h-[calc(80*var(--r))] items-center justify-between gap-2 p-[calc(16*var(--r))] hover:bg-[#eaf5fc]`}
-            >
-              <span>
-                <strong className="font-semibold">AI 수정 제안 보기</strong>
-                <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
-                  오해가 발생한 문항과 설명문 수정안 확인
-                </span>
-              </span>
-              <span aria-hidden="true">›</span>
-            </Link>
-          ) : (
-            <button
-              type="button"
-              disabled
-              className={`${panel} cursor-not-allowed p-[calc(16*var(--r))] text-left opacity-65`}
-            >
-              <strong>AI 수정 제안 보기</strong>
-              <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
-                {model.riskRate === 0
-                  ? '오답 및 판단 불가 응답이 없어요.'
-                  : '후속 화면의 실험 스냅샷 연동 필요'}
-              </span>
-            </button>
-          )}
-          <Link
-            to={path().replace('/report', '/upload')}
-            className={`${panel} flex min-h-[calc(80*var(--r))] items-center justify-between gap-2 p-[calc(16*var(--r))] hover:bg-[#eaf5fc]`}
-          >
-            <span>
-              <strong className="font-semibold">수정 문서 등록</strong>
-              <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
-                수정한 상품설명서 PDF 등록
-              </span>
-            </span>
-            <span aria-hidden="true">›</span>
-          </Link>
-          {[['실험 결과 비교하기', '이전 완료 버전과 결과 비교']].map(([label, description]) => (
-            <button
-              key={label}
-              type="button"
-              onClick={onCompare}
-              className={`${panel} flex min-h-[calc(80*var(--r))] items-center justify-between gap-2 p-[calc(16*var(--r))] text-left hover:bg-[#eaf5fc]`}
-            >
-              <span>
-                <strong className="font-semibold">{label}</strong>
-                <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
-                  {description}
-                </span>
-              </span>
-              <span aria-hidden="true">›</span>
-            </button>
-          ))}
+          <ReportActionCard
+            icon="revision"
+            label="AI 수정 제안 보기"
+            description="오해가 발생한 문항과 설명문 수정안 확인"
+            to={revisionPath}
+            disabledReason={
+              !revisionPath && riskRate === 0 ? '오답 및 판단 불가 응답이 없어요.' : undefined
+            }
+          />
+          <ReportActionCard
+            icon="upload"
+            label="수정 문서 등록"
+            description="수정한 상품설명서 PDF 선택"
+            to={revisedDocumentRoute({ ...report, search })}
+          />
+          <ReportActionCard
+            icon="compare"
+            label="실험 결과 비교하기"
+            description="버전별 실험 결과 확인"
+            onClick={onCompare}
+          />
         </div>
       </div>
     </>
@@ -441,7 +475,9 @@ function QuestionAnalysis({ question, stats, analysis }) {
               </h3>
               <p className="min-w-0 flex-1 break-words">
                 <strong className="mr-[calc(16*var(--r))] font-semibold">최종 승인 기준답안</strong>
-                {question.referenceAnswer != null ? answerLabel(question.referenceAnswer) : missing}
+                {question.referenceAnswer != null
+                  ? answerLabel(question.referenceAnswer)
+                  : '저장된 기준답안을 확인할 수 없어요.'}
               </p>
             </div>
             <div
@@ -506,7 +542,7 @@ function QuestionAnalysis({ question, stats, analysis }) {
 
 export default function AnalysisReportPage() {
   const navigate = useNavigate();
-  const [comparisonOpen, setComparisonOpen] = useState(false);
+  const [comparisonScope, setComparisonScope] = useState(null);
   const { reviewId, experimentId, questionId, view } = useParams();
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
@@ -533,15 +569,16 @@ export default function AnalysisReportPage() {
     !isReportId(experimentId) ||
     (view && !['questions', 'responses'].includes(view)) ||
     (isQuestion && !isReportId(questionId));
-  const homePath = '/reviews' + (mock ? '?mock=1' : '');
+  const homePath = reviewHomeRoute(mock, search);
   const version = report.data?.roundNumber;
+  const comparisonKey = JSON.stringify([reviewId, experimentId, search.toString()]);
   const heading = isQuestion
     ? `Q${model?.questions?.findIndex((q) => String(q.questionId) === questionId) + 1 || '?'} 응답 분석`
     : view === 'questions'
       ? `${version ? `V${version} ` : ''}검증 문항 목록`
       : view === 'responses'
-        ? `${version ? `V${version} ` : ''}전체 응답표`
-        : `${version ? `V${version} ` : ''}분석 리포트${report.data?.productName ? ` | ${report.data.productName}` : ''}`;
+        ? '전체 응답표'
+        : `${version ? `V${version} ` : ''}분석 리포트`;
   const error = report.error ?? responses.error;
   const revisionSearch = new URLSearchParams(search);
   revisionSearch.set('from', version > 1 ? '12' : '08');
@@ -554,32 +591,19 @@ export default function AnalysisReportPage() {
         reportPath={!invalid ? path() : undefined}
         activeSection="report"
         waveSrc={wave}
-        headerStart={
-          <Link
-            className="mr-auto self-center text-sm text-[#64748b]"
-            to={isQuestion ? path('responses') : view ? path() : homePath}
-          >
-            ‹ 이전 단계 :{' '}
-            {isQuestion
-              ? '전체 응답표'
-              : view
-                ? version > 1
-                  ? '재실험 분석 리포트'
-                  : '분석 리포트'
-                : '검수 홈'}
-          </Link>
-        }
       >
         <div className="text-[length:calc(15*var(--r))]" style={{ '--r': 'var(--review-pixel)' }}>
-          {mock && (
-            <p className="mb-2 text-xs text-[#64748b]" role="status">
-              개발용 Mock 데이터
-            </p>
-          )}
-          <div className="flex flex-wrap items-start justify-between gap-[calc(20*var(--r))]">
+          <div className="flex flex-wrap items-center justify-between gap-x-[calc(20*var(--r))] gap-y-[calc(12*var(--r))]">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-[calc(20*var(--r))]">
-                <h1 className={title}>{heading}</h1>
+                <h1 className={`${title} min-w-0`}>
+                  {heading}
+                  {!view && !isQuestion && report.data?.productName && (
+                    <span className="mt-[calc(4*var(--r))] block text-[length:calc(17*var(--r))] leading-snug font-medium wrap-anywhere text-[#64748b]">
+                      {report.data.productName}
+                    </span>
+                  )}
+                </h1>
                 {view === 'questions' && model?.valid && model.revisionRequired && (
                   <span className="rounded border border-red-200 bg-red-50 px-2 py-1 text-[length:calc(13*var(--r))] text-red-700">
                     상품설명서 수정 필요
@@ -595,10 +619,10 @@ export default function AnalysisReportPage() {
               )}
             </div>
             {report.isSuccess && model?.valid && !isQuestion && !view && (
-              <label className="shrink-0">
+              <label className="relative shrink-0">
                 <span className="sr-only">분석 리포트 버전</span>
                 <select
-                  className={`${button} w-[calc(150*var(--r))]`}
+                  className="block h-[calc(42*var(--r))] w-[calc(116*var(--r))] cursor-pointer appearance-none rounded-[calc(10*var(--r))] border border-[#e2e8f0] bg-white pr-[calc(36*var(--r))] pl-[calc(14*var(--r))] text-[length:calc(14*var(--r))] font-medium text-[#172b4d] hover:bg-[#f7f9fc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]"
                   disabled={report.data.versions.length < 2}
                   value={experimentId}
                   onChange={(event) =>
@@ -611,6 +635,13 @@ export default function AnalysisReportPage() {
                     </option>
                   ))}
                 </select>
+                <img
+                  src={chevronIcon}
+                  alt=""
+                  width={15}
+                  height={15}
+                  className="pointer-events-none absolute top-1/2 right-[calc(12*var(--r))] size-[calc(15*var(--r))] -translate-y-1/2 rotate-90"
+                />
               </label>
             )}
           </div>
@@ -625,7 +656,7 @@ export default function AnalysisReportPage() {
                 : ['EXPERIMENT_NOT_FOUND', 'REPORT_CONTEXT_MISMATCH'].includes(error.code)
                   ? '해당 검수에 속한 분석 리포트를 찾을 수 없어요.'
                   : error.code === 'REPORT_SNAPSHOT_UNAVAILABLE'
-                    ? '실험 당시 저장된 목업 문항을 복원할 수 없어요. 현재 편집 데이터로 대체하지 않았어요.'
+                    ? '이 실험에 저장된 문항을 불러올 수 없어요.'
                     : '분석 리포트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'}
             </ReportNotice>
           ) : !model?.valid ? (
@@ -651,25 +682,27 @@ export default function AnalysisReportPage() {
             <Responses model={model} questionPath={questionPath} />
           ) : (
             <Summary
-              onCompare={() => setComparisonOpen(true)}
+              onCompare={() => setComparisonScope(comparisonKey)}
               report={report.data}
               model={model}
               path={path}
+              search={search}
               revisionPath={
-                model.riskRate === 0 ||
-                (mock && (scenario === 'many' || search.get('personaSource') === '1'))
+                (version > 1 && model.riskRate === 0) || (mock && scenario === 'many')
                   ? undefined
                   : `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(experimentId)}/revision?${revisionSearch}`
               }
             />
           )}
-          {comparisonOpen && report.isSuccess && model?.valid && (
+          {comparisonScope === comparisonKey && report.isSuccess && model?.valid && (
             <ReportComparisonModal
               key={`${reviewId}:${experimentId}`}
               report={report.data}
               mock={mock}
               scenario={scenario}
-              onClose={() => setComparisonOpen(false)}
+              search={search}
+              styles={{ panel, muted, button, primary }}
+              onClose={() => setComparisonScope(null)}
             />
           )}
           {(view || isQuestion) && (
@@ -708,7 +741,7 @@ export function AnalysisReportEntryPage() {
       </h1>
       <p className="mt-6 text-[#64748b]" role="status">
         {reviewId
-          ? '검수에 연결된 완료 실험 식별값 조회 연동이 필요해요.'
+          ? '이 검수의 분석 리포트를 열 수 없어요.'
           : '검수 홈의 이전 검수 내역에서 분석 리포트를 선택해 주세요.'}
       </p>
     </ReviewWorkspaceLayout>

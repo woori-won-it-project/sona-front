@@ -1,8 +1,52 @@
-import { experimentProgress, hasSavedExperimentResults } from '@/pages/personaConfigurationState';
+import { useEffect, useState } from 'react';
+import { ReviewProgressBar, ReviewProgressCopy } from '@/components/progress/ReviewProgress';
+import {
+  experimentActivity,
+  experimentProgress,
+  hasSavedExperimentResults,
+} from '@/pages/personaConfigurationState';
 import { personaCard } from './PersonaConfiguration';
 
 const recheckButton =
   'persona-status-action persona-content-fade persona-action persona-action--secondary mt-4 rounded-md border border-[#dce5ef] bg-white px-4 py-2 font-semibold text-[#0067ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
+
+const experimentCopy = {
+  initial: {
+    preparing: '실험을 준비하고 있어요.',
+    finalizing: '실험 결과를 정리하고 있어요.',
+    completed: '페르소나 실험이 완료됐어요.',
+  },
+  rerun: {
+    preparing: '수정된 문서를 읽고 있어요.',
+    finalizing: '재실험 결과를 정리하고 있어요.',
+    completed: '페르소나 재실험이 완료됐어요.',
+  },
+};
+const loadingTitle = '실험 상태를 불러오고 있어요.';
+const respondingTitle = '페르소나가 질문에 응답하고 있어요.';
+const steps = '문항별 응답 생성 → 기준답안 대조 → 조항별 결과 정리';
+const waitNote = '문항과 페르소나 수에 따라 실험 시간이 길어질 수 있어요.';
+const completedNote = '문항별 응답과 기준답안 대조가 끝났습니다. 리포트에서 결과를 확인하세요.';
+
+function ExperimentCopy({ copy, title, description, waiting }) {
+  const [longWait, setLongWait] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLongWait(true), 7000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const descriptions = [...new Set([steps, waitNote, completedNote, description])];
+  const titles = [...new Set([loadingTitle, respondingTitle, ...Object.values(copy), title])];
+  return (
+    <ReviewProgressCopy
+      activeTitle={title}
+      activeDescription={waiting && longWait ? waitNote : description}
+      titles={titles}
+      descriptions={descriptions}
+    />
+  );
+}
 
 export default function PersonaExperimentStatus({
   experiment,
@@ -19,19 +63,28 @@ export default function PersonaExperimentStatus({
   const completed = !uncertain && !experiment.isError && hasSavedExperimentResults(result);
   const failed = !uncertain && !experiment.isError && result?.status === 'FAILED';
   const disconnected = experiment.isError;
-  const progress = uncertain || disconnected ? null : experimentProgress(result);
+  const copy = rerun ? experimentCopy.rerun : experimentCopy.initial;
+  const activity = experimentActivity(result, starting);
+  const timeline = mock ? result?.progressTimeline : null;
+  const progress = completed
+    ? 100
+    : activity === 'finalizing'
+      ? null
+      : timeline
+        ? 0
+        : experimentProgress(result);
   const hasError = uncertain || failed || disconnected;
   const showProgress = !uncertain && !disconnected && (!failed || progress !== null);
   let label = '실험 상태 확인 중';
-  let title = '실험 상태를 불러오고 있어요.';
-  let description = '문항별 응답 생성 → 기준답안 대조 → 조항별 결과 정리';
+  let title = loadingTitle;
+  let description = steps;
   if (starting) {
     label = '실험 시작 중';
-    title = '실험을 시작하고 있어요.';
+    title = copy.preparing;
   } else if (completed) {
-    label = '페르소나 실험 완료';
-    title = '페르소나 실험이 완료됐어요.';
-    description = '문항별 응답과 기준답안 대조가 끝났습니다. 리포트에서 결과를 확인하세요.';
+    label = rerun ? '페르소나 재실험 완료' : '페르소나 실험 완료';
+    title = copy.completed;
+    description = completedNote;
   } else if (uncertain) {
     label = uncertain === 'retry' ? '실험 재시도 상태 미확인' : '실험 시작 상태 미확인';
     title =
@@ -51,15 +104,9 @@ export default function PersonaExperimentStatus({
     label = '실험 상태 조회 실패';
     title = '실험 상태를 확인하지 못했어요.';
     description = '실험 상태를 다시 확인해 주세요.';
-  } else if (result?.status === 'RUNNING') {
-    label = Number.isFinite(result.participantCount)
-      ? `${result.participantCount}명 선택`
-      : '페르소나 실험 진행 중';
-    title = '페르소나가 문서를 읽고 있어요.';
-  } else if (result?.status === 'COMPLETED') {
-    label = '실험 결과 저장 확인 중';
-    title = '결과가 저장되었는지 확인하고 있어요.';
-    description = '결과 저장이 확인되면 리포트를 열 수 있어요.';
+  } else if (activity !== 'loading') {
+    label = rerun ? '재실험 진행 중' : '실험 진행 중';
+    title = activity === 'responding' ? respondingTitle : copy[activity];
   }
 
   return (
@@ -74,67 +121,31 @@ export default function PersonaExperimentStatus({
       aria-busy={checking || retrying || starting}
     >
       <div role={hasError ? 'alert' : 'status'}>
-        <div key={title} className="persona-content-fade">
-          <p
-            className={`flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(18*var(--review-pixel))] font-medium text-[#64748b] ${rerun ? 'leading-[calc(21*var(--review-pixel))]' : ''}`}
-          >
-            {label}
-            {completed && (
-              <span
-                aria-hidden="true"
-                className="persona-complete-check inline-grid size-[calc(18*var(--review-pixel))] place-items-center rounded-full bg-[#e8f3fa] text-[length:calc(12*var(--review-pixel))] font-bold text-[#0067ac]"
-              >
-                ✓
-              </span>
-            )}
-            {showProgress && !completed && !failed && (
-              <span
-                aria-hidden="true"
-                className="persona-running-dot size-[calc(5*var(--review-pixel))] rounded-full bg-[#0082c6]"
-              />
-            )}
-          </p>
-          <h2
-            className={`font-bold ${rerun ? 'mt-[calc(27*var(--review-pixel))] text-[length:calc(28*var(--review-pixel))] leading-[calc(33*var(--review-pixel))]' : 'mt-[calc(25*var(--review-pixel))] text-[length:calc(26*var(--review-pixel))] leading-[calc(35*var(--review-pixel))]'}`}
-          >
-            {title}
-          </h2>
-          <p
-            className={`text-[#64748b] ${rerun ? 'mt-[calc(24*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))]' : 'mt-[calc(23*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))]'}`}
-          >
-            {description}
-          </p>
-        </div>
+        <p
+          className={`flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ${completed ? 'text-[#15803d]' : hasError ? 'text-[#dc2626]' : 'text-[#0067ac]'}`}
+        >
+          <span
+            aria-hidden="true"
+            className="size-[calc(6*var(--review-pixel))] rounded-full bg-current"
+          />
+          {label}
+        </p>
+        <ExperimentCopy
+          key={hasError ? 'error' : 'experiment'}
+          copy={copy}
+          title={title}
+          description={description}
+          waiting={!hasError && !completed}
+        />
       </div>
-      <div
-        className={
-          rerun
-            ? 'mx-[calc(13*var(--review-pixel))] mt-[calc(57*var(--review-pixel))] h-[calc(8*var(--review-pixel))]'
-            : 'mt-[calc(81*var(--review-pixel))] h-[calc(7*var(--review-pixel))]'
-        }
-      >
-        {showProgress && (
-          <div
-            role="progressbar"
-            aria-label="페르소나 실험 진행률"
-            aria-valuenow={progress ?? undefined}
-            className="relative h-full overflow-hidden rounded-full bg-[#e8f3fa]"
-          >
-            {progress === null && (
-              <div
-                aria-hidden="true"
-                className="persona-indeterminate absolute inset-y-0 left-0 rounded-full bg-[#0082c6]"
-              />
-            )}
-            <div
-              aria-hidden="true"
-              data-stopped={failed || undefined}
-              className="persona-progress-fill h-full rounded-full bg-[#0082c6]"
-              style={{ '--persona-progress-target': (progress ?? 0) / 100 }}
-            />
-          </div>
-        )}
-      </div>
+      {showProgress && (
+        <ReviewProgressBar
+          value={progress}
+          label={rerun ? '페르소나 재실험 진행률' : '페르소나 실험 진행률'}
+          smooth={!failed}
+          timeline={timeline}
+        />
+      )}
       {onRetry && (
         <button
           type="button"

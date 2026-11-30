@@ -192,6 +192,8 @@ function useQuestionSelectionDestination() {
 
 03·05 목업에서 생성한 서버 역할의 기록은 현재 앱 실행 동안 메모리에 있습니다. 이 두 화면의 서버 데이터 복원은 서버 또는 테스트 서버로 검증하세요. 실제 03 등록에서는 리디렉션을 차단하고 서버 응답까지 로딩을 표시합니다. 목업은 전송률 시나리오를 제공할 수 있습니다.
 
+`/questions/1?mock=1`에서 **통원 치료도 보장 대상인가요?**는 등록되고, **오늘 날씨는 어때?**와 **보험금은 언제 청구할 수 있나요?**는 각각 관련성·형식 오류를 표시합니다. 질문 수정에도 같은 사례를 적용해 입력 유지와 재시도를 확인할 수 있습니다. 문서 관련성은 예시 약관으로 재현하며, 실제 문서 기반 검증은 백엔드 상세 명세 확정 후 연동합니다.
+
 07번은 `/personas/1?mock=1`에서 구성부터 완료까지 검증할 수 있습니다. `scenario=unapproved`는 승인 누락으로 진입이 차단되는 경우, `answer-error`는 기준답안 조회 실패, `start-error`는 시작 요청 거절, `experiment-failed`는 확정 실패 후 같은 조건으로 재시도하는 경우입니다. `response-lost`와 `retry-response-lost`는 각각 시작과 재시도 응답이 없을 때 기존 실험만 확인하며, `status-error`는 상태 조회 오류를 재현합니다.
 
 같은 탭에서 07은 검수 ID에 맞춰 선택 특성과 단계만 복원합니다. 목업에서는 가상 실행 ID와 기준 시각, 가상 데이터의 식별값을 추가로 사용합니다. 진행 중 홈으로 이동했다가 같은 목업 주소로 돌아오면 경과에 맞춘 진행 또는 완료 상태가 표시됩니다. 다른 `reviewId`를 쓰면 새 검수로 시작합니다. 실서버에서는 검수·문항을 기존 조회 API로 가져오고, 알려진 실험 ID가 있으면 상태를 조회합니다. 최신 Figma의 나이·성별·금융 이해도 선택을 사용하며, 실험 쓰기와 자동 복구는 새 API 명세 확정 후 연결합니다. [07 화면 명세](../SPEC.md#07-페르소나-구성-및-실험)
@@ -237,6 +239,7 @@ function useQuestionSelectionDestination() {
 11은 07의 `PersonaExperimentStatus`, 진행률·완료 판정, 상태별 전환 CSS와 공통 검수 레이아웃을 재사용합니다. 11 전용 페이드와 라우터 화면 전환을 적용하며 모션 줄이기 설정을 따릅니다. 운영에서는 공통 인증 Axios로 상태와 리포트를 조회합니다. 실행·재시도 쓰기와 02 이어하기 복원 시나리오는 개발 목업으로 확인합니다.
 
 - **10 → 11**. 수정 상품설명서 등록과 `POST /reviews/{reviewId}/experiments`의 `RERUN` 생성이 성공하면 `/reviews/:reviewId/experiments/:experimentId/rerun/:documentVersion`으로 이동합니다. `experimentId`에는 새 재실험 ID를 사용합니다. 11은 진입 시 POST를 호출하지 않습니다.
+- 10의 사전 검사는 PDF 시작/종료 표식과 암호 표식 등을 확인한다. 개발 목업은 이 검사를 통과한 파일로 등록과 11번 시작을 모의한다. 실서버의 PDF 내용 검증, 수정 문서 등록 성공 확인, RERUN 생성 및 11번 인계는 연동 대상이다.
 - **11 → 02**. 라우터가 `homePath="/reviews"`를 전달합니다. 홈 복귀는 11의 상태 조회만 종료하며, 서버 재실험에 대한 취소 요청은 보내지 않습니다. `?mock=1`은 해당 실험의 전용 홈 목업으로 돌아갑니다.
 - **02 → 11**. 서버에서 복원한 재실험 ID와 문서 버전으로 같은 경로를 엽니다. 실제 인계 연동 시 `handoff`로 검증한 `reviewId`, `experimentId`, `experimentType: 'RERUN'`, `parentExperimentId`, `documentId`, `documentVersion`, 최초 실험의 `participantCount`를 전달합니다. URL ID만으로 운영 인계를 인정하지 않습니다. 새로고침이나 02 재진입에 필요한 서버 복원 계약은 확정 대기 중입니다.
 - **11 → 12**. `getReportPath({ reviewId, experimentId, documentVersion, documentId, parentExperimentId })`로 실제 경로를 전달합니다. 상태 조회가 `COMPLETED`이고 해당 검수·재실험의 리포트가 조회되면 2초 완료 안내 후 이동합니다. 12는 해당 `experimentId`의 결과를 조회합니다.

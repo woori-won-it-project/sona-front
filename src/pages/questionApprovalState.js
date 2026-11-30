@@ -29,3 +29,18 @@ export function approvalRoute(reviewId, search = '') {
   if (existing.get('homeScenario')) query.set('homeScenario', existing.get('homeScenario'));
   return '/approval/' + reviewId + '?' + query;
 }
+
+export function approvalFromPersonaRoute(reviewId, mock, approvalMock, search) {
+  const path = '/approval/' + encodeURIComponent(reviewId);
+  if (!import.meta.env.DEV || !mock) return path;
+  const query = new URLSearchParams({
+    mock: '1',
+    approvalSource: approvalMock?.source ?? 'persona',
+  });
+  const approvalScenario = approvalMock?.scenario ?? (approvalMock ? null : search.get('scenario'));
+  if (approvalScenario) query.set('approvalScenario', approvalScenario);
+  if (approvalMock?.questionScenario) query.set('questionScenario', approvalMock.questionScenario);
+  if (search.get('scenario')) query.set('personaScenario', search.get('scenario'));
+  if (search.get('homeScenario')) query.set('homeScenario', search.get('homeScenario'));
+  return path + '?' + query;
+}

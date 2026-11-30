@@ -8,6 +8,7 @@ import {
 } from '@/api/personaExperiment';
 import {
   answerLabels,
+  experimentActivity,
   experimentProgress,
   hasAllConditions,
   hasCompleteConditions,
@@ -191,11 +192,11 @@ describe('experiment lifecycle', () => {
     ).toBe(50);
     expect(
       experimentProgress({ status: 'RUNNING', completedResponses: 8, totalResponses: 8 }),
-    ).toBe(99);
+    ).toBeNull();
     expect(experimentProgress({ status: 'RUNNING', totalResponses: 0 })).toBeNull();
     expect(
       experimentProgress({ status: 'COMPLETED', completedResponses: 8, totalResponses: 8 }),
-    ).toBe(99);
+    ).toBeNull();
     expect(experimentProgress({ status: 'COMPLETED', resultsSaved: true })).toBe(100);
   });
 
@@ -294,4 +295,15 @@ describe('experiment lifecycle', () => {
       experimentId: experimentId + 1,
     });
   });
+});
+
+it('only shows finalizing when the experiment reports a stage or finishes execution', () => {
+  expect(experimentActivity(undefined, true)).toBe('preparing');
+  expect(experimentActivity({ status: 'RUNNING' })).toBe('responding');
+  expect(experimentActivity({ status: 'RUNNING', completedResponses: 0 })).toBe('preparing');
+  expect(
+    experimentActivity({ status: 'RUNNING', completedResponses: 10, totalResponses: 10 }),
+  ).toBe('responding');
+  expect(experimentActivity({ status: 'RUNNING', stage: 'FINALIZING' })).toBe('finalizing');
+  expect(experimentActivity({ status: 'COMPLETED', resultsSaved: false })).toBe('finalizing');
 });

@@ -1,4 +1,5 @@
 import { readComparison } from '../experimentComparison';
+import { createMockAnalysisReportApi } from './analysisReport';
 
 const experiments = {
   1301: {
@@ -20,8 +21,12 @@ const excerpts = {
   3: '진단확정과 치료 시행이 모두 필요합니다. 지급 횟수와 면책은 약관의 해당 조항을 확인해 주세요.',
 };
 
-export function createMockExperimentComparison(scenario) {
+export function createMockExperimentComparison(scenario, options) {
   let failed = false;
+  const reports = createMockAnalysisReportApi({ scenario, ...options });
+  const fixtureReports = ['versions', 'version-filter', 'retest-risk', 'question-ids'].includes(
+    scenario,
+  );
   return async (scope, signal) => {
     await new Promise((resolve) => setTimeout(resolve, 380));
     signal?.throwIfAborted();
@@ -30,7 +35,73 @@ export function createMockExperimentComparison(scenario) {
       throw { code: 'ERR_NETWORK' };
     }
     const { reviewId, baselineExperimentId, targetExperimentId } = scope;
-    const review = experiments[reviewId];
+    const baselineScope = { reviewId, experimentId: baselineExperimentId };
+    const targetScope = { reviewId, experimentId: targetExperimentId };
+    if (reports.getRerun(baselineScope) || reports.getRerun(targetScope)) {
+      const [baseline, target, baselineRows, targetRows] = await Promise.all([
+        reports.getReport(baselineScope, signal),
+        reports.getReport(targetScope, signal),
+        reports.getResponses(baselineScope, signal),
+        reports.getResponses(targetScope, signal),
+      ]);
+      const questions = (report) =>
+        JSON.stringify(
+          report.questionSummaries.map(({ questionId, questionText, referenceAnswer }) => [
+            questionId,
+            questionText,
+            referenceAnswer,
+          ]),
+        );
+      const personas = (rows) =>
+        JSON.stringify(
+          rows.map(({ reviewPersonaId, personaName, characteristics }) => [
+            reviewPersonaId,
+            personaName,
+            characteristics,
+          ]),
+        );
+      if (
+        baseline.productId !== target.productId ||
+        baseline.documentFamilyId !== target.documentFamilyId ||
+        questions(baseline) !== questions(target) ||
+        personas(baselineRows) !== personas(targetRows)
+      ) {
+        throw { code: 'INVALID_REQUEST' };
+      }
+      const comparisonResult = ({ experimentId, roundNumber, summary }) => ({
+        experimentId,
+        roundNumber,
+        correctCount: summary.correctCount,
+        incorrectCount: summary.incorrectCount,
+        undeterminedCount: summary.undeterminedCount,
+      });
+      return readComparison(
+        {
+          reviewId,
+          baseline: comparisonResult(baseline),
+          target: comparisonResult(target),
+        },
+        scope,
+      );
+    }
+    const reportApi = fixtureReports ? reports : null;
+    const review = reportApi
+      ? Object.fromEntries(
+          await Promise.all(
+            [...new Set([baselineExperimentId, targetExperimentId])].map(async (experimentId) => {
+              const { roundNumber, summary } = await reportApi.getReport(
+                { reviewId, experimentId },
+                signal,
+              );
+              const { correctCount, incorrectCount, undeterminedCount } = summary;
+              return [
+                experimentId,
+                { roundNumber, correctCount, incorrectCount, undeterminedCount },
+              ];
+            }),
+          ),
+        )
+      : experiments[reviewId];
     if (!review) throw { code: 'REVIEW_NOT_FOUND' };
     const baseline = review[baselineExperimentId];
     const target = review[targetExperimentId];
@@ -49,6 +120,12 @@ export function createMockExperimentComparison(scenario) {
       },
       scope,
     );
+    if (
+      reportApi &&
+      (scenario !== 'versions' || !excerpts[baseline.roundNumber] || !excerpts[target.roundNumber])
+    ) {
+      return comparison;
+    }
     if (scenario === 'partial') delete comparison.target.undeterminedCount;
     const rowCount = scenario === 'long-content' ? 16 : 2;
     const rows = Array.from({ length: rowCount }, (_, index) => {

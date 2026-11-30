@@ -1,3 +1,4 @@
+import { startMockRevisedDocument } from './revisedDocument';
 import { describe, expect, it } from 'vitest';
 import { createMockReExperimentApi } from './reExperiment';
 import { experimentProgress } from '@/pages/personaConfigurationState';
@@ -99,4 +100,23 @@ describe('11 rerun handoff and recovery', () => {
       });
     },
   );
+});
+
+it('starts an upload-created mock rerun only after preflight and preserves its parent', async () => {
+  const source = { reviewId: '999', experimentId: '2', scenario: 'versions' };
+  await expect(
+    startMockRevisedDocument({ ...source, file: new File(['invalid'], 'guide.pdf') }),
+  ).rejects.toMatchObject({ state: 'invalid' });
+  const file = new File(['%PDF-1.7\n%%EOF'], 'guide.pdf', { type: 'application/pdf' });
+  const run = await startMockRevisedDocument({ ...source, file });
+  expect(run).toMatchObject({ reviewId: '999', parentExperimentId: '2', documentVersion: '3' });
+  expect(run.experimentId).not.toBe(source.experimentId);
+  expect(createMockReExperimentApi(source.scenario).getExperiment(run)).toMatchObject({
+    experimentId: run.experimentId,
+    documentId: run.documentId,
+  });
+  expect((await startMockRevisedDocument({ ...source, file })).startedAt).toBe(run.startedAt);
+  await expect(
+    startMockRevisedDocument({ ...source, scenario: 'no-document', file }),
+  ).rejects.toMatchObject({ code: 'REVISED_DOCUMENT_REQUIRED' });
 });

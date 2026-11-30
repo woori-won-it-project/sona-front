@@ -4,13 +4,20 @@ import { documentRevisionApi } from '@/api/documentRevision';
 
 const queryOptions = { retry: false, refetchOnWindowFocus: false };
 
-export function useDocumentRevision({ reviewId, experimentId, mock, scenario }) {
+export function useDocumentRevision({
+  reviewId,
+  experimentId,
+  mock,
+  scenario,
+  personaSource,
+  personaScenario,
+}) {
   const mockApi = useRef(null);
   const canGenerate = import.meta.env.DEV && mock;
   const scope = { reviewId, experimentId };
   const cacheKey = [
     'document-revision',
-    canGenerate ? ['mock', scenario] : 'server',
+    canGenerate ? ['mock', scenario, personaSource, personaScenario] : 'server',
     reviewId,
     experimentId,
   ];
@@ -18,7 +25,8 @@ export function useDocumentRevision({ reviewId, experimentId, mock, scenario }) 
   async function getApi() {
     if (!canGenerate) return documentRevisionApi;
     mockApi.current ??= import('@/api/mocks/documentRevision').then(
-      ({ createMockDocumentRevisionApi }) => createMockDocumentRevisionApi(scenario),
+      ({ createMockDocumentRevisionApi }) =>
+        createMockDocumentRevisionApi(scenario, { personaSource, personaScenario }),
     );
     return mockApi.current;
   }

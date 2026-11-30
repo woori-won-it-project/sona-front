@@ -265,7 +265,7 @@ export function PersonaConfirmation({
           <p>페르소나가 기준답안과 같은 답을 하면 정답으로 채점해요.</p>
           {live && (
             <p id="persona-start-note" className="mt-1">
-              서버 연동 확정 후 실험을 실행할 수 있어요.
+              현재 실험을 실행할 수 없어요.
             </p>
           )}
           {startRejected && (
