@@ -486,6 +486,15 @@ export default function ReviewHomePage(props) {
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
   return (
-    <ReviewHome key={JSON.stringify([mock, scenario])} mock={mock} scenario={scenario} {...props} />
+    <ReviewHome
+      key={JSON.stringify([mock, scenario])}
+      mock={mock}
+      scenario={scenario}
+      reportPath={'/reports' + (mock ? '?mock=1' : '')}
+      resolveReportPath={(reviewId) =>
+        `/reviews/${encodeURIComponent(reviewId)}/report` + (mock ? '?mock=1' : '')
+      }
+      {...props}
+    />
   );
 }

@@ -27,6 +27,7 @@ const documents = [
   { documentId: 503, documentType: 'PRODUCT_GUIDE', version: 2 },
 ];
 const inMemoryRuns = new Map();
+const inMemoryConditions = new Map();
 
 export function createMockPersonaExperimentApi(scenario, { storage, now = Date.now } = {}) {
   const questionFixtures =
@@ -71,16 +72,20 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
 
   function readStatus(reviewId, run) {
     const { experimentId, startedAt, attempt, selection, questionIds, documentIds } = run;
-    const conditions = createInitialExperimentConditions({
-      selection,
-      questions: questionIds.map((id) =>
-        questionFixtures.find(({ questionId }) => id === questionId),
-      ),
-      documents: documentIds.map((id) => documents.find(({ documentId }) => id === documentId)),
-    });
+    const fixtureConditions = () =>
+      createInitialExperimentConditions({
+        selection,
+        questions: questionIds.map((id) =>
+          questionFixtures.find(({ questionId }) => id === questionId),
+        ),
+        documents: documentIds.map((id) => documents.find(({ documentId }) => id === documentId)),
+      });
+    const conditions =
+      inMemoryConditions.get(keyFor(reviewId)) ??
+      (run.customConditions ? null : fixtureConditions());
     const participantCount =
       selection.age.length * selection.gender.length * selection.literacy.length;
-    const totalResponses = participantCount * conditions.questions.length;
+    const totalResponses = participantCount * questionIds.length;
     const elapsed = Math.max(0, now() - startedAt);
     const fails = attempt === 1 && ['experiment-failed', 'retry-response-lost'].includes(scenario);
     const failed = fails && elapsed >= 900;
@@ -135,6 +140,24 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
       }
       const run = {
         experimentId: 701,
+        customConditions:
+          conditions.questions.some(
+            (q) =>
+              !questionFixtures.some(
+                (fixture) =>
+                  fixture.questionId === q.questionId &&
+                  fixture.questionText === q.questionText &&
+                  fixture.referenceAnswer === q.referenceAnswer,
+              ),
+          ) ||
+          [...conditions.originalDocuments, ...conditions.revisedDocuments].some(
+            (document) =>
+              !documents.some(
+                (fixture) =>
+                  fixture.documentId === document.documentId &&
+                  fixture.version === document.version,
+              ),
+          ),
         startedAt: now(),
         attempt: 1,
         selection: conditions.selection,
@@ -143,6 +166,8 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
           ({ documentId }) => documentId,
         ),
       };
+      // Historical custom mock answers stay in memory, never in browser storage.
+      inMemoryConditions.set(keyFor(reviewId), structuredClone(conditions));
       saveRun(reviewId, run);
       if (scenario === 'slow') await waitForResponse();
       if (scenario === 'response-lost') throw { code: 'ERR_NETWORK' };
