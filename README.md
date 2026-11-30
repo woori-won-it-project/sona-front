@@ -87,6 +87,27 @@ npm run dev
 
 ### 08 분석 리포트 확인
 
+### 12 재실험 분석 리포트 Mock 확인
+
+실험 비교 결과 화면은 이번 범위에서 제외합니다. 비교 버전 선택 모달은 유지하며, 결과 화면 연결 전까지 ‘비교 결과 보기’ 버튼은 비활성화됩니다.
+
+개발 서버 실행 후 아래 링크로 확인합니다. 실제 서버 데이터와 별개인 테스트용 데이터이며, 리포트 조회만으로 실험이나 채점을 실행하지 않습니다.
+
+- [V1 요약 · 정답 6 / 오답 1 / 판단 불가 2 · 33%](http://localhost:5173/reviews/201/experiments/1/report?mock=1&scenario=versions)
+- [V2 요약 · 정답 9 / 오답 0 / 판단 불가 0 · 0%](http://localhost:5173/reviews/201/experiments/2/report?mock=1&scenario=versions)
+- [V2 검증 문항 목록](http://localhost:5173/reviews/201/experiments/2/report/questions?mock=1&scenario=versions)
+- [V2 전체 응답표](http://localhost:5173/reviews/201/experiments/2/report/responses?mock=1&scenario=versions)
+- [V2 Q1](http://localhost:5173/reviews/201/experiments/2/report/questions/1?mock=1&scenario=versions) · [Q2](http://localhost:5173/reviews/201/experiments/2/report/questions/2?mock=1&scenario=versions) · [Q3](http://localhost:5173/reviews/201/experiments/2/report/questions/3?mock=1&scenario=versions)
+- [V4 비교 후보 필터](http://localhost:5173/reviews/201/experiments/4/report?mock=1&scenario=version-filter): 비교 카드를 누르면 V1·V3만 선택 가능합니다. 미완료 V2, 다른 상품·문서 계열·검수 및 중복을 제외합니다.
+- [V2 이전 버전 없음](http://localhost:5173/reviews/201/experiments/2/report?mock=1&scenario=no-prior): 비교 모달의 선택 영역과 비교 버튼이 비활성화됩니다.
+- [V2에도 수정이 필요한 결과](http://localhost:5173/reviews/201/experiments/2/report?mock=1&scenario=retest-risk): 정답 6·오답 1·판단 불가 2, 33%이며 문항 목록에 수정 필요 상태를 표시합니다.
+- [문항 ID 101·205·309 응답표](http://localhost:5173/reviews/201/experiments/2/report/responses?mock=1&scenario=question-ids): 문항 번호와 ID를 구분하며, Q3의 판단 불가 응답에 실제 답변이 있어도 유지합니다. [Q3 분석 직접 접근](http://localhost:5173/reviews/201/experiments/2/report/questions/309?mock=1&scenario=question-ids).
+- [비교 목록 조회 실패](http://localhost:5173/reviews/201/experiments/2/report?mock=1&scenario=comparison-error): 빈 목록과 구분해 오류 및 재시도를 표시합니다.
+
+V1~V4 기본 화면의 비교 카드를 누르면 현재 버전보다 이전인 완료 버전만 선택할 수 있습니다. 실제 버전 목록·과거 스냅샷은 서버 연동이 필요합니다. 기존 `personaSource=1`은 07에서 저장한 선택 조건을 읽는 별도 Mock이며, AI 수정 제안 스냅샷 연결을 지원하지 않습니다.
+
+### 08 분석 리포트 기존 확인 경로
+
 개발 서버에서 다음 주소를 열면 백엔드 없이 테스트용 결과를 확인할 수 있습니다. Mock 표시는 개발 모드에서만 활성화됩니다.
 
 - [결과 요약](http://localhost:5173/reviews/201/experiments/1/report?mock=1)
