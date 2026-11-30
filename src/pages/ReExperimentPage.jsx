@@ -6,6 +6,8 @@ import '@/components/personas/personaMotion.css';
 import './reExperimentMotion.css';
 import { useReExperiment } from '@/hooks/useReExperiment';
 import { hasSavedExperimentResults } from './personaConfigurationState';
+import { reviewHomeRoute } from './reviewHomeState';
+import { reportRoute } from './analysisReportState';
 
 const reportDelay = 2000;
 const demoAction =
@@ -45,7 +47,9 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
         parentExperimentId: handoff?.parentExperimentId ?? experiment.data.parentExperimentId,
       }) ??
       (mock
-        ? `${path}/report${suffix}`
+        ? experiment.data.reportSource
+          ? reportRoute({ ...scope, search })
+          : `${path}/report${suffix}`
         : `/reviews/${encodeURIComponent(scope.reviewId)}/experiments/${encodeURIComponent(scope.experimentId)}/report`))
     : undefined;
   const redirect = mode == null ? reportPath : undefined;
@@ -66,7 +70,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
   return (
     <ReviewWorkspaceLayout
       homePath={mock ? demoHome : homePath}
-      reportPath={reportPath}
+      reportPath={reportPath ?? false}
       viewTransition={animateNavigation}
     >
       <div className="persona-motion rerun-motion">
@@ -155,7 +159,7 @@ export default function ReExperimentPage({ handoff, homePath, getReportPath } = 
 
   if (!valid || (mode && (!mock || !['home', 'report'].includes(mode)))) {
     return (
-      <ReviewWorkspaceLayout homePath={homePath}>
+      <ReviewWorkspaceLayout homePath={mock ? reviewHomeRoute(mock, search) : homePath}>
         <p role="alert">재실험 정보를 확인할 수 없어요.</p>
       </ReviewWorkspaceLayout>
     );

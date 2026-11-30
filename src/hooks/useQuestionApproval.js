@@ -74,16 +74,14 @@ export function useQuestionApproval({ reviewId, mockContext, selectedId }) {
     retry: false,
     networkMode: 'always',
     async mutationFn({ action, targetId, referenceAnswer }) {
-      if (action === 'save' || action === 'approve') {
-        if (!isReferenceAnswer(referenceAnswer) || typeof api[action] !== 'function')
-          throw unconfirmed();
-        const expected = action === 'approve' ? 'APPROVED' : 'SELECTED';
+      if (action === 'approve') {
+        if (!isReferenceAnswer(referenceAnswer)) throw unconfirmed();
         const matches = (item) =>
           item?.questionId === targetId &&
-          item.status === expected &&
+          item.status === 'APPROVED' &&
           item.referenceAnswer === referenceAnswer;
         try {
-          const result = await api[action]({ reviewId, questionId: targetId, referenceAnswer });
+          const result = await api.approve({ reviewId, questionId: targetId, referenceAnswer });
           if (!matches(result)) throw unconfirmed();
           return result;
         } catch (error) {
@@ -107,7 +105,7 @@ export function useQuestionApproval({ reviewId, mockContext, selectedId }) {
       }
     },
     async onSuccess(result, { action, targetId }) {
-      if (action === 'approve' || action === 'save') {
+      if (action === 'approve') {
         const targetKey = [...scope, 'detail', targetId];
         await Promise.all([
           queryClient.cancelQueries({ queryKey: listKey, exact: true }),

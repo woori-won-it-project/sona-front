@@ -14,6 +14,14 @@ export function stageLabel(step) {
   return Object.hasOwn(stages, step) ? stages[step] : '단계 확인 필요';
 }
 
+export function reviewHomeRoute(mock, search = '') {
+  if (!mock) return '/reviews';
+  const query = new URLSearchParams({ mock: '1' });
+  const homeScenario = new URLSearchParams(search).get('homeScenario');
+  if (homeScenario) query.set('scenario', homeScenario);
+  return '/reviews?' + query;
+}
+
 export function canDeleteReview(review) {
   return (
     review.status === 'IN_PROGRESS' &&

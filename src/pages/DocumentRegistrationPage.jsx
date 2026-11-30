@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
-import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import alertIcon from '@/assets/document-registration/alert.svg';
 import summaryIllustration from '@/assets/document-registration/summary.svg';
 import policyIllustration from '@/assets/document-registration/policy.svg';
@@ -154,24 +154,35 @@ function DocumentRegistration({
   homePath,
   reportPath,
   getAnalysisPath,
+  fromQuestionSelection,
 }) {
   const navigate = useNavigate();
   const registration = useDocumentRegistration({ reviewId, mock, scenario });
   const { detail, documents, errors, failure, uploading, locked, canRegister } = registration;
   useConfirmLeaving(uploading, registration.hasPendingWork);
   const restored = Boolean(reviewId);
+  const hasSavedDocuments = restored && detail.isSuccess && hasRequiredDocuments(documents);
+  const questionsPath =
+    fromQuestionSelection &&
+    hasSavedDocuments &&
+    !detail.isFetching &&
+    (mock || detail.data.currentStep === 'QUESTION_SELECT')
+      ? '/questions/' + encodeURIComponent(reviewId) + search
+      : null;
   const analysisPath =
     restored &&
-    !detail.isError &&
-    detail.data?.currentStep === 'DOC_UPLOAD' &&
-    hasRequiredDocuments(documents)
+    !fromQuestionSelection &&
+    hasSavedDocuments &&
+    detail.data.currentStep === 'DOC_UPLOAD'
       ? getAnalysisPath?.({ reviewId: detail.data.reviewId, search })
       : null;
-  const canProceed = restored ? Boolean(analysisPath) : canRegister;
+  const canProceed = restored ? Boolean(questionsPath || analysisPath) : canRegister;
 
   async function beginAnalysis() {
     if (restored) {
-      if (analysisPath) {
+      if (questionsPath) {
+        navigate(questionsPath);
+      } else if (analysisPath) {
         navigate(analysisPath, { state: { analysisIntent: createAnalysisIntent(reviewId) } });
       }
       return;
@@ -271,9 +282,11 @@ function DocumentRegistration({
             onClick={beginAnalysis}
             className="h-[calc(44*var(--review-pixel))] w-[calc(159*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] text-[length:calc(16*var(--review-pixel))] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:bg-[#eaf5fc] disabled:text-[#64748b]"
           >
-            {restored && detail.data && !analysisPath && hasRequiredDocuments(documents)
-              ? '등록 완료'
-              : '분석 시작'}
+            {fromQuestionSelection
+              ? '검증 질문 선택으로'
+              : restored && detail.data && !analysisPath && hasRequiredDocuments(documents)
+                ? '등록 완료'
+                : '분석 시작'}
           </button>
         </footer>
       </div>
@@ -284,6 +297,7 @@ function DocumentRegistration({
 
 export default function DocumentRegistrationPage(props) {
   const { reviewId } = useParams();
+  const { state } = useLocation();
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
@@ -297,6 +311,7 @@ export default function DocumentRegistrationPage(props) {
       scenario={scenario}
       search={query ? '?' + query : ''}
       {...props}
+      fromQuestionSelection={Boolean(reviewId && state?.fromQuestionSelection === true)}
       homePath={
         mock && props.homePath
           ? props.homePath +

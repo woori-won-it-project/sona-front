@@ -11,6 +11,7 @@ import arrowIcon from '@/assets/review-home/arrow.svg';
 import chevronIcon from '@/assets/review-home/chevron.svg';
 import documentIcon from '@/assets/review-home/document.svg';
 import emptyIcon from '@/assets/review-home/empty.svg';
+import logoutIcon from '@/assets/review-home/log-out.svg';
 import { analysisWriteMarkers } from './analysisProgressState';
 import { canDeleteReview, resumePath, stageLabel } from './reviewHomeState';
 import './reviewHome.css';
@@ -314,9 +315,8 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
   function logout() {
     void run(async () => {
       await signOut.mutateAsync();
-      const mockSignedOut =
-        import.meta.env.DEV && mock && (await import('@/api/mocks/auth')).logoutMock();
-      if (mock) {
+      if (import.meta.env.DEV && mock) {
+        (await import('@/api/mocks/auth')).logoutMock();
         const filters = { queryKey: ['review-home', ['mock']] };
         await queryClient.cancelQueries(filters);
         queryClient.removeQueries(filters);
@@ -324,7 +324,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
         await queryClient.cancelQueries();
         queryClient.clear();
       }
-      navigate(mockSignedOut ? '/login?mock=1' : '/login', { replace: true });
+      navigate(mock ? '/login?mock=1' : '/login', { replace: true });
     }, '로그아웃하지 못했습니다. 다시 시도해 주세요.');
   }
 
@@ -333,9 +333,14 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       type="button"
       disabled={busy}
       onClick={logout}
-      className="mr-[calc(43*var(--review-pixel))] flex h-[calc(48*var(--review-pixel))] items-center text-[length:calc(14*var(--review-pixel))] text-[#64748b] hover:text-[#0067ac] disabled:opacity-50"
+      className="mr-[calc(43*var(--review-pixel))] flex h-[calc(48*var(--review-pixel))] items-center gap-[8px] text-[length:calc(14*var(--review-pixel))] text-[#64748b] hover:text-[#0067ac] disabled:opacity-50"
     >
-      {signOut.isPending ? '로그아웃 중…' : '로그아웃'}
+      <span
+        aria-hidden="true"
+        className="size-[18px] shrink-0 bg-current mask-contain mask-center mask-no-repeat"
+        style={{ maskImage: `url("${logoutIcon}")` }}
+      />
+      <span>{signOut.isPending ? '로그아웃 중…' : '로그아웃'}</span>
     </button>
   );
 
@@ -485,14 +490,17 @@ export default function ReviewHomePage(props) {
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
+  const reportQuery = new URLSearchParams(mock ? { mock: '1' } : {});
+  if (scenario) reportQuery.set('homeScenario', scenario);
+  const reportSuffix = reportQuery.size ? '?' + reportQuery : '';
   return (
     <ReviewHome
       key={JSON.stringify([mock, scenario])}
       mock={mock}
       scenario={scenario}
-      reportPath={'/reports' + (mock ? '?mock=1' : '')}
+      reportPath={'/reports' + reportSuffix}
       resolveReportPath={(reviewId) =>
-        `/reviews/${encodeURIComponent(reviewId)}/report` + (mock ? '?mock=1' : '')
+        `/reviews/${encodeURIComponent(reviewId)}/report` + reportSuffix
       }
       {...props}
     />

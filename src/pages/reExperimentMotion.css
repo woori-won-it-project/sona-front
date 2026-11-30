@@ -3,23 +3,7 @@
     animation: persona-fade-in 300ms var(--persona-ease) both;
   }
 
-  .rerun-motion .persona-content-fade {
-    animation-duration: 280ms;
-  }
-
-  /* Keep the card and progress track in place while the status copy changes. */
-  .rerun-motion [role='status'] > .persona-content-fade,
-  .rerun-motion [role='alert'] > .persona-content-fade {
-    animation-name: rerun-status-in;
-  }
-
   :root:has(.rerun-motion)::view-transition-group(root) {
     animation-duration: 300ms;
-  }
-}
-
-@keyframes rerun-status-in {
-  from {
-    opacity: 0.65;
   }
 }

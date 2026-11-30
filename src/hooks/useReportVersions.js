@@ -1,15 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
 
-export function useReportVersions({ reviewId, experimentId, mock, scenario }) {
+export function useReportVersions({
+  reviewId,
+  experimentId,
+  mock,
+  scenario,
+  personaSource,
+  personaScenario,
+}) {
   return useQuery({
-    queryKey: ['report-versions', reviewId, experimentId, mock ? scenario : 'server'],
+    queryKey: [
+      'report-versions',
+      reviewId,
+      experimentId,
+      mock ? [scenario, personaSource, personaScenario] : 'server',
+    ],
     queryFn: async () => {
       // No completed-version listing endpoint is defined in the published contract.
       if (!import.meta.env.DEV || !mock) return { supported: false, versions: [] };
       const { createMockAnalysisReportApi } = await import('@/api/mocks/analysisReport');
       return {
         supported: true,
-        versions: await createMockAnalysisReportApi({ scenario }).getVersions({
+        versions: await createMockAnalysisReportApi({
+          scenario,
+          personaSource,
+          personaScenario,
+        }).getVersions({
           reviewId,
           experimentId,
         }),

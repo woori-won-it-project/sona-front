@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import homeBlue from '@/assets/document-registration/home-blue.svg';
 import homeWhite from '@/assets/document-registration/home-white.svg';
 import reportIcon from '@/assets/document-registration/report.svg';
@@ -34,13 +34,30 @@ export default function ReviewWorkspaceLayout({
   waveSrc = wave,
   viewTransition,
 }) {
+  const [search] = useSearchParams();
+  const reportSearch = new URLSearchParams();
+  if (import.meta.env.DEV && search.get('mock') === '1') {
+    reportSearch.set('mock', '1');
+    if (search.get('homeScenario')) reportSearch.set('homeScenario', search.get('homeScenario'));
+  }
+  const reportDestination =
+    reportPath ??
+    (homePath && !onReport && activeSection !== 'report'
+      ? '/reports' + (reportSearch.size ? '?' + reportSearch : '')
+      : undefined);
+  const logoClass =
+    'block px-[calc(12*var(--review-pixel))] pt-[calc(30*var(--review-pixel))] text-[length:calc(25*var(--review-pixel))] leading-[calc(30*var(--review-pixel))] font-bold';
   return (
     <div className="@container bg-white lg:grid lg:min-h-dvh lg:place-items-center">
       <div className="review-workspace min-h-dvh bg-[#f7f9fc] font-['Pretendard',sans-serif] text-[#172b4d] lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))] lg:grid-cols-[calc(212*var(--review-pixel))_minmax(0,1fr)]">
         <aside className="relative overflow-hidden bg-[linear-gradient(97.92deg,#004c80_9.45%,#0067ac_88.19%)] px-[calc(12*var(--review-pixel))] text-white">
-          <p className="px-[calc(12*var(--review-pixel))] pt-[calc(30*var(--review-pixel))] text-[length:calc(25*var(--review-pixel))] leading-[calc(30*var(--review-pixel))] font-bold">
-            Sona
-          </p>
+          {homePath ? (
+            <Link to={homePath} className={logoClass}>
+              Sona
+            </Link>
+          ) : (
+            <p className={logoClass}>Sona</p>
+          )}
           <nav
             aria-label="검수 메뉴"
             className="relative z-10 mt-3 flex gap-2 pb-3 lg:mt-[calc(44*var(--review-pixel))] lg:grid"
@@ -61,7 +78,7 @@ export default function ReviewWorkspaceLayout({
               검수 홈
             </Destination>
             <Destination
-              to={reportPath}
+              to={reportDestination}
               onClick={onReport}
               viewTransition={viewTransition}
               className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${activeSection === 'report' ? 'bg-white/12 font-bold' : 'font-medium text-[#e2e8f0]'}`}

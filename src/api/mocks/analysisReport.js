@@ -1,4 +1,5 @@
 import { createMockPersonaExperimentApi } from './personaExperiment';
+import { createMockReExperimentApi } from './reExperiment';
 
 const fixtureQuestions = [
   {
@@ -96,11 +97,41 @@ function makeFixture(scope, questions, personas, roundNumber, mixedResults = rou
   };
 }
 
-export function createMockAnalysisReportApi({ scenario, personaSource, personaScenario } = {}) {
+export function createMockAnalysisReportApi({
+  scenario,
+  personaSource,
+  personaScenario,
+  storage,
+  now,
+} = {}) {
   let errorShown = false;
   let questionErrorShown = false;
+  const reruns = createMockReExperimentApi(scenario, { storage, now });
+  const source = JSON.stringify([
+    Boolean(personaSource),
+    personaSource ? (personaScenario ?? null) : null,
+  ]);
+  const toVersion = ({ reviewId, experimentId, roundNumber, productId, documentFamilyId }) => ({
+    reviewId,
+    experimentId,
+    roundNumber,
+    productId,
+    documentFamilyId,
+    status: 'COMPLETED',
+  });
+  const reportRuns = (reviewId) =>
+    reruns.listExperiments(reviewId).filter((run) => run.reportSource === source);
+  const getRerun = ({ reviewId, experimentId }) =>
+    reportRuns(reviewId).find((run) => run.experimentId === experimentId);
+
   async function read(scope, signal) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    const run = getRerun(scope);
+    if (run) {
+      if (!run.resultsSaved) throw { code: 'EXPERIMENT_NOT_COMPLETED', status: 409 };
+      if (!run.snapshot) throw { code: 'REPORT_SNAPSHOT_UNAVAILABLE' };
+      return structuredClone(run.snapshot);
+    }
     if (scenario === 'slow' || scenario === 'versions')
       await new Promise((resolve) =>
         setTimeout(resolve, String(scope.experimentId) === '1' ? 650 : 80),
@@ -117,7 +148,10 @@ export function createMockAnalysisReportApi({ scenario, personaSource, personaSc
     let personas = fixturePersonas;
     let savedConditions;
     if (personaSource) {
-      const status = await createMockPersonaExperimentApi(personaScenario).getExperiment({
+      const status = await createMockPersonaExperimentApi(personaScenario, {
+        storage,
+        now,
+      }).getExperiment({
         reviewId: scope.reviewId,
         experimentId: Number(scope.experimentId),
       });
@@ -179,7 +213,10 @@ export function createMockAnalysisReportApi({ scenario, personaSource, personaSc
       questions,
       personas,
       personaSource ? 1 : Number(scope.experimentId),
-      scenario === 'retest-risk' || scenario === 'question-ids' || Number(scope.experimentId) === 1,
+      Boolean(savedConditions) ||
+        scenario === 'retest-risk' ||
+        scenario === 'question-ids' ||
+        Number(scope.experimentId) === 1,
     );
     if (scenario === 'question-ids') {
       fixture.rows[0].responses[2].selectedAnswer = '조건에 따라 달라 확답하기 어렵습니다.';
@@ -202,40 +239,96 @@ export function createMockAnalysisReportApi({ scenario, personaSource, personaSc
       };
     return fixture;
   }
+  function listVersions(scope) {
+    const versions = personaSource
+      ? []
+      : (['versions', 'comparison-error', 'version-filter', 'retest-risk', 'question-ids'].includes(
+          scenario,
+        )
+          ? [1, 2, 3, 4]
+          : scenario === 'no-prior'
+            ? getRerun(scope)
+              ? []
+              : [Number(scope.experimentId)]
+            : [1]
+        ).map((n) => ({
+          reviewId: scope.reviewId,
+          productId: `product-${scope.reviewId}`,
+          documentFamilyId: `family-${scope.reviewId}`,
+          experimentId: String(n),
+          roundNumber: n,
+          status: 'COMPLETED',
+        }));
+    if (scenario === 'version-filter') {
+      versions[1].status = 'RUNNING';
+      versions.push(
+        { ...versions[0], experimentId: '91', productId: 'other-product' },
+        { ...versions[0], experimentId: '92', documentFamilyId: 'other-family' },
+        { ...versions[0], experimentId: '93', reviewId: '999' },
+        { ...versions[0] },
+      );
+    }
+    for (const { resultsSaved, snapshot } of reportRuns(scope.reviewId)) {
+      if (!resultsSaved || !snapshot) continue;
+      if (
+        (personaSource || scenario === 'no-prior') &&
+        !versions.some((v) => v.experimentId === snapshot.parentVersion.experimentId)
+      ) {
+        versions.push(snapshot.parentVersion);
+      }
+      versions.push(toVersion(snapshot.report));
+    }
+    return versions;
+  }
+
   return {
+    getRerun,
+    async prepareRerun(scope, parentExperimentId) {
+      const parent = await read({ reviewId: scope.reviewId, experimentId: parentExperimentId });
+      const roundNumber =
+        Math.max(
+          parent.report.roundNumber,
+          ...listVersions({ ...scope, experimentId: parentExperimentId })
+            .filter(
+              (version) =>
+                version.reviewId === parent.report.reviewId &&
+                version.productId === parent.report.productId &&
+                version.documentFamilyId === parent.report.documentFamilyId,
+            )
+            .map(({ roundNumber }) => roundNumber),
+          ...reportRuns(scope.reviewId).map(({ snapshot }) => snapshot?.report.roundNumber ?? 0),
+        ) + 1;
+      const fixture = makeFixture(
+        { reviewId: scope.reviewId, experimentId: scope.experimentId },
+        parent.report.questionSummaries,
+        parent.rows.map(({ reviewPersonaId, personaName, characteristics }) => ({
+          reviewPersonaId,
+          personaName,
+          characteristics,
+        })),
+        roundNumber,
+        false,
+      );
+      return {
+        ...fixture,
+        report: {
+          ...parent.report,
+          ...fixture.report,
+          productName: parent.report.productName,
+          productId: parent.report.productId,
+          documentFamilyId: parent.report.documentFamilyId,
+          experimentConditions: parent.report.experimentConditions,
+          documentVersion: Number(scope.documentVersion),
+          parentExperimentId,
+        },
+        source,
+        memoryOnly: Boolean(personaSource),
+        parentVersion: toVersion(parent.report),
+      };
+    },
     getVersions(scope) {
       if (scenario === 'comparison-error') throw { code: 'MOCK_NETWORK_ERROR' };
-      const versions = personaSource
-        ? []
-        : ([
-            'versions',
-            'comparison-error',
-            'version-filter',
-            'retest-risk',
-            'question-ids',
-          ].includes(scenario)
-            ? [1, 2, 3, 4]
-            : scenario === 'no-prior'
-              ? [Number(scope.experimentId)]
-              : [1]
-          ).map((n) => ({
-            reviewId: scope.reviewId,
-            productId: `product-${scope.reviewId}`,
-            documentFamilyId: `family-${scope.reviewId}`,
-            experimentId: String(n),
-            roundNumber: n,
-            status: 'COMPLETED',
-          }));
-      if (scenario === 'version-filter') {
-        versions[1].status = 'RUNNING';
-        versions.push(
-          { ...versions[0], experimentId: '91', productId: 'other-product' },
-          { ...versions[0], experimentId: '92', documentFamilyId: 'other-family' },
-          { ...versions[0], experimentId: '93', reviewId: '999' },
-          { ...versions[0] },
-        );
-      }
-      return versions;
+      return listVersions(scope);
     },
     async getReport(scope, signal) {
       return (await read(scope, signal)).report;

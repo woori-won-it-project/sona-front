@@ -1,9 +1,3 @@
-@property --persona-progress-value {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-
 .persona-motion {
   --persona-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
 }
@@ -77,19 +71,6 @@
   padding-bottom: calc(12 * var(--review-pixel));
 }
 
-.persona-progress-fill {
-  --persona-progress-value: var(--persona-progress-target, 0);
-
-  /* Clamp immediately if a later response reports a lower value. */
-  transform: scaleX(min(var(--persona-progress-value), var(--persona-progress-target, 0)));
-  transform-origin: left;
-}
-
-.persona-indeterminate {
-  width: 24%;
-  opacity: 0.55;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .persona-screen {
     animation: persona-fade-in 250ms var(--persona-ease) both;
@@ -141,26 +122,6 @@
   .persona-answer-list {
     scroll-behavior: smooth;
   }
-
-  .persona-progress-fill {
-    transition: --persona-progress-value 400ms var(--persona-ease);
-  }
-
-  .persona-progress-fill[data-stopped] {
-    transition: none;
-  }
-
-  .persona-indeterminate {
-    animation: persona-indeterminate 1.8s ease-in-out infinite;
-  }
-
-  .persona-running-dot {
-    animation: persona-breathe 2.2s ease-in-out infinite alternate;
-  }
-
-  .persona-complete-check {
-    animation: persona-complete-check 500ms var(--persona-ease) both;
-  }
 }
 
 @keyframes persona-fade-in {
@@ -172,32 +133,5 @@
 @keyframes persona-fade-out {
   to {
     opacity: 0;
-  }
-}
-
-@keyframes persona-indeterminate {
-  from {
-    translate: -100%;
-  }
-
-  to {
-    translate: 420%;
-  }
-}
-
-@keyframes persona-breathe {
-  from {
-    opacity: 0.45;
-  }
-
-  to {
-    opacity: 0.95;
-  }
-}
-
-@keyframes persona-complete-check {
-  from {
-    opacity: 0;
-    scale: 0.9;
   }
 }

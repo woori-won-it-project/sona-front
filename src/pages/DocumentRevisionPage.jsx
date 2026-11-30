@@ -9,7 +9,8 @@ import {
 } from '@/components/revisions/DocumentRevisionContent';
 import '@/components/revisions/revision.css';
 import { useDocumentRevision } from '@/hooks/useDocumentRevision';
-import { reportRoute } from './analysisReportState';
+import { reportRoute, revisedDocumentRoute } from './analysisReportState';
+import { reviewHomeRoute } from './reviewHomeState';
 
 function DocumentRevision({
   reviewId,
@@ -22,7 +23,14 @@ function DocumentRevision({
   getReportPath,
   getUploadPath,
 }) {
-  const revision = useDocumentRevision({ reviewId, experimentId, mock, scenario });
+  const revision = useDocumentRevision({
+    reviewId,
+    experimentId,
+    mock,
+    scenario,
+    personaSource: search.get('personaSource') === '1',
+    personaScenario: search.get('personaScenario'),
+  });
   const { context } = revision;
   const heading = useRef(null);
   const basePath = `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(experimentId)}/revision`;
@@ -67,7 +75,7 @@ function DocumentRevision({
             <RevisionNotice query={context} />
           ) : !context.data.available ? (
             <p role="status" className="text-[#52647a]">
-              서버 연동이 확정되면 해당 실험의 문항과 수정 제안을 확인할 수 있어요.
+              이 실험의 수정 제안을 확인할 수 없어요.
             </p>
           ) : questionId ? (
             showComparison ? (
@@ -105,10 +113,22 @@ export default function DocumentRevisionPage(props) {
   const scenario = mock ? search.get('scenario') : null;
   return (
     <DocumentRevision
-      key={JSON.stringify([reviewId, experimentId, mock, scenario])}
+      key={JSON.stringify([
+        reviewId,
+        experimentId,
+        mock,
+        scenario,
+        search.get('personaSource'),
+        search.get('personaScenario'),
+      ])}
       {...{ reviewId, experimentId, questionId, search, mock, scenario }}
-      homePath={'/reviews' + (mock ? '?mock=1' : '')}
+      homePath={reviewHomeRoute(mock, search)}
       getReportPath={(scope) => reportRoute({ ...scope, search })}
+      getUploadPath={
+        mock
+          ? ({ reviewId, experimentId }) => revisedDocumentRoute({ reviewId, experimentId, search })
+          : undefined
+      }
       {...props}
     />
   );

@@ -1,4 +1,5 @@
 ﻿import { approvalTargets, isReferenceAnswer } from '@/pages/questionApprovalState';
+import { mockPersonaApprovalQuestions } from './personaExperiment';
 import {
   createMockQuestionSelectionApi,
   getMockQuestionReview,
@@ -113,7 +114,17 @@ export function createMockQuestionApprovalApi({ source, questionScenario, scenar
   const selection = createMockQuestionSelectionApi(questionScenario ?? null);
   const errors = new Set();
   const shared = source === 'questions';
+  // Direct 07 demos share their saved answers with the read-only 06 view.
+  const personaQuestions =
+    source === 'persona'
+      ? mockPersonaApprovalQuestions(scenario).map((question, index) => ({
+          ...fixtures[index % fixtures.length],
+          ...question,
+          title: undefined,
+        }))
+      : null;
   function get(reviewId) {
+    if (personaQuestions) return { currentStep: 'PERSONA_SELECT', questions: personaQuestions };
     if (!shared) return previewReview(reviewId, scenario);
     const review = getMockQuestionReview(reviewId, questionScenario);
     if (!review) throw { status: 404, code: 'NOT_FOUND' };
@@ -141,20 +152,20 @@ export function createMockQuestionApprovalApi({ source, questionScenario, scenar
     return question;
   }
 
-  async function change({ reviewId, questionId, referenceAnswer }, action) {
-    await wait(action);
+  async function approve({ reviewId, questionId, referenceAnswer }) {
+    await wait('approve');
     const review = get(reviewId);
     const question = selectedQuestion(review, questionId);
     if (review.currentStep !== 'ANSWER_APPROVE' || !isReferenceAnswer(referenceAnswer)) {
       throw { status: 409, code: 'INVALID_REVIEW_STATUS' };
     }
-    if (action === 'approve' && question.status !== 'SELECTED') {
+    if (question.status !== 'SELECTED') {
       throw { status: 409, code: 'INVALID_QUESTION_STATUS' };
     }
     const updated = {
       ...question,
       referenceAnswer,
-      status: action === 'approve' ? 'APPROVED' : 'SELECTED',
+      status: 'APPROVED',
     };
     review.questions = review.questions.map((row) =>
       row.questionId === questionId ? updated : row,
@@ -195,11 +206,11 @@ export function createMockQuestionApprovalApi({ source, questionScenario, scenar
         ],
       };
     },
-    approve: (input) => change(input, 'approve'),
-    save: (input) => change(input, 'save'),
+    approve,
     async complete({ reviewId }) {
       await wait('complete');
       const review = get(reviewId);
+      if (personaQuestions) throw { status: 409, code: 'INVALID_REVIEW_STATUS' };
       const selected = approvalTargets(review.questions);
       const missing = selected.filter(({ status }) => status !== 'APPROVED');
       if (!selected.length || missing.length) {
@@ -220,6 +231,7 @@ export function createMockQuestionApprovalApi({ source, questionScenario, scenar
     async back({ reviewId }) {
       await wait('back');
       const review = get(reviewId);
+      if (personaQuestions) throw { status: 409, code: 'INVALID_REVIEW_STATUS' };
       review.currentStep = 'QUESTION_SELECT';
       if (!shared)
         setMockQuestionReview(

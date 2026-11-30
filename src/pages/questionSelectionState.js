@@ -9,9 +9,16 @@ export const questionTypes = {
 };
 
 export const validationErrors = {
+  duplicate: '이미 등록된 검증 질문이에요. 다른 질문을 작성해 주세요.',
   empty: '검증 질문을 입력해 주세요.',
   length: '질문은 150자 이하로 입력해 주세요.',
   input: '질문 내용을 확인해 주세요.',
+  spelling: '질문에 오타 또는 맞춤법 오류가 있는 것 같아요. 입력 내용을 확인해 주세요.',
+  spellingAdvisory: '질문에 오타 또는 맞춤법 오류가 있는 것 같아요. 입력 내용을 확인해 주세요.',
+  unrelated:
+    '등록된 보험 약관 및 상품설명서와 관련 없는 질문이에요. 문서 내용을 바탕으로 검증 질문을 작성해 주세요.',
+  format: '예 또는 아니오로 답변할 수 있는 검증 질문을 작성해 주세요.',
+  unsuitable: '검증 질문으로 적합하지 않은 내용이에요. 질문을 다시 작성해 주세요.',
   status: '현재 상태에서는 이 질문을 수정할 수 없어요.',
   request: '질문을 저장하지 못했어요. 다시 시도해 주세요.',
 };
@@ -20,6 +27,19 @@ export function checkQuestionText(value) {
   const text = value.trim();
   if (!text) return 'empty';
   return [...text].length > maxQuestionLength ? 'length' : null;
+}
+
+export function isDuplicateQuestion(questions, value, questionId) {
+  const normalize = (text) =>
+    text
+      .trim()
+      .replace(/[?\uFF1F\s]+$/, '')
+      .trimEnd()
+      .replace(/\s+/g, ' ');
+  const candidate = normalize(value);
+  return questions.some(
+    ({ id, text }) => String(id) !== String(questionId) && normalize(text) === candidate,
+  );
 }
 
 export function toQuestion({ questionId, sourceType, questionText, status }) {

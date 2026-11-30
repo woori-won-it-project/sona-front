@@ -18,7 +18,15 @@ const getAnalysisPath = ({ reviewId, search }) => analysisPath(reviewId, search)
 const getApprovalPath = ({ reviewId, search }) => approvalRoute(reviewId, search);
 
 export const router = createBrowserRouter([
-  { path: '/', loader: () => replace('/login') },
+  {
+    path: '/',
+    loader: ({ request }) =>
+      replace(
+        import.meta.env.DEV && new URL(request.url).searchParams.get('mock') === '1'
+          ? '/login?mock=1'
+          : '/login',
+      ),
+  },
   {
     path: '/login',
     ...(import.meta.env.DEV

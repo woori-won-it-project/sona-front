@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import wave from '@/assets/question-selection/wave.svg';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
+import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
 import QuestionEditor from '@/components/questions/QuestionEditor';
 import QuestionList, { QuestionEvidence } from '@/components/questions/QuestionList';
 import { useQuestionSelection } from '@/hooks/useQuestionSelection';
+import { documentReviewPath } from './documentRegistrationState';
 import { maxSelectedQuestions, selectionLimitMessage } from './questionSelectionState';
 
 const steps = ['04 분석 진행', '05 검증 질문 선택', '06 검증 문항 승인'];
 const previewCount = 3;
-const previousLabel = '<  이전 단계 · 분석 완료';
-const previousClass =
-  'mr-auto mt-[calc(14*var(--review-pixel))] text-left text-[length:calc(14*var(--review-pixel))] font-bold whitespace-pre text-[#64748b]';
 
 function SelectedQuestions({ selected }) {
   const [expanded, setExpanded] = useState(false);
@@ -62,7 +61,7 @@ function QuestionSelection({
   scenario,
   homePath,
   reportPath,
-  analysisPath,
+  previousPath,
   getApprovalPath,
 }) {
   const navigate = useNavigate();
@@ -76,14 +75,13 @@ function QuestionSelection({
   const unconfirmed = confirmation?.status === 'unconfirmed';
   const savedWithoutDestination = saved && !getApprovalPath;
   const selectedIds = new Set(selected.map(({ id }) => id));
-  const previous = analysisPath ? (
-    <Link to={analysisPath} className={previousClass}>
-      {previousLabel}
-    </Link>
-  ) : (
-    <button type="button" disabled className={previousClass}>
-      {previousLabel}
-    </button>
+  const previous = (
+    <ReviewPreviousStep
+      destination="문서 등록"
+      to={previousPath}
+      state={{ fromQuestionSelection: true }}
+      disabled={!previousPath || busy}
+    />
   );
 
   function addQuestion() {
@@ -215,6 +213,8 @@ export default function QuestionSelectionPage(props) {
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
   const homeScenario = mock ? search.get('homeScenario') : null;
+  const query = search.toString();
+  const previousPath = reviewId && documentReviewPath(reviewId, query ? '?' + query : '');
   return (
     <QuestionSelection
       key={JSON.stringify([reviewId, mock, scenario])}
@@ -222,6 +222,7 @@ export default function QuestionSelectionPage(props) {
       mock={mock}
       scenario={scenario}
       {...props}
+      previousPath={previousPath}
       getApprovalPath={
         props.getApprovalPath ? (result) => props.getApprovalPath({ ...result, search }) : undefined
       }

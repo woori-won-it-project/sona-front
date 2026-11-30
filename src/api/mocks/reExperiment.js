@@ -1,4 +1,6 @@
 const memory = new Map();
+const runPrefix = 'sona:mock-rerun:';
+const mockResultSaveDelay = 7800;
 const initial = {
   experimentId: '1',
   questions: [
@@ -17,7 +19,7 @@ const initial = {
 
 export function createMockReExperimentApi(scenario, { storage, now = Date.now } = {}) {
   const key = ({ reviewId, experimentId, documentVersion }) =>
-    'sona:mock-rerun:' + JSON.stringify([scenario, reviewId, experimentId, documentVersion]);
+    runPrefix + JSON.stringify([scenario ?? null, reviewId, experimentId, documentVersion]);
 
   function read(scope) {
     try {
@@ -34,8 +36,31 @@ export function createMockReExperimentApi(scenario, { storage, now = Date.now } 
     try {
       const persistence = storage ?? globalThis.sessionStorage;
       if (persistence) {
-        persistence.setItem(key(scope), JSON.stringify(run));
-        memory.delete(key(scope));
+        const { snapshot, ...metadata } = run;
+        // User-authored persona questions and answers follow the original 07 memory-only policy.
+        if (snapshot?.memoryOnly) {
+          const identifiers = (conditions) => ({
+            ...conditions,
+            questions: conditions.questions.map(({ questionId }) => ({ questionId })),
+            documents: conditions.documents.map(({ documentId, documentType, version }) => ({
+              documentId,
+              documentType,
+              version,
+            })),
+          });
+          persistence.setItem(
+            key(scope),
+            JSON.stringify({
+              ...metadata,
+              initial: identifiers(run.initial),
+              conditions: identifiers(run.conditions),
+            }),
+          );
+          memory.set(key(scope), run);
+        } else {
+          persistence.setItem(key(scope), JSON.stringify(run));
+          memory.delete(key(scope));
+        }
         return;
       }
     } catch {
@@ -49,7 +74,7 @@ export function createMockReExperimentApi(scenario, { storage, now = Date.now } 
     const fails = run.attempt === 1 && ['failed', 'retry-response-lost'].includes(scenario);
     const failed = fails && elapsed >= 1600;
     const completed = !fails && elapsed >= 6800;
-    const resultsSaved = completed && elapsed >= 7800;
+    const resultsSaved = completed && elapsed >= mockResultSaveDelay;
     const participantCount = run.conditions.personaIds.length;
     const total = participantCount * run.conditions.questions.length;
     const observedElapsed = failed ? 1600 : elapsed;
@@ -59,6 +84,14 @@ export function createMockReExperimentApi(scenario, { storage, now = Date.now } 
       status: failed ? 'FAILED' : completed ? 'COMPLETED' : 'RUNNING',
       retryable: failed,
       resultsSaved,
+      progressTimeline:
+        scenario === 'unknown-progress'
+          ? null
+          : {
+              startedAt: run.startedAt,
+              duration: mockResultSaveDelay,
+              stoppedAt: failed ? run.startedAt + observedElapsed : null,
+            },
       participantCount,
       completedResponses: scenario === 'unknown-progress' ? null : completedResponses,
       totalResponses: scenario === 'unknown-progress' ? null : total,
@@ -73,7 +106,31 @@ export function createMockReExperimentApi(scenario, { storage, now = Date.now } 
 
   return {
     getExperiment,
-    registerAndStart(scope) {
+    listExperiments(reviewId) {
+      const keys = new Set(memory.keys());
+      try {
+        const persistence = storage ?? globalThis.sessionStorage;
+        for (let index = 0; index < (persistence?.length ?? 0); index++) {
+          keys.add(persistence.key(index));
+        }
+      } catch {
+        // Runs registered without session storage are still available in memory.
+      }
+      return [...keys].flatMap((entry) => {
+        if (!entry?.startsWith(runPrefix)) return [];
+        try {
+          const [savedScenario, savedReview, experimentId, documentVersion] = JSON.parse(
+            entry.slice(runPrefix.length),
+          );
+          if (savedScenario !== (scenario ?? null) || savedReview !== reviewId) return [];
+          const run = read({ reviewId, experimentId, documentVersion });
+          return run ? [status(run)] : [];
+        } catch {
+          return [];
+        }
+      });
+    },
+    registerAndStart(scope, parentExperimentId = initial.experimentId, snapshot) {
       if (scenario === 'no-document') throw { code: 'REVISED_DOCUMENT_REQUIRED' };
       if (read(scope)) return getExperiment(scope);
       const document = {
@@ -81,16 +138,28 @@ export function createMockReExperimentApi(scenario, { storage, now = Date.now } 
         documentType: 'PRODUCT_GUIDE',
         version: Number(scope.documentVersion),
       };
+      const parent = snapshot
+        ? {
+            ...initial,
+            questions: snapshot.report.questionSummaries.map(({ questionId, referenceAnswer }) => ({
+              questionId,
+              referenceAnswer,
+            })),
+            personaIds: snapshot.rows.map(({ reviewPersonaId }) => reviewPersonaId),
+            documents: snapshot.report.savedConditions?.originalDocuments ?? initial.documents,
+          }
+        : initial;
       const run = {
         ...scope,
         documentId: document.documentId,
-        parentExperimentId: initial.experimentId,
-        initial,
+        parentExperimentId,
+        initial: { ...parent, experimentId: parentExperimentId },
+        ...(snapshot ? { reportSource: snapshot.source, snapshot } : {}),
         conditions: {
-          questions: initial.questions,
-          personaIds: initial.personaIds,
+          questions: parent.questions,
+          personaIds: parent.personaIds,
           settings: initial.settings,
-          documents: initial.documents.map((item) =>
+          documents: parent.documents.map((item) =>
             item.documentType === 'PRODUCT_GUIDE' ? document : item,
           ),
         },

@@ -1,16 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router';
+import chevronIcon from '@/assets/review-home/chevron.svg';
 import { useReportVersions } from '@/hooks/useReportVersions';
-import { comparableReportVersions } from './reportVersions';
+import { comparisonReportVersions, reportComparisonRoute } from '@/pages/analysisReportState';
+import { availableReportVersions, comparableReportVersions } from './reportVersions';
 
-const control =
-  'rounded-lg border px-3 py-3 text-sm focus-visible:outline-2 focus-visible:outline-[#0067ac]';
-export default function ReportComparisonModal({ report, mock, scenario, onClose }) {
+function getCandidates(entries, report) {
+  const available = availableReportVersions(entries ?? [], report);
+  const earlier = comparableReportVersions(available, report).reverse();
+  const later = comparisonReportVersions({ ...report, versions: available })
+    .filter((version) => version.roundNumber > report.roundNumber)
+    .reverse();
+  return [...earlier, ...later];
+}
+
+export default function ReportComparisonModal({ report, mock, scenario, search, onClose, styles }) {
+  const { panel, muted, button, primary } = styles;
   const dialog = useRef(null);
-  const [selection, setSelection] = useState(null);
-  const versions = useReportVersions({ ...report, mock, scenario });
-  const candidates = comparableReportVersions(versions.data?.versions ?? [], report);
-  const selected = selection ?? String(candidates[0]?.experimentId ?? '');
-  const valid = candidates.some((v) => String(v.experimentId) === selected);
+  const submitting = useRef(false);
+  const navigate = useNavigate();
+  const list = useReportVersions({
+    ...report,
+    mock,
+    scenario,
+    personaSource: search.get('personaSource') === '1',
+    personaScenario: search.get('personaScenario'),
+  });
+  const versions = getCandidates(list.data?.versions, report);
+
   useEffect(() => {
     const previous = document.activeElement;
     const element = dialog.current;
@@ -20,91 +37,110 @@ export default function ReportComparisonModal({ report, mock, scenario, onClose 
       previous?.focus();
     };
   }, []);
+
+  async function compare(event) {
+    event.preventDefault();
+    if (submitting.current || list.isFetching || list.isError) return;
+    const id = new FormData(event.currentTarget).get('comparisonExperimentId');
+    if (!id) return;
+    submitting.current = true;
+    try {
+      const fresh = await list.refetch({ cancelRefetch: false });
+      if (!fresh.isSuccess || !dialog.current?.open) return;
+      const selected = getCandidates(fresh.data?.versions, report).find(
+        (version) => String(version.experimentId) === id,
+      );
+      if (!selected) return;
+      const currentIsBaseline = report.roundNumber < selected.roundNumber;
+      onClose();
+      navigate(
+        reportComparisonRoute({
+          ...report,
+          experimentId: currentIsBaseline ? selected.experimentId : report.experimentId,
+          baselineExperimentId: currentIsBaseline ? report.experimentId : selected.experimentId,
+          returnToBaseline: currentIsBaseline,
+          search,
+        }),
+      );
+    } finally {
+      submitting.current = false;
+    }
+  }
+
   return (
     <dialog
       ref={dialog}
       onCancel={onClose}
-      aria-labelledby="comparison-title"
-      aria-describedby="comparison-notice"
-      className="fixed inset-0 m-auto w-[min(560px,calc(100vw-32px))] rounded-[14px] border border-[#e2e8f0] bg-white p-6 font-['Pretendard',sans-serif] text-[#172b4d] shadow-xl backdrop:bg-[#172b4d]/30"
+      aria-labelledby="report-comparison-title"
+      className={`${panel} m-auto w-[calc(100%-32px)] max-w-[440px] p-5 text-[#172b4d] backdrop:bg-[#172b4d]/40 sm:p-6`}
     >
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="comparison-title" className="text-xl font-medium">
+      <form onSubmit={compare}>
+        <h2 id="report-comparison-title" className="text-xl font-semibold">
           실험 비교할 버전 선택
         </h2>
-        <button type="button" className={`${control} border-[#e2e8f0]`} onClick={onClose}>
-          닫기
-        </button>
-      </div>
-      <div className="mt-7 grid grid-cols-[1fr_auto_1fr] items-end gap-3">
-        <div>
-          <p className="mb-2 text-sm text-[#64748b]">현재 버전</p>
-          <div className={`${control} border-[#e2e8f0] bg-[#f7f9fc]`}>V{report.roundNumber}</div>
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-3 text-sm">
+          <div>
+            <p className={`${muted} font-medium`}>현재 버전</p>
+            <p className="mt-2 flex h-11 items-center rounded-lg border border-[#e2e8f0] bg-[#f7f9fc] px-3.5 font-semibold tabular-nums">
+              V{report.roundNumber}
+            </p>
+          </div>
+          <label className={`${muted} min-w-0 font-medium`}>
+            비교할 버전
+            <span className="relative mt-2 block">
+              <select
+                name="comparisonExperimentId"
+                disabled={!versions.length || list.isFetching || list.isError}
+                className="block h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#b8d5e8] bg-white pr-10 pl-3.5 font-semibold text-[#172b4d] tabular-nums hover:bg-[#f7f9fc] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0067ac]"
+              >
+                {!versions.length && <option value="">선택 가능한 버전 없음</option>}
+                {versions.map((version) => (
+                  <option key={version.experimentId} value={version.experimentId}>
+                    V{version.roundNumber}
+                  </option>
+                ))}
+              </select>
+              <img
+                src={chevronIcon}
+                alt=""
+                className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 rotate-90"
+              />
+            </span>
+          </label>
         </div>
-        <span className="pb-3" aria-hidden="true">
-          ⇄
-        </span>
-        <label className="min-w-0">
-          <span className="mb-2 block text-sm text-[#64748b]">비교할 버전</span>
-          <select
-            value={selected}
-            disabled={!valid || versions.isFetching}
-            onChange={(e) => setSelection(e.target.value)}
-            className={`${control} w-full border-[#0067ac] text-[#0067ac] disabled:border-[#e2e8f0] disabled:bg-[#f7f9fc] disabled:text-[#64748b]`}
-          >
-            {!candidates.length && <option value="">선택 가능한 버전 없음</option>}
-            {candidates.map((v) => (
-              <option key={v.experimentId} value={v.experimentId}>
-                V{v.roundNumber}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div
-        id="comparison-notice"
-        className="mt-4 text-sm text-[#64748b]"
-        role={versions.isError ? 'alert' : 'status'}
-      >
-        {versions.isPending
-          ? '비교 가능한 버전을 불러오고 있어요.'
-          : versions.isError
-            ? '비교 가능한 버전 목록을 불러오지 못했어요.'
-            : !versions.data?.supported
-              ? '완료 실험 버전 목록 조회 연동이 필요해요.'
-              : candidates.length
-                ? '현재 버전보다 이전인 버전만 비교할 수 있어요.'
-                : report.roundNumber === 1
-                  ? 'V1보다 이전 버전이 없어 비교할 수 없습니다.'
-                  : `V${report.roundNumber}보다 이전에 완료된 유효한 버전이 없어 비교할 수 없습니다.`}
-        {versions.isError && (
-          <button
-            type="button"
-            className="ml-2 underline"
-            disabled={versions.isFetching}
-            onClick={() => void versions.refetch()}
-          >
-            다시 시도
-          </button>
-        )}
-      </div>
-      <p className="mt-3 text-sm text-[#64748b]" role="status">
-        실험 비교 화면은 준비 중이에요.
-      </p>
-      <div className="mt-5 flex justify-end gap-2 border-t border-[#e2e8f0] pt-4">
-        {candidates.length > 0 && (
-          <button type="button" className={`${control} border-[#e2e8f0]`} onClick={onClose}>
+        <p className={`${muted} mt-3 text-sm`} role={list.isError ? 'alert' : 'status'}>
+          {list.isPending
+            ? '비교 가능한 버전을 불러오고 있어요.'
+            : list.isError
+              ? '비교 가능한 버전 목록을 불러오지 못했어요.'
+              : !list.data?.supported
+                ? '이 리포트의 비교 대상 목록을 확인할 수 없어요.'
+                : !versions.length &&
+                  '비교할 수 있는 실험 결과가 아직 없어요. 재실험을 진행한 후 결과를 비교해 주세요.'}
+          {list.isError && (
+            <button
+              type="button"
+              className="ml-2 underline"
+              disabled={list.isFetching}
+              onClick={() => void list.refetch()}
+            >
+              다시 시도
+            </button>
+          )}
+        </p>
+        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-[#e2e8f0] pt-4">
+          <button type="button" className={button} onClick={onClose}>
             닫기
           </button>
-        )}
-        <button
-          type="button"
-          disabled
-          className={`${control} border-[#0067ac] bg-[#0067ac] font-semibold text-white disabled:cursor-not-allowed disabled:border-[#e2e8f0] disabled:bg-[#e2e8f0] disabled:text-[#64748b]`}
-        >
-          비교 결과 보기 →
-        </button>
-      </div>
+          <button
+            type="submit"
+            className={primary}
+            disabled={!versions.length || list.isFetching || list.isError}
+          >
+            비교 결과 보기 <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </form>
     </dialog>
   );
 }

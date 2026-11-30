@@ -12,17 +12,64 @@ const countsValid = (value) => value && reportGrades.every(({ key }) => countVal
 export const answerLabel = (answer) =>
   ({ YES: '예', NO: '아니요' })[answer] ?? answer ?? '응답 내용 미제공';
 
-export function reportRoute({ reviewId, experimentId, questionId, view = '', search = '' }) {
+function reportSearchParams(search) {
   const query = new URLSearchParams(search);
   // Whitelist read-only view context; never forward demo execution or rerun parameters.
   const safe = new URLSearchParams();
-  for (const key of ['mock', 'scenario', 'personaSource', 'personaScenario', 'from']) {
+  for (const key of [
+    'mock',
+    'scenario',
+    'personaSource',
+    'personaScenario',
+    'homeScenario',
+    'from',
+  ]) {
     if (query.has(key)) safe.set(key, query.get(key));
   }
+  return safe;
+}
+
+export function revisedDocumentRoute({ reviewId, experimentId, search }) {
+  const query = reportSearchParams(search);
+  const path = `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(experimentId)}/upload`;
+  return path + (query.size ? `?${query}` : '');
+}
+
+export function reportRoute({ reviewId, experimentId, questionId, view = '', search = '' }) {
+  const safe = reportSearchParams(search);
   const base = `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(experimentId)}/report`;
   const suffix =
     questionId != null ? `/questions/${encodeURIComponent(questionId)}` : view ? `/${view}` : '';
   return base + suffix + (safe.size ? `?${safe}` : '');
+}
+
+export function comparisonReportVersions({ reviewId, experimentId, roundNumber, versions = [] }) {
+  return versions
+    .filter(
+      (version) =>
+        id(version.reviewId) === id(reviewId) &&
+        /^[1-9]\d*$/.test(id(version.experimentId)) &&
+        id(version.experimentId) !== id(experimentId) &&
+        Number.isSafeInteger(version.roundNumber) &&
+        version.roundNumber > 0 &&
+        version.roundNumber !== roundNumber,
+    )
+    .sort((a, b) => b.roundNumber - a.roundNumber);
+}
+
+export function reportComparisonRoute({
+  reviewId,
+  experimentId,
+  baselineExperimentId,
+  search,
+  returnToBaseline,
+}) {
+  const params = reportSearchParams(search);
+  params.set('from', '12');
+  if (returnToBaseline) params.set('returnToBaseline', '1');
+  params.set('baselineExperimentId', baselineExperimentId);
+  params.set('targetExperimentId', experimentId);
+  return `/reviews/${encodeURIComponent(reviewId)}/experiments/compare?${params}`;
 }
 
 // Validate server counts against the immutable response matrix. No grading is performed here.
