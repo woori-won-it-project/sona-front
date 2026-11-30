@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import wave from '@/assets/analysis-progress/wave.svg';
@@ -120,7 +122,7 @@ function Distribution({ counts, bars = false }) {
   );
 }
 
-function Summary({ report, model, path, revisionPath }) {
+function Summary({ report, model, path, revisionPath, onCompare }) {
   const { summary, riskRate, personas, expected } = model;
   const conditions = report.experimentConditions;
   return (
@@ -228,6 +230,7 @@ function Summary({ report, model, path, revisionPath }) {
                 `오해 기준선 ${conditions.misunderstandingThreshold}% · `}
               {conditions.decisionRule}
               {conditions.gradingPolicy && ` · ${conditions.gradingPolicy}`}
+              {conditions.appliedTerms && ` · 적용 약관: ${conditions.appliedTerms}`}
             </p>
           ) : (
             <p>{missing} · 오해 기준선 및 판정 조건</p>
@@ -261,31 +264,40 @@ function Summary({ report, model, path, revisionPath }) {
             >
               <strong>AI 수정 제안 보기</strong>
               <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
-                후속 화면의 실험 스냅샷 연동 필요
+                {model.riskRate === 0
+                  ? '오답 및 판단 불가 응답이 없어요.'
+                  : '후속 화면의 실험 스냅샷 연동 필요'}
               </span>
             </button>
           )}
           <Link
             to={path().replace('/report', '/upload')}
-            className={`${panel} flex items-center justify-between p-[calc(16*var(--r))] hover:bg-[#eaf5fc]`}
+            className={`${panel} flex min-h-[calc(80*var(--r))] items-center justify-between gap-2 p-[calc(16*var(--r))] hover:bg-[#eaf5fc]`}
           >
-            수정 문서 등록 <span aria-hidden="true">›</span>
+            <span>
+              <strong className="font-semibold">수정 문서 등록</strong>
+              <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
+                수정한 상품설명서 PDF 등록
+              </span>
+            </span>
+            <span aria-hidden="true">›</span>
           </Link>
-          {[['실험 결과 비교하기', '비교 가능한 완료 실험 조회 연동 필요']].map(
-            ([label, description]) => (
-              <button
-                key={label}
-                type="button"
-                disabled
-                className={`${panel} min-h-[calc(80*var(--r))] cursor-not-allowed p-[calc(16*var(--r))] text-left opacity-65`}
-              >
+          {[['실험 결과 비교하기', '이전 완료 버전과 결과 비교']].map(([label, description]) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onCompare}
+              className={`${panel} flex min-h-[calc(80*var(--r))] items-center justify-between gap-2 p-[calc(16*var(--r))] text-left hover:bg-[#eaf5fc]`}
+            >
+              <span>
                 <strong className="font-semibold">{label}</strong>
                 <span className="mt-1 block text-[length:calc(13*var(--r))] text-[#64748b]">
                   {description}
                 </span>
-              </button>
-            ),
-          )}
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+          ))}
         </div>
       </div>
     </>
@@ -494,6 +506,7 @@ function QuestionAnalysis({ question, stats, analysis }) {
 
 export default function AnalysisReportPage() {
   const navigate = useNavigate();
+  const [comparisonOpen, setComparisonOpen] = useState(false);
   const { reviewId, experimentId, questionId, view } = useParams();
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
@@ -527,11 +540,11 @@ export default function AnalysisReportPage() {
     : view === 'questions'
       ? `${version ? `V${version} ` : ''}검증 문항 목록`
       : view === 'responses'
-        ? '전체 응답표'
+        ? `${version ? `V${version} ` : ''}전체 응답표`
         : `${version ? `V${version} ` : ''}분석 리포트${report.data?.productName ? ` | ${report.data.productName}` : ''}`;
   const error = report.error ?? responses.error;
   const revisionSearch = new URLSearchParams(search);
-  revisionSearch.set('from', '08');
+  revisionSearch.set('from', version > 1 ? '12' : '08');
   return (
     <div
       className={isQuestion || view === 'responses' ? '[&_.review-workspace]:bg-white' : undefined}
@@ -542,14 +555,27 @@ export default function AnalysisReportPage() {
         activeSection="report"
         waveSrc={wave}
         headerStart={
-          mock ? (
-            <p className="mr-auto self-center text-xs text-[#64748b]" role="status">
-              개발용 Mock 데이터
-            </p>
-          ) : undefined
+          <Link
+            className="mr-auto self-center text-sm text-[#64748b]"
+            to={isQuestion ? path('responses') : view ? path() : homePath}
+          >
+            ‹ 이전 단계 :{' '}
+            {isQuestion
+              ? '전체 응답표'
+              : view
+                ? version > 1
+                  ? '재실험 분석 리포트'
+                  : '분석 리포트'
+                : '검수 홈'}
+          </Link>
         }
       >
         <div className="text-[length:calc(15*var(--r))]" style={{ '--r': 'var(--review-pixel)' }}>
+          {mock && (
+            <p className="mb-2 text-xs text-[#64748b]" role="status">
+              개발용 Mock 데이터
+            </p>
+          )}
           <div className="flex flex-wrap items-start justify-between gap-[calc(20*var(--r))]">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-[calc(20*var(--r))]">
@@ -573,6 +599,7 @@ export default function AnalysisReportPage() {
                 <span className="sr-only">분석 리포트 버전</span>
                 <select
                   className={`${button} w-[calc(150*var(--r))]`}
+                  disabled={report.data.versions.length < 2}
                   value={experimentId}
                   onChange={(event) =>
                     navigate(reportRoute({ reviewId, experimentId: event.target.value, search }))
@@ -624,14 +651,25 @@ export default function AnalysisReportPage() {
             <Responses model={model} questionPath={questionPath} />
           ) : (
             <Summary
+              onCompare={() => setComparisonOpen(true)}
               report={report.data}
               model={model}
               path={path}
               revisionPath={
-                mock && (scenario === 'many' || search.get('personaSource') === '1')
+                model.riskRate === 0 ||
+                (mock && (scenario === 'many' || search.get('personaSource') === '1'))
                   ? undefined
                   : `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(experimentId)}/revision?${revisionSearch}`
               }
+            />
+          )}
+          {comparisonOpen && report.isSuccess && model?.valid && (
+            <ReportComparisonModal
+              key={`${reviewId}:${experimentId}`}
+              report={report.data}
+              mock={mock}
+              scenario={scenario}
+              onClose={() => setComparisonOpen(false)}
             />
           )}
           {(view || isQuestion) && (

@@ -43,7 +43,10 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
         ...scope,
         documentId: handoff?.documentId ?? experiment.data.documentId,
         parentExperimentId: handoff?.parentExperimentId ?? experiment.data.parentExperimentId,
-      }) ?? (mock ? `${path}/report${suffix}` : undefined))
+      }) ??
+      (mock
+        ? `${path}/report${suffix}`
+        : `/reviews/${encodeURIComponent(scope.reviewId)}/experiments/${encodeURIComponent(scope.experimentId)}/report`))
     : undefined;
   const redirect = mode == null ? reportPath : undefined;
 

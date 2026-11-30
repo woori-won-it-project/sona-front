@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { analysisReportApi, assertReportScope, isReportId } from '@/api/analysisReport';
 import { readReportModel, validateQuestionAnalysis } from '@/pages/analysisReportState';
+import { availableReportVersions } from '@/components/reports/reportVersions';
 
 export function useAnalysisReport({
   reviewId,
@@ -43,7 +44,14 @@ export function useAnalysisReport({
       const source = await api;
       const value = assertReportScope(await source.getReport(scope, signal), scope);
       // The published contract has no version-list endpoint. Only the queried round is known.
-      const versions = source.getVersions ? await source.getVersions(scope) : [];
+      let versions = [];
+      try {
+        versions = source.getVersions
+          ? availableReportVersions(await source.getVersions(scope), value)
+          : [];
+      } catch {
+        /* Modal query exposes version-list errors separately. */
+      }
       return {
         ...value,
         versions: versions.length

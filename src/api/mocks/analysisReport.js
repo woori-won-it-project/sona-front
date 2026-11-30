@@ -31,18 +31,17 @@ const countGrades = (responses) => ({
   undeterminedCount: responses.filter((r) => r.gradingResult === 'UNDETERMINED').length,
 });
 
-function makeFixture(scope, questions, personas, roundNumber) {
+function makeFixture(scope, questions, personas, roundNumber, mixedResults = roundNumber === 1) {
   const rows = personas.map((p, pi) => ({
     ...p,
     responses: questions.map((q, qi) => {
-      const result =
-        roundNumber > 1
-          ? 'CORRECT'
-          : qi % 3 === 0 && pi === 0
-            ? 'INCORRECT'
-            : qi % 3 === 2 && pi < 2
-              ? 'UNDETERMINED'
-              : 'CORRECT';
+      const result = !mixedResults
+        ? 'CORRECT'
+        : qi % 3 === 0 && pi === 0
+          ? 'INCORRECT'
+          : qi % 3 === 2 && pi < 2
+            ? 'UNDETERMINED'
+            : 'CORRECT';
       const selectedAnswer =
         result === 'UNDETERMINED'
           ? '응답 유보'
@@ -68,7 +67,7 @@ function makeFixture(scope, questions, personas, roundNumber) {
   const questionSummaries = questions.map((q) => ({
     ...q,
     ...countGrades(rows.flatMap((p) => p.responses.filter((r) => r.questionId === q.questionId))),
-    revisionRequired: roundNumber === 1 ? q.revisionRequired : false,
+    revisionRequired: mixedResults ? q.revisionRequired : false,
   }));
   const summary = {
     questionCount: questions.length,
@@ -80,6 +79,8 @@ function makeFixture(scope, questions, personas, roundNumber) {
     report: {
       ...scope,
       roundNumber,
+      productId: `product-${scope.reviewId}`,
+      documentFamilyId: `family-${scope.reviewId}`,
       productName: '엔젤New독특한암치료보험',
       documentVersion: roundNumber,
       summary,
@@ -88,6 +89,7 @@ function makeFixture(scope, questions, personas, roundNumber) {
         misunderstandingThreshold: 50,
         decisionRule: '문항별 오해 기준선 이상 여부는 저장된 서버 판정을 표시',
         gradingPolicy: '실험 당시 최종 승인 기준답안으로 채점',
+        appliedTerms: '테스트 보험약관 V1 · 암 주요치료비 지급 조건',
       },
     },
     rows,
@@ -109,6 +111,8 @@ export function createMockAnalysisReportApi({ scenario, personaSource, personaSc
       throw { code: 'MOCK_NETWORK_ERROR' };
     }
     if (scenario === 'incomplete') throw { code: 'EXPERIMENT_NOT_COMPLETED', status: 409 };
+    if (scenario === 'version-filter' && String(scope.experimentId) === '2')
+      throw { code: 'EXPERIMENT_NOT_COMPLETED', status: 409 };
     let questions = fixtureQuestions;
     let personas = fixturePersonas;
     let savedConditions;
@@ -134,7 +138,19 @@ export function createMockAnalysisReportApi({ scenario, personaSource, personaSc
         )
         .map((p, i) => ({ ...p, reviewPersonaId: i + 1 }));
     } else if (
-      !['1', ...(scenario === 'versions' ? ['2'] : [])].includes(String(scope.experimentId))
+      ![
+        '1',
+        ...([
+          'versions',
+          'comparison-error',
+          'version-filter',
+          'no-prior',
+          'retest-risk',
+          'question-ids',
+        ].includes(scenario)
+          ? ['2', '3', '4']
+          : []),
+      ].includes(String(scope.experimentId))
     )
       throw { code: 'EXPERIMENT_NOT_FOUND' };
     if (scenario === 'many') {
@@ -155,12 +171,21 @@ export function createMockAnalysisReportApi({ scenario, personaSource, personaSc
       questions = [];
       personas = [];
     }
+    if (scenario === 'question-ids') {
+      questions = fixtureQuestions.map((q, i) => ({ ...q, questionId: [101, 205, 309][i] }));
+    }
     const fixture = makeFixture(
       scope,
       questions,
       personas,
       personaSource ? 1 : Number(scope.experimentId),
+      scenario === 'retest-risk' || scenario === 'question-ids' || Number(scope.experimentId) === 1,
     );
+    if (scenario === 'question-ids') {
+      fixture.rows[0].responses[2].selectedAnswer = '조건에 따라 달라 확답하기 어렵습니다.';
+      fixture.rows[0].responses[2].gradingReason =
+        '테스트 응답은 조건에 따라 달라진다고 답했으며, 기준답안과의 일치 여부를 확정할 수 없어요.';
+    }
     if (savedConditions) {
       fixture.report.savedConditions = savedConditions;
       fixture.report.experimentConditions = null;
@@ -179,13 +204,38 @@ export function createMockAnalysisReportApi({ scenario, personaSource, personaSc
   }
   return {
     getVersions(scope) {
-      return personaSource
+      if (scenario === 'comparison-error') throw { code: 'MOCK_NETWORK_ERROR' };
+      const versions = personaSource
         ? []
-        : (scenario === 'versions' ? [1, 2] : [1]).map((n) => ({
+        : ([
+            'versions',
+            'comparison-error',
+            'version-filter',
+            'retest-risk',
+            'question-ids',
+          ].includes(scenario)
+            ? [1, 2, 3, 4]
+            : scenario === 'no-prior'
+              ? [Number(scope.experimentId)]
+              : [1]
+          ).map((n) => ({
             reviewId: scope.reviewId,
+            productId: `product-${scope.reviewId}`,
+            documentFamilyId: `family-${scope.reviewId}`,
             experimentId: String(n),
             roundNumber: n,
+            status: 'COMPLETED',
           }));
+      if (scenario === 'version-filter') {
+        versions[1].status = 'RUNNING';
+        versions.push(
+          { ...versions[0], experimentId: '91', productId: 'other-product' },
+          { ...versions[0], experimentId: '92', documentFamilyId: 'other-family' },
+          { ...versions[0], experimentId: '93', reviewId: '999' },
+          { ...versions[0] },
+        );
+      }
+      return versions;
     },
     async getReport(scope, signal) {
       return (await read(scope, signal)).report;
