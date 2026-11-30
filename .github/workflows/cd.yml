@@ -1,0 +1,68 @@
+# dev 에 머지되면 프론트를 S3 에 올리고 CloudFront 캐시를 비운다.
+# 화면 주소: https://<CloudFront 도메인>/  (API 는 같은 주소의 /api/v1 → 백엔드)
+# 필요한 Repository variables (Settings → Secrets and variables → Actions → Variables):
+#   AWS_DEPLOY_ROLE_ARN        : GitHub 가 빌려 쓸 IAM 역할 ARN (OIDC, 키 저장 없음)
+#   WEB_BUCKET                 : 프론트 파일을 올릴 S3 버킷 이름
+#   CLOUDFRONT_DISTRIBUTION_ID : CloudFront 배포 ID (E 로 시작)
+name: CD
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch: # Actions 탭에서 손으로 다시 배포할 때
+
+concurrency:
+  group: cd-web
+  cancel-in-progress: false
+
+permissions:
+  id-token: write # OIDC 토큰 발급
+  contents: read
+
+env:
+  AWS_REGION: ap-northeast-2
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        env:
+          # 프론트와 API 가 같은 CloudFront 주소를 쓰므로 상대 경로면 된다 (CORS·쿠키 문제 없음)
+          VITE_API_BASE_URL: /api/v1
+        run: npm run build
+
+      - name: AWS 역할 빌리기 (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: S3 업로드
+        env:
+          BUCKET: ${{ vars.WEB_BUCKET }}
+        run: |
+          # 1) JS·CSS 등: 파일 이름에 해시가 붙어 바뀔 때마다 이름이 달라지므로 오래 캐시해도 된다
+          aws s3 sync dist "s3://${BUCKET}" --delete --exclude index.html \
+            --cache-control "public,max-age=31536000,immutable"
+          # 2) index.html 은 마지막에, 캐시하지 않게 올린다 (새 JS 를 가리키는 입구라서)
+          aws s3 cp dist/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache"
+
+      - name: CloudFront 캐시 비우기 (index.html)
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/" "/index.html"
