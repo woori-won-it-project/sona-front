@@ -21,6 +21,12 @@ export const router = createBrowserRouter([
   ...(import.meta.env.DEV
     ? [
         {
+          path: '/design-preview/node-web',
+          lazy: async () => ({
+            Component: (await import('@/pages/design-preview/node-web/NodeWebPage')).default,
+          }),
+        },
+        {
           path: '/design-preview/walk-card',
           lazy: async () => ({
             Component: (await import('@/pages/design-preview/walk-card/WalkCardPage')).default,
