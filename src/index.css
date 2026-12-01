@@ -1,2 +1,38 @@
 @import 'tailwindcss';
 @import './styles/workflowMotion.css';
+
+:root {
+  /* 브랜드 컬러 */
+  --color-hover: #004c80;
+  --color-primary: #0067ac;
+  --color-secondary: #0083ca;
+  --color-accent: #20c4f4;
+  --color-selected: #eaf5fc;
+
+  /* 배경 및 텍스트 */
+  --color-surface: #ffffff;
+  --color-background: #f7f9fc;
+  --color-border: #e2e8f0;
+  --color-sub-text: #64748b;
+  --color-text: #172b4d;
+
+  /* 정답 · 승인 */
+  --color-correct: #16a34a;
+  --color-correct-bg: #f0fdf4;
+  --color-correct-text: #166534;
+
+  /* 오답 */
+  --color-incorrect: #e88b8b;
+  --color-incorrect-bg: #fdf2f2;
+  --color-incorrect-text: #b45353;
+
+  /* 치명적 오답 */
+  --color-critical: #b91c1c;
+  --color-critical-bg: #fce8e8;
+  --color-critical-text: #991b1b;
+
+  /* 분석 진행 */
+  --color-processing: #0067ac;
+  --color-processing-bg: #eaf5fc;
+  --color-processing-text: #004c80;
+}
