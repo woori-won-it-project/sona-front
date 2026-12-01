@@ -1,16 +1,17 @@
-.analysis-scan {
-  top: 36.88%;
-  animation: analysis-scan 5.6s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .analysis-motion .analysis-copy-layer,
+  .analysis-motion .analysis-progress-fill {
+    transition-duration: var(--workflow-transition-duration);
+    transition-timing-function: var(--workflow-ease);
+  }
+
+  .analysis-scan {
+    animation: analysis-scan 5.6s ease-in-out infinite;
+  }
 }
 
 @keyframes analysis-scan {
   50% {
-    top: 61.98%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .analysis-scan {
-    animation: none;
+    transform: translateY(100%);
   }
 }

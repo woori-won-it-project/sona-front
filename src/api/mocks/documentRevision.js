@@ -1,3 +1,4 @@
+import { getNumericReview } from './numericReview';
 import { createMockAnalysisReportApi } from './analysisReport';
 
 const questionTexts = [
@@ -23,6 +24,7 @@ export function createMockDocumentRevisionApi(
     storage,
     now = Date.now,
     wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    reportSource,
     personaSource,
     personaScenario,
   } = {},
@@ -34,9 +36,10 @@ export function createMockDocumentRevisionApi(
     questionText: questionTexts[index % questionTexts.length],
   }));
   const duration = scenario === 'slow' ? 2400 : 850;
-  const reportApi = personaSource
-    ? createMockAnalysisReportApi({ scenario, personaSource, personaScenario })
-    : null;
+  const reportApi =
+    reportSource || personaSource
+      ? createMockAnalysisReportApi({ scenario, personaSource, personaScenario })
+      : null;
   let listFailed = false;
   let detailFailed = false;
   const key = ({ reviewId, experimentId, questionId }) =>
@@ -48,10 +51,42 @@ export function createMockDocumentRevisionApi(
     );
 
   async function readContext(scope) {
+    if (scenario === 'numeric') {
+      const review = getNumericReview(scope.reviewId);
+      const run = review.runs[scope.experimentId];
+      if (run?.status !== 'COMPLETED') throw { code: 'EXPERIMENT_NOT_FOUND' };
+      const counts = new Map();
+      for (const row of run.result.records) {
+        if (row.grade === 'CRITICAL_INCORRECT')
+          counts.set(row.questionId, (counts.get(row.questionId) ?? 0) + 1);
+      }
+      return {
+        version: run.version,
+        documentId: `mock-${scope.reviewId}-guide-v${run.version}`,
+        filename: run.document,
+        existingProposals: review.proposals,
+        questions: run.questions
+          .map((item, index) => ({
+            ...item,
+            questionId: String(item.questionId),
+            number: index + 1,
+          }))
+          .sort(
+            (left, right) =>
+              (counts.get(Number(right.questionId)) ?? 0) -
+              (counts.get(Number(left.questionId)) ?? 0),
+          ),
+      };
+    }
     if (!reportApi) return { version: scope.experimentId === '2' ? 2 : 1, questions };
     const report = await reportApi.getReport(scope, scope.signal);
+    const guides = (report.savedConditions?.targetDocuments ?? []).filter(
+      (document) => document.documentType === 'PRODUCT_GUIDE',
+    );
+    const guide = guides.length === 1 ? guides[0] : undefined;
     return {
-      version: report.documentVersion ?? report.roundNumber,
+      version: report.documentVersion ?? guide?.version,
+      documentId: guide?.documentId,
       questions: report.questionSummaries.map(({ questionId, questionText }, index) => ({
         questionId: String(questionId),
         questionText,
@@ -84,37 +119,60 @@ export function createMockDocumentRevisionApi(
     fallbackRuns.set(id, run);
   }
 
+  function sourceAvailability(question, version) {
+    if (!Number.isSafeInteger(version) || version < 1) return 'DOCUMENT_VERSION_UNAVAILABLE';
+    if (scenario === 'numeric') return question.original ? null : 'EXCERPT_UNAVAILABLE';
+    if (scenario === 'no-source' || !questionTexts.includes(question.questionText)) {
+      return 'EXCERPT_UNAVAILABLE';
+    }
+    return null;
+  }
+
   function detail(scope, context) {
     const question = context.questions.find(({ questionId }) => questionId === scope.questionId);
     if (!question) throw { code: 'QUESTION_NOT_FOUND' };
     const index = questionTexts.indexOf(question.questionText);
     const { version } = context;
+    const sourceUnavailableReason = sourceAvailability(question, version);
     const expand = (text) =>
       scenario === 'long-content' ? Array(12).fill(text).join('\n\n') : text;
-    const original =
-      scenario === 'no-source' || index < 0
-        ? null
-        : {
-            text: expand(excerpts[index]),
-            filename: `예시_상품설명서_${scope.reviewId}_V${version}.pdf`,
-            page: question.number + 1,
-            documentId: `mock-${scope.reviewId}-guide-v${version}`,
-            version,
-          };
-    const run = read(scope);
+    const original = sourceUnavailableReason
+      ? null
+      : {
+          text: expand(
+            scenario === 'numeric'
+              ? version === 1
+                ? question.original
+                : question.suggestion
+              : excerpts[index],
+          ),
+          filename: context.filename || `예시_상품설명서_${scope.reviewId}_V${version}.pdf`,
+          page: question.page ?? question.number + 1,
+          documentId: context.documentId ?? `mock-${scope.reviewId}-guide-v${version}`,
+          version,
+        };
+    const run =
+      read(scope) ??
+      (version === 1 && context.existingProposals?.[question.questionId]
+        ? { finishesAt: 0, outcome: 'saved' }
+        : null);
     const state = !run ? 'idle' : now() < run.finishesAt ? 'processing' : run.outcome;
     return {
       question,
       original,
-      nextVersion: version + 1,
+      sourceUnavailableReason,
+      nextVersion:
+        version == null || (scenario === 'numeric' && version === 2) ? null : version + 1,
       state,
       suggestion:
         state === 'saved' && original
           ? {
               suggestionId: `${scope.experimentId}-${scope.questionId}`,
-              text: expand(suggestions[index]),
+              text: expand(scenario === 'numeric' ? question.suggestion : suggestions[index]),
               reason: expand(
-                '목업 응답에서 문항의 지급 여부를 다르게 해석했습니다. 관련 지급 요건과 확인해야 할 조건을 문장에 명시했습니다.',
+                scenario === 'numeric'
+                  ? question.misconception
+                  : '목업 응답에서 문항의 지급 여부를 다르게 해석했습니다. 관련 지급 요건과 확인해야 할 조건을 문장에 명시했습니다.',
               ),
               checks: [
                 '약관의 보장·면책 범위와 일치하나요?',
@@ -134,7 +192,14 @@ export function createMockDocumentRevisionApi(
         listFailed = true;
         throw { code: 'MOCK_READ_FAILED' };
       }
-      return { available: true, questions: (await readContext(scope)).questions };
+      const context = await readContext(scope);
+      return {
+        available: true,
+        questions: context.questions.map((question) => {
+          const sourceUnavailableReason = sourceAvailability(question, context.version);
+          return sourceUnavailableReason ? { ...question, sourceUnavailableReason } : question;
+        }),
+      };
     },
     async getDetail(scope) {
       if (scenario === 'slow') await wait(900);

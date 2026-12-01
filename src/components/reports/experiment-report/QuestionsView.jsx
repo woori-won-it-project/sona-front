@@ -9,7 +9,7 @@ import {
   wrongTotal,
 } from '@/pages/experimentReportState';
 import { Bar, Pill, ResultLegend, ResultStack } from './ui';
-import { COLORS, muted, panel } from './styles';
+import { COLORS, muted, panel, resultLabel } from './styles';
 
 const causeIcons = {
   NOT_SEEN: 'M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6zM3 3l14 14',
@@ -46,7 +46,9 @@ function QuestionBody({ question, personaCount }) {
               <span className={`font-semibold ${muted}`}>{o.key}</span>
               <span className="flex flex-wrap items-center gap-[calc(6*var(--r))]">
                 {o.text}
-                <Pill tone={tone}>{o.correct ? '정답' : o.critical ? '치명적 오답' : '오답'}</Pill>
+                <Pill tone={tone}>
+                  {o.correct ? '정답' : o.critical ? resultLabel.critical : resultLabel.wrong}
+                </Pill>
               </span>
               <Bar
                 value={(o.count / maxCount) * 100}
@@ -101,7 +103,7 @@ function QuestionBody({ question, personaCount }) {
           </div>
           {question.causes?.unknown > 0 && (
             <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-              {question.causes.unknown}명은 읽기 기록이 없는 예전 실험이라 원인을 나누지 못했어요.
+              {question.causes.unknown}명은 읽기 기록이 없어 원인을 나누지 못했어요.
             </p>
           )}
         </section>
@@ -192,8 +194,9 @@ export default function QuestionsView({ report, openId, paths }) {
                     critical={q.criticalCount}
                   />
                   <span className={`text-[length:calc(12.5*var(--r))] tabular-nums ${muted}`}>
-                    정답 {q.correctCount} · 오답 {q.wrongCount + q.undeterminedCount} ·{' '}
-                    <span className="text-[#d10000]">치명 {q.criticalCount}</span>
+                    정답 {q.correctCount} · 일반 오답 {q.wrongCount}
+                    {q.undeterminedCount > 0 ? ` · 판단 불가 ${q.undeterminedCount}` : ''} ·{' '}
+                    <span className="text-[#991b1b]">치명 {q.criticalCount}</span>
                   </span>
                 </span>
               </Link>

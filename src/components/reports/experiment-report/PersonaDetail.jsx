@@ -111,7 +111,11 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
               </p>
             </>
           ) : (
-            <p className={muted}>놓친 내용이 없어요.</p>
+            <p className={muted}>
+              {report.hasReadingTrace === false
+                ? '이 실험에는 읽기 기록이 없어요.'
+                : '놓친 내용이 없어요.'}
+            </p>
           )}
         </section>
         <section className={`${panel} p-[calc(18*var(--r))]`}>
@@ -135,7 +139,11 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
               </p>
             </>
           ) : (
-            <p className={muted}>가려진 용어가 없어요.</p>
+            <p className={muted}>
+              {report.hasReadingTrace === false
+                ? '이 실험에는 가려진 용어 기록이 없어요.'
+                : '가려진 용어가 없어요.'}
+            </p>
           )}
         </section>
       </div>

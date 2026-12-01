@@ -3,7 +3,7 @@ import { canManageQuestion, questionTypes } from '@/pages/questionSelectionState
 
 const card = 'rounded-[calc(14*var(--q))] border border-[#e2e8f0] shadow-[0_2px_8px_#172b4d14]';
 const action =
-  'h-[calc(30*var(--q))] rounded-[calc(8*var(--q))] border border-[#e2e8f0] bg-white px-[calc(16*var(--q))] text-[length:calc(14*var(--q))] font-semibold disabled:opacity-60';
+  'workflow-control workflow-press h-[calc(30*var(--q))] rounded-[calc(8*var(--q))] border border-[#e2e8f0] bg-white px-[calc(16*var(--q))] text-[length:calc(14*var(--q))] font-semibold disabled:opacity-60';
 const heading = 'text-[length:calc(20*var(--q))] leading-[calc(24*var(--q))] font-medium';
 
 function QuestionItem({
@@ -22,8 +22,10 @@ function QuestionItem({
     <li
       className={
         card +
-        ' px-[calc(13*var(--q))] pt-[calc(15*var(--q))] pb-[calc(9*var(--q))] ' +
-        (selected ? 'bg-[#e8f3fa]' : 'bg-white')
+        ' workflow-control px-[calc(13*var(--q))] pt-[calc(15*var(--q))] pb-[calc(9*var(--q))] ' +
+        (selected
+          ? 'border-[#b8d5e8]! bg-[#e8f3fa]'
+          : 'bg-white hover:border-[#b8d5e8] hover:bg-[#f7f9fc]')
       }
     >
       <div className="flex items-start gap-[calc(12*var(--q))]">
@@ -34,11 +36,11 @@ function QuestionItem({
             checked={selected}
             disabled={disabled}
             onChange={() => onToggle(question.id)}
-            className="peer size-[calc(26*var(--q))] appearance-none rounded-[calc(6*var(--q))] border border-[#e2e8f0] bg-white checked:border-[#0067ac] checked:bg-[#0067ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]"
+            className="workflow-control peer size-[calc(26*var(--q))] appearance-none rounded-[calc(6*var(--q))] border border-[#e2e8f0] bg-white checked:border-[#0067ac] checked:bg-[#0067ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute hidden text-[length:calc(17*var(--q))] text-white peer-checked:block"
+            className="workflow-control pointer-events-none absolute text-[length:calc(17*var(--q))] text-white opacity-0 peer-checked:opacity-100"
           >
             ✓
           </span>
@@ -123,7 +125,7 @@ export default function QuestionList({
           type="button"
           disabled={disabled || !ready}
           onClick={onAdd}
-          className="h-[calc(37*var(--q))] min-w-[calc(128*var(--q))] rounded-[calc(10*var(--q))] bg-[#0067ac] px-2 text-[length:calc(14*var(--q))] font-semibold whitespace-nowrap text-white shadow-[0_2px_4px_#172b4d17] disabled:opacity-60"
+          className="workflow-control workflow-press h-[calc(37*var(--q))] min-w-[calc(128*var(--q))] rounded-[calc(10*var(--q))] bg-[#0067ac] px-2 text-[length:calc(14*var(--q))] font-semibold whitespace-nowrap text-white shadow-[0_2px_4px_#172b4d17] disabled:opacity-60"
         >
           {questions.some(({ type }) => type === 'MANUAL') ? '+ 질문 추가' : '+ 직접 질문 작성'}
         </button>
@@ -174,7 +176,7 @@ export default function QuestionList({
 
 function EvidenceDetails({ details }) {
   return (
-    <div className="text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
+    <div className="workflow-swap text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
       {details.mock && (
         <p className="mb-[calc(22*var(--q))] flex flex-wrap items-baseline gap-x-[calc(8*var(--q))]">
           <span className="text-[length:calc(12*var(--q))] text-[#64748b]">목업 예시</span>
@@ -237,7 +239,7 @@ export function QuestionEvidence({ question, evidence }) {
         aria-busy={Boolean(question && evidence.isFetching)}
       >
         {!question && (
-          <p className="text-[#64748b]">
+          <p className="workflow-swap text-[#64748b]">
             ‘근거 보기’를 누르면 질문의 추천 근거를 확인할 수 있어요.
           </p>
         )}

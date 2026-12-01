@@ -17,8 +17,8 @@ export const select =
 // 결과 색: 정답 초록 · 오답 차분한 빨강 · 치명적 오답 새빨강 (팀 확인 목업)
 export const COLORS = {
   correct: '#16a34a',
-  wrong: '#c8564c',
-  critical: '#ff1a1a',
+  wrong: '#f87171',
+  critical: '#dc2626',
   blue: '#0083ca',
 };
-export const resultLabel = { correct: '정답', wrong: '오답', critical: '치명적 오답' };
+export const resultLabel = { correct: '정답', wrong: '일반 오답', critical: '치명적 오답' };

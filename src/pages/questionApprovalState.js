@@ -24,6 +24,8 @@ export function missingApprovalQuestions(questions, serverIds = []) {
 export function approvalRoute(reviewId, search = '') {
   const existing = new URLSearchParams(search);
   if (!import.meta.env.DEV || existing.get('mock') !== '1') return '/approval/' + reviewId;
+  if (existing.get('scenario') === 'numeric')
+    return '/approval/' + reviewId + '?mock=1&scenario=numeric';
   const query = new URLSearchParams({ mock: '1', approvalSource: 'questions' });
   if (existing.get('scenario')) query.set('questionScenario', existing.get('scenario'));
   if (existing.get('homeScenario')) query.set('homeScenario', existing.get('homeScenario'));

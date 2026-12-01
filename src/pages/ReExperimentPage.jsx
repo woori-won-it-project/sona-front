@@ -72,7 +72,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
 
   return (
     <ReviewWorkspaceLayout
-      homePath={mock ? demoHome : homePath}
+      homePath={scenario === 'numeric' ? reviewHomeRoute(mock, search) : mock ? demoHome : homePath}
       reportPath={reportPath ?? false}
       viewTransition={animateNavigation}
     >

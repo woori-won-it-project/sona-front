@@ -28,6 +28,7 @@ function DocumentRevision({
     experimentId,
     mock,
     scenario,
+    reportSource: ['08', '12'].includes(search.get('from')),
     personaSource: search.get('personaSource') === '1',
     personaScenario: search.get('personaScenario'),
   });
@@ -108,6 +109,7 @@ export default function DocumentRevisionPage(props) {
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
+  const reportSource = ['08', '12'].includes(search.get('from'));
   return (
     <DocumentRevision
       key={JSON.stringify([
@@ -115,6 +117,7 @@ export default function DocumentRevisionPage(props) {
         experimentId,
         mock,
         scenario,
+        reportSource,
         search.get('personaSource'),
         search.get('personaScenario'),
       ])}

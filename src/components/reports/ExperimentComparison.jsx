@@ -16,20 +16,29 @@ function versionLabel(roundNumber) {
 }
 
 export function ComparisonSummary({ baseline, target }) {
+  const numeric = baseline.rates && target.rates;
+  const metric = numeric ? '치명적 오답' : '오답 응답';
+  const types = numeric
+    ? [
+        { key: 'correctCount', label: '정답', dot: 'bg-[#16a34a]' },
+        { key: 'incorrectCount', label: '일반 오답', dot: 'bg-[#f87171]' },
+        { key: 'criticalCount', label: '치명적 오답', dot: 'bg-[#dc2626]' },
+      ]
+    : responseTypes;
   return (
     <div className="grid gap-[calc(18*var(--review-pixel))] md:grid-cols-[378fr_584fr]">
       <section className="min-h-[calc(193*var(--review-pixel))] min-w-0 rounded-[calc(16*var(--review-pixel))] bg-[#004c80] px-[calc(20*var(--review-pixel))] py-[calc(14*var(--review-pixel))] text-white shadow-[0_2px_8px_#172b4d14]">
-        <h2 className={heading}>오답 응답 변화</h2>
+        <h2 className={heading}>{metric} 변화</h2>
         <div className="mt-[calc(24*var(--review-pixel))] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[calc(24*var(--review-pixel))]">
-          {[baseline, target].map(({ roundNumber, incorrectCount }, index) => (
+          {[baseline, target].map(({ roundNumber, incorrectCount, criticalCount }, index) => (
             <div key={roundNumber} className={index ? 'col-start-3 row-start-1' : ''}>
               <p className="text-[length:calc(14*var(--review-pixel))]">
-                V{roundNumber} 오답 응답 수
+                V{roundNumber} {metric} 수
               </p>
               <p className="mt-1 font-bold">
-                {count(incorrectCount) ? (
+                {count(numeric ? criticalCount : incorrectCount) ? (
                   <span className="text-[length:calc(44*var(--review-pixel))] leading-tight wrap-anywhere">
-                    {count(incorrectCount)}
+                    {count(numeric ? criticalCount : incorrectCount)}
                   </span>
                 ) : (
                   '집계 없음'
@@ -44,6 +53,11 @@ export function ComparisonSummary({ baseline, target }) {
             →
           </span>
         </div>
+        {numeric && (
+          <p className="mt-2 text-[length:calc(14*var(--review-pixel))] text-[#eaf5fc]">
+            차이 {target.criticalCount - baseline.criticalCount}건
+          </p>
+        )}
       </section>
       <section
         className={`${card} px-[calc(19*var(--review-pixel))] py-[calc(14*var(--review-pixel))]`}
@@ -69,10 +83,15 @@ export function ComparisonSummary({ baseline, target }) {
               <th scope="col" className="font-medium text-[#0067ac]">
                 {versionLabel(target.roundNumber)}
               </th>
+              {numeric && (
+                <th scope="col" className="font-medium">
+                  비율 변화
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
-            {responseTypes.map(({ key, label, dot }) => (
+            {types.map(({ key, label, dot }) => (
               <tr key={key}>
                 <th
                   scope="row"
@@ -86,10 +105,19 @@ export function ComparisonSummary({ baseline, target }) {
                 </th>
                 <td className="text-center text-[length:calc(16*var(--review-pixel))] font-semibold">
                   {count(baseline[key]) ?? '집계 없음'}
+                  {numeric && <small className="block">({baseline.rates[key].toFixed(1)}%)</small>}
                 </td>
                 <td className="text-center text-[length:calc(16*var(--review-pixel))] font-semibold text-[#0067ac]">
                   {count(target[key]) ?? '집계 없음'}
+                  {numeric && <small className="block">({target.rates[key].toFixed(1)}%)</small>}
                 </td>
+                {numeric && (
+                  <td className="text-center font-semibold tabular-nums">
+                    {(target.rates[key] - baseline.rates[key] >= 0 ? '+' : '') +
+                      (target.rates[key] - baseline.rates[key]).toFixed(1)}
+                    %p
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -111,7 +139,10 @@ function RowResult({ result }) {
           {label}
         </p>
       )}
-      <p aria-label="오답·판단 불가 비율" className="font-semibold text-[#172b4d]">
+      <p
+        aria-label={result.metric ?? '오답·판단 불가 비율'}
+        className="font-semibold text-[#172b4d]"
+      >
         {Number.isFinite(before) && Number.isFinite(after)
           ? `${before}% → ${after}%`
           : '비율을 확인할 수 없어요.'}

@@ -146,7 +146,7 @@ describe('uploaded mock rerun report', () => {
         revisedDocuments: [],
       },
     });
-    test.advance(2000);
+    test.advance(7800);
     const run = await test.start({ reviewId, experimentId: '701' });
     test.advance(7800);
     expect((await test.reports().getReport(run)).questionSummaries).toMatchObject([question]);

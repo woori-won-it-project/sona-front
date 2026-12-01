@@ -18,6 +18,10 @@ export function useReportVersions({
     queryFn: async () => {
       // No completed-version listing endpoint is defined in the published contract.
       if (!import.meta.env.DEV || !mock) return { supported: false, versions: [] };
+      if (scenario === 'numeric') {
+        const { numericReportVersions } = await import('@/api/mocks/numericExperimentReport');
+        return { supported: true, versions: numericReportVersions(reviewId) };
+      }
       const { createMockAnalysisReportApi } = await import('@/api/mocks/analysisReport');
       return {
         supported: true,

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMockPersonaExperimentApi } from '@/api/mocks/personaExperiment';
+import { createMockAnalysisReportApi } from '@/api/mocks/analysisReport';
 import {
   createInitialExperimentConditions,
   hasApprovedSelection,
@@ -10,13 +11,11 @@ import {
   answerLabels,
   experimentActivity,
   experimentProgress,
-  hasAllConditions,
-  hasCompleteConditions,
-  personaGroups,
-  personaSelection,
-  readPersonaDraft,
-  savePersonaDraft,
-  togglePersonaOption,
+  filterPersonas,
+  getPersonaPanel,
+  readPersonaIds,
+  savePersonaIds,
+  togglePersonaId,
 } from './personaConfigurationState';
 
 function mockStorage() {
@@ -32,49 +31,61 @@ async function initialConditions(api, reviewId) {
   const review = await api.getReview({ reviewId });
   const questions = await api.listQuestions({ reviewId });
   return createInitialExperimentConditions({
-    selection: personaSelection(true),
+    personaIds: Array.from({ length: 30 }, (_, index) => index + 1),
     documents: review.documents,
     questions: await readApprovedQuestions(api, { reviewId, questions }),
   });
 }
 
 describe('persona configuration', () => {
-  it('toggles individual options and preserves the design order for multiple choices', () => {
-    const [age] = personaGroups;
-    const first = togglePersonaOption(personaSelection(), age, '60대 이상');
-    const second = togglePersonaOption(first, age, '20대');
-    expect(first.age).toEqual(['60대 이상']);
-    expect(second.age).toEqual(['20대', '60대 이상']);
-    expect(togglePersonaOption(second, age, '60대 이상').age).toEqual(['20대']);
+  const personas = [
+    { personaId: 1, age: 26, financialLiteracy: 'LOW', household: 'SINGLE' },
+    { personaId: 2, age: 39, financialLiteracy: 'MEDIUM', household: 'WITH_CHILDREN' },
+    { personaId: 3, age: 70, financialLiteracy: 'LOW', household: 'FAMILY' },
+    { personaId: 4, ageGroup: 'FORTIES', financialLiteracy: 'HIGH', household: null },
+  ];
+
+  it('limits oversized catalog results to 81 unique profiles and retains smaller counts', () => {
+    const oversized = Array.from({ length: 360 }, (_, index) => ({ personaId: index + 1 }));
+    expect(getPersonaPanel([null, oversized[0], ...oversized])).toEqual(oversized.slice(0, 81));
+    expect(getPersonaPanel(personas)).toEqual(personas);
   });
 
-  it('validates every group and keeps all-selection in sync with individual changes', () => {
-    const partial = { age: ['30대'], gender: ['여'], literacy: [] };
-    expect(hasCompleteConditions(partial)).toBe(false);
-    const complete = togglePersonaOption(partial, personaGroups[2], '중간');
-    expect(hasCompleteConditions(complete)).toBe(true);
-    expect(hasAllConditions(complete)).toBe(false);
-    const all = personaSelection(true);
-    expect(hasAllConditions(all)).toBe(true);
-    expect(hasAllConditions(togglePersonaOption(all, personaGroups[0], '20대'))).toBe(false);
-    expect(personaSelection(!hasAllConditions(all))).toEqual({ age: [], gender: [], literacy: [] });
+  it('filters by all three axes without substituting values for absent profile fields', () => {
+    expect(filterPersonas(personas, {})).toEqual(personas);
+    expect(filterPersonas(personas, { financialLiteracy: ['LOW'] })).toEqual([
+      personas[0],
+      personas[2],
+    ]);
+    expect(
+      filterPersonas(personas, {
+        ageGroup: ['20대', '30대', '60대 이상'],
+        financialLiteracy: ['LOW', 'MEDIUM'],
+        household: ['WITH_CHILDREN', 'FAMILY'],
+      }),
+    ).toEqual([personas[1], personas[2]]);
+    expect(filterPersonas(personas, { ageGroup: ['40대'], household: ['FAMILY'] })).toEqual([]);
+    expect(filterPersonas(personas, { ageGroup: ['60대 이상'] })).toEqual([personas[2]]);
+    expect(filterPersonas(personas, { ageGroup: ['40대'], household: [] })).toEqual([personas[3]]);
   });
 
-  it('restores only the valid draft and confirmation step for the same review', () => {
+  it('toggles one ID without dropping other selections', () => {
+    const existing = new Set([9, 1]);
+    expect([...togglePersonaId(existing, 2)]).toEqual([9, 1, 2]);
+    expect([...togglePersonaId(existing, 1)]).toEqual([9]);
+    expect([...existing]).toEqual([9, 1]);
+  });
+
+  it('restores unique catalog IDs per review and omits answers from draft storage', () => {
     const storage = mockStorage();
-    const selection = { age: ['30대'], gender: ['여'], literacy: ['중간'] };
-    savePersonaDraft('review-42', { ...selection, referenceAnswer: 'YES' }, 'confirm', storage);
-    expect(readPersonaDraft('review-42', storage)).toEqual({ selection, phase: 'confirm' });
-    expect(readPersonaDraft('review-43', storage)).toEqual({
-      selection: personaSelection(),
-      phase: 'configure',
-    });
-    expect(storage.storedValues()[0]).not.toContain('referenceAnswer');
-    savePersonaDraft('review-42', { ...selection, gender: [] }, 'confirm', storage);
-    expect(readPersonaDraft('review-42', storage).phase).toBe('configure');
+    savePersonaIds('review-42', new Set([1, 3]), storage);
+    expect(readPersonaIds('review-42', storage)).toEqual(new Set([1, 3]));
+    expect(readPersonaIds('review-43', storage)).toEqual(new Set());
+    expect(storage.storedValues()).toEqual(['[1,3]']);
+    storage.setItem('review-42', '[1,1,0,"invalid",2]');
+    expect(readPersonaIds('review-42', storage)).toEqual(new Set([1, 2]));
   });
 });
-
 describe('approved questions and final answers', () => {
   it('requires a nonempty fully approved selection, excluding unselected drafts', () => {
     const questions = (...statuses) => statuses.map((status) => ({ status }));
@@ -131,6 +142,45 @@ describe('approved questions and final answers', () => {
 });
 
 describe('experiment lifecycle', () => {
+  it('uses only the selected catalog IDs in the run and the completed report', async () => {
+    let time = 0;
+    const storage = mockStorage();
+    const now = () => time;
+    const reviewId = '946';
+    const scenario = 'selected-catalog-report';
+    const api = createMockPersonaExperimentApi(scenario, { storage, now });
+    const basic = await initialConditions(api, reviewId);
+    const conditions = createInitialExperimentConditions({
+      personaIds: [7, 4, 7],
+      questions: basic.questions,
+      documents: [...basic.originalDocuments, ...basic.revisedDocuments],
+    });
+    await expect(
+      api.startExperiment({ reviewId, conditions: { ...conditions, personaIds: [9999] } }),
+    ).rejects.toMatchObject({ code: 'MOCK_START_REJECTED' });
+    const { experimentId } = await api.startExperiment({ reviewId, conditions });
+    time = 7799;
+    await expect(api.getExperiment({ reviewId, experimentId })).resolves.toMatchObject({
+      status: 'RUNNING',
+      resultsSaved: false,
+    });
+    time = 7800;
+    expect((await api.getExperiment({ reviewId, experimentId })).participantCount).toBe(2);
+    const reports = createMockAnalysisReportApi({
+      personaSource: true,
+      personaScenario: scenario,
+      storage,
+      now,
+    });
+    const scope = { reviewId, experimentId: String(experimentId) };
+    const report = await reports.getReport(scope);
+    expect(report.summary).toMatchObject({ questionCount: 3, personaCount: 2, totalResponses: 6 });
+    expect(report.savedConditions.questions).toEqual(basic.questions);
+    expect(
+      (await reports.getResponses(scope)).map(({ reviewPersonaId }) => reviewPersonaId),
+    ).toEqual([7, 4]);
+    expect(storage.storedValues().join()).not.toMatch(/questionText|referenceAnswer|filename/);
+  });
   it('preserves all 18 approved fixture questions through start and restore', async () => {
     const options = { storage: mockStorage() };
     const api = createMockPersonaExperimentApi('many-questions', options);
@@ -182,6 +232,7 @@ describe('experiment lifecycle', () => {
       'getExperiment',
       'getQuestion',
       'getReview',
+      'listPersonas',
       'listQuestions',
     ]);
   });
@@ -226,7 +277,7 @@ describe('experiment lifecycle', () => {
       status: 'RUNNING',
       participantCount: 30,
     });
-    time += 1800;
+    time += 7800;
     await expect(restored.getExperiment(request)).resolves.toMatchObject({
       status: 'COMPLETED',
       completedResponses: 90,

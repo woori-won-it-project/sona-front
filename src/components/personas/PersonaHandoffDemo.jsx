@@ -14,7 +14,9 @@ function ReportPreview({ reviewId, experimentId }) {
   if (experiment.isError || !hasSavedExperimentResults(result)) {
     return <p role="alert">완료된 목업 실험을 확인할 수 없어요.</p>;
   }
-  const { selection, questions, targetDocuments, revisedDocuments, settings } = result.conditions;
+  if (!result.conditions) return <p role="alert">저장된 실험 조건을 확인할 수 없어요.</p>;
+  const { selection, personaIds, questions, targetDocuments, revisedDocuments, settings } =
+    result.conditions;
   const revisedGuide = revisedDocuments.find(
     ({ documentType }) => documentType === 'PRODUCT_GUIDE',
   );
@@ -30,7 +32,9 @@ function ReportPreview({ reviewId, experimentId }) {
       </p>
       <details className="mt-4">
         <summary>최초 조건과 재실험 인계 확인</summary>
-        <p>선택 특성 {Object.values(selection).flat().join(' · ')}</p>
+        <p>
+          참여 페르소나 {personaIds?.join(' · ') ?? Object.values(selection).flat().join(' · ')}
+        </p>
         <p>최초 설정 {settings.experimentType}</p>
         <ol className="list-decimal pl-5">
           {questions.map(({ questionId, questionText, referenceAnswer }) => (

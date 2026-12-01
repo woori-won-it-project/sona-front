@@ -3,6 +3,12 @@ import { createMockDocumentRegistrationApi } from './documentRegistration';
 import { getMockQuestionStep, removeMockQuestionReview } from './questionSelection';
 import { getMockAnalysis, removeMockAnalysis } from './analysisProgress';
 import { getMockApprovalPreviewStep } from './questionApproval';
+import {
+  getNumericReview,
+  listNumericRegistrations,
+  numericRunStage,
+  removeNumericReview,
+} from './numericReview';
 
 function sample(reviewId, filename, currentStep, status = 'IN_PROGRESS', progress) {
   return { reviewId, filename, documentType: 'PRODUCT_GUIDE', currentStep, status, progress };
@@ -50,7 +56,14 @@ export function createMockReviewHomeApi(scenario) {
       fail = false;
       throw { message: '검수 목록을 불러오지 못했습니다.' };
     }
-    const saved = documents.listReviews();
+    const saved = [
+      ...new Map(
+        [...listNumericRegistrations(), ...documents.listReviews()].map((review) => [
+          review.reviewId,
+          review,
+        ]),
+      ).values(),
+    ];
     const registered = saved
       .filter((review) => review.reviewId !== 1)
       .map((review) =>
@@ -70,6 +83,16 @@ export function createMockReviewHomeApi(scenario) {
     const rows = [...examples, ...registered, ...additional].map((review) => {
       const snapshot = getMockAnalysis(review.reviewId);
       const current = snapshot ? { ...review, ...snapshot, progress: snapshot.progress } : review;
+      const numeric = getNumericReview(review.reviewId);
+      if (numeric.registered) {
+        const currentStep = numericRunStage(numeric) ?? current.currentStep;
+        return {
+          ...current,
+          currentStep,
+          numeric: true,
+          status: currentStep === 'REPORT' ? 'COMPLETED' : 'IN_PROGRESS',
+        };
+      }
       if (!['QUESTION_SELECT', 'ANSWER_APPROVE'].includes(current.currentStep)) return current;
       const currentStep =
         getMockQuestionStep(current.reviewId) ??
@@ -103,6 +126,7 @@ export function createMockReviewHomeApi(scenario) {
       documents.removeReview(reviewId);
       removeMockQuestionReview(reviewId);
       removeMockAnalysis(reviewId);
+      removeNumericReview(reviewId);
     },
     async logout() {},
   };

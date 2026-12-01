@@ -1,18 +1,26 @@
-import client from './client';
+import { analysisReportApi, isReportId } from './analysisReport';
 
-// The published report can validate ownership. Ordered questions, source excerpts,
-// and per-question suggestion recovery need the revised backend contract.
 export const documentRevisionApi = {
-  async getContext({ reviewId, experimentId, signal }) {
-    const { data } = await client.get(`/experiments/${encodeURIComponent(experimentId)}/report`, {
-      signal,
-    });
+  async getContext(scope) {
+    const report = await analysisReportApi.getReport(scope, scope.signal);
     if (
-      String(data.data.reviewId) !== reviewId ||
-      String(data.data.experimentId) !== experimentId
+      !Array.isArray(report.questionSummaries) ||
+      report.questionSummaries.some(
+        (question) =>
+          !isReportId(question?.questionId) || typeof question.questionText !== 'string',
+      ) ||
+      new Set(report.questionSummaries.map(({ questionId }) => String(questionId))).size !==
+        report.questionSummaries.length
     ) {
-      throw { code: 'REVISION_CONTEXT_MISMATCH' };
+      throw { code: 'REVISION_QUESTIONS_UNAVAILABLE' };
     }
-    return { available: false };
+    return {
+      available: true,
+      questions: report.questionSummaries.map(({ questionId, questionText }, index) => ({
+        questionId: String(questionId),
+        questionText,
+        number: index + 1,
+      })),
+    };
   },
 };

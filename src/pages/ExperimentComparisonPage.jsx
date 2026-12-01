@@ -123,13 +123,14 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
 export default function ExperimentComparisonPage({ getReportPath } = {}) {
   const { reviewId } = useParams();
   const [search] = useSearchParams();
-  const scope = {
-    reviewId,
-    baselineExperimentId: search.get('baselineExperimentId'),
-    targetExperimentId: search.get('targetExperimentId'),
-  };
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
+  const scope = {
+    reviewId,
+    baselineExperimentId:
+      search.get('baselineExperimentId') ?? (scenario === 'numeric' ? '1' : null),
+    targetExperimentId: search.get('targetExperimentId') ?? (scenario === 'numeric' ? '2' : null),
+  };
   return (
     <ExperimentComparison
       key={JSON.stringify([
