@@ -9,7 +9,9 @@ export default function WalkPeople({ people, experiment, heading = '한 사람�
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('');
   const [literacy, setLiteracy] = useState('');
-  const mapped = makePersonas(personaOptions).map((p) => ({ ...p, reviewPersonaId: p.id }));
+  const mapped = (
+    people.some((p) => /^\d+$/.test(p.id)) ? people : makePersonas(personaOptions)
+  ).map((p) => ({ ...p, reviewPersonaId: p.id }));
   const person = people.find((p) => p.id === selected);
   const rows = experiment?.rows.filter((r) => r.personaId === selected) ?? [];
   const stats = aggregateRows(rows);
@@ -105,6 +107,12 @@ export default function WalkPeople({ people, experiment, heading = '한 사람�
                 <p>
                   {person.age} · {person.gender} · 금융 이해도 {person.literacy}
                 </p>
+                {person.occupation && (
+                  <p>
+                    {person.occupation} · {person.household}
+                  </p>
+                )}
+                {person.memo && <p className="whitespace-pre-line">읽기 메모: {person.memo}</p>}
                 <p>
                   {experiment
                     ? `총 ${stats.total}응답 · 정답 ${stats.correct} · 오답 ${stats.incorrect} · 판단 불가 ${stats.uncertain}`

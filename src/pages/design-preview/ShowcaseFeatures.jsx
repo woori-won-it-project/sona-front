@@ -633,7 +633,13 @@ export function PersonaBuilder({ review, questions, onPatch, onRun, busy, People
                 <span>
                   Q{i + 1} {q.title}
                 </span>
-                <strong>{review.approved[q.id] === 'YES' ? '예' : '아니요'}</strong>
+                <strong>
+                  {review.approved[q.id] === 'YES'
+                    ? '예'
+                    : review.approved[q.id] === 'NO'
+                      ? '아니요'
+                      : review.approved[q.id]}
+                </strong>
               </p>
             ))}
           </article>

@@ -4,8 +4,28 @@ import { MemoryRouter } from 'react-router';
 import { readFileSync } from 'node:fs';
 import WalkCardPage from './WalkCardPage';
 import atlas from '@/assets/walk-report/portraitCrops.json';
+import { panelExample } from './panelExample';
 
 describe('WALK CARD 전체 검수 흐름', () => {
+  it('최신 81명 패널의 6문항·486응답과 최초 스냅샷을 유지한다', () => {
+    const example = panelExample({ id: 'driver' });
+    expect(example.people).toHaveLength(81);
+    expect(new Set(example.people.map((p) => p.id)).size).toBe(81);
+    expect(example.result.questions).toHaveLength(6);
+    expect(example.result.rows).toHaveLength(486);
+    expect(example.result.correct + example.result.incorrect + example.result.uncertain).toBe(486);
+    expect(example.retest.people).toEqual(example.people);
+    expect(example.retest.total).toBe(486);
+    expect(example.retest.questions).toEqual(example.result.questions);
+  });
+  it('다른 브라우저의 임시 검수 주소는 복원 불가를 명시한다', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/?view=final&review=preview-missing']}>
+        <WalkCardPage />
+      </MemoryRouter>,
+    );
+    expect(html).toContain('이 주소의 임시 검수는 복원할 수 없어요.');
+  });
   it.each([
     ['home', '설명의 끝에,'],
     ['documents', '예시 문서로 체험'],

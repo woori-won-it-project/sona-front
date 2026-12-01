@@ -2,6 +2,7 @@ import { useState } from 'react';
 import DesignPreviewPage from '../DesignPreviewPage';
 import { makePersonas, defaultConditions } from '../showcaseModel';
 import WalkPeople from './WalkPeople';
+import { panelExample } from './panelExample';
 import './walkCard.css';
 
 const steps = [
@@ -92,6 +93,7 @@ export default function WalkCardPage() {
       Gallery={WalkHomeGallery}
       startAtHome
       People={WalkPeople}
+      sampleFactory={panelExample}
     />
   );
 }

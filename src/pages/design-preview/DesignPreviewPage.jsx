@@ -119,6 +119,7 @@ export default function DesignPreviewPage({
   Gallery = ShowcaseGallery,
   startAtHome = false,
   People,
+  sampleFactory,
 }) {
   const flowStages = startAtHome
     ? [...stages, 'revision', 'upload', 'rerun', 'retest', 'comparison', 'final']
@@ -139,6 +140,7 @@ export default function DesignPreviewPage({
     : 'login';
   const [reviews, setReviews] = useState(() =>
     structuredClone(sampleReviews).map((item) => {
+      if (item.result && sampleFactory) return sampleFactory(item);
       const people = makePersonas(defaultConditions);
       return {
         ...item,
@@ -493,6 +495,18 @@ export default function DesignPreviewPage({
           <span className="preview-label">가상 데이터 미리보기</span>
         </header>
         <main id="studio-main">
+          {params.has('review') && !reviews.some((item) => item.id === params.get('review')) && (
+            <div className="showcase-operation-error" role="status">
+              <strong>이 주소의 임시 검수는 복원할 수 없어요.</strong>
+              <p>
+                검수 내용은 이전 브라우저 메모리에만 있었습니다. 새 검수를 시작하거나 홈의 81명 예시
+                리포트를 선택해 주세요.
+              </p>
+              <button className="studio-button" onClick={() => go('home')}>
+                검수 홈으로 이동
+              </button>
+            </div>
+          )}
           {operationError && (
             <div className="showcase-operation-error" role="alert">
               <strong>
