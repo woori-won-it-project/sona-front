@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import chevronIcon from '@/assets/review-home/chevron.svg';
 import { useReportVersions } from '@/hooks/useReportVersions';
 import { comparisonReportVersions, reportComparisonRoute } from '@/pages/analysisReportState';
+import { closeWorkflowDialog } from '@/pages/workflowMotion';
 import { availableReportVersions, comparableReportVersions } from './reportVersions';
 
 function getCandidates(entries, report) {
@@ -14,7 +15,15 @@ function getCandidates(entries, report) {
   return [...earlier, ...later];
 }
 
-export default function ReportComparisonModal({ report, mock, scenario, search, onClose, styles }) {
+export default function ReportComparisonModal({
+  report,
+  mock,
+  scenario,
+  search,
+  onClose,
+  styles,
+  motion,
+}) {
   const { panel, muted, button, primary } = styles;
   const dialog = useRef(null);
   const submitting = useRef(false);
@@ -34,9 +43,14 @@ export default function ReportComparisonModal({ report, mock, scenario, search, 
     element.showModal();
     return () => {
       element.close();
-      previous?.focus();
+      if (!motion) previous?.focus();
     };
-  }, []);
+  }, [motion]);
+
+  const dismiss = () => {
+    if (motion) void closeWorkflowDialog(dialog.current, onClose);
+    else onClose();
+  };
 
   async function compare(event) {
     event.preventDefault();
@@ -70,9 +84,12 @@ export default function ReportComparisonModal({ report, mock, scenario, search, 
   return (
     <dialog
       ref={dialog}
-      onCancel={onClose}
+      onCancel={(event) => {
+        if (motion) event.preventDefault();
+        dismiss();
+      }}
       aria-labelledby="report-comparison-title"
-      className={`${panel} m-auto w-[calc(100%-32px)] max-w-[440px] p-5 text-[#172b4d] backdrop:bg-[#172b4d]/40 sm:p-6`}
+      className={`${motion ? 'workflow-dialog' : ''} ${panel} m-auto w-[calc(100%-32px)] max-w-[440px] p-5 text-[#172b4d] backdrop:bg-[#172b4d]/40 sm:p-6`}
     >
       <form onSubmit={compare}>
         <h2 id="report-comparison-title" className="text-xl font-semibold">
@@ -129,7 +146,7 @@ export default function ReportComparisonModal({ report, mock, scenario, search, 
           )}
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-[#e2e8f0] pt-4">
-          <button type="button" className={button} onClick={onClose}>
+          <button type="button" className={button} onClick={dismiss}>
             닫기
           </button>
           <button

@@ -1,0 +1,42 @@
+.persona-profile-icon {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+}
+
+.persona-profile-icon::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.persona-profile-icon::after {
+  content: '';
+  width: 18px;
+  height: 9px;
+  border-radius: 999px 999px 4px 4px;
+  background: currentColor;
+}
+
+.persona-catalog-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c7dbe8 transparent;
+  overscroll-behavior-y: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .persona-selection-dialog button[aria-busy='true'] {
+    animation: workflow-refresh var(--workflow-feedback-duration) var(--workflow-ease);
+  }
+}
+
+.persona-selection-dialog::backdrop {
+  background-color: #172b4d66;
+}
+
+body:has(.persona-selection-dialog[open]) {
+  overflow: hidden;
+}

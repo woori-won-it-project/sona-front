@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { createInitialExperimentConditions } from '@/api/personaExperiment';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
@@ -7,7 +7,9 @@ import {
   PersonaConfirmation,
   PersonaOptionsPanel,
 } from '@/components/personas/PersonaConfiguration';
-import PersonaExperimentStatus from '@/components/personas/PersonaExperimentStatus';
+import PersonaExperimentStatus, {
+  PersonaExperimentHeading,
+} from '@/components/personas/PersonaExperimentStatus';
 import '@/components/personas/personaMotion.css';
 import { usePersonaExperiment } from '@/hooks/usePersonaExperiment';
 import {
@@ -18,14 +20,13 @@ import { getMockQuestionReview } from '@/api/mocks/questionSelection';
 import { reportRoute } from './analysisReportState';
 import { approvalFromPersonaRoute } from './questionApprovalState';
 import { reviewHomeRoute } from './reviewHomeState';
+import { workflowMotionAllowed } from './workflowMotion';
 import {
-  hasAllConditions,
-  hasCompleteConditions,
+  getPersonaPanel,
   hasSavedExperimentResults,
-  personaSelection,
-  readPersonaDraft,
-  savePersonaDraft,
-  togglePersonaOption,
+  readPersonaIds,
+  savePersonaIds,
+  togglePersonaId,
 } from './personaConfigurationState';
 
 const steps = ['06 검증 문항 승인', '07 페르소나 실험', '08 분석 리포트'];
@@ -34,16 +35,8 @@ const PersonaHandoffDemo = import.meta.env.DEV
   ? lazy(() => import('@/components/personas/PersonaHandoffDemo'))
   : null;
 const reportDelay = 2000;
-const headings = {
-  configure: ['실험 페르소나 구성', '실험에 참여할 금융소비자의 특성을 선택하세요.'],
-  confirm: ['실험 조건 확인', '선택한 소비자 특성과 문항별 채점 기준을 확인하세요.'],
-  experiment: [
-    '페르소나 실험 진행',
-    '선택한 페르소나별 응답을 생성하고 담당자 기준답안과 비교해요.',
-  ],
-};
 const backClass =
-  'persona-action mr-auto mt-[calc(14*var(--review-pixel))] text-left text-[length:calc(14*var(--review-pixel))] font-bold text-[#64748b] hover:enabled:text-[#0067ac] focus-visible:outline-2 focus-visible:outline-[#0067ac]';
+  'workflow-control workflow-press mr-auto mt-[calc(14*var(--review-pixel))] text-left text-[length:calc(14*var(--review-pixel))] font-bold text-[#64748b] hover:enabled:text-[#0067ac] focus-visible:outline-2 focus-visible:outline-[#0067ac]';
 
 function QueryNotice({ query, label }) {
   if (query.isError) {
@@ -81,10 +74,9 @@ function PersonaConfiguration({
   const navigate = useNavigate();
   const heading = useRef(null);
   const executionInFlight = useRef(false);
-  const draftKey = 'sona:persona-draft:' + JSON.stringify([reviewId, mock, scenario]);
-  const [{ selection, phase }, setDraft] = useState(() => readPersonaDraft(draftKey));
-  const [answersRequested, setAnswersRequested] = useState(phase === 'confirm');
-  const [invalid, setInvalid] = useState(false);
+  const draftKey = 'sona:persona-ids:' + JSON.stringify([reviewId, mock, scenario]);
+  const [draftIds, setDraftIds] = useState(() => readPersonaIds(draftKey));
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [experimentId, setExperimentId] = useState(activeExperimentId ?? null);
   const [uncertain, setUncertain] = useState(null);
   const [startState, setStartState] = useState(null);
@@ -92,6 +84,7 @@ function PersonaConfiguration({
     review,
     questions,
     approved,
+    catalog,
     answers,
     experiment,
     currentExperimentId,
@@ -103,22 +96,33 @@ function PersonaConfiguration({
     reviewId,
     mock,
     scenario,
-    answersRequested,
+    answersRequested: confirmOpen,
     experimentId,
     uncertain,
     approvalMock,
   });
   const experimenting = uncertain || currentExperimentId != null;
   const starting = startState === 'pending';
-  const screen = experimenting || starting ? 'experiment' : phase;
+  const screen = experimenting ? 'experiment' : 'configure';
   const canConfigure =
     review.isSuccess && !review.isFetching && review.data?.currentStep === 'PERSONA_SELECT';
   const restoring = mock && (!recovery.isSuccess || recovery.isFetching);
   const canEnter = !restoring && canConfigure && approved && !questions.isFetching;
+  const personas = useMemo(() => getPersonaPanel(catalog.data), [catalog.data]);
+  const selected = useMemo(
+    () =>
+      new Set(
+        personas
+          .filter(({ personaId }) => draftIds.has(personaId))
+          .map(({ personaId }) => personaId),
+      ),
+    [draftIds, personas],
+  );
+  const approvedCount = questions.data?.filter(({ status }) => status === 'APPROVED').length ?? 0;
   const readyToStart =
     canExecute &&
     canEnter &&
-    hasCompleteConditions(selection) &&
+    selected.size > 0 &&
     answers.isSuccess &&
     !answers.isFetching &&
     answers.data.length > 0;
@@ -133,7 +137,6 @@ function PersonaConfiguration({
   const reportPath = completed
     ? getReportPath?.({ reviewId, experimentId: currentExperimentId })
     : undefined;
-  const [title, subtitle] = headings[screen];
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -141,32 +144,27 @@ function PersonaConfiguration({
 
   useEffect(() => {
     if (!reportPath) return;
-    const timeout = window.setTimeout(() => navigate(reportPath, { replace: true }), reportDelay);
+    const timeout = window.setTimeout(
+      () =>
+        navigate(reportPath, {
+          replace: true,
+          viewTransition: workflowMotionAllowed(),
+        }),
+      reportDelay,
+    );
     return () => window.clearTimeout(timeout);
   }, [navigate, reportPath]);
 
-  function updateDraft(nextSelection, nextPhase) {
-    setDraft({ selection: nextSelection, phase: nextPhase });
-    savePersonaDraft(draftKey, nextSelection, nextPhase);
-    setInvalid(false);
+  function updateSelection(next) {
+    setDraftIds(next);
+    savePersonaIds(draftKey, next);
     setStartState(null);
   }
 
-  function toggle(group, value) {
-    updateDraft(togglePersonaOption(selection, group, value), 'configure');
-  }
-
-  function toggleAll() {
-    updateDraft(personaSelection(!hasAllConditions(selection)), 'configure');
-  }
-
-  function showConfirmation() {
-    if (!hasCompleteConditions(selection)) {
-      setInvalid(true);
-      return;
-    }
-    setAnswersRequested(true);
-    updateDraft(selection, 'confirm');
+  function dismissConfirmation() {
+    if (executionInFlight.current) return;
+    setConfirmOpen(false);
+    setStartState(null);
   }
 
   async function runExperiment(retryId = null) {
@@ -177,12 +175,13 @@ function PersonaConfiguration({
       const conditions =
         retryId == null
           ? createInitialExperimentConditions({
-              selection,
+              personaIds: [...selected],
               questions: answers.data,
               documents: review.data.documents ?? [],
             })
           : undefined;
       const result = await execute({ conditions, retryId });
+      setConfirmOpen(false);
       setExperimentId(result.experimentId);
       setStartState(null);
     } catch (error) {
@@ -190,6 +189,7 @@ function PersonaConfiguration({
         setStartState('rejected');
       } else {
         setStartState(null);
+        setConfirmOpen(false);
         setUncertain(retryId == null ? 'start' : 'retry');
       }
     } finally {
@@ -210,15 +210,7 @@ function PersonaConfiguration({
   }
 
   const headerStart =
-    screen === 'confirm' ? (
-      <button
-        type="button"
-        className={backClass}
-        onClick={() => updateDraft(selection, 'configure')}
-      >
-        {'<  이전 단계 · 페르소나 구성'}
-      </button>
-    ) : screen === 'configure' ? (
+    screen === 'configure' ? (
       approvalPath ? (
         <Link className={backClass} to={approvalPath}>
           {'<  이전 단계 · 검증 문항 승인'}
@@ -236,30 +228,10 @@ function PersonaConfiguration({
       reportPath={reportPath ?? false}
       headerStart={headerStart}
     >
-      <div
-        className="persona-motion"
-        data-report-ready={reportPath ? true : undefined}
-        style={{ '--persona-report-delay': `${reportDelay}ms` }}
-      >
-        <div key={screen} className="persona-screen">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <h1
-                ref={heading}
-                tabIndex={-1}
-                className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold focus:outline-none"
-              >
-                {title}
-              </h1>
-              <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
-                {subtitle}
-              </p>
-            </div>
-            <div className="lg:mt-[calc(7*var(--review-pixel))]">
-              <ReviewSteps steps={steps} current={currentStep} />
-            </div>
-          </div>
-          {screen === 'experiment' ? (
+      {screen === 'experiment' ? (
+        <div className="workflow-enter">
+          <div className="lg:-mt-[calc(3*var(--review-pixel))]">
+            <PersonaExperimentHeading headingRef={heading} />
             <PersonaExperimentStatus
               experiment={experiment}
               mock={mock}
@@ -270,48 +242,67 @@ function PersonaConfiguration({
               retrying={executing && !starting}
               onRetry={canRetry ? () => void runExperiment(currentExperimentId) : undefined}
             />
-          ) : (
-            <>
-              {restoring && <QueryNotice query={recovery} label="실험 상태" />}
-              <QueryNotice query={review} label="검수" />
-              {review.isSuccess && !review.isFetching && !canConfigure && (
-                <p role="alert" className="mt-5 text-red-700">
-                  현재 검수 단계에서는 페르소나를 구성할 수 없어요.
-                </p>
-              )}
-              {canConfigure && <QueryNotice query={questions} label="검증 문항 승인" />}
-              {canConfigure && questions.isSuccess && !questions.isFetching && !approved && (
-                <p role="alert" className="mt-5 text-red-700">
-                  선택한 검증 문항의 기준답안을 모두 승인한 뒤 실험을 구성할 수 있어요.
-                </p>
-              )}
-              {canEnter && (
-                <>
-                  {phase === 'configure' ? (
-                    <PersonaOptionsPanel
-                      selection={selection}
-                      invalid={invalid}
-                      onToggle={toggle}
-                      onToggleAll={toggleAll}
-                      onConfirm={showConfirmation}
-                    />
-                  ) : (
-                    <PersonaConfirmation
-                      selection={selection}
-                      answers={answers}
-                      canStart={readyToStart}
-                      startRejected={startState === 'rejected'}
-                      live={!canExecute}
-                      onBack={() => updateDraft(selection, 'configure')}
-                      onStart={() => void runExperiment()}
-                    />
-                  )}
-                </>
-              )}
-            </>
-          )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="workflow-enter">
+          <div className="flex min-h-0 flex-col lg:h-[calc(672*var(--review-pixel))]">
+            <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+              <div>
+                <h1
+                  ref={heading}
+                  tabIndex={-1}
+                  className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold focus:outline-none"
+                >
+                  실험 페르소나 선택
+                </h1>
+                <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
+                  보험상품 이해도 검증에 참여할 페르소나를 선택해 주세요.
+                </p>
+              </div>
+              <div className="lg:mt-[calc(7*var(--review-pixel))]">
+                <ReviewSteps steps={steps} current={currentStep} />
+              </div>
+            </div>
+            {restoring && <QueryNotice query={recovery} label="실험 상태" />}
+            <QueryNotice query={review} label="검수" />
+            {review.isSuccess && !review.isFetching && !canConfigure && (
+              <p role="alert" className="mt-5 text-red-700">
+                현재 검수 단계에서는 페르소나를 구성할 수 없어요.
+              </p>
+            )}
+            {canConfigure && <QueryNotice query={questions} label="검증 문항 승인" />}
+            {canConfigure && questions.isSuccess && !questions.isFetching && !approved && (
+              <p role="alert" className="mt-5 text-red-700">
+                선택한 검증 문항의 기준답안을 모두 승인한 뒤 실험을 구성할 수 있어요.
+              </p>
+            )}
+            {canEnter && <QueryNotice query={catalog} label="페르소나" />}
+            {canEnter && catalog.isSuccess && (
+              <PersonaOptionsPanel
+                personas={personas}
+                selected={selected}
+                onToggle={(id) => updateSelection(togglePersonaId(selected, id))}
+                onSelectAll={(ids) => updateSelection(new Set([...selected, ...ids]))}
+                onClear={() => updateSelection(new Set())}
+                onConfirm={() => setConfirmOpen(true)}
+              />
+            )}
+          </div>
+        </div>
+      )}
+      <PersonaConfirmation
+        open={confirmOpen}
+        count={selected.size}
+        questionCount={approvedCount}
+        answers={answers}
+        busy={starting || executing}
+        ready={readyToStart}
+        rejected={startState === 'rejected'}
+        live={!canExecute}
+        onDismiss={dismissConfirmation}
+        onStart={() => void runExperiment()}
+      />
     </ReviewWorkspaceLayout>
   );
 }

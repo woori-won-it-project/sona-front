@@ -101,7 +101,7 @@ export default function PersonaExperimentStatus({
   } else if (completed) {
     label = rerun ? '페르소나 재실험 완료' : '페르소나 실험 완료';
     title = copy.completed;
-    description = completedNote;
+    description = rerun ? completedNote : '곧 분석 리포트로 이동해요.';
   } else if (uncertain) {
     label = uncertain === 'retry' ? '실험 재시도 상태 미확인' : '실험 시작 상태 미확인';
     title =
@@ -130,28 +130,21 @@ export default function PersonaExperimentStatus({
     <section
       className={
         personaCard +
-        ' persona-status-card bg-white pb-[calc(36*var(--review-pixel))] ' +
-        (rerun
-          ? 'mt-[calc(20*var(--review-pixel))] min-h-[calc(278*var(--review-pixel))] px-[calc(26*var(--review-pixel))] pt-[calc(26*var(--review-pixel))]'
-          : 'mt-[calc(58*var(--review-pixel))] min-h-[calc(330*var(--review-pixel))] px-[calc(39*var(--review-pixel))] pt-[calc(37*var(--review-pixel))]')
+        ' persona-status-card mt-[calc(20*var(--review-pixel))] min-h-[calc(278*var(--review-pixel))] bg-white px-[calc(26*var(--review-pixel))] pt-[calc(26*var(--review-pixel))] pb-[calc(36*var(--review-pixel))]'
       }
       aria-busy={checking || retrying || starting}
     >
       <div role={hasError ? 'alert' : 'status'}>
         <p
-          className={`${rerun ? 'workflow-control ' : ''}flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ${completed ? 'text-[#15803d]' : hasError ? 'text-[#dc2626]' : 'text-[#0067ac]'}`}
+          className={`workflow-control flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ${completed ? 'text-[#15803d]' : hasError ? 'text-[#dc2626]' : 'text-[#0067ac]'}`}
         >
           <span
             aria-hidden="true"
             className="size-[calc(6*var(--review-pixel))] rounded-full bg-current"
           />
-          {rerun ? (
-            <span key={label} className="workflow-feedback">
-              {label}
-            </span>
-          ) : (
-            label
-          )}
+          <span key={label} className="workflow-feedback">
+            {label}
+          </span>
         </p>
         <ExperimentCopy
           key={hasError ? 'error' : 'experiment'}
@@ -172,12 +165,7 @@ export default function PersonaExperimentStatus({
       {onRetry && (
         <button
           type="button"
-          className={
-            recheckButton +
-            (rerun
-              ? ' workflow-control workflow-press workflow-swap'
-              : ' persona-content-fade persona-action')
-          }
+          className={recheckButton + ' workflow-control workflow-press workflow-swap'}
           onClick={onRetry}
           disabled={retrying || checking}
         >
@@ -187,12 +175,7 @@ export default function PersonaExperimentStatus({
       {!starting && !completed && !onRetry && onCheck && (hasError || !mock) && (
         <button
           type="button"
-          className={
-            recheckButton +
-            (rerun
-              ? ' workflow-control workflow-press workflow-swap'
-              : ' persona-content-fade persona-action')
-          }
+          className={recheckButton + ' workflow-control workflow-press workflow-swap'}
           onClick={() => void onCheck()}
           disabled={checking || retrying}
         >

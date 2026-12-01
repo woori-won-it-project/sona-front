@@ -80,6 +80,12 @@ export function usePersonaExperiment({
     enabled: configuring && canConfigure,
   });
   const approved = questions.isSuccess && hasApprovedSelection(questions.data);
+  const catalog = useQuery({
+    ...queryOptions,
+    queryKey: [...scope, 'catalog'],
+    queryFn: async ({ signal }) => (await getApi()).listPersonas({ signal }),
+    enabled: configuring && canConfigure && approved,
+  });
   const answers = useQuery({
     ...queryOptions,
     queryKey: [
@@ -98,7 +104,13 @@ export function usePersonaExperiment({
       (await getApi()).getExperiment({ reviewId, experimentId: currentExperimentId, signal }),
     enabled: currentExperimentId != null,
     refetchInterval: ({ state }) =>
-      mock && state.status === 'success' && state.data?.status === 'RUNNING' ? 450 : false,
+      state.status === 'success' &&
+      (state.data?.status === 'RUNNING' ||
+        (state.data?.status === 'COMPLETED' && state.data.resultsSaved === false))
+        ? mock
+          ? 450
+          : 2000
+        : false,
   });
   const execution = useMutation({
     mutationFn: async ({ conditions, retryId }) => {
@@ -115,6 +127,7 @@ export function usePersonaExperiment({
     review,
     questions,
     approved,
+    catalog,
     answers,
     experiment,
     currentExperimentId,

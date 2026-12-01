@@ -3,6 +3,7 @@ import { createMockAnalysisReportApi } from '../api/mocks/analysisReport';
 import { createMockPersonaExperimentApi } from '../api/mocks/personaExperiment';
 import {
   comparisonReportVersions,
+  formatReportPercentage,
   percentage,
   readReportModel,
   reportComparisonRoute,
@@ -99,6 +100,8 @@ describe('08 historical report aggregation', () => {
     expect([...model.byQuestion.values()].reduce((n, stats) => n + stats.totalCount, 0)).toBe(9);
   });
   it('uses a zero-safe integer percentage without changing response counts', async () => {
+    expect(formatReportPercentage(1, 243)).toBe('0.4');
+    expect(formatReportPercentage(0, 0)).toBe('0.0');
     expect(percentage(0, 0)).toBe(0);
     expect(percentage(1, 3)).toBe(33);
     expect((await fixture('empty')).model).toMatchObject({ valid: true, empty: true, riskRate: 0 });
@@ -232,7 +235,7 @@ describe('08 historical report aggregation', () => {
     };
     const api = createMockPersonaExperimentApi('lost-historical-snapshot-unit', {
       storage: { getItem: () => JSON.stringify(stored) },
-      now: () => 3000,
+      now: () => 7800,
     });
     await expect(
       api.getExperiment({ reviewId: '29099', experimentId: 701 }),

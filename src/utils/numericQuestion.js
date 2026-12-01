@@ -1,0 +1,127 @@
+﻿const types = {
+  amount:
+    /입원일당|지급\s*(?:액|금액|한도)|보장\s*(?:금액|한도)|보험금\s*한도|최대\s*(?:보험금|한도)|보험료|자기\s*부담금|공제\s*금액|(?:해약|만기)?환급금|금액/u,
+  duration: /기간|일수|경과\s*일/u,
+  frequency: /(?:지급|보장|이용|치료|수술|입원|통원)\s*횟수|횟수/u,
+  rate: /(?:감액|지급|환급|할인|공제|부담|보장|인상)\s*(?:률|율)|비율|퍼센트/u,
+  age: /(?:가입\s*가능\s*)?(?:연령|나이)|가입\s*기준\s*연령/u,
+  quantity: /(?:최대\s*)?(?:보장\s*)?(?:건수|개수)|수량/u,
+};
+
+// Match the interrogative slot and its unit together. Fixed numbers are conditions.
+const slots =
+  /얼마(?:나)?|며칠(?:째)?|몇\s*(만\s*원|천\s*원|억\s*원|원|개월|달|일|년|주|시간|분|회|차례|번|%|퍼센트(?:포인트)?|프로|세|살|개|건|명|종)(?=$|[\s?!.,;]|째|부터|까지|인가|입니까|이에|이야|이니|예요|인지|이고|이며|을|를|씩|당)/gu;
+const units = {
+  원: ['amount', '원'],
+  천원: ['amount', '원'],
+  만원: ['amount', '원'],
+  억원: ['amount', '원'],
+  일: ['duration', '일'],
+  주: ['duration', '주'],
+  달: ['duration', '개월'],
+  개월: ['duration', '개월'],
+  년: ['duration', '년'],
+  시간: ['duration', '시간'],
+  분: ['duration', '분'],
+  회: ['frequency', '회'],
+  번: ['frequency', '회'],
+  차례: ['frequency', '회'],
+  '%': ['rate', '%'],
+  퍼센트: ['rate', '%'],
+  프로: ['rate', '%'],
+  퍼센트포인트: ['rate', '%p'],
+  세: ['age', '세'],
+  살: ['age', '세'],
+  개: ['quantity', '개'],
+  건: ['quantity', '건'],
+  명: ['quantity', '명'],
+  종: ['quantity', '종'],
+};
+
+export function numericUnit(unit) {
+  const compact = unit.toLowerCase().replace(/\s+/gu, '');
+  const [type, canonicalUnit] = Object.hasOwn(units, compact)
+    ? units[compact]
+    : compact === '%p'
+      ? ['rate', '%p']
+      : [];
+  return type ? { type, unit: canonicalUnit } : null;
+}
+
+function metric(text) {
+  let result = null;
+  for (const [type, pattern] of Object.entries(types)) {
+    for (const match of text.matchAll(new RegExp(pattern.source, 'gu'))) {
+      if (result == null || match.index > result.index) {
+        result = { type, index: match.index };
+      }
+    }
+  }
+  return result?.type ?? null;
+}
+
+const metaInquiry =
+  /(?:얼마|며칠|몇\s*(?:일|개월|년|회|번|%|퍼센트|세|개|건)).{0,10}(?:인지|는지|하는지).{0,25}(?:안내되|명시되|기재되|확인할\s*수\s*있|알\s*수\s*있)/u;
+const shortEnding = /(?:은|는|이|가|을|를)(?:요)?$/u;
+const endingMetric = new RegExp(
+  '(?:' +
+    Object.values(types)
+      .map((pattern) => pattern.source)
+      .join('|') +
+    ')$',
+  'u',
+);
+const questionEnding =
+  /(?:나요|가요|까요|니까|습니까|죠|는가|인가|돼요|있어요|없어요|예요|이에요|이야|이니)$/u;
+
+function shortMetric(text) {
+  const trimmed = text.trim();
+  for (const candidate of [trimmed, trimmed.replace(shortEnding, '').trimEnd()]) {
+    const unitSuffix = candidate.match(/\(([^()]+)\)$/u);
+    const unit = unitSuffix ? numericUnit(unitSuffix[1]) : null;
+    const stem = unit ? candidate.slice(0, unitSuffix.index).trimEnd() : candidate;
+    if (!endingMetric.test(stem)) continue;
+    const type = metric(stem);
+    return { type, unit: unit?.type === type ? unit.unit : null };
+  }
+  return null;
+}
+
+export function classifyNumericQuestion(text) {
+  const sentence = text.replace(/[.!?。]+$/gu, '').trim();
+  const matches = [...sentence.matchAll(slots)];
+  const numericClauses = sentence.split(/\s*(?:;|\?|그리고|또한|및|이며|이고)\s*/u);
+  const shortMetrics = numericClauses.map(shortMetric).filter(Boolean);
+  const joinedMetrics = sentence.split(/(?:과|와|및)\s+/u);
+  if (
+    matches.length > 1 ||
+    shortMetrics.length > 1 ||
+    (joinedMetrics.length === 2 && joinedMetrics.every(shortMetric)) ||
+    (matches.length && joinedMetrics.length > 1 && /각각|각기/u.test(sentence)) ||
+    (matches.length && numericClauses.length > 1 && shortMetrics.length)
+  )
+    return { issue: 'compound' };
+
+  if (metaInquiry.test(sentence)) return { issue: 'format' };
+  if (!matches.length) {
+    return shortMetric(sentence) ?? { issue: 'format' };
+  }
+
+  const [slot] = matches;
+  const before = sentence.slice(0, slot.index);
+  const after = sentence.slice(slot.index + slot[0].length);
+  // A slot can stand alone or govern the question, including a relative start day.
+  if (
+    (!questionEnding.test(sentence) && !/^\s*(?:까지|부터|이상|이하)?\s*$/u.test(after)) ||
+    /^\s*(?:라는|인\s|인지를|인지도|인지에)/u.test(after)
+  )
+    return { issue: 'format' };
+  if (slot[1]) return numericUnit(slot[1]);
+  if (slot[0].startsWith('며칠')) return numericUnit('일');
+  const type = metric(before);
+  return { type: type ?? (slot[0] === '얼마' ? 'amount' : null), unit: null };
+}
+
+export function requiresNumericAnswer(text) {
+  return Boolean(text && !classifyNumericQuestion(text.normalize('NFKC')).issue);
+}

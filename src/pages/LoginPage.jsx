@@ -88,7 +88,11 @@ function LoginForm({ mock, onLoginSuccess }) {
             <p
               className={`mt-2 min-h-[calc(19*var(--login-pixel))] text-[length:calc(16*var(--login-pixel))] leading-[calc(19*var(--login-pixel))] lg:mt-[calc(18*var(--login-pixel))] ${error ? 'text-[#dc2626]' : 'text-[#64748b]'}`}
             >
-              <span role={error ? 'alert' : 'status'}>{feedback}</span>
+              <span role={error ? 'alert' : 'status'}>
+                <span key={feedback} className="workflow-feedback inline-block">
+                  {feedback}
+                </span>
+              </span>
               {csrfError && !csrfPreparing && (
                 <button
                   type="button"
@@ -145,7 +149,7 @@ function LoginForm({ mock, onLoginSuccess }) {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="mt-6 block h-[calc(51*var(--login-pixel))] w-full rounded-[calc(10*var(--login-pixel))] bg-[#0067ac] text-[length:calc(17*var(--login-pixel))] font-medium text-white shadow-[0_2px_4px_rgba(23,43,77,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] enabled:hover:bg-[#005b99] disabled:cursor-not-allowed disabled:text-[length:calc(18*var(--login-pixel))] lg:mt-[calc(52*var(--login-pixel))]"
+                className="workflow-control workflow-press mt-6 block h-[calc(51*var(--login-pixel))] w-full rounded-[calc(10*var(--login-pixel))] bg-[#0067ac] text-[length:calc(17*var(--login-pixel))] font-medium text-white shadow-[0_2px_4px_rgba(23,43,77,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80] disabled:cursor-not-allowed disabled:text-[length:calc(18*var(--login-pixel))] lg:mt-[calc(52*var(--login-pixel))]"
               >
                 {pending ? '로그인 중…' : complete ? '로그인 완료' : '로그인'}
               </button>

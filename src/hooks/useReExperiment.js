@@ -17,6 +17,12 @@ export function useReExperiment({ scope, handoff, mock, scenario, mode }) {
 
   async function getMockApi() {
     if (!import.meta.env.DEV || !mock) throw { code: 'RERUN_WRITE_BLOCKED' };
+    if (scenario === 'numeric') {
+      mockApi.current ??= import('@/api/mocks/numericReExperiment').then(
+        ({ numericReExperiment }) => numericReExperiment,
+      );
+      return mockApi.current;
+    }
     mockApi.current ??= import('@/api/mocks/reExperiment').then(({ createMockReExperimentApi }) =>
       createMockReExperimentApi(scenario),
     );

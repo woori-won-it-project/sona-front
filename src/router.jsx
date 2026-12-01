@@ -1,5 +1,6 @@
 import { createBrowserRouter, replace } from 'react-router';
 import AppLayout from '@/components/layout/AppLayout';
+import ReviewRoute from '@/components/layout/ReviewRoute';
 import HomePage from '@/pages/HomePage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import LoginPage from '@/pages/LoginPage';
@@ -13,10 +14,10 @@ import RequireAnalyzedReview from '@/components/analysis/RequireAnalyzedReview';
 import AnalysisReportPage, { AnalysisReportEntryPage } from '@/pages/AnalysisReportPage';
 import { analysisPath } from '@/pages/analysisProgressState';
 import { approvalRoute } from '@/pages/questionApprovalState';
+import { workflowMotionAllowed } from '@/pages/workflowMotion';
 
 const getAnalysisPath = ({ reviewId, search }) => analysisPath(reviewId, search);
 const getApprovalPath = ({ reviewId, search }) => approvalRoute(reviewId, search);
-
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
         onLoginSuccess={(mock) =>
           router.navigate(import.meta.env.DEV && mock ? '/reviews?mock=1' : '/reviews', {
             replace: true,
+            viewTransition: workflowMotionAllowed(),
           })
         }
       />
@@ -53,11 +55,19 @@ export const router = createBrowserRouter([
   { path: '/reviews', element: <ReviewHomePage /> },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/upload',
-    lazy: async () => ({ Component: (await import('@/pages/RevisedDocumentPage')).default }),
+    lazy: async () => {
+      const { default: RevisedDocumentPage } = await import('@/pages/RevisedDocumentPage');
+      return {
+        element: <RevisedDocumentPage />,
+      };
+    },
   },
   { path: '/reports', element: <AnalysisReportEntryPage /> },
   { path: '/reviews/:reviewId/report', element: <AnalysisReportEntryPage /> },
-  { path: '/reviews/:reviewId/experiments/:experimentId/report', element: <AnalysisReportPage /> },
+  {
+    path: '/reviews/:reviewId/experiments/:experimentId/report',
+    element: <AnalysisReportPage />,
+  },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/report/:view',
     element: <AnalysisReportPage />,
@@ -87,24 +97,51 @@ export const router = createBrowserRouter([
       </RequireAnalyzedReview>
     ),
   },
-  { path: '/approval/:reviewId', element: <QuestionApprovalPage /> },
-  { path: '/personas/:reviewId', element: <PersonaConfigurationPage homePath="/reviews" /> },
+  {
+    path: '/approval/:reviewId',
+    element: (
+      <ReviewRoute section="approval">
+        <QuestionApprovalPage />
+      </ReviewRoute>
+    ),
+  },
+  {
+    path: '/personas/:reviewId',
+    element: (
+      <ReviewRoute section="personas">
+        <PersonaConfigurationPage homePath="/reviews" />
+      </ReviewRoute>
+    ),
+  },
   {
     path: '/reviews/:reviewId/experiments/compare',
-    lazy: async () => ({ Component: (await import('@/pages/ExperimentComparisonPage')).default }),
+    lazy: async () => {
+      const { default: ExperimentComparisonPage } =
+        await import('@/pages/ExperimentComparisonPage');
+      return {
+        element: <ExperimentComparisonPage />,
+      };
+    },
     hydrateFallbackElement: <p role="status">실험 비교 화면을 불러오고 있어요.</p>,
   },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/rerun/:documentVersion/:mode?',
     lazy: async () => {
       const { default: ReExperimentPage } = await import('@/pages/ReExperimentPage');
-      return { element: <ReExperimentPage homePath="/reviews" /> };
+      return {
+        element: <ReExperimentPage homePath="/reviews" />,
+      };
     },
     hydrateFallbackElement: <p role="status">재실험 화면을 불러오고 있어요.</p>,
   },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/revision/:questionId?',
-    lazy: async () => ({ Component: (await import('@/pages/DocumentRevisionPage')).default }),
+    lazy: async () => {
+      const { default: DocumentRevisionPage } = await import('@/pages/DocumentRevisionPage');
+      return {
+        element: <DocumentRevisionPage />,
+      };
+    },
     hydrateFallbackElement: (
       <p className="p-6 text-[#52647a]" role="status">
         설명문 수정 화면을 불러오고 있어요.

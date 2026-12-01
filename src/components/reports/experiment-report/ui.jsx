@@ -4,9 +4,9 @@ import maleAvatar from '@/assets/analysis-report/avatar-male.png';
 import { COLORS, resultLabel } from './styles';
 
 const tones = {
-  ok: 'bg-[#e7f6ec] text-[#16a34a]',
-  wrong: 'bg-[#fbe9e7] text-[#c8564c]',
-  crit: 'bg-[#ffe3e3] text-[#d10000]',
+  ok: 'bg-[#f0fdf4] text-[#15803d]',
+  wrong: 'bg-[#fef2f2] text-[#b91c1c]',
+  crit: 'bg-[#fee2e2] text-[#991b1b]',
   warn: 'bg-[#fdf1df] text-[#d97706]',
   blue: 'bg-[#eaf5fc] text-[#0067ac]',
   gray: 'bg-[#eef2f6] text-[#64748b]',
@@ -52,7 +52,7 @@ export function ResultStack({ correct, wrong, critical, thin = false }) {
   return (
     <span
       role="img"
-      aria-label={`정답 ${correct}명, 오답 ${wrong}명, 치명적 오답 ${critical}명`}
+      aria-label={`정답 ${correct}명, 일반 오답 ${wrong}명, 치명적 오답 ${critical}명`}
       className={`flex overflow-hidden rounded-full bg-[#e2e8f0] ${thin ? 'h-[calc(8*var(--r))]' : 'h-[calc(12*var(--r))]'}`}
     >
       {[
@@ -71,7 +71,7 @@ export function ResultLegend() {
     <span className="flex flex-wrap gap-x-[calc(14*var(--r))] gap-y-1 text-[length:calc(12*var(--r))] text-[#64748b]">
       {[
         ['정답', COLORS.correct],
-        ['오답', COLORS.wrong],
+        [resultLabel.wrong, COLORS.wrong],
         ['치명적 오답 (보장을 실제보다 크게 믿음)', COLORS.critical],
       ].map(([label, color]) => (
         <span key={label} className="inline-flex items-center gap-[calc(5*var(--r))]">
@@ -104,7 +104,10 @@ export function ResultDots({ answers, questions }) {
             key={q.questionId}
             title={`Q${q.number} ${q.title ?? ''}: ${result ? resultLabel[result] : '응답 없음'}`}
             className="grid size-[calc(20*var(--r))] place-items-center rounded-[calc(6*var(--r))] text-[length:calc(11*var(--r))] font-bold text-white"
-            style={{ background: result ? COLORS[result] : '#cbd5e1' }}
+            style={{
+              background: result ? COLORS[result] : '#cbd5e1',
+              color: result === 'wrong' ? '#172b4d' : undefined,
+            }}
           >
             {q.number}
           </span>

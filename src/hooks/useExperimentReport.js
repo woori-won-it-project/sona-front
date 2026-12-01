@@ -8,6 +8,13 @@ import { analysisReportApi, isReportId } from '@/api/analysisReport';
  */
 export function useExperimentReport({ reviewId, experimentId, mock, scenario }) {
   const api = useMemo(() => {
+    if (import.meta.env.DEV && mock && scenario === 'numeric') {
+      return import('@/api/mocks/numericExperimentReport').then(
+        ({ getNumericExperimentReport }) => ({
+          getExperimentReport: getNumericExperimentReport,
+        }),
+      );
+    }
     if (import.meta.env.DEV && mock)
       return import('@/api/mocks/experimentReport').then(({ createMockExperimentReportApi }) =>
         createMockExperimentReportApi({ scenario }),
@@ -20,7 +27,7 @@ export function useExperimentReport({ reviewId, experimentId, mock, scenario }) 
     queryFn: async ({ signal }) =>
       (await api).getExperimentReport({ reviewId, experimentId }, signal),
     retry: false,
-    staleTime: 30000,
+    staleTime: mock && scenario === 'numeric' ? 0 : 30000,
     refetchOnWindowFocus: false,
   });
 }

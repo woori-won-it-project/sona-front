@@ -34,3 +34,13 @@
 .history-grid[role='row']:has([role='columnheader']) {
   padding-inline-end: calc(24 * var(--u));
 }
+
+@media (hover: hover) {
+  .review-home-hover:hover {
+    background-color: #f7f9fc;
+  }
+}
+
+.review-home-hover:focus-within {
+  background-color: #f7f9fc;
+}

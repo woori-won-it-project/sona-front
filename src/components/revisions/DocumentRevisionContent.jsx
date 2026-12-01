@@ -72,6 +72,10 @@ export function RevisionNotice({ query }) {
   );
 }
 
+function sourceUnavailableLabel(reason) {
+  return reason === 'DOCUMENT_VERSION_UNAVAILABLE' ? '문서 버전 미확인' : '상품설명서 발췌 없음';
+}
+
 export function RevisionQuestionList({ questions, getQuestionPath }) {
   if (!questions.length)
     return (
@@ -83,7 +87,7 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
     <ol
       className={`${scroll} workflow-swap revision-question-list -m-1 grid max-h-[calc(495*var(--review-pixel))] gap-[calc(12*var(--review-pixel))] p-1`}
     >
-      {questions.map(({ questionId, number, questionText }) => (
+      {questions.map(({ questionId, number, questionText, sourceUnavailableReason }) => (
         <li
           key={questionId}
           className={`${card} revision-question-card workflow-control relative flex min-h-[calc(86*var(--review-pixel))] items-center gap-[calc(18*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-3`}
@@ -93,6 +97,11 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
           </span>
           <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere text-[#004c80]">
             {questionText}
+            {sourceUnavailableReason && (
+              <span className="mt-1 block text-[length:calc(13*var(--review-pixel))] font-normal text-[#64748b]">
+                {sourceUnavailableLabel(sourceUnavailableReason)}
+              </span>
+            )}
           </span>
           <Link
             className={`workflow-control ${primary} shrink-0 after:absolute after:inset-0 enabled:active:bg-[#004c80]`}
@@ -171,7 +180,11 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
           <h2 className={`${badge} text-[#52647a]`}>
             기존 설명문{original?.version != null ? `(V${original.version})` : ''}
           </h2>
-          {detail.isError || !detail.data ? (
+          {!revision.canGenerate ? (
+            <p role="status" className="text-[#52647a]">
+              현재 서버에서 이 실험에 사용한 상품설명서 원문을 조회할 수 없어요.
+            </p>
+          ) : detail.isError || !detail.data ? (
             <RevisionNotice query={detail} />
           ) : original ? (
             <>
@@ -184,7 +197,11 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
               <Source original={original} />
             </>
           ) : (
-            <p className="text-[#52647a]">해당 문항과 관련된 설명문을 찾지 못했어요.</p>
+            <p className="text-[#52647a]">
+              {detail.data.sourceUnavailableReason === 'DOCUMENT_VERSION_UNAVAILABLE'
+                ? '이 실험에서 사용한 상품설명서 버전을 확인할 수 없어요.'
+                : '이 문항에 연결된 상품설명서 발췌가 없어요.'}
+            </p>
           )}
         </section>
         <section className={`${panel} relative`} aria-label="수정 설명문" aria-busy={generating}>
@@ -239,6 +256,15 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
                       수정 문구를 생성하지 못했어요. 다시 시도해 주세요.
                     </p>
                   )}
+                  {!revision.canGenerate ? (
+                    <p className="text-[#64748b]">
+                      현재 서버 연동에서는 수정 문구를 생성할 수 없어요.
+                    </p>
+                  ) : detail.isSuccess && !original && !detail.isFetching ? (
+                    <p className="text-[#64748b]">
+                      원문이 연결되어야 수정 문구를 생성할 수 있어요.
+                    </p>
+                  ) : null}
                 </>
               )}
             </div>

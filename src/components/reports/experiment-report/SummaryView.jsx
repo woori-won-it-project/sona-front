@@ -25,7 +25,9 @@ export default function SummaryView({ report, paths }) {
           className="grid content-center gap-[calc(8*var(--r))] rounded-[calc(14*var(--r))] bg-[#004c80] px-[calc(22*var(--r))] py-[calc(14*var(--r))] text-white"
         >
           <p className="text-[length:calc(17*var(--r))] font-semibold text-[#eaf5fc]">
-            고객 {summary.personaCount}명이 이 설명서를 읽고 {summary.questionCount}문항에 답했어요
+            {report.hasReadingTrace === false
+              ? `가상 고객 ${summary.personaCount}명이 ${summary.questionCount}문항에 답했어요`
+              : `고객 ${summary.personaCount}명이 이 설명서를 읽고 ${summary.questionCount}문항에 답했어요`}
           </p>
           <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-3">
             {[
@@ -104,7 +106,7 @@ export default function SummaryView({ report, paths }) {
           </div>
           <ol>
             {top.map((q, i) => {
-              const critical = q.options.find((o) => o.critical);
+              const critical = q.options.filter((o) => o.critical && o.count > 0);
               const sentence = causeSentence(q, summary.personaCount);
               return (
                 <li key={q.questionId} className={i ? 'border-t border-[#e2e8f0]' : ''}>
@@ -122,12 +124,24 @@ export default function SummaryView({ report, paths }) {
                       </span>
                       <span className="text-[length:calc(13.5*var(--r))]">
                         {summary.personaCount}명 중 <b>{wrongTotal(q)}명</b>이 틀렸어요.
-                        {q.criticalCount > 0 && critical && (
+                        {q.criticalCount > 0 && critical.length > 0 && (
                           <>
                             {' '}
                             정답은 <b>{q.correctAnswer}</b>인데{' '}
-                            <b className="text-[#d10000]">{q.criticalCount}명</b>이 {critical.text}
-                            로 믿었어요.
+                            {critical.length === 1 ? (
+                              <>
+                                <b className="text-[#991b1b]">{q.criticalCount}명</b>이{' '}
+                                {critical[0].text}로 믿었어요.
+                              </>
+                            ) : (
+                              <>
+                                <b className="text-[#991b1b]">{q.criticalCount}명</b>이{' '}
+                                {critical
+                                  .map((option) => `${option.text} (${option.count}명)`)
+                                  .join(', ')}
+                                로 믿었어요.
+                              </>
+                            )}
                           </>
                         )}
                       </span>

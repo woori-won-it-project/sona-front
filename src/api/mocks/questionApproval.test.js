@@ -38,7 +38,7 @@ describe('mock question approval workflow', () => {
     });
   });
 
-  it('allows changing the AI answer before approval and keeps it read-only after approval', async () => {
+  it('stores the latest reapproved answer while preserving the original AI suggestion', async () => {
     const context = { source: 'preview', scenario: 'test-approved-answer' };
     const api = createMockQuestionApprovalApi(context);
     const input = { reviewId: 61002, questionId: 1, referenceAnswer: 'YES' };
@@ -52,14 +52,21 @@ describe('mock question approval workflow', () => {
       aiReferenceAnswer: 'NO',
     });
     expect(api).not.toHaveProperty('save');
-    await expect(api.approve({ ...input, referenceAnswer: 'NO' })).rejects.toMatchObject({
-      code: 'INVALID_QUESTION_STATUS',
+    await expect(api.approve({ ...input, referenceAnswer: 'NO' })).resolves.toMatchObject({
+      status: 'APPROVED',
+      referenceAnswer: 'NO',
+      aiReferenceAnswer: 'NO',
     });
     await expect(createMockQuestionApprovalApi(context).detail(input)).resolves.toMatchObject({
       status: 'APPROVED',
-      referenceAnswer: 'YES',
+      referenceAnswer: 'NO',
       aiReferenceAnswer: 'NO',
     });
+    await expect(api.list(input)).resolves.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ questionId: 1, status: 'APPROVED', referenceAnswer: 'NO' }),
+      ]),
+    );
     await expect(api.detail({ ...input, reviewId: 61003 })).resolves.toMatchObject({
       status: 'SELECTED',
       referenceAnswer: 'NO',

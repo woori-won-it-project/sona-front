@@ -32,6 +32,23 @@ describe('09 revision mock', () => {
     expect(questions).toHaveLength(3);
   });
 
+  it('uses the report question IDs and document version for a linked revision', async () => {
+    const api = createMockDocumentRevisionApi('question-ids', {
+      reportSource: true,
+      wait: async () => {},
+    });
+    const reportScope = { reviewId: '201', experimentId: '2' };
+    const { questions } = await api.getContext(reportScope);
+    expect(questions.map(({ questionId }) => questionId)).toEqual(['101', '205', '309']);
+    await expect(api.getDetail({ ...reportScope, questionId: '1' })).rejects.toMatchObject({
+      code: 'QUESTION_NOT_FOUND',
+    });
+    await expect(api.getDetail({ ...reportScope, questionId: '101' })).resolves.toMatchObject({
+      original: { version: 2 },
+      nextVersion: 3,
+    });
+  });
+
   it('generates long mock content for the proposal and both review notes', async () => {
     const { api } = fixture('long-content');
     const loaded = await api.getDetail(scope);
@@ -52,6 +69,14 @@ describe('09 revision mock', () => {
       Array.from({ length: 18 }, (_, i) => i + 1),
     );
     const noSource = fixture('no-source').api;
+    await expect(noSource.getContext(scope)).resolves.toMatchObject({
+      questions: expect.arrayContaining([
+        expect.objectContaining({
+          questionId: '1',
+          sourceUnavailableReason: 'EXCERPT_UNAVAILABLE',
+        }),
+      ]),
+    });
     await expect(noSource.getDetail(scope)).resolves.toMatchObject({
       original: null,
       state: 'idle',

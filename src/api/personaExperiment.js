@@ -25,7 +25,7 @@ export async function readApprovedQuestions(api, { reviewId, questions, signal }
   );
 }
 
-export function createInitialExperimentConditions({ selection, questions, documents }) {
+export function createInitialExperimentConditions({ selection, personaIds, questions, documents }) {
   const versionedDocuments = documents.map(({ documentId, documentType, version }) => ({
     documentId,
     documentType,
@@ -33,9 +33,13 @@ export function createInitialExperimentConditions({ selection, questions, docume
   }));
   const originalDocuments = versionedDocuments.filter(({ version }) => version === 1);
   return {
-    selection: Object.fromEntries(
-      Object.entries(selection).map(([key, values]) => [key, [...values]]),
-    ),
+    ...(personaIds
+      ? { personaIds: [...new Set(personaIds)] }
+      : {
+          selection: Object.fromEntries(
+            Object.entries(selection).map(([key, values]) => [key, [...values]]),
+          ),
+        }),
     questions: questions.map(({ questionId, questionText, referenceAnswer }) => ({
       questionId,
       questionText,
@@ -50,6 +54,11 @@ export function createInitialExperimentConditions({ selection, questions, docume
 
 // Live API for issue #13. Persona writes and experiment start depend on a server contract.
 export const personaExperimentApi = {
+  async listPersonas({ signal }) {
+    const { data } = await client.get('/personas', { signal });
+    if (!Array.isArray(data?.data)) throw { code: 'PERSONA_CATALOG_UNAVAILABLE' };
+    return data.data;
+  },
   getReview: documentRegistrationApi.getReview,
   listQuestions: questionSelectionApi.list,
   getQuestion: questionSelectionApi.evidence,

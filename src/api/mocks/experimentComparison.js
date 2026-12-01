@@ -1,4 +1,6 @@
 import { readComparison } from '../experimentComparison';
+import { getNumericReview } from './numericReview';
+import { sameNumericConditions, numericStats } from '@/utils/numericExperiment';
 import { createMockAnalysisReportApi } from './analysisReport';
 
 const experiments = {
@@ -21,6 +23,52 @@ const excerpts = {
   3: '진단확정과 치료 시행이 모두 필요합니다. 지급 횟수와 면책은 약관의 해당 조항을 확인해 주세요.',
 };
 
+function compareNumericRuns(scope) {
+  const { reviewId, baselineExperimentId, targetExperimentId } = scope;
+  const { runs } = getNumericReview(reviewId);
+  const before = runs[baselineExperimentId];
+  const after = runs[targetExperimentId];
+  if (before?.status !== 'COMPLETED' || after?.status !== 'COMPLETED')
+    throw { code: 'EXPERIMENT_NOT_COMPLETED' };
+  if (!sameNumericConditions(before, after)) throw { code: 'INVALID_REQUEST' };
+  function version(run) {
+    const { counts, rates } = numericStats(run.result.records);
+    return {
+      experimentId: run.version,
+      roundNumber: run.version,
+      correctCount: counts.CORRECT,
+      incorrectCount: counts.INCORRECT,
+      criticalCount: counts.CRITICAL_INCORRECT,
+      rates: {
+        correctCount: rates.CORRECT,
+        incorrectCount: rates.INCORRECT,
+        criticalCount: rates.CRITICAL_INCORRECT,
+      },
+    };
+  }
+  const comparison = readComparison(
+    { reviewId, baseline: version(before), target: version(after) },
+    scope,
+  );
+  const rate = (run, id) =>
+    numericStats(run.result.records.filter((row) => row.questionId === id)).rates
+      .CRITICAL_INCORRECT;
+  const rows = before.questions.map((item) => ({
+    questionId: item.questionId,
+    clauseId: item.clause,
+    page: item.page,
+    clause: item.clause,
+    before: item.original,
+    after: after.affected.includes(item.questionId) ? item.suggestion : item.original,
+    result: {
+      before: Number(rate(before, item.questionId).toFixed(1)),
+      after: Number(rate(after, item.questionId).toFixed(1)),
+      metric: '치명적 오답률',
+    },
+  }));
+  return { ...comparison, rows };
+}
+
 export function createMockExperimentComparison(scenario, options) {
   let failed = false;
   const reports = createMockAnalysisReportApi({ scenario, ...options });
@@ -30,6 +78,7 @@ export function createMockExperimentComparison(scenario, options) {
   return async (scope, signal) => {
     await new Promise((resolve) => setTimeout(resolve, 380));
     signal?.throwIfAborted();
+    if (scenario === 'numeric') return compareNumericRuns(scope);
     if (scenario === 'error' && !failed) {
       failed = true;
       throw { code: 'ERR_NETWORK' };

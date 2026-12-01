@@ -21,6 +21,7 @@ import {
   canOpenQuestions,
 } from './analysisProgressState';
 import { resumePath } from './reviewHomeState';
+import { workflowMotionAllowed } from './workflowMotion';
 import './analysisProgress.css';
 
 const steps = ['03 문서 등록', '04 분석 진행', '05 검증 질문 선택'];
@@ -39,7 +40,7 @@ const mockProgressBeforeFinishing = 80;
 
 const advanceDelay = 2000;
 const actionClass =
-  'inline-flex h-[calc(40*var(--review-pixel))] min-w-[calc(188*var(--review-pixel))] items-center justify-center rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white shadow-sm hover:bg-[#005b99] disabled:opacity-50';
+  'workflow-control workflow-press inline-flex h-[calc(40*var(--review-pixel))] min-w-[calc(188*var(--review-pixel))] items-center justify-center rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white shadow-sm enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80] disabled:opacity-50';
 
 function getCard({ detail, write, completion, review, pending, failed, recoverable }, mock) {
   const timeoutCodes = ['ECONNABORTED', 'ETIMEDOUT'];
@@ -227,7 +228,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
   return (
     <section
       className={
-        'mt-[calc(54*var(--review-pixel))] grid overflow-hidden rounded-[calc(14*var(--review-pixel))] border bg-white shadow-[0_2px_8px_rgba(23,43,77,0.08)] sm:grid-cols-[minmax(0,1fr)_31.8%] lg:min-h-[calc(265*var(--review-pixel))] ' +
+        'workflow-control analysis-motion mt-[calc(54*var(--review-pixel))] grid overflow-hidden rounded-[calc(14*var(--review-pixel))] border bg-white shadow-[0_2px_8px_rgba(23,43,77,0.08)] sm:grid-cols-[minmax(0,1fr)_31.8%] lg:min-h-[calc(265*var(--review-pixel))] ' +
         (kind === 'failed' ? 'border-[#e2e8f0]' : 'border-[#172b4d]')
       }
       aria-label="문서 분석 상태"
@@ -257,17 +258,24 @@ function AnalysisCard({ card, refreshing, onAction }) {
                 className="size-[calc(6*var(--review-pixel))]"
               />
             )}
-            {badge}
-            {kind === 'complete' && <span className="tabular-nums">{progress}%</span>}
+            <span key={badge} className="workflow-feedback">
+              {badge}
+            </span>
           </p>
           {kind === 'running' ? (
             <RunningCopy message={message} timedOut={timedOut} />
           ) : (
             <>
-              <h2 className="mt-[calc(18*var(--review-pixel))] flex min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel))] leading-[1.22] font-semibold break-keep text-[#004c80]">
+              <h2
+                key={title}
+                className="workflow-enter mt-[calc(18*var(--review-pixel))] flex min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel))] leading-[1.22] font-semibold break-keep text-[#004c80]"
+              >
                 {title}
               </h2>
-              <p className="mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-[#64748b]">
+              <p
+                key={description}
+                className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-[#64748b]"
+              >
                 {description}
               </p>
             </>
@@ -307,8 +315,10 @@ function AnalysisCard({ card, refreshing, onAction }) {
           {kind === 'running' && (
             <span
               aria-hidden="true"
-              className="analysis-scan absolute left-[37%] h-[calc(3*var(--review-pixel))] w-[35%] rounded-full bg-[#0067ac]"
-            />
+              className="analysis-scan pointer-events-none absolute top-[36.88%] left-[37%] h-[25.1%] w-[35%]"
+            >
+              <span className="block h-[calc(3*var(--review-pixel))] rounded-full bg-[#0067ac]" />
+            </span>
           )}
         </div>
       </div>
@@ -325,6 +335,7 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
   if (mock && homeScenario) homeQuery.set('scenario', homeScenario);
   const homePath = '/reviews' + (mock ? '?' + homeQuery : '');
   const resultQuery = new URLSearchParams(mock ? { mock: '1' } : {});
+  if (mock && scenario === 'numeric') resultQuery.set('scenario', 'numeric');
   if (mock && homeScenario) resultQuery.set('homeScenario', homeScenario);
   const resultPath = review && resumePath(review);
   const destination = resultPath ? resultPath + (mock ? '?' + resultQuery : '') : null;
@@ -364,7 +375,10 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
   useEffect(() => {
     if (!destination || pending || (mock && scenario === 'completed')) return;
     if (card.kind === 'complete') {
-      const timer = setTimeout(() => navigate(destination, { replace: true }), advanceDelay);
+      const timer = setTimeout(
+        () => navigate(destination, { replace: true, viewTransition: workflowMotionAllowed() }),
+        advanceDelay,
+      );
       return () => clearTimeout(timer);
     }
     if (canOpenQuestions(review) && review.currentStep !== 'QUESTION_SELECT') {
@@ -406,7 +420,9 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
             분석 진행
           </h1>
           <p className="mt-[calc(13*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))] text-[#64748b]">
-            등록한 문서의 분석 상태를 확인하세요.
+            {mock && scenario === 'numeric'
+              ? '보험약관과 상품설명서에서 지급 횟수, 면책기간, 감액률, 보장기간을 확인해요.'
+              : '등록한 문서의 분석 상태를 확인하세요.'}
           </p>
         </div>
         <div className="mt-[calc(8*var(--review-pixel))]">

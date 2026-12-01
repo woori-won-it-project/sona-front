@@ -9,6 +9,7 @@ export function useDocumentRevision({
   experimentId,
   mock,
   scenario,
+  reportSource,
   personaSource,
   personaScenario,
 }) {
@@ -17,7 +18,7 @@ export function useDocumentRevision({
   const scope = { reviewId, experimentId };
   const cacheKey = [
     'document-revision',
-    canGenerate ? ['mock', scenario, personaSource, personaScenario] : 'server',
+    canGenerate ? ['mock', scenario, reportSource, personaSource, personaScenario] : 'server',
     reviewId,
     experimentId,
   ];
@@ -26,7 +27,7 @@ export function useDocumentRevision({
     if (!canGenerate) return documentRevisionApi;
     mockApi.current ??= import('@/api/mocks/documentRevision').then(
       ({ createMockDocumentRevisionApi }) =>
-        createMockDocumentRevisionApi(scenario, { personaSource, personaScenario }),
+        createMockDocumentRevisionApi(scenario, { reportSource, personaSource, personaScenario }),
     );
     return mockApi.current;
   }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { requiresNumericAnswer } from '@/utils/numericQuestion';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
@@ -17,6 +18,7 @@ import {
   missingApprovalQuestions,
   nextApprovalAction,
 } from './questionApprovalState';
+import { closeWorkflowDialog } from './workflowMotion';
 import { resumePath } from './reviewHomeState';
 
 const steps = ['05 검증 질문 선택', '06 검증 문항 승인', '07 페르소나 선택'];
@@ -25,7 +27,7 @@ const discardMessage = '저장하지 않은 답안 변경이 있어요. 변경 �
 const panel =
   'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] bg-white shadow-[0_2px_8px_rgba(23,43,77,0.08)]';
 const primary =
-  'inline-flex h-[calc(44*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-[calc(10*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] leading-none font-semibold text-white shadow-[0_2px_4px_rgba(23,43,77,0.09)] hover:bg-[#005b99] disabled:opacity-50';
+  'workflow-control workflow-press inline-flex h-[calc(44*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-[calc(10*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] leading-none font-semibold text-white shadow-[0_2px_4px_rgba(23,43,77,0.09)] hover:bg-[#005b99] disabled:opacity-50';
 const titleOf = (question) => question.title || question.questionText;
 const retryClass = 'mt-2 text-[#0067ac] underline disabled:opacity-50';
 const evidenceCard =
@@ -33,7 +35,7 @@ const evidenceCard =
 const evidenceHeading =
   'flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] font-semibold';
 
-function QuestionList({ questions, currentId, disabled, onSelect }) {
+export function ApprovalQuestionList({ questions, currentId, disabled, onSelect }) {
   return (
     <aside
       className={
@@ -60,8 +62,10 @@ function QuestionList({ questions, currentId, disabled, onSelect }) {
                 disabled={disabled}
                 onClick={() => onSelect(question.questionId)}
                 className={
-                  'flex h-[calc(76*var(--review-pixel))] w-full flex-col gap-[calc(8*var(--review-pixel))] rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] px-[calc(9*var(--review-pixel))] pt-[calc(10*var(--review-pixel))] text-left shadow-[0_2px_8px_rgba(23,43,77,0.08)] focus-visible:-outline-offset-2 ' +
-                  (current ? 'bg-[#e8f3fa]' : 'bg-white')
+                  'workflow-control flex h-[calc(76*var(--review-pixel))] w-full flex-col gap-[calc(8*var(--review-pixel))] rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] px-[calc(9*var(--review-pixel))] pt-[calc(10*var(--review-pixel))] text-left shadow-[0_2px_8px_rgba(23,43,77,0.08)] focus-visible:-outline-offset-2 ' +
+                  (current
+                    ? 'border-[#b8d5e8]! bg-[#e8f3fa]'
+                    : 'bg-white enabled:hover:bg-[#f7f9fc]')
                 }
               >
                 <span
@@ -72,11 +76,13 @@ function QuestionList({ questions, currentId, disabled, onSelect }) {
                 </span>
                 <span
                   className={
-                    'grid h-[calc(25*var(--review-pixel))] w-[calc(81*var(--review-pixel))] place-items-center rounded-[calc(6*var(--review-pixel))] border border-[#e2e8f0] text-[length:calc(13*var(--review-pixel))] leading-none ' +
+                    'workflow-control grid h-[calc(25*var(--review-pixel))] w-[calc(81*var(--review-pixel))] place-items-center rounded-[calc(6*var(--review-pixel))] border border-[#e2e8f0] text-[length:calc(13*var(--review-pixel))] leading-none ' +
                     (approved ? 'bg-[#f7f9fc] text-[#16a34a]' : 'bg-white text-[#8b5914]')
                   }
                 >
-                  {approved ? '승인 완료' : '검토 필요'}
+                  <span key={String(approved)} className="workflow-feedback">
+                    {approved ? '승인 완료' : '검토 필요'}
+                  </span>
                 </span>
               </button>
             </li>
@@ -193,7 +199,7 @@ function AnswerEvidence({ item }) {
 
 function QuestionDetail({ item, answer, disabled, onAnswer }) {
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-y-auto px-[calc(18*var(--review-pixel))] pt-[calc(18*var(--review-pixel))] pb-[calc(12*var(--review-pixel))]">
+    <div className="workflow-swap flex h-full min-h-0 flex-col overflow-y-auto px-[calc(18*var(--review-pixel))] pt-[calc(18*var(--review-pixel))] pb-[calc(12*var(--review-pixel))]">
       <p className="flex items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(23*var(--review-pixel))]">
         <span
           aria-hidden="true"
@@ -213,8 +219,8 @@ function QuestionDetail({ item, answer, disabled, onAnswer }) {
           <label
             key={value}
             className={
-              'flex min-h-[calc(54*var(--review-pixel))] items-center gap-[calc(10*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] border border-[#e2e8f0] pr-[calc(13*var(--review-pixel))] pl-[calc(17*var(--review-pixel))] shadow-[0_2px_4px_rgba(23,43,77,0.09)] has-[:enabled]:cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#0067ac] ' +
-              (answer === value ? 'bg-[#eaf5fc]' : 'bg-white')
+              'workflow-control flex min-h-[calc(54*var(--review-pixel))] items-center gap-[calc(10*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] border border-[#e2e8f0] pr-[calc(13*var(--review-pixel))] pl-[calc(17*var(--review-pixel))] shadow-[0_2px_4px_rgba(23,43,77,0.09)] has-[:enabled]:cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#0067ac] ' +
+              (answer === value ? 'border-[#b8d5e8]! bg-[#eaf5fc]' : 'bg-white')
             }
           >
             <input
@@ -236,18 +242,17 @@ function QuestionDetail({ item, answer, disabled, onAnswer }) {
                 height={20}
                 className="absolute inset-0 block size-full"
               />
-              {answer === value && (
-                <img
-                  src={selectedRadioIcon}
-                  alt=""
-                  width={8}
-                  height={8}
-                  className="relative size-[calc(8*var(--review-pixel))]"
-                />
-              )}
+              <img
+                src={selectedRadioIcon}
+                alt=""
+                width={8}
+                height={8}
+                className="workflow-control relative size-[calc(8*var(--review-pixel))]"
+                style={{ opacity: answer === value ? 1 : 0 }}
+              />
             </span>
             <span
-              className={`text-[length:calc(15*var(--review-pixel))] leading-none ${answer === value ? 'font-medium text-[#0067ac]' : ''}`}
+              className={`workflow-control text-[length:calc(15*var(--review-pixel))] leading-none ${answer === value ? 'font-medium text-[#0067ac]' : ''}`}
             >
               {label}
             </span>
@@ -277,9 +282,9 @@ function MissingApprovalDialog({ missing, questions, onClose, onSelect }) {
       aria-labelledby="missing-title"
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        void closeWorkflowDialog(dialog.current, onClose);
       }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(480*var(--review-pixel))] max-w-[95vw] overflow-y-auto rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] bg-white px-[calc(24*var(--review-pixel))] pt-[calc(24*var(--review-pixel))] pb-[calc(20*var(--review-pixel))] leading-[normal] text-[#172b4d] shadow-[0_2px_8px_rgba(23,43,77,0.08)] backdrop:bg-slate-900/25"
+      className="workflow-dialog fixed inset-0 m-auto max-h-[90dvh] w-[calc(480*var(--review-pixel))] max-w-[95vw] overflow-y-auto rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] bg-white px-[calc(24*var(--review-pixel))] pt-[calc(24*var(--review-pixel))] pb-[calc(20*var(--review-pixel))] leading-[normal] text-[#172b4d] shadow-[0_2px_8px_rgba(23,43,77,0.08)] backdrop:bg-slate-900/25"
     >
       <h2
         id="missing-title"
@@ -295,7 +300,10 @@ function MissingApprovalDialog({ missing, questions, onClose, onSelect }) {
           <li key={question.questionId}>
             <button
               type="button"
-              onClick={() => onSelect(question.questionId)}
+              onClick={() => {
+                void closeWorkflowDialog(dialog.current, onClose);
+                onSelect(question.questionId, { keepDialog: true });
+              }}
               className="flex h-[calc(48*var(--review-pixel))] w-full items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] border border-[#e2e8f0] px-[calc(14*var(--review-pixel))] text-left text-[#0067ac]"
             >
               <span className="min-w-0 truncate text-[length:calc(16*var(--review-pixel))] font-medium">
@@ -311,7 +319,7 @@ function MissingApprovalDialog({ missing, questions, onClose, onSelect }) {
         <button
           type="button"
           autoFocus
-          onClick={onClose}
+          onClick={() => void closeWorkflowDialog(dialog.current, onClose)}
           className="h-[calc(36*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] border border-[#e2e8f0] px-[calc(14*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium"
         >
           닫기
@@ -359,12 +367,27 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
   const readOnly = review.data?.currentStep === 'PERSONA_SELECT';
   const questionId = selected?.questionId;
   const item = detail.data;
-  const allApproved = canCompleteApproval(questions);
+  const reviewQuestions = questions.map((question) =>
+    Object.hasOwn(answers, question.questionId) && question.status === 'APPROVED'
+      ? { ...question, status: 'SELECTED' }
+      : question,
+  );
+  const unsupported =
+    !mock && reviewQuestions.some(({ questionText }) => requiresNumericAnswer(questionText));
+  const unsupportedItem = !mock && requiresNumericAnswer(item?.questionText);
+  const allApproved = !unsupported && canCompleteApproval(reviewQuestions);
   const completedPanel = allApproved && !showApprovedDetail;
-  const answerLocked = readOnly || selected?.status === 'APPROVED' || item?.status === 'APPROVED';
-  const answer = answerLocked
-    ? item?.referenceAnswer
-    : (answers[questionId] ?? item?.referenceAnswer);
+  const savedApproval = selected?.status === 'APPROVED' && item?.status === 'APPROVED';
+  const hasDraft = Object.hasOwn(answers, questionId);
+  const answer = answers[questionId] ?? item?.referenceAnswer;
+  const canApprove =
+    !unsupportedItem &&
+    !readOnly &&
+    item != null &&
+    !detail.isFetching &&
+    !detail.isError &&
+    (savedApproval ? hasDraft : item.status === 'SELECTED' && selected?.status === 'SELECTED') &&
+    isReferenceAnswer(answer);
   const unavailable = busy || review.isFetching || list.isFetching;
   const dirty = Object.keys(answers).length > 0;
   const approvedExit = useRef(false);
@@ -384,21 +407,33 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  function select(id) {
+  function select(id, { keepDialog = false } = {}) {
     setSelectedId(id);
     setShowApprovedDetail(true);
     setFeedback('');
-    setMissing(null);
+    if (!keepDialog) setMissing(null);
   }
 
   function next() {
-    const id = nextApprovalAction(questions, questionId);
+    const id = nextApprovalAction(reviewQuestions, questionId);
     if (id != null) select(id);
-    else if (canCompleteApproval(questions)) setShowApprovedDetail(false);
-    else setMissing(missingApprovalQuestions(questions));
+    else if (allApproved) setShowApprovedDetail(false);
+    else setMissing(missingApprovalQuestions(reviewQuestions));
+  }
+
+  function changeAnswer(value) {
+    setFeedback('');
+    setAnswers((current) => {
+      const updated = { ...current };
+      if (value === item.referenceAnswer) delete updated[questionId];
+      else updated[questionId] = value;
+      return updated;
+    });
   }
 
   async function run(action) {
+    if (action === 'complete' && !allApproved) return;
+    if (action === 'approve' && !canApprove) return;
     if (action === 'back' && dirty) {
       if (!window.confirm(discardMessage)) return;
       approvedExit.current = true;
@@ -419,7 +454,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
           delete copy[questionId];
           return copy;
         });
-        setShowApprovedDetail(false);
+        setShowApprovedDetail(true);
       }
     } catch (error) {
       approvedExit.current = false;
@@ -438,7 +473,11 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         back: '이전 단계로 이동하지 못했어요. 다시 시도해 주세요.',
         complete: '전체 승인을 확인하지 못했어요. 다시 시도해 주세요.',
       };
-      setFeedback(messages[action]);
+      setFeedback(
+        action === 'approve' && savedApproval && error.code === 'INVALID_QUESTION_STATUS'
+          ? '서버에서 승인된 문항의 재승인을 허용하지 않아요.'
+          : messages[action],
+      );
     }
   }
 
@@ -457,6 +496,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
     <ReviewWorkspaceLayout
       homePath={busy ? undefined : homePath}
       waveSrc={wave}
+      contentClassName="workflow-enter"
       headerStart={
         <ReviewPreviousStep
           destination="검증 질문 선택"
@@ -471,7 +511,9 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
             검증 문항 승인
           </h1>
           <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
-            AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.
+            {unsupported
+              ? '서버는 아직 숫자형 문항 승인을 지원하지 않아요. 이전 단계에서 해당 문항을 선택 해제해 주세요.'
+              : 'AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.'}
           </p>
         </div>
         <div className="mt-[calc(8*var(--review-pixel))]">
@@ -480,8 +522,8 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
       </div>
 
       <div className="mt-[calc(26*var(--review-pixel))] grid min-h-0 gap-[calc(20*var(--review-pixel))] lg:h-[calc(432*var(--review-pixel))] lg:grid-cols-[minmax(0,304fr)_minmax(0,656fr)]">
-        <QuestionList
-          questions={questions}
+        <ApprovalQuestionList
+          questions={reviewQuestions}
           currentId={completedPanel ? null : questionId}
           disabled={busy}
           onSelect={select}
@@ -515,7 +557,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
               승인할 문항이 없어요. 이전 단계에서 검증 질문을 선택해 주세요.
             </p>
           ) : completedPanel ? (
-            <div className="px-[calc(26*var(--review-pixel))] py-[calc(34*var(--review-pixel))] leading-[normal]">
+            <div className="workflow-swap px-[calc(26*var(--review-pixel))] py-[calc(34*var(--review-pixel))] leading-[normal]">
               <p className="text-[length:calc(15*var(--review-pixel))] text-[#16a34a]">승인 완료</p>
               <h2 className="mt-[calc(34*var(--review-pixel))] text-[length:calc(28*var(--review-pixel))] font-semibold">
                 선택한 문항을 모두 승인했어요.
@@ -536,10 +578,11 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
             </div>
           ) : item ? (
             <QuestionDetail
+              key={item.questionId}
               item={item}
               answer={answer}
-              disabled={unavailable || answerLocked}
-              onAnswer={(value) => setAnswers((current) => ({ ...current, [questionId]: value }))}
+              disabled={unavailable || readOnly || detail.isFetching}
+              onAnswer={changeAnswer}
             />
           ) : (
             <p className="p-5 text-[#64748b]" role="status">
@@ -558,12 +601,17 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         <div
           className={`flex min-h-[calc(44*var(--review-pixel))] min-w-0 basis-full flex-col justify-center text-center leading-[normal] text-[#64748b] sm:flex-1 ${allApproved ? 'text-[length:calc(15*var(--review-pixel))]' : 'text-[length:calc(14*var(--review-pixel))]'}`}
         >
-          <p>
-            {allApproved
+          <p
+            key={JSON.stringify([completedPanel, savedApproval, hasDraft])}
+            className="workflow-feedback"
+          >
+            {completedPanel
               ? '모든 문항의 기준답안이 승인되었습니다.'
-              : answerLocked
-                ? '이 문항의 기준답안이 승인되었습니다.'
-                : Object.hasOwn(answers, questionId)
+              : savedApproval
+                ? hasDraft
+                  ? '기준답안이 변경되었습니다. 변경된 답안을 다시 승인해 주세요.'
+                  : '이 문항의 기준답안이 승인되었습니다.'
+                : hasDraft
                   ? '응답과 근거를 확인하셨나요? 선택한 답변을 검토한 뒤 승인해 주세요.'
                   : 'AI가 생성한 답안을 확인하고, 필요하면 변경한 뒤 승인해 주세요.'}
           </p>
@@ -587,18 +635,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
             <button
               type="button"
               className={primary + ' w-[calc(152*var(--review-pixel))]'}
-              disabled={
-                unavailable ||
-                readOnly ||
-                !item ||
-                detail.isFetching ||
-                detail.isError ||
-                item.status !== 'SELECTED' ||
-                selected?.status !== 'SELECTED' ||
-                !isReferenceAnswer(answer) ||
-                list.isError ||
-                review.isError
-              }
+              disabled={unavailable || !canApprove || list.isError || review.isError}
               onClick={() => void run('approve')}
             >
               {busy ? '처리 중…' : '답안 승인'}
@@ -620,7 +657,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
       {missing?.length > 0 && (
         <MissingApprovalDialog
           missing={missing}
-          questions={questions}
+          questions={reviewQuestions}
           onClose={() => setMissing(null)}
           onSelect={select}
         />

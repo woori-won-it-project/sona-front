@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { questionSelectionApi } from '@/api/questionSelection';
+import { validateQuestionForMode, validationWarningKey } from '@/utils/questionValidation';
+import { requiresNumericAnswer } from '@/utils/numericQuestion';
 import {
   canManageQuestion,
-  checkQuestionText,
-  isDuplicateQuestion,
   confirmQuestionSelection,
   getSelectedQuestions,
   maxSelectedQuestions,
@@ -102,17 +102,19 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     return true;
   }
 
-  async function submitCustom(text, questionId, acceptAdvisory) {
+  async function submitCustom(text, questionId, { confirmedWarning, acceptAdvisory } = {}) {
     if (activeRequest.current || locked || !ready) return { status: 'ignored' };
     const editing = questionId != null;
     if (editing && !canManageQuestion(questions.find(({ id }) => id === questionId))) {
       return { status: 'invalid', reason: 'status' };
     }
     if (!editing && selectedIds.length >= maxSelectedQuestions) return { status: 'limit' };
-    const reason = checkQuestionText(text);
-    if (reason) return { status: 'invalid', reason };
-    if (isDuplicateQuestion(questions, text, questionId)) {
-      return { status: 'invalid', reason: 'duplicate' };
+    const validation = validateQuestionForMode(text, questions, questionId, mock);
+    if (validation.status === 'BLOCK') {
+      return { status: 'invalid', reason: validation.reason, match: validation.match };
+    }
+    if (validation.status === 'WARNING' && validationWarningKey(validation) !== confirmedWarning) {
+      return { status: 'warning', reason: validation.reason, match: validation.match };
     }
 
     const { data, error, aborted } = await execute(editing ? 'update' : 'create', {
@@ -170,6 +172,8 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     if (confirmation?.status === 'saved') return confirmation;
     const verifying = confirmation?.status === 'unconfirmed';
     if (!verifying && (!ready || !selectedIds.length)) return null;
+    if (!mock && !verifying && selected.some(({ text }) => requiresNumericAnswer(text)))
+      return null;
     const { data, aborted } = await execute(verifying ? 'verify' : 'confirm', {
       questionIds: selectedIds,
     });

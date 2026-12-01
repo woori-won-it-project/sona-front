@@ -1,4 +1,5 @@
 import { createMockPersonaExperimentApi } from './personaExperiment';
+import { mockPersonaById } from './personaCatalog';
 import { createMockReExperimentApi } from './reExperiment';
 
 const fixtureQuestions = [
@@ -160,17 +161,29 @@ export function createMockAnalysisReportApi({
       savedConditions = status.conditions;
       if (!savedConditions) throw { code: 'REPORT_SNAPSHOT_UNAVAILABLE' };
       questions = savedConditions.questions;
-      const { age, gender, literacy } = savedConditions.selection;
-      personas = age
-        .flatMap((a) =>
-          gender.flatMap((g) =>
-            literacy.map((l) => ({
-              personaName: `${a} · ${g}`,
-              characteristics: `금융 이해도 · ${l}`,
-            })),
-          ),
-        )
-        .map((p, i) => ({ ...p, reviewPersonaId: i + 1 }));
+      if (savedConditions.personaIds) {
+        personas = savedConditions.personaIds.map((personaId) => {
+          const persona = mockPersonaById.get(personaId);
+          if (!persona) throw { code: 'REPORT_SNAPSHOT_UNAVAILABLE' };
+          return {
+            reviewPersonaId: personaId,
+            personaName: persona.name,
+            characteristics: `${persona.age}세 · ${{ LOW: '낮음', MEDIUM: '보통', HIGH: '높음' }[persona.financialLiteracy]} · ${{ SINGLE: '1인 가구', WITH_CHILDREN: '자녀 있는 가구', FAMILY: '기타 가구' }[persona.household] ?? ''}`,
+          };
+        });
+      } else {
+        const { age, gender, literacy } = savedConditions.selection;
+        personas = age
+          .flatMap((a) =>
+            gender.flatMap((g) =>
+              literacy.map((l) => ({
+                personaName: `${a} · ${g}`,
+                characteristics: `금융 이해도 · ${l}`,
+              })),
+            ),
+          )
+          .map((p, i) => ({ ...p, reviewPersonaId: i + 1 }));
+      }
     } else if (
       ![
         '1',

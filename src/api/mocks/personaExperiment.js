@@ -1,4 +1,5 @@
 import { createInitialExperimentConditions } from '../personaExperiment';
+import { mockPersonaById, mockPersonaCatalog } from './personaCatalog';
 
 const questions = [
   {
@@ -47,7 +48,8 @@ export function mockPersonaApprovalQuestions(scenario) {
 
 export function createMockPersonaExperimentApi(scenario, { storage, now = Date.now } = {}) {
   const questionFixtures = mockPersonaApprovalQuestions(scenario);
-  const progressInterval = ['slow', 'handoff'].includes(scenario) ? 2500 : 450;
+  // Four phases give the normal demo the same 7.8-second window as the rerun demo.
+  const progressInterval = ['slow', 'handoff'].includes(scenario) ? 2500 : 1950;
   const waitForResponse = () => new Promise((resolve) => setTimeout(resolve, 1100));
   let rejectedStart = false;
   let failedDetail = false;
@@ -80,10 +82,12 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
   }
 
   function readStatus(reviewId, run) {
-    const { experimentId, startedAt, attempt, selection, questionIds, documentIds } = run;
+    const { experimentId, startedAt, attempt, selection, personaIds, questionIds, documentIds } =
+      run;
     const fixtureConditions = () =>
       createInitialExperimentConditions({
         selection,
+        personaIds,
         questions: questionIds.map((id) =>
           questionFixtures.find(({ questionId }) => id === questionId),
         ),
@@ -93,6 +97,7 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
       inMemoryConditions.get(keyFor(reviewId)) ??
       (run.customConditions ? null : fixtureConditions());
     const participantCount =
+      personaIds?.length ??
       selection.age.length * selection.gender.length * selection.literacy.length;
     const totalResponses = participantCount * questionIds.length;
     const elapsed = Math.max(0, now() - startedAt);
@@ -122,6 +127,13 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
   }
 
   return {
+    async listPersonas() {
+      if (scenario === 'long-profile') {
+        const [first, second] = mockPersonaCatalog;
+        return [{ ...first, description: Array(18).fill(first.description).join('\n\n') }, second];
+      }
+      return mockPersonaCatalog;
+    },
     async getReview({ reviewId }) {
       return {
         reviewId,
@@ -150,6 +162,10 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
         rejectedStart = true;
         throw { code: 'MOCK_START_REJECTED' };
       }
+      const personaIds = conditions.personaIds && [...new Set(conditions.personaIds)];
+      if (personaIds && (!personaIds.length || personaIds.some((id) => !mockPersonaById.has(id)))) {
+        throw { code: 'MOCK_START_REJECTED' };
+      }
       const run = {
         experimentId: 701,
         customConditions:
@@ -172,7 +188,7 @@ export function createMockPersonaExperimentApi(scenario, { storage, now = Date.n
           ),
         startedAt: now(),
         attempt: 1,
-        selection: conditions.selection,
+        ...(personaIds ? { personaIds } : { selection: conditions.selection }),
         questionIds: conditions.questions.map(({ questionId }) => questionId),
         documentIds: [...conditions.originalDocuments, ...conditions.revisedDocuments].map(
           ({ documentId }) => documentId,

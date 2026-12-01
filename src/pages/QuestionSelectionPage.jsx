@@ -7,6 +7,7 @@ import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
 import QuestionEditor from '@/components/questions/QuestionEditor';
 import QuestionList, { QuestionEvidence } from '@/components/questions/QuestionList';
 import { useQuestionSelection } from '@/hooks/useQuestionSelection';
+import { requiresNumericAnswer } from '@/utils/numericQuestion';
 import { documentReviewPath } from './documentRegistrationState';
 import { maxSelectedQuestions, selectionLimitMessage } from './questionSelectionState';
 
@@ -21,7 +22,10 @@ function SelectedQuestions({ selected }) {
     <section aria-label="선택한 질문" className="min-w-0 flex-1 text-[length:calc(14*var(--q))]">
       <div className="flex flex-wrap items-center gap-x-[calc(10*var(--q))]">
         <p aria-live="polite" className="font-medium">
-          선택한 질문 {selected.length}개
+          선택한 질문{' '}
+          <span key={selected.length} className="workflow-feedback inline-block tabular-nums">
+            {selected.length}개
+          </span>
         </p>
         {hasMore && (
           <button
@@ -44,7 +48,7 @@ function SelectedQuestions({ selected }) {
             <li
               key={question.id}
               title={question.text}
-              className="max-w-full truncate rounded-[calc(6*var(--q))] bg-[#e8f3fa] px-[calc(7*var(--q))] py-[calc(3*var(--q))] text-[#172b4d]"
+              className="workflow-feedback max-w-full truncate rounded-[calc(6*var(--q))] bg-[#e8f3fa] px-[calc(7*var(--q))] py-[calc(3*var(--q))] text-[#172b4d]"
             >
               {question.text}
             </li>
@@ -75,6 +79,7 @@ function QuestionSelection({
   const unconfirmed = confirmation?.status === 'unconfirmed';
   const savedWithoutDestination = saved && !getApprovalPath;
   const selectedIds = new Set(selected.map(({ id }) => id));
+  const unsupportedSelection = !mock && selected.some(({ text }) => requiresNumericAnswer(text));
   const previous = (
     <ReviewPreviousStep
       destination="문서 등록"
@@ -94,6 +99,7 @@ function QuestionSelection({
   }
 
   async function confirm() {
+    if (unsupportedSelection && !unconfirmed && !saved) return;
     const result = await selection.confirm();
     const destination = result && getApprovalPath?.({ reviewId: result.reviewId });
     if (destination) navigate(destination);
@@ -115,6 +121,7 @@ function QuestionSelection({
       reportPath={reportPath}
       headerStart={previous}
       waveSrc={wave}
+      contentClassName="workflow-enter"
     >
       <div className="[--q:var(--review-pixel)]">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
@@ -123,7 +130,9 @@ function QuestionSelection({
               검증 질문 선택
             </h1>
             <p className="mt-[calc(6*var(--q))] text-[length:calc(16*var(--q))] leading-[calc(23*var(--q))] text-[#64748b]">
-              분석 결과를 바탕으로 실험에 사용할 검증 질문을 선택해 주세요.
+              {mock && scenario === 'numeric'
+                ? '보험상품에 대한 소비자의 오해 가능성을 확인할 질문을 선택해 주세요.'
+                : '분석 결과를 바탕으로 실험에 사용할 검증 질문을 선택해 주세요.'}
             </p>
           </div>
           <div className="lg:mt-[calc(7*var(--q))]">
@@ -185,18 +194,30 @@ function QuestionSelection({
           <button
             type="button"
             disabled={
-              busy || savedWithoutDestination || (!unconfirmed && !saved && !selected.length)
+              busy ||
+              savedWithoutDestination ||
+              (!unconfirmed && !saved && (!selected.length || unsupportedSelection))
             }
             onClick={confirm}
-            className="h-[calc(37*var(--q))] w-[calc(188*var(--q))] shrink-0 rounded-[calc(10*var(--q))] bg-[#0067ac] text-[length:calc(14*var(--q))] font-semibold text-white enabled:shadow-[0_2px_4px_#172b4d17] disabled:bg-[#e2e8f0] disabled:text-[#64748b] aria-busy:bg-[#0067ac] aria-busy:text-white"
+            className="workflow-control workflow-press h-[calc(37*var(--q))] w-[calc(188*var(--q))] shrink-0 rounded-[calc(10*var(--q))] bg-[#0067ac] text-[length:calc(14*var(--q))] font-semibold text-white enabled:shadow-[0_2px_4px_#172b4d17] disabled:bg-[#e2e8f0] disabled:text-[#64748b] aria-busy:bg-[#0067ac] aria-busy:text-white"
             aria-busy={saving || verifying}
           >
-            {nextLabel}
+            <span key={nextLabel} className="workflow-feedback inline-block">
+              {nextLabel}
+            </span>
           </button>
         </footer>
+        {unsupportedSelection && !unconfirmed && !saved && (
+          <p role="status" className="mt-2 text-sm text-[#64748b]">
+            서버는 아직 숫자형 문항 승인을 지원하지 않아요. 숫자형 문항을 선택 해제하면 기존 문항의
+            승인을 계속할 수 있어요.
+          </p>
+        )}
         {editor && (
           <QuestionEditor
+            mock={mock}
             question={editor.question}
+            questions={questions}
             validating={validating}
             onClose={() => setEditor(null)}
             onSubmit={selection.submitCustom}

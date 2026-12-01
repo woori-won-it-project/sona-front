@@ -46,7 +46,7 @@ function errorMessage(code) {
   return '분석 리포트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
 }
 
-function HowToRead({ onClose, personaCount }) {
+function HowToRead({ onClose, personaCount, hasReadingTrace }) {
   const dialog = useRef(null);
   useEffect(() => {
     const element = dialog.current;
@@ -71,21 +71,29 @@ function HowToRead({ onClose, personaCount }) {
         className={`my-[calc(12*var(--r))] grid list-disc gap-[calc(4*var(--r))] pl-[calc(18*var(--r))] text-[length:calc(14*var(--r))] ${muted}`}
       >
         <li>
-          가상 고객 {personaCount}명이 설명서를 한 번 읽고 메모한 뒤, 설명서를 덮고 메모만 보고
-          답했어요.
+          {hasReadingTrace === false
+            ? `가상 고객 ${personaCount}명의 선택지 응답을 집계했어요. 이 목업 실험의 읽기·메모 기록은 제공되지 않아요.`
+            : `가상 고객 ${personaCount}명이 설명서를 한 번 읽고 메모한 뒤, 설명서를 덮고 메모만 보고 답했어요.`}
         </li>
         <li>
-          문항은 3지선다이고 채점은 AI가 아니라 서버 코드가 해요. 아무것도 몰라도 약 33%는 맞혀요.
+          {hasReadingTrace === false
+            ? '문항은 3지선다이고 승인 당시의 선택지와 채점 기준으로 자동 채점했어요.'
+            : '문항은 3지선다이고 채점은 AI가 아니라 서버 코드가 해요. 아무것도 몰라도 약 33%는 맞혀요.'}
         </li>
         <li>
           <b className="text-[#172b4d]">치명적 오답</b>은 보장을 실제보다 크게 믿은 답이에요.
           민원으로 이어지기 쉬운 오해예요.
         </li>
         <li>
-          나이·금융지식에 따른 차이는 읽기 규칙에 넣은 가정이 반영된 결과예요. 실제 집단의 능력으로
-          일반화하지 마세요.
+          {hasReadingTrace === false
+            ? '고객 유형별 수치는 이번 목업의 참여자와 응답을 기준으로 계산했어요.'
+            : '나이·금융지식에 따른 차이는 읽기 규칙에 넣은 가정이 반영된 결과예요. 실제 집단의 능력으로 일반화하지 마세요.'}
         </li>
-        <li>AI 응답 예시라 실제 소비자 오해율과는 차이가 있어요.</li>
+        <li>
+          {hasReadingTrace === false
+            ? '개발용으로 생성한 응답이므로 실제 소비자 오해율과는 차이가 있어요.'
+            : 'AI 응답 예시라 실제 소비자 오해율과는 차이가 있어요.'}
+        </li>
       </ul>
       <form method="dialog">
         <button className={button}>닫기</button>
@@ -103,6 +111,14 @@ export default function AnalysisReportPage() {
   const scenario = mock ? search.get('scenario') : null;
   const query = useExperimentReport({ reviewId, experimentId, mock, scenario });
   const report = query.data;
+  const alias =
+    view === 'responses'
+      ? 'personas'
+      : scenario === 'numeric' && view === 'analysis'
+        ? 'questions'
+        : scenario === 'numeric' && view === 'characteristics'
+          ? 'segments'
+          : null;
 
   const tab =
     questionId != null
@@ -113,15 +129,13 @@ export default function AnalysisReportPage() {
   const invalid =
     !isReportId(reviewId) ||
     !isReportId(experimentId) ||
-    (view != null && !VIEWS.includes(view)) ||
+    (view != null && !VIEWS.includes(view) && !alias) ||
     (questionId != null && !isReportId(questionId)) ||
     (reviewPersonaId != null && !isReportId(reviewPersonaId));
 
   // 예전 주소(전체 응답표)는 페르소나 탭으로 옮긴다
-  if (view === 'responses' && !invalid)
-    return (
-      <Navigate replace to={reportRoute({ reviewId, experimentId, view: 'personas', search })} />
-    );
+  if (alias && !invalid)
+    return <Navigate replace to={reportRoute({ reviewId, experimentId, view: alias, search })} />;
 
   const personaFilters = new URLSearchParams();
   for (const key of PERSONA_FILTER_KEYS)
@@ -284,6 +298,7 @@ export default function AnalysisReportPage() {
         {howToOpen && report && (
           <HowToRead
             personaCount={report.summary.personaCount}
+            hasReadingTrace={report.hasReadingTrace}
             onClose={() => setHowToOpen(false)}
           />
         )}

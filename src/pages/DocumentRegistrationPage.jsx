@@ -9,6 +9,8 @@ import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { useDocumentRegistration } from '@/hooks/useDocumentRegistration';
 import { createAnalysisIntent } from './analysisProgressState';
 import { documentReviewPath, fileErrors, hasRequiredDocuments } from './documentRegistrationState';
+import { workflowMotionAllowed } from './workflowMotion';
+import './documentRegistration.css';
 
 const steps = ['02 검수 홈', '03 문서 등록', '04 분석 진행'];
 
@@ -87,7 +89,7 @@ function UploadProgressDialog({ progress }) {
       ref={dialog}
       aria-labelledby={titleId}
       onCancel={(event) => event.preventDefault()}
-      className="m-auto min-h-[calc(150*var(--review-pixel))] w-[calc(400*var(--review-pixel))] max-w-[calc(100%-2rem)] rounded-[calc(18*var(--review-pixel))] bg-white p-[calc(24*var(--review-pixel))] text-[#172b4d] shadow-[0_2px_8px_#172b4d14] backdrop:bg-[#172b4d]/15"
+      className="workflow-dialog m-auto min-h-[calc(150*var(--review-pixel))] w-[calc(400*var(--review-pixel))] max-w-[calc(100%-2rem)] rounded-[calc(18*var(--review-pixel))] bg-white p-[calc(24*var(--review-pixel))] text-[#172b4d] shadow-[0_2px_8px_#172b4d14] backdrop:bg-[#172b4d]/15"
     >
       <h2
         id={titleId}
@@ -109,7 +111,10 @@ function UploadProgressDialog({ progress }) {
           aria-valuenow={progress}
           className="mt-[calc(29*var(--review-pixel))] h-[calc(4*var(--review-pixel))] overflow-hidden rounded-full bg-[#e2e8f0]"
         >
-          <div className="h-full rounded-full bg-[#0067ac]" style={{ width: progress + '%' }} />
+          <div
+            className="workflow-progress h-full rounded-full bg-[#0067ac]"
+            style={{ transform: `scaleX(${progress / 100})` }}
+          />
         </div>
       )}
     </dialog>
@@ -121,7 +126,7 @@ function UploadAlert({ id, error, onRetry, disabled, title }) {
     <div
       id={id}
       role="alert"
-      className="flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-[#e2e8f0] px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-[#a44b00] shadow-[0_2px_4px_#172b4d14]"
+      className="workflow-feedback flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-[#e2e8f0] px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-[#a44b00] shadow-[0_2px_4px_#172b4d14]"
     >
       <img
         src={alertIcon}
@@ -183,7 +188,10 @@ function DocumentRegistration({
       if (questionsPath) {
         navigate(questionsPath);
       } else if (analysisPath) {
-        navigate(analysisPath, { state: { analysisIntent: createAnalysisIntent(reviewId) } });
+        navigate(analysisPath, {
+          state: { analysisIntent: createAnalysisIntent(reviewId) },
+          viewTransition: workflowMotionAllowed(),
+        });
       }
       return;
     }
@@ -193,6 +201,7 @@ function DocumentRegistration({
     navigate(destination || documentReviewPath(result.reviewId, search), {
       replace: true,
       state: destination ? { analysisIntent: createAnalysisIntent(result.reviewId) } : undefined,
+      viewTransition: workflowMotionAllowed(),
     });
   }
 
@@ -208,14 +217,20 @@ function DocumentRegistration({
       : analysisHint(documents, uploading);
 
   return (
-    <ReviewWorkspaceLayout homePath={homePath} reportPath={reportPath}>
+    <ReviewWorkspaceLayout
+      homePath={homePath}
+      reportPath={reportPath}
+      viewTransition={workflowMotionAllowed()}
+    >
       <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold">
             문서 등록
           </h1>
           <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
-            상품요약서(설명서)와 약관을 문서 종류에 맞게 첨부해 주세요.
+            {mock && scenario === 'numeric'
+              ? '가상 보험상품의 상품설명서와 약관을 등록해 주세요.'
+              : '상품요약서(설명서)와 약관을 문서 종류에 맞게 첨부해 주세요.'}
           </p>
         </div>
         <div className="lg:mt-[calc(7*var(--review-pixel))]">
@@ -270,17 +285,19 @@ function DocumentRegistration({
 
         <footer className="mt-[calc(27*var(--review-pixel))] flex flex-wrap items-center justify-between gap-4 border-t border-[#e2e8f0] pt-[calc(17*var(--review-pixel))]">
           <p
-            className={`text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-[#0067ac]' : 'text-[#64748b]'}`}
+            className={`workflow-control text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-[#0067ac]' : 'text-[#64748b]'}`}
             aria-live="polite"
           >
-            {statusText}
+            <span key={statusText} className="workflow-feedback inline-block">
+              {statusText}
+            </span>
           </p>
           <button
             type="button"
             disabled={!canProceed}
             aria-busy={uploading}
             onClick={beginAnalysis}
-            className="h-[calc(44*var(--review-pixel))] w-[calc(159*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] text-[length:calc(16*var(--review-pixel))] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:bg-[#eaf5fc] disabled:text-[#64748b]"
+            className="workflow-control workflow-press h-[calc(44*var(--review-pixel))] w-[calc(159*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] text-[length:calc(16*var(--review-pixel))] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80] disabled:bg-[#eaf5fc] disabled:text-[#64748b]"
           >
             {fromQuestionSelection
               ? '검증 질문 선택으로'

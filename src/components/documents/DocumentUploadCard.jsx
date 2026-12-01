@@ -4,7 +4,7 @@ import { documentSize } from '@/pages/documentRegistrationState';
 import useDocumentDropZone from './useDocumentDropZone';
 
 const primaryButton =
-  'h-[calc(38*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-[#004c80] bg-[#0067ac] px-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-white shadow-[0_2px_4px_#172b4d17] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
+  'workflow-control workflow-press h-[calc(38*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-[#004c80] bg-[#0067ac] px-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-white shadow-[0_2px_4px_#172b4d17] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80] disabled:opacity-60';
 
 export default function DocumentUploadCard({
   title,
@@ -35,8 +35,9 @@ export default function DocumentUploadCard({
       aria-labelledby={headingId}
       aria-describedby={errorId}
       aria-busy={uploading}
-      className={`flex min-h-[calc(310*var(--review-pixel))] min-w-0 flex-col rounded-[calc(14*var(--review-pixel))] border bg-white shadow-[0_2px_8px_#172b4d14] ${dropZone['data-dragging'] ? 'border-[#0067ac]' : 'border-[#e2e8f0]'}`}
       {...dropZone}
+      data-editable={!locked && !saved}
+      className="workflow-control document-upload-card flex min-h-[calc(310*var(--review-pixel))] min-w-0 flex-col rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] bg-white shadow-[0_2px_8px_#172b4d14]"
     >
       <div className="flex items-start justify-between gap-[calc(8*var(--review-pixel))] pt-[calc(20*var(--review-pixel))] pr-[calc(24*var(--review-pixel))] pl-[calc(18*var(--review-pixel))]">
         <h2
@@ -49,11 +50,13 @@ export default function DocumentUploadCard({
           className={`grid h-[calc(28*var(--review-pixel))] w-[calc(94*var(--review-pixel))] shrink-0 place-items-center rounded-[calc(7*var(--review-pixel))] bg-[#e2e8f0] text-[length:calc(13*var(--review-pixel))] font-medium ${document ? 'text-[#008a37]' : 'text-[#64748b]'}`}
           role="status"
         >
-          {status}
+          <span key={status} className="workflow-feedback">
+            {status}
+          </span>
         </span>
       </div>
       <div className="mt-[calc(24*var(--review-pixel))] flex min-h-[calc(142*var(--review-pixel))] items-center justify-between gap-1 px-[calc(24*var(--review-pixel))] pr-[calc(29*var(--review-pixel))]">
-        <div className="min-w-0">
+        <div key={document?.name ?? 'empty'} className="workflow-feedback min-w-0">
           {document ? (
             <>
               <p className="text-[length:calc(17*var(--review-pixel))] leading-[calc(24*var(--review-pixel))] font-medium break-all">
@@ -108,7 +111,7 @@ export default function DocumentUploadCard({
               disabled={locked}
               onClick={onRemove}
               aria-label={`${title} 삭제`}
-              className="h-[calc(34*var(--review-pixel))] w-[calc(66*var(--review-pixel))] rounded-md border border-[#e2e8f0] bg-white text-[length:calc(14*var(--review-pixel))] text-[#dc2626] disabled:opacity-60"
+              className="workflow-control workflow-press h-[calc(34*var(--review-pixel))] w-[calc(66*var(--review-pixel))] rounded-md border border-[#e2e8f0] bg-white text-[length:calc(14*var(--review-pixel))] text-[#dc2626] enabled:hover:bg-red-50 disabled:opacity-60"
             >
               삭제
             </button>

@@ -130,9 +130,10 @@ export default function SegmentsView({ report, paths }) {
           </div>
         </div>
         <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-          칸을 누르면 그 칸의 사람이 아래에 나와요. 칸마다 {perCell}명이라 1~2명 차이로도 숫자가
-          크게 움직여요. 나이·금융지식 차이는 읽기 규칙에 넣은 가정이고, 가구 형태는 규칙에 쓰지
-          않았어요.
+          칸을 누르면 그 칸의 사람이 아래에 나와요.{' '}
+          {report.hasReadingTrace === false
+            ? '각 칸의 참여 인원을 함께 확인해 주세요.'
+            : `칸마다 ${perCell}명이라 1~2명 차이로도 숫자가 크게 움직여요. 나이·금융지식 차이는 읽기 규칙에 넣은 가정이고, 가구 형태는 규칙에 쓰지 않았어요.`}
         </p>
       </section>
       {selectedCell && (

@@ -18,6 +18,7 @@ export function analysisPath(reviewId, search = '') {
   const params = new URLSearchParams(search);
   if (import.meta.env.DEV && params.get('mock') === '1') {
     const mock = new URLSearchParams({ mock: '1' });
+    if (params.get('scenario') === 'numeric') mock.set('scenario', 'numeric');
     for (const name of ['homeScenario', 'analysisScenario']) {
       if (params.get(name)) mock.set(name, params.get(name));
     }

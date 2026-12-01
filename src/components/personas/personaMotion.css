@@ -80,10 +80,6 @@
     animation: persona-fade-in 200ms var(--persona-ease) both;
   }
 
-  .persona-motion[data-report-ready] {
-    animation: persona-fade-out 200ms ease-in calc(var(--persona-report-delay) - 200ms) forwards;
-  }
-
   .persona-action,
   .persona-option {
     transition:
@@ -127,11 +123,5 @@
 @keyframes persona-fade-in {
   from {
     opacity: 0.4;
-  }
-}
-
-@keyframes persona-fade-out {
-  to {
-    opacity: 0;
   }
 }
