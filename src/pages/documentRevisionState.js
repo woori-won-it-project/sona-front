@@ -1,0 +1,111 @@
+/** 09 수정 제안 화면 계산 (이슈 #47). 화면 컴포넌트와 나눠 두어 테스트한다 */
+
+/** 서버 change_type (sona-server SPEC 7.7) → 화면 라벨 */
+export const CHANGE_LABELS = {
+  WARNING_FIRST: '경고 먼저',
+  UNHIDE: '괄호 꺼내기',
+  SPLIT: '문장 나누기',
+  PLAIN_TERM: '용어 풀이',
+  REWORD: '표현 다듬기',
+};
+
+export const changeLabel = (type) => CHANGE_LABELS[type] ?? '표현 다듬기';
+
+/** 이보다 길면 글자 비교를 하지 않고 통째로 바뀐 것으로 보여 준다 (브라우저가 멈추지 않게) */
+const MAX_CELLS = 4_000_000;
+
+/** 바뀐 곳 사이에 낀 이 길이 이하의 같은 글자는 바뀐 곳에 합친다 ('및'→'과' 사이의 한 글자 같은 조각이 흩어지지 않게) */
+const STICKY = 3;
+
+function push(list, type, text) {
+  if (!text) return;
+  const last = list[list.length - 1];
+  if (last?.type === type) last.text += text;
+  else list.push({ type, text });
+}
+
+/**
+ * 원문과 수정문을 글자 단위로 비교한다.
+ *
+ * @returns {{ before: {type: 'same'|'removed', text: string}[], after: {type: 'same'|'added', text: string}[] }}
+ *   before 를 이으면 원문, after 를 이으면 수정문이 된다
+ */
+export function diffText(original = '', revised = '') {
+  const a = Array.from(original);
+  const b = Array.from(revised);
+  const n = a.length;
+  const m = b.length;
+  if (n * m > MAX_CELLS) {
+    return {
+      before: original ? [{ type: 'removed', text: original }] : [],
+      after: revised ? [{ type: 'added', text: revised }] : [],
+    };
+  }
+  // 뒤에서부터 최장 공통 부분열 길이
+  const w = m + 1;
+  const dp = new Int32Array((n + 1) * w);
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i * w + j] =
+        a[i] === b[j]
+          ? dp[(i + 1) * w + j + 1] + 1
+          : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+    }
+  }
+  const ops = [];
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i] === b[j]) {
+      push(ops, 'same', a[i]);
+      i++;
+      j++;
+    } else if (j >= m || (i < n && dp[(i + 1) * w + j] >= dp[i * w + j + 1])) {
+      push(ops, 'del', a[i++]);
+    } else {
+      push(ops, 'ins', b[j++]);
+    }
+  }
+
+  // 짧은 같은 조각을 앞뒤 바뀐 곳과 합쳐 한 덩어리로 보여 준다
+  const before = [];
+  const after = [];
+  let del = '';
+  let ins = '';
+  const flush = () => {
+    push(before, 'removed', del);
+    push(after, 'added', ins);
+    del = '';
+    ins = '';
+  };
+  ops.forEach((op, k) => {
+    if (op.type === 'del') del += op.text;
+    else if (op.type === 'ins') ins += op.text;
+    else {
+      const between = k > 0 && k < ops.length - 1;
+      if (between && Array.from(op.text).length <= STICKY && op.text.trim()) {
+        del += op.text;
+        ins += op.text;
+        return;
+      }
+      flush();
+      push(before, 'same', op.text);
+      push(after, 'same', op.text);
+    }
+  });
+  flush();
+  return { before, after };
+}
+
+/** 근거 줄: '원문 이 부분을 81명 중 58명만 읽음 · 바꾼 점' */
+export function evidenceLine({ readCount, personaCount, aside, changes = [] }) {
+  const parts = [];
+  if (readCount != null && personaCount) {
+    parts.push(
+      `원문 이 부분을 ${personaCount}명 중 ${readCount}명${readCount < personaCount ? '만' : ''} 읽음${aside ? ' (괄호 속 문장)' : ''}`,
+    );
+  } else if (aside) {
+    parts.push('원문이 괄호 속 문장이라 덜 읽힘');
+  }
+  return [...parts, ...changes.filter(Boolean)].join(' · ');
+}

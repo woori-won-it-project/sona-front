@@ -1,5 +1,21 @@
 import { Link } from 'react-router';
 import { useRevisionQuestion } from '@/hooks/useDocumentRevision';
+import { changeLabel, diffText, evidenceLine } from '@/pages/documentRevisionState';
+
+const LEVEL_TONES = {
+  RISK: ['위험', 'bg-[#fdecec] text-[#c62828]'],
+  CAUTION: ['주의', 'bg-[#fff4e0] text-[#a15c00]'],
+  GOOD: ['양호', 'bg-[#e7f6ec] text-[#1b7a3d]'],
+};
+
+const ERROR_MESSAGES = {
+  REVISION_SOURCE_UNAVAILABLE:
+    '설명서에서 이 문항의 근거 문장을 찾지 못해 수정 제안을 만들 수 없어요.',
+  REVISION_GENERATION_FAILED:
+    'AI 가 사실(숫자·핵심 문구)을 지키는 수정안을 만들지 못했어요. 다시 시도해 주세요.',
+  AI_CALL_FAILED: 'AI 호출에 실패했어요. 잠시 뒤 다시 시도해 주세요.',
+  REPORT_NOT_READY: '실험이 끝나야 수정 제안을 만들 수 있어요.',
+};
 
 const card =
   'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-[#e2e8f0] bg-white shadow-[0_2px_8px_#172b4d14]';
@@ -87,34 +103,60 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
     <ol
       className={`${scroll} workflow-swap revision-question-list -m-1 grid max-h-[calc(495*var(--review-pixel))] gap-[calc(12*var(--review-pixel))] p-1`}
     >
-      {questions.map(({ questionId, number, questionText, sourceUnavailableReason }) => (
-        <li
-          key={questionId}
-          className={`${card} revision-question-card workflow-control relative flex min-h-[calc(86*var(--review-pixel))] items-center gap-[calc(18*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-3`}
-        >
-          <span className="shrink-0 rounded-xl bg-[#e8f3fa] px-3 py-2 text-[length:calc(16*var(--review-pixel))] font-medium text-[#0067ac]">
-            Q{number}
-          </span>
-          <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere text-[#004c80]">
-            {questionText}
-            {sourceUnavailableReason && (
-              <span className="mt-1 block text-[length:calc(13*var(--review-pixel))] font-normal text-[#64748b]">
-                {sourceUnavailableLabel(sourceUnavailableReason)}
-              </span>
-            )}
-          </span>
-          <Link
-            className={`workflow-control ${primary} shrink-0 after:absolute after:inset-0 enabled:active:bg-[#004c80]`}
-            to={getQuestionPath(questionId)}
-            aria-label={`Q${number} 수정 대상 보기`}
+      {questions.map(
+        ({
+          questionId,
+          number,
+          questionText,
+          sourceUnavailableReason,
+          level,
+          accuracy,
+          suggested,
+          changeType,
+        }) => (
+          <li
+            key={questionId}
+            className={`${card} revision-question-card workflow-control relative flex min-h-[calc(86*var(--review-pixel))] items-center gap-[calc(18*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-3`}
           >
-            수정 대상 보기{' '}
-            <span aria-hidden="true" className="ml-2">
-              ›
+            <span className="shrink-0 rounded-xl bg-[#e8f3fa] px-3 py-2 text-[length:calc(16*var(--review-pixel))] font-medium text-[#0067ac]">
+              Q{number}
             </span>
-          </Link>
-        </li>
-      ))}
+            <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere text-[#004c80]">
+              {questionText}
+              {(level || suggested || sourceUnavailableReason) && (
+                <span className="mt-1 flex flex-wrap items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-normal text-[#64748b]">
+                  {LEVEL_TONES[level] && (
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-semibold ${LEVEL_TONES[level][1]}`}
+                    >
+                      {LEVEL_TONES[level][0]}
+                    </span>
+                  )}
+                  {accuracy != null && <span>정답률 {Math.round(accuracy)}%</span>}
+                  {suggested && (
+                    <span className="rounded bg-[#e8f3fa] px-1.5 py-0.5 text-[#0067ac]">
+                      제안 있음 · {changeLabel(changeType)}
+                    </span>
+                  )}
+                  {sourceUnavailableReason && (
+                    <span>{sourceUnavailableLabel(sourceUnavailableReason)}</span>
+                  )}
+                </span>
+              )}
+            </span>
+            <Link
+              className={`workflow-control ${primary} shrink-0 after:absolute after:inset-0 enabled:active:bg-[#004c80]`}
+              to={getQuestionPath(questionId)}
+              aria-label={`Q${number} 수정 대상 보기`}
+            >
+              수정 대상 보기{' '}
+              <span aria-hidden="true" className="ml-2">
+                ›
+              </span>
+            </Link>
+          </li>
+        ),
+      )}
     </ol>
   );
 }
@@ -155,12 +197,91 @@ function RevisionNote({ title, children }) {
   );
 }
 
-export function RevisionComparison({ revision, questionId, getUploadPath, listPath }) {
-  const { detail, generating, uncertain, ready, generate, check, failed } = useRevisionQuestion(
-    revision,
-    questionId,
+function DiffBox({ label, segments, tone }) {
+  const marked =
+    tone === 'after'
+      ? 'rounded-[calc(4*var(--review-pixel))] bg-[#cdeed6] px-[calc(2*var(--review-pixel))] font-semibold text-[#146c2e]'
+      : 'text-[#c62828] line-through decoration-[calc(2*var(--review-pixel))]';
+  return (
+    <section
+      aria-label={label}
+      className={`rounded-[calc(14*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-[calc(16*var(--review-pixel))] ${tone === 'after' ? 'bg-[#eaf5fc]' : 'bg-[#f7f9fc]'}`}
+    >
+      <h2 className="text-[length:calc(14*var(--review-pixel))] font-semibold text-[#64748b]">
+        {label}
+      </h2>
+      <p
+        className={`${scroll} mt-[calc(8*var(--review-pixel))] max-h-[calc(170*var(--review-pixel))] text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-[#172b4d]`}
+        tabIndex={0}
+      >
+        {segments.map((segment, index) =>
+          segment.type === 'same' ? (
+            <span key={index}>{segment.text}</span>
+          ) : tone === 'after' ? (
+            <ins key={index} className={`no-underline ${marked}`}>
+              {segment.text}
+            </ins>
+          ) : (
+            <del key={index} className={marked}>
+              {segment.text}
+            </del>
+          ),
+        )}
+      </p>
+    </section>
   );
-  const { original, suggestion, nextVersion } = detail.data ?? {};
+}
+
+/** 09.2 제안 결과: 수정 종류·위치, 바꾸기 전/후 비교, 근거 줄 (보내 준 시안 기준) */
+function SuggestionView({ original, suggestion, personaCount }) {
+  const before = suggestion.originalText || original?.text || '';
+  const { before: removed, after: added } = diffText(before, suggestion.text);
+  const where = [original?.filename, original?.page != null ? `p.${original.page}` : null]
+    .filter(Boolean)
+    .join(' ');
+  const evidence = evidenceLine({
+    readCount: original?.readCount,
+    personaCount,
+    aside: original?.aside,
+    changes: suggestion.changes,
+  });
+  return (
+    <div className="workflow-swap grid gap-[calc(14*var(--review-pixel))]">
+      <div className="flex flex-wrap items-center gap-[calc(10*var(--review-pixel))]">
+        <span className="rounded-full bg-[#e8f3fa] px-[calc(14*var(--review-pixel))] py-[calc(5*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-bold text-[#0067ac]">
+          {changeLabel(suggestion.changeType)}
+        </span>
+        {where && (
+          <span className="text-[length:calc(15*var(--review-pixel))] text-[#64748b]">
+            위치 · {where}
+          </span>
+        )}
+      </div>
+      <DiffBox label="바꾸기 전" segments={removed} tone="before" />
+      <DiffBox label="바꾼 후" segments={added} tone="after" />
+      {evidence && (
+        <p className="text-[length:calc(15*var(--review-pixel))] text-[#172b4d]">
+          <span className="mr-[calc(8*var(--review-pixel))] text-[#64748b]">근거</span>
+          <b>{evidence}</b>
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function RevisionComparison({ revision, questionId, getUploadPath, listPath }) {
+  const {
+    detail,
+    generating,
+    uncertain,
+    ready,
+    canRegenerate,
+    generate,
+    check,
+    failed,
+    errorCode,
+  } = useRevisionQuestion(revision, questionId);
+  const { original, suggestion, nextVersion, personaCount } = detail.data ?? {};
   const uploadPath =
     suggestion &&
     original &&
@@ -172,6 +293,58 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
       documentVersion: original.version,
     });
   const panel = `${card} flex min-h-[calc(252*var(--review-pixel))] flex-col gap-[calc(16*var(--review-pixel))] p-[calc(22*var(--review-pixel))] lg:h-[calc(252*var(--review-pixel))]`;
+  const failure =
+    failed && !generating ? (
+      <p role="alert" className="workflow-swap text-red-700">
+        {ERROR_MESSAGES[errorCode] ?? '수정 문구를 생성하지 못했어요. 다시 시도해 주세요.'}
+      </p>
+    ) : null;
+
+  if (suggestion) {
+    return (
+      <>
+        <section aria-label="AI 수정 제안" aria-busy={generating}>
+          <SuggestionView original={original} suggestion={suggestion} personaCount={personaCount} />
+        </section>
+        <div className="mt-[calc(18*var(--review-pixel))] grid gap-[calc(20*var(--review-pixel))] md:grid-cols-2">
+          {suggestion.reason && (
+            <RevisionNote title="수정 제안 이유">{suggestion.reason}</RevisionNote>
+          )}
+          {suggestion.checks?.length > 0 && (
+            <RevisionNote title="승인 전 확인 사항">
+              <ul>
+                {suggestion.checks.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </RevisionNote>
+          )}
+        </div>
+        <p className="mt-[calc(12*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] text-[#64748b]">
+          제안은 원본 문서를 바꾸지 않아요. 제안을 참고해 상품설명서를 직접 고친 뒤 수정 문서를
+          등록하면 같은 조건으로 재실험할 수 있어요
+          {nextVersion != null ? ` (등록 예정 V${nextVersion})` : ''}.
+        </p>
+        <div className="mt-[calc(14*var(--review-pixel))] flex flex-wrap items-center gap-3">
+          {canRegenerate || generating ? (
+            <button
+              type="button"
+              className={'workflow-control workflow-press ' + secondary}
+              disabled={!canRegenerate}
+              onClick={() => void generate()}
+            >
+              {generating ? '다시 만드는 중...' : 'AI 수정 제안 다시 만들기'}
+            </button>
+          ) : null}
+          {uploadPath && <RevisionLink to={uploadPath}>수정 문서 등록으로</RevisionLink>}
+          {failure}
+        </div>
+        <RevisionBackLink to={listPath} className="mt-[calc(22*var(--review-pixel))]">
+          ← 검증 문항 목록으로
+        </RevisionBackLink>
+      </>
+    );
+  }
 
   return (
     <>
@@ -180,11 +353,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
           <h2 className={`${badge} text-[#52647a]`}>
             기존 설명문{original?.version != null ? `(V${original.version})` : ''}
           </h2>
-          {!revision.canGenerate ? (
-            <p role="status" className="text-[#52647a]">
-              현재 서버에서 이 실험에 사용한 상품설명서 원문을 조회할 수 없어요.
-            </p>
-          ) : detail.isError || !detail.data ? (
+          {detail.isError || !detail.data ? (
             <RevisionNotice query={detail} />
           ) : original ? (
             <>
@@ -194,13 +363,22 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
               >
                 {original.text}
               </div>
+              {original.readCount != null && personaCount ? (
+                <p className="text-[length:calc(13*var(--review-pixel))] text-[#64748b]">
+                  {evidenceLine({
+                    readCount: original.readCount,
+                    personaCount,
+                    aside: original.aside,
+                  })}
+                </p>
+              ) : null}
               <Source original={original} />
             </>
           ) : (
             <p className="text-[#52647a]">
               {detail.data.sourceUnavailableReason === 'DOCUMENT_VERSION_UNAVAILABLE'
                 ? '이 실험에서 사용한 상품설명서 버전을 확인할 수 없어요.'
-                : '이 문항에 연결된 상품설명서 발췌가 없어요.'}
+                : '설명서에서 이 문항의 근거 문장을 찾지 못했어요.'}
             </p>
           )}
         </section>
@@ -208,93 +386,56 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
           <h2 className={`${badge} text-[#0067ac]`}>
             수정 설명문{nextVersion != null ? `(V${nextVersion})` : ''}
           </h2>
-          {suggestion ? (
-            <div
-              className={`${scroll} workflow-swap flex-1 border-l-[calc(3*var(--review-pixel))] border-[#0067ac] bg-[#f1f7fb] px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(20*var(--review-pixel))] leading-normal font-medium wrap-anywhere whitespace-pre-wrap text-[#172b4d]`}
-              tabIndex={0}
-            >
-              {suggestion.text}
-            </div>
-          ) : (
-            <div className="grid flex-1 content-center justify-items-center gap-2 text-center text-[length:calc(14*var(--review-pixel))] lg:absolute lg:inset-0 lg:px-[calc(22*var(--review-pixel))]">
-              {uncertain ? (
-                <>
-                  <p className="workflow-swap text-[#52647a]" role="alert">
-                    생성 요청의 처리 여부를 확인하지 못했어요. 저장 상태를 확인해 주세요.
-                  </p>
-                  <button
-                    type="button"
-                    className={'workflow-control workflow-press ' + secondary}
-                    disabled={detail.isFetching}
-                    onClick={() => void check()}
-                  >
-                    생성 상태 확인
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className={`workflow-control workflow-press ${primary} min-w-[calc(230*var(--review-pixel))]`}
-                    disabled={!ready}
-                    onClick={() => void generate()}
-                  >
-                    {generating ? (
-                      <span role="status" className="flex items-center gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="revision-loading-dot size-1.5 rounded-full bg-current"
-                        />
-                        수정 문구 생성 중...
-                      </span>
-                    ) : (
-                      'AI 수정 문구 생성하기'
-                    )}
-                  </button>
-                  {failed && !generating && (
-                    <p role="alert" className="workflow-swap text-red-700">
-                      수정 문구를 생성하지 못했어요. 다시 시도해 주세요.
-                    </p>
+          <div className="grid flex-1 content-center justify-items-center gap-2 text-center text-[length:calc(14*var(--review-pixel))] lg:absolute lg:inset-0 lg:px-[calc(22*var(--review-pixel))]">
+            {uncertain ? (
+              <>
+                <p className="workflow-swap text-[#52647a]" role="alert">
+                  생성 요청의 처리 여부를 확인하지 못했어요. 저장 상태를 확인해 주세요.
+                </p>
+                <button
+                  type="button"
+                  className={'workflow-control workflow-press ' + secondary}
+                  disabled={detail.isFetching}
+                  onClick={() => void check()}
+                >
+                  생성 상태 확인
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className={`workflow-control workflow-press ${primary} min-w-[calc(230*var(--review-pixel))]`}
+                  disabled={!ready}
+                  onClick={() => void generate()}
+                >
+                  {generating ? (
+                    <span role="status" className="flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="revision-loading-dot size-1.5 rounded-full bg-current"
+                      />
+                      수정 문구 생성 중...
+                    </span>
+                  ) : (
+                    'AI 수정 문구 생성하기'
                   )}
-                  {!revision.canGenerate ? (
-                    <p className="text-[#64748b]">
-                      현재 서버 연동에서는 수정 문구를 생성할 수 없어요.
-                    </p>
-                  ) : detail.isSuccess && !original && !detail.isFetching ? (
-                    <p className="text-[#64748b]">
-                      원문이 연결되어야 수정 문구를 생성할 수 있어요.
-                    </p>
-                  ) : null}
-                </>
-              )}
-            </div>
-          )}
+                </button>
+                {generating && !revision.useMock && (
+                  <p className="text-[#64748b]">AI 가 문장을 고치고 검사하는 데 1분쯤 걸려요.</p>
+                )}
+                {failure}
+                {detail.isSuccess && !original && !detail.isFetching ? (
+                  <p className="text-[#64748b]">원문이 연결되어야 수정 문구를 생성할 수 있어요.</p>
+                ) : null}
+              </>
+            )}
+          </div>
         </section>
-        {suggestion?.reason && (
-          <RevisionNote title="수정 제안 근거">{suggestion.reason}</RevisionNote>
-        )}
-        {suggestion?.checks?.length > 0 && (
-          <RevisionNote title="승인 전 확인 사항">
-            <ul>
-              {suggestion.checks.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </RevisionNote>
-        )}
       </div>
-      {uploadPath && (
-        <div className="workflow-swap mt-5">
-          <RevisionLink to={uploadPath}>수정 문서 등록으로</RevisionLink>
-        </div>
-      )}
       <RevisionBackLink
         to={listPath}
-        className={
-          suggestion
-            ? 'mt-[calc(22*var(--review-pixel))]'
-            : 'mt-[calc(24*var(--review-pixel))] ml-[calc(3*var(--review-pixel))]'
-        }
+        className="mt-[calc(24*var(--review-pixel))] ml-[calc(3*var(--review-pixel))]"
       >
         ← 검증 문항 목록으로
       </RevisionBackLink>
