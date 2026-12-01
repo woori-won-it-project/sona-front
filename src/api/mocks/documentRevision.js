@@ -6,15 +6,41 @@ const questionTexts = [
   '면역력 강화 치료는 암 주요치료에서 제외되나요?',
   '전액본인부담 항암방사선치료도 비급여 암 주요치료에 포함되나요?',
 ];
+// 원문과 제안은 서버 수정 규칙(숫자·핵심 문구 유지)을 지킨 예시라 바꾸기 전/후 비교가 실제처럼 보인다 (이슈 #47)
 const excerpts = [
-  '암주요치료비 1,000만원(1구좌 기준, 연 1회·최대 10년).',
-  '주요치료의 인정 범위는 상품설명서의 보장 항목에 따릅니다.',
-  '비급여 치료의 보장 여부는 상품별 지급 조건을 확인해야 합니다.',
+  '암주요치료비는 암보장개시일 이후 암으로 진단확정되고 그 치료를 직접적인 목적으로 암 주요치료를 받은 경우 지급하며(연 1회, 최대 10회), 진단만으로는 지급되지 않습니다.',
+  '암 주요치료에는 면역력 강화 치료(면역력 강화를 목적으로 하는 주사·약물 등)는 포함되지 않는 바, 해당 치료는 보장에서 제외됩니다.',
+  '전액본인부담 항암방사선치료는 비급여 암 주요치료에 포함되며, 비급여란 국민건강보험법에 따라 요양급여 대상에서 제외되는 치료를 말합니다.',
 ];
 const suggestions = [
-  '암보장개시일 이후 암 진단이 확정되고 약관에서 정한 주요치료를 시행한 경우 지급합니다. 지급 횟수와 기간, 감액 조건은 해당 약관의 지급 기준을 확인하세요.',
-  '면역력 강화 치료가 주요치료에 해당하는지는 약관의 인정 범위와 제외 조건을 함께 확인하세요.',
-  '비급여 여부만으로 지급이 결정되지 않습니다. 약관의 치료 분류와 비급여 항목의 지급 조건을 확인하세요.',
+  '⚠️ 꼭 확인하세요: 암 진단만으로는 암주요치료비를 받을 수 없습니다.\n암주요치료비는 암보장개시일 이후 암으로 진단확정되고, 그 치료를 직접적인 목적으로 암 주요치료를 받아야 지급합니다. 지급은 연 1회, 최대 10회입니다.',
+  '면역력 강화 치료는 암 주요치료에 들어가지 않습니다. 면역력을 높이려고 맞는 주사나 먹는 약이 여기에 해당합니다. 따라서 이 치료는 보장에서 제외됩니다.',
+  '전액본인부담 항암방사선치료는 비급여 암 주요치료에 포함됩니다. 비급여는 건강보험이 내주지 않아 환자가 전부 내는 치료라는 뜻으로, 국민건강보험법에 따라 요양급여 대상에서 제외되는 치료를 말합니다.',
+];
+// 서버 응답의 수정 종류·바꾼 점·근거 읽은 사람 수 예시 (81명 패널 기준)
+const MOCK_PERSONA_COUNT = 81;
+const suggestionMeta = [
+  {
+    changeType: 'WARNING_FIRST',
+    changes: [
+      '진단만으로는 받을 수 없다는 점을 경고 줄로 먼저 알림',
+      '괄호 속 지급 횟수를 본문으로 꺼냄',
+    ],
+    readCount: 34,
+    aside: false,
+  },
+  {
+    changeType: 'SPLIT',
+    changes: ["'~는 바' 법률 말투를 짧은 문장으로 나눔", '괄호 속 예시를 본문으로 꺼냄'],
+    readCount: 13,
+    aside: true,
+  },
+  {
+    changeType: 'PLAIN_TERM',
+    changes: ["'비급여' 뒤에 쉬운 풀이를 붙임"],
+    readCount: 58,
+    aside: false,
+  },
 ];
 const fallbackRuns = new Map();
 
@@ -34,6 +60,9 @@ export function createMockDocumentRevisionApi(
     questionId: String(index + 1),
     number: index + 1,
     questionText: questionTexts[index % questionTexts.length],
+    // 서버 목록처럼 위험도·정답률을 함께 준다 (예시 값)
+    level: ['RISK', 'RISK', 'CAUTION'][index % 3],
+    accuracy: [42, 16, 72][index % 3],
   }));
   const duration = scenario === 'slow' ? 2400 : 850;
   const reportApi =
@@ -150,6 +179,8 @@ export function createMockDocumentRevisionApi(
           page: question.page ?? question.number + 1,
           documentId: context.documentId ?? `mock-${scope.reviewId}-guide-v${version}`,
           version,
+          aside: scenario === 'numeric' ? false : (suggestionMeta[index]?.aside ?? false),
+          readCount: scenario === 'numeric' ? null : (suggestionMeta[index]?.readCount ?? null),
         };
     const run =
       read(scope) ??
@@ -159,6 +190,7 @@ export function createMockDocumentRevisionApi(
     const state = !run ? 'idle' : now() < run.finishesAt ? 'processing' : run.outcome;
     return {
       question,
+      personaCount: MOCK_PERSONA_COUNT,
       original,
       sourceUnavailableReason,
       nextVersion:
@@ -168,6 +200,9 @@ export function createMockDocumentRevisionApi(
         state === 'saved' && original
           ? {
               suggestionId: `${scope.experimentId}-${scope.questionId}`,
+              originalText: original.text,
+              changeType: scenario === 'numeric' ? 'REWORD' : suggestionMeta[index]?.changeType,
+              changes: scenario === 'numeric' ? [] : (suggestionMeta[index]?.changes ?? []),
               text: expand(scenario === 'numeric' ? question.suggestion : suggestions[index]),
               reason: expand(
                 scenario === 'numeric'

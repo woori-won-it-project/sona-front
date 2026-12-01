@@ -14,17 +14,19 @@ export function useDocumentRevision({
   personaScenario,
 }) {
   const mockApi = useRef(null);
-  const canGenerate = import.meta.env.DEV && mock;
+  const useMock = import.meta.env.DEV && Boolean(mock);
+  // 서버 수정 제안 API(sona-server #56)가 생겨 목업이 아니어도 만들 수 있다
+  const canGenerate = true;
   const scope = { reviewId, experimentId };
   const cacheKey = [
     'document-revision',
-    canGenerate ? ['mock', scenario, reportSource, personaSource, personaScenario] : 'server',
+    useMock ? ['mock', scenario, reportSource, personaSource, personaScenario] : 'server',
     reviewId,
     experimentId,
   ];
 
   async function getApi() {
-    if (!canGenerate) return documentRevisionApi;
+    if (!useMock) return documentRevisionApi;
     mockApi.current ??= import('@/api/mocks/documentRevision').then(
       ({ createMockDocumentRevisionApi }) =>
         createMockDocumentRevisionApi(scenario, { reportSource, personaSource, personaScenario }),
@@ -37,10 +39,20 @@ export function useDocumentRevision({
     queryKey: [...cacheKey, 'context'],
     queryFn: async ({ signal }) => (await getApi()).getContext({ ...scope, signal }),
   });
-  return { scope, context, cacheKey, getApi, canGenerate };
+  return { scope, context, cacheKey, getApi, canGenerate, useMock };
 }
 
-export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, questionId) {
+/** 결과가 확실한 실패. 이 밖의 오류(시간 초과·연결 끊김)는 서버에 저장됐을 수 있어 다시 조회해 확인한다 */
+const DEFINITE_FAILURES = [
+  'AI_GENERATION_FAILED',
+  'AI_CALL_FAILED',
+  'REVISION_GENERATION_FAILED',
+  'REVISION_SOURCE_UNAVAILABLE',
+  'REPORT_NOT_READY',
+  'NOT_FOUND',
+];
+
+export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate, useMock }, questionId) {
   const queryClient = useQueryClient();
   const dispatching = useRef(false);
   const questionScope = { ...scope, questionId };
@@ -65,19 +77,22 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, qu
     },
     onSuccess: (result) => queryClient.setQueryData(queryKey, result),
   });
-  const uncertain = generation.isError && generation.error?.code !== 'AI_GENERATION_FAILED';
+  const uncertain = generation.isError && !DEFINITE_FAILURES.includes(generation.error?.code);
   const generating = inFlight || generation.isPending || detail.data?.state === 'processing';
-  const ready =
+  const canRun =
     canGenerate &&
     detail.isSuccess &&
     !detail.isFetching &&
     Boolean(detail.data?.original) &&
-    !detail.data?.suggestion &&
     !generating &&
     !uncertain;
+  const ready = canRun && !detail.data?.suggestion;
+  // 다시 만들기는 서버만 (서버는 같은 행을 새 제안으로 바꾼다. 개발 목업은 한 번만 만든다)
+  const canRegenerate = canRun && Boolean(detail.data?.suggestion) && !useMock;
 
   async function generate() {
-    if (!ready || dispatching.current || queryClient.isMutating(mutationFilter)) return;
+    if (!(ready || canRegenerate) || dispatching.current || queryClient.isMutating(mutationFilter))
+      return;
     dispatching.current = true;
     try {
       await generation.mutateAsync();
@@ -100,8 +115,10 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, qu
     generating,
     uncertain,
     ready,
+    canRegenerate,
     generate,
     check,
+    errorCode: generation.isError ? (generation.error?.code ?? null) : null,
     failed: !uncertain && (generation.isError || detail.data?.state === 'failed'),
   };
 }
