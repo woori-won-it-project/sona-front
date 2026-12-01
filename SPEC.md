@@ -224,6 +224,7 @@ Sona는 보험사 담당자가 보험약관과 상품설명서를 검수하고, 
 - 팀이 확인한 리포트 목업 기준으로 08을 요약 · 문항별 · 고객 유형별 · 페르소나 4개 탭으로 바꿨다. Figma 1024:19176의 응답 분포·전체 응답표·문항 분석 시안과 다르다.
 - 데이터는 서버 `GET /experiments/{id}/report`(sona-server #51) 하나로 그린다. 예전 계약(`questionSummaries`, `/responses`, `/questions/:id/analysis`)은 09·10·11·13 화면을 위해 남겨 둔다.
 - 주소: `report`, `report/questions[/:questionId]`, `report/segments`, `report/personas[/:reviewPersonaId]`. `report/responses`는 페르소나 탭으로 옮긴다.
+- 08과 12의 요약은 같은 배치를 사용한다. 핵심 지표와 가장 이해가 낮은 고객 아래에 전체 너비의 문제점 TOP 목록을 둔다. 각 행은 문항 설명과 응답 분포 막대를 보여 주며, PC에서는 막대를 설명 오른쪽에 배치한다. 문항별 정답률은 문항별 탭에서 확인한다.
 - 버전 목록 API는 아직 없어 현재 회차만 표시한다. 수정 제안 문장 카드는 2단계다.
 
 ### 09 설명문 수정

@@ -66,13 +66,13 @@ export function ResultStack({ correct, wrong, critical, thin = false }) {
   );
 }
 
-export function ResultLegend() {
+export function ResultLegend({ compact = false }) {
   return (
     <span className="flex flex-wrap gap-x-[calc(14*var(--r))] gap-y-1 text-[length:calc(12*var(--r))] text-[#64748b]">
       {[
         ['정답', COLORS.correct],
         [resultLabel.wrong, COLORS.wrong],
-        ['치명적 오답 (보장을 실제보다 크게 믿음)', COLORS.critical],
+        [compact ? '치명적 오답' : '치명적 오답 (보장을 실제보다 크게 믿음)', COLORS.critical],
       ].map(([label, color]) => (
         <span key={label} className="inline-flex items-center gap-[calc(5*var(--r))]">
           <i
