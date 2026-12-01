@@ -67,6 +67,10 @@ export const router = createBrowserRouter([
     element: <AnalysisReportPage />,
   },
   {
+    path: '/reviews/:reviewId/experiments/:experimentId/report/personas/:reviewPersonaId',
+    element: <AnalysisReportPage />,
+  },
+  {
     path: '/documents',
     element: <DocumentRegistrationPage homePath="/reviews" getAnalysisPath={getAnalysisPath} />,
   },

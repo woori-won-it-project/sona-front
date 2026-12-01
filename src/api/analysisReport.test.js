@@ -28,6 +28,21 @@ describe('analysis report read API', () => {
       analysisReportApi.getQuestion({ ...scope, questionId: '3' }),
     ).rejects.toMatchObject({ code: 'REPORT_CONTEXT_MISMATCH' });
   });
+  it('reads the redesigned report from the same path and rejects a different shape (#43)', async () => {
+    const signal = new AbortController().signal;
+    const body = { ...scope, summary: {}, questions: [], personas: [] };
+    client.get.mockResolvedValueOnce({ data: { data: body } });
+    await expect(analysisReportApi.getExperimentReport(scope, signal)).resolves.toEqual(body);
+    expect(client.get).toHaveBeenLastCalledWith('/experiments/701/report', { signal });
+    client.get.mockResolvedValueOnce({ data: { data: { ...scope, questionSummaries: [] } } });
+    await expect(analysisReportApi.getExperimentReport(scope)).rejects.toMatchObject({
+      code: 'REPORT_DATA_MISMATCH',
+    });
+    client.get.mockResolvedValueOnce({ data: { data: { ...body, reviewId: '999' } } });
+    await expect(analysisReportApi.getExperimentReport(scope)).rejects.toMatchObject({
+      code: 'REPORT_CONTEXT_MISMATCH',
+    });
+  });
   it('retains errors including incomplete experiments and authentication failures', async () => {
     client.get.mockRejectedValue({ code: 'EXPERIMENT_NOT_COMPLETED', status: 409 });
     await expect(analysisReportApi.getReport(scope)).rejects.toMatchObject({
