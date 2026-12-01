@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import { buildMockExperimentReport } from '../api/mocks/experimentReport';
+import {
+  causeSentence,
+  filterPersonas,
+  mainCause,
+  markSegments,
+  memoKeys,
+  memoLines,
+  readPersonaFilters,
+  segmentGrid,
+  topProblems,
+  weakestCells,
+} from './experimentReportState';
+
+const question = (over = {}) => ({
+  questionId: 1,
+  number: 1,
+  accuracy: 50,
+  criticalCount: 0,
+  wrongCount: 0,
+  undeterminedCount: 0,
+  causes: { notSeen: 0, notRemembered: 0, rememberedButWrong: 0, unknown: 0 },
+  evidence: null,
+  ...over,
+});
+const person = (over = {}) => ({
+  reviewPersonaId: 1,
+  name: '가',
+  occupation: '사무원',
+  ageGroup: 'TWENTIES',
+  financialLiteracy: 'HIGH',
+  household: 'SINGLE',
+  score: 50,
+  criticalCount: 0,
+  answers: [],
+  ...over,
+});
+
+describe('08 개편 리포트 계산 (이슈 #43)', () => {
+  it('문제점 TOP 은 오답률에 치명적 오답을 한 번 더 세서 고르고, 같으면 번호 순', () => {
+    const qs = [
+      question({ questionId: 1, number: 1, accuracy: 40, criticalCount: 0 }),
+      question({ questionId: 2, number: 2, accuracy: 60, criticalCount: 30 }),
+      question({ questionId: 3, number: 3, accuracy: 90, criticalCount: 0 }),
+      question({ questionId: 4, number: 4, accuracy: 40, criticalCount: 0 }),
+    ];
+    expect(topProblems(qs, 81, 3).map((q) => q.number)).toEqual([2, 1, 4]);
+  });
+
+  it('주된 원인은 가장 많은 틀린 원인, 틀린 사람이 없으면 없음', () => {
+    expect(
+      mainCause(question({ causes: { notSeen: 3, notRemembered: 5, rememberedButWrong: 0 } })),
+    ).toBe('NOT_REMEMBERED');
+    expect(mainCause(question())).toBeNull();
+  });
+
+  it('원인 문장: 괄호 속 근거면 읽은 사람 수를 말한다', () => {
+    const q = question({
+      causes: { notSeen: 50, notRemembered: 3, rememberedButWrong: 0 },
+      evidence: { text: '(…)', aside: true, readCount: 13 },
+    });
+    expect(causeSentence(q, 81)).toBe('정답 문장이 괄호 안에 있어 81명 중 13명만 읽었어요');
+    expect(causeSentence(question({ causes: { unknown: 4 } }), 81)).toBe(
+      '이 실험에는 원인을 가를 읽기 기록이 없어요',
+    );
+  });
+
+  it('고객 유형별 표: 평균·치명적 오답·문항 정답률, 사람 없는 칸은 null', () => {
+    const qid = 7;
+    const people = [
+      person({
+        score: 50,
+        criticalCount: 1,
+        answers: [{ questionId: qid, gradingResult: 'CORRECT' }],
+      }),
+      person({
+        reviewPersonaId: 2,
+        score: 100,
+        criticalCount: 2,
+        answers: [{ questionId: qid, gradingResult: 'INCORRECT' }],
+      }),
+    ];
+    const cell = (grid) => grid[0].cells[0];
+    expect(cell(segmentGrid(people)).value).toBe(75);
+    expect(cell(segmentGrid(people, { metric: 'critical' })).value).toBe(3);
+    expect(cell(segmentGrid(people, { metric: String(qid) })).value).toBe(50);
+    expect(segmentGrid(people)[0].cells[1].value).toBeNull();
+    expect(cell(segmentGrid(people, { household: 'FAMILY' })).value).toBeNull();
+  });
+
+  it('가장 이해가 낮은 칸은 평균 오름차순', () => {
+    const people = [
+      person({ score: 80 }),
+      person({ reviewPersonaId: 2, financialLiteracy: 'LOW', score: 20 }),
+      person({ reviewPersonaId: 3, ageGroup: 'SIXTIES', financialLiteracy: 'MEDIUM', score: 40 }),
+    ];
+    expect(weakestCells(people).map((c) => c.value)).toEqual([20, 40, 80]);
+  });
+
+  it('페르소나 필터: 틀린 문항·치명적 오답·검색', () => {
+    const people = [
+      person({ criticalCount: 1, answers: [{ questionId: 5, gradingResult: 'INCORRECT' }] }),
+      person({
+        reviewPersonaId: 2,
+        name: '나',
+        occupation: '교사',
+        answers: [{ questionId: 5, gradingResult: 'CORRECT' }],
+      }),
+    ];
+    expect(filterPersonas(people, { wrongQuestionId: '5' })).toHaveLength(1);
+    expect(filterPersonas(people, { criticalOnly: true })).toHaveLength(1);
+    expect(filterPersonas(people, { text: '교사' })[0].reviewPersonaId).toBe(2);
+    expect(filterPersonas(people, readPersonaFilters(new URLSearchParams('lit=LOW')))).toHaveLength(
+      0,
+    );
+  });
+
+  it('메모: 줄로 나누고 정답 숫자를 형광펜 조각으로', () => {
+    expect(memoLines('- 첫 줄\n-  둘째 줄\n\n')).toEqual(['첫 줄', '둘째 줄']);
+    const keys = memoKeys([{ correctAnswer: '500만원' }, { correctAnswer: '120일' }]);
+    expect(keys).toEqual(expect.arrayContaining(['500만원', '500만', '120일']));
+    expect(markSegments('수술비 500만, 입원 120일', keys)).toEqual([
+      { text: '수술비 ', mark: false },
+      { text: '500만', mark: true },
+      { text: ', 입원 ', mark: false },
+      { text: '120일', mark: true },
+    ]);
+  });
+
+  it('개발 목업은 서버 응답과 같은 모양이고 합계가 맞는다', () => {
+    const report = buildMockExperimentReport({ reviewId: '201', experimentId: '1' });
+    expect(report.summary.personaCount).toBe(report.personas.length);
+    for (const q of report.questions) {
+      const picked = q.options.reduce((s, o) => s + o.count, 0);
+      expect(picked).toBe(report.personas.length);
+      expect(q.correctCount + q.wrongCount + q.criticalCount + q.undeterminedCount).toBe(
+        report.personas.length,
+      );
+    }
+    const legacy = buildMockExperimentReport({ reviewId: '201', experimentId: '1', legacy: true });
+    expect(legacy.questions.every((q) => q.evidence.readCount === null)).toBe(true);
+  });
+});

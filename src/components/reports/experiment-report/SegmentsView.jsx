@@ -1,0 +1,186 @@
+import { useState } from 'react';
+import {
+  AGE_GROUPS,
+  HOUSEHOLDS,
+  LITERACY,
+  ageLabel,
+  axisAverages,
+  literacyLabel,
+  segmentGrid,
+} from '@/pages/experimentReportState';
+import { Bar } from './ui';
+import { cardTitle, muted, panel, select } from './styles';
+import PersonaCard from './PersonaCard';
+
+// 낮은 값은 빨강, 높은 값은 파랑으로 진하게 (치명적 오답 수는 반대)
+function heat(value, low, high, invert) {
+  if (value == null) return { background: '#f1f5f9', color: '#64748b' };
+  let t = high > low ? (value - low) / (high - low) : 0.5;
+  if (invert) t = 1 - t;
+  if (t < 0.5)
+    return {
+      background: `color-mix(in srgb, #e5252a ${Math.round((0.5 - t) * 190)}%, #ffffff)`,
+      color: t < 0.22 ? '#ffffff' : '#172b4d',
+    };
+  return {
+    background: `color-mix(in srgb, #0083ca ${Math.round((t - 0.5) * 190)}%, #ffffff)`,
+    color: t > 0.78 ? '#ffffff' : '#172b4d',
+  };
+}
+
+export default function SegmentsView({ report, paths }) {
+  const [metric, setMetric] = useState('average');
+  const [household, setHousehold] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const grid = segmentGrid(report.personas, { metric, household });
+  const values = grid.flatMap((row) => row.cells.map((c) => c.value)).filter((v) => v != null);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const unit = metric === 'critical' ? '건' : metric === 'average' ? '점' : '%';
+  const selectedCell = grid
+    .flatMap((row) => row.cells)
+    .find((c) => selected && c.age === selected.age && c.literacy === selected.literacy);
+  // 칸 인원은 패널 구성에 따라 다르다 (81명 패널이면 9명, 가구로 거르면 3명)
+  const perCell = Math.max(0, ...grid.flatMap((row) => row.cells.map((c) => c.people.length)));
+  return (
+    <div className="mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))]">
+      <section className={`${panel} grid gap-[calc(12*var(--r))] p-[calc(18*var(--r))]`}>
+        <div className="flex flex-wrap items-center gap-[calc(8*var(--r))]">
+          <label className={`text-[length:calc(13*var(--r))] ${muted}`} htmlFor="segment-metric">
+            보는 값
+          </label>
+          <select
+            id="segment-metric"
+            className={select}
+            value={metric}
+            onChange={(event) => setMetric(event.target.value)}
+          >
+            <option value="average">평균 정답률</option>
+            <option value="critical">치명적 오답 수</option>
+            {report.questions.map((q) => (
+              <option key={q.questionId} value={String(q.questionId)}>
+                Q{q.number} {q.title ?? ''} 정답률
+              </option>
+            ))}
+          </select>
+          <span className={`ml-[calc(8*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}>
+            가구 형태
+          </span>
+          <div
+            className="flex flex-wrap gap-[calc(6*var(--r))]"
+            role="group"
+            aria-label="가구 형태"
+          >
+            {[[null, '전체'], ...HOUSEHOLDS].map(([key, label]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={household === key}
+                onClick={() => setHousehold(key)}
+                className={`rounded-full border px-[calc(12*var(--r))] py-[calc(5*var(--r))] text-[length:calc(13*var(--r))] focus-visible:outline-2 focus-visible:outline-[#0067ac] ${household === key ? 'border-[#0067ac] bg-[#0067ac] text-white' : 'border-[#e2e8f0] bg-white'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <div className="grid min-w-[calc(420*var(--r))] grid-cols-[calc(70*var(--r))_repeat(3,minmax(0,1fr))] gap-[calc(6*var(--r))]">
+            <span />
+            {LITERACY.map(([, label]) => (
+              <span
+                key={label}
+                className={`text-center text-[length:calc(13*var(--r))] font-semibold ${muted}`}
+              >
+                금융지식 {label}
+              </span>
+            ))}
+            {grid.map((row) => [
+              <span
+                key={row.age}
+                className={`flex items-center justify-center text-[length:calc(13*var(--r))] font-semibold ${muted}`}
+              >
+                {ageLabel(row.age)}
+              </span>,
+              ...row.cells.map((cell) => {
+                const pressed = selected?.age === cell.age && selected?.literacy === cell.literacy;
+                return (
+                  <button
+                    key={`${cell.age}-${cell.literacy}`}
+                    type="button"
+                    aria-pressed={pressed}
+                    aria-label={`${ageLabel(cell.age)} 금융지식 ${literacyLabel(cell.literacy)} ${cell.value ?? '값 없음'}${unit}, ${cell.people.length}명`}
+                    onClick={() =>
+                      setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })
+                    }
+                    className={`grid justify-items-center gap-[calc(2*var(--r))] rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(14*var(--r))] focus-visible:outline-2 focus-visible:outline-[#0067ac] ${pressed ? 'outline-3 outline-offset-1 outline-[#172b4d]' : ''}`}
+                    style={heat(cell.value, low, high, metric === 'critical')}
+                  >
+                    <span className="text-[length:calc(22*var(--r))] font-bold tabular-nums">
+                      {cell.value ?? '–'}
+                      <small className="text-[length:calc(13*var(--r))] font-medium">
+                        {cell.value != null ? unit : ''}
+                      </small>
+                    </span>
+                    <span className="text-[length:calc(12*var(--r))]">{cell.people.length}명</span>
+                  </button>
+                );
+              }),
+            ])}
+          </div>
+        </div>
+        <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
+          칸을 누르면 그 칸의 사람이 아래에 나와요. 칸마다 {perCell}명이라 1~2명 차이로도 숫자가
+          크게 움직여요. 나이·금융지식 차이는 읽기 규칙에 넣은 가정이고, 가구 형태는 규칙에 쓰지
+          않았어요.
+        </p>
+      </section>
+      {selectedCell && (
+        <section className={`${panel} grid gap-[calc(12*var(--r))] p-[calc(18*var(--r))]`}>
+          <h2 className={cardTitle}>
+            {ageLabel(selectedCell.age)} · 금융지식 {literacyLabel(selectedCell.literacy)}
+            {household && ` · ${HOUSEHOLDS.find(([k]) => k === household)[1]}`}
+          </h2>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(250*var(--r)),1fr))] gap-[calc(10*var(--r))]">
+            {selectedCell.people.map((p) => (
+              <PersonaCard
+                key={p.reviewPersonaId}
+                persona={p}
+                questions={report.questions}
+                to={paths.persona(p.reviewPersonaId)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      <div className="grid gap-[calc(12*var(--r))] lg:grid-cols-3">
+        {[
+          ['나이대별 평균 정답률', 'ageGroup', AGE_GROUPS],
+          [
+            '금융지식별 평균 정답률',
+            'financialLiteracy',
+            LITERACY.map(([k, l]) => [k, `금융지식 ${l}`]),
+          ],
+          ['가구 형태별 평균 정답률', 'household', HOUSEHOLDS],
+        ].map(([label, field, pairs]) => (
+          <section
+            key={field}
+            className={`${panel} grid gap-[calc(8*var(--r))] p-[calc(18*var(--r))]`}
+          >
+            <h2 className="text-[length:calc(15*var(--r))] font-semibold">{label}</h2>
+            {axisAverages(report.personas, field, pairs).map((row) => (
+              <div
+                key={row.key}
+                className="grid grid-cols-[calc(120*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r))]"
+              >
+                <span>{row.label}</span>
+                <Bar value={row.value} label={`${row.label} ${row.value ?? '값 없음'}`} />
+                <span className="tabular-nums">{row.value ?? '–'}</span>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
