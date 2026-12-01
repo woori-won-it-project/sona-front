@@ -1,3 +1,4 @@
+import WalkReportLayout from '@/components/reports/walk-report/WalkReportLayout';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
@@ -142,6 +143,8 @@ export default function AnalysisReportPage() {
       ),
   };
 
+  const walk = import.meta.env.DEV && search.get('design') === 'walk-card';
+  const ReportLayout = walk ? WalkReportLayout : ReviewWorkspaceLayout;
   const version = report?.roundNumber;
   const riskFree = report?.questions.every((q) => q.accuracy === 100);
   const revisionSearch = new URLSearchParams(search);
@@ -157,8 +160,10 @@ export default function AnalysisReportPage() {
       : null;
 
   return (
-    <ReviewWorkspaceLayout
-      homePath={reviewHomeRoute(mock, search)}
+    <ReportLayout
+      report={report}
+      paths={paths}
+      homePath={walk ? '/design-preview/walk-card' : reviewHomeRoute(mock, search)}
       reportPath={!invalid ? paths.view('') : undefined}
       activeSection="report"
       waveSrc={wave}
@@ -288,7 +293,7 @@ export default function AnalysisReportPage() {
           />
         )}
       </div>
-    </ReviewWorkspaceLayout>
+    </ReportLayout>
   );
 }
 

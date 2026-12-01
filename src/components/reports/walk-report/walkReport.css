@@ -1,0 +1,251 @@
+.walk-report {
+  color: #242a25;
+  background: #f4f4ec;
+  font-family: Pretendard, sans-serif;
+}
+.walk-report a,
+.walk-report button {
+  touch-action: manipulation;
+}
+.walk-report :focus-visible {
+  outline: 3px solid #467452;
+  outline-offset: 5px;
+}
+.walk-header {
+  max-width: 1440px;
+  margin: auto;
+  padding: 26px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid #ced2c7;
+}
+.walk-logo {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -3px;
+}
+.walk-logo span {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.walk-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.walk-hero {
+  max-width: 1440px;
+  margin: auto;
+  padding: 70px 5% 0;
+  overflow: hidden;
+}
+.walk-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.walk-hero h1 {
+  font-size: clamp(48px, 6.5vw, 100px);
+  font-weight: 850;
+  line-height: 1.12;
+  letter-spacing: -0.065em;
+  margin: 25px 0;
+}
+.walk-hero em {
+  font-style: normal;
+  color: #48744c;
+}
+.walk-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  line-height: 1.9;
+}
+.walk-cta {
+  border-radius: 100px;
+  background: #293d2e;
+  color: white;
+  padding: 16px 28px;
+  font-weight: 600;
+}
+.walk-word {
+  font-size: clamp(48px, 10vw, 152px);
+  line-height: 1.2;
+  white-space: nowrap;
+  font-weight: 900;
+  letter-spacing: -0.07em;
+  color: #dce3d3;
+  padding-top: 28px;
+}
+.walk-people {
+  background: #e7ecdf;
+  padding: 44px max(5%, calc((100% - 1296px) / 2));
+  border-block: 1px solid #cbd2c3;
+  scroll-margin-top: 20px;
+}
+.walk-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.walk-section-head h2 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin: 10px 0;
+}
+.walk-section-head p:not(.walk-kicker) {
+  font-size: 14px;
+  color: #52604e;
+}
+.walk-section-head button {
+  border: 1px solid #9aab91;
+  border-radius: 100px;
+  padding: 10px 18px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.walk-cast {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 18px;
+  margin: 32px 0;
+}
+.walk-person {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  background: #f5f6ef;
+  border: 1px solid #d5ddce;
+  padding: 18px 8px;
+  border-radius: 90px 90px 20px 20px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.walk-person:hover {
+  background: white;
+  transform: translateY(-5px);
+}
+.walk-portrait {
+  display: block;
+  flex-shrink: 0;
+  background-repeat: no-repeat;
+  border-radius: 18px;
+  max-width: 100%;
+}
+.walk-person .walk-portrait {
+  animation: walk-breathe 4s ease-in-out infinite;
+  animation-delay: var(--delay);
+  margin-bottom: 14px;
+}
+.walk-cast.is-paused .walk-portrait {
+  animation-play-state: paused;
+}
+.walk-person strong {
+  font-size: 17px;
+}
+.walk-person > span:not(.walk-portrait) {
+  font-size: 13px;
+  margin-top: 6px;
+  color: #54614f;
+}
+.walk-person .walk-score {
+  border-top: 1px solid #d9e0d3;
+  padding-top: 10px;
+  margin-top: 12px;
+}
+.walk-disclaimer {
+  font-size: 12px;
+  color: #5e685a;
+  line-height: 1.7;
+}
+.walk-analysis {
+  max-width: 1360px;
+  margin: auto;
+  padding: 52px 32px 72px;
+  scroll-margin-top: 15px;
+}
+.walk-analysis > div {
+  --r: 1px !important;
+}
+.walk-analysis nav[aria-label='리포트 탭'] {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #f4f4ec;
+  padding-top: 12px;
+  margin-bottom: 24px;
+}
+.walk-analysis section {
+  box-shadow: 0 3px 12px #24332605;
+}
+.walk-footer {
+  border-top: 1px solid #ced2c7;
+  padding: 30px 5%;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 14px;
+}
+.walk-footer b {
+  font-size: 26px;
+}
+.walk-skip {
+  position: absolute;
+  left: 20px;
+  top: -100px;
+  z-index: 100;
+  background: white;
+  padding: 12px;
+}
+.walk-skip:focus {
+  top: 10px;
+}
+@keyframes walk-breathe {
+  50% {
+    transform: translateY(-5px) rotate(1deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walk-report *,
+  .walk-report *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 700px) {
+  .walk-header {
+    align-items: start;
+  }
+  .walk-header nav {
+    gap: 12px;
+    font-size: 12px;
+  }
+  .walk-intro,
+  .walk-section-head {
+    align-items: start;
+    flex-direction: column;
+  }
+  .walk-analysis {
+    padding: 30px 16px;
+  }
+  .walk-hero {
+    padding-top: 40px;
+  }
+  .walk-cast {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+  }
+  .walk-footer {
+    flex-wrap: wrap;
+  }
+}

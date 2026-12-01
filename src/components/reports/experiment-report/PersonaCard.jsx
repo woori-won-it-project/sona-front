@@ -10,7 +10,7 @@ export default function PersonaCard({ persona: p, questions, to }) {
       to={to}
       className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(4*var(--r))] rounded-[calc(14*var(--r))] border border-[#e2e8f0] bg-white p-[calc(14*var(--r))] text-left hover:border-[#0083ca] focus-visible:outline-2 focus-visible:outline-[#0067ac]"
     >
-      <Avatar sex={p.sex} size={44} />
+      <Avatar persona={p} sex={p.sex} size={44} />
       <span className="flex min-w-0 justify-between gap-[calc(6*var(--r))] font-bold">
         <span className="truncate">{p.name}</span>
         <span className={`shrink-0 text-[length:calc(13*var(--r))] font-medium ${muted}`}>

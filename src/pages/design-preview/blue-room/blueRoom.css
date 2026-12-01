@@ -1,0 +1,543 @@
+.blue-room {
+  --blue: #0067ac;
+  --ink: #172b4d;
+  --canvas: #f7f9fc;
+}
+.blue-room .studio-sidebar {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 88px;
+  padding: 0 5%;
+  flex-direction: row;
+  align-items: center;
+  gap: 36px;
+  border: 0;
+  background: #fff;
+}
+.blue-room .studio-sidebar .studio-wordmark {
+  align-self: center;
+  font-size: 40px !important;
+  letter-spacing: -3px;
+}
+.blue-room .sidebar-caption {
+  margin: 0;
+  padding-left: 24px;
+  border-left: 1px solid #e2e8f0;
+  font-size: 12px;
+}
+.blue-room .studio-sidebar nav {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+.blue-room .studio-sidebar nav button {
+  font-size: 14px;
+  padding: 10px 18px;
+  border-radius: 24px;
+}
+.blue-room .sidebar-note,
+.blue-room .sidebar-user {
+  display: none;
+}
+.blue-room .showcase-logout {
+  margin: 0;
+  font-size: 12px !important;
+}
+.blue-room .studio-body {
+  margin-left: 0;
+}
+.blue-room .studio-topbar {
+  height: 42px;
+  padding: 0 5%;
+  background: #f7f9fc;
+}
+.blue-room .studio-topbar > span:first-child {
+  font-size: 10px;
+}
+.blue-room .preview-label {
+  border: 0;
+  font-size: 11px;
+}
+.blue-room main {
+  max-width: 1920px;
+  padding: 0 5%;
+}
+.blue-room-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 550px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  color: #fff;
+  background: linear-gradient(120deg, #004c80 0%, #0067ac 55%, #0083ca 100%);
+  margin: 0 -5.56%;
+  padding: 55px 9% 80px;
+  overflow: hidden;
+}
+.blue-room-story {
+  position: relative;
+  z-index: 2;
+}
+.blue-room-eyebrow {
+  font-size: 10px;
+  letter-spacing: 2.3px;
+  margin-bottom: 24px;
+  color: #aee9ff;
+}
+.blue-room .blue-room-story h1 {
+  font-size: clamp(42px, 4.2vw, 76px);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+  color: #fff;
+}
+.blue-room-description {
+  font-size: 14px;
+  margin-top: 22px;
+  color: #eaf5fc;
+  line-height: 1.8;
+}
+.blue-room-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 34px;
+  margin-top: 30px;
+  padding: 13px 22px;
+  font-size: 13px !important;
+  background: #fff;
+  color: #0067ac;
+  border-radius: 28px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.blue-room-cta:hover {
+  background: #eaf5fc;
+  transform: translateY(-3px);
+}
+.blue-room-cta span {
+  font-size: 20px;
+}
+.blue-room-orbit {
+  position: absolute;
+  border: 1px solid #ffffff12;
+  width: 850px;
+  height: 850px;
+  border-radius: 50%;
+  right: -180px;
+  top: -220px;
+  box-shadow:
+    0 0 0 90px #ffffff04,
+    0 0 0 180px #ffffff03;
+}
+.blue-room-scene {
+  position: relative;
+  height: 380px;
+  perspective: 1100px;
+}
+.blue-room-halo {
+  position: absolute;
+  inset: 5% 5%;
+  background: radial-gradient(ellipse, #20c4f470, transparent 68%);
+}
+.blue-room-plinth {
+  position: absolute;
+  bottom: 3px;
+  left: 3%;
+  width: 95%;
+  height: 85px;
+  border-radius: 50%;
+  background: linear-gradient(#ffffff55, #20c4f438 30%, #004c80);
+  box-shadow: 0 30px 30px #00375d70;
+}
+.blue-room-sheet {
+  position: absolute;
+  border-radius: 16px;
+  padding: 26px;
+  height: 288px;
+  width: 215px;
+}
+.sheet-back {
+  left: 14%;
+  top: 20px;
+  background: linear-gradient(140deg, #20c4f4, #0083ca);
+  transform: rotate(-16deg) rotateY(-12deg);
+  box-shadow: 10px 15px 30px #00375d45;
+  border: 1px solid #ffffff55;
+}
+.sheet-back span {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #eaf5fc;
+}
+.blue-room-sheet i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  margin-top: 12px;
+  background: #e2e8f0;
+}
+.sheet-back i {
+  background: #ffffff33;
+}
+.sheet-front {
+  left: 36%;
+  top: 40px;
+  background: linear-gradient(125deg, #fff, #eaf5fc);
+  transform: rotate(12deg) rotateY(-12deg);
+  color: #172b4d;
+  box-shadow:
+    15px 23px 40px #00375d50,
+    inset -4px -4px 8px #b5d8ed;
+  transition: transform 0.6s;
+}
+.blue-room-scene:hover .sheet-front {
+  transform: rotate(5deg) translateY(-8px);
+}
+.sheet-front > span {
+  font-size: 35px;
+  font-weight: 750;
+  letter-spacing: -2px;
+  color: #0067ac;
+  display: block;
+}
+.sheet-front small {
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+.sheet-front b {
+  font-size: 64px;
+  line-height: 1.2;
+  display: block;
+  font-weight: 450;
+  color: #0083ca;
+  margin-block: 12px;
+}
+.sheet-front em {
+  display: block;
+  font-size: 9px;
+  font-style: normal;
+  color: #64748b;
+  margin-top: 16px;
+}
+.blue-room-seal {
+  position: absolute;
+  right: 3%;
+  top: 22px;
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff, #20c4f4 60%, #0083ca);
+  color: #004c80;
+  font-size: 38px;
+  box-shadow: 4px 12px 20px #004c8050;
+  transform: rotate(15deg);
+}
+.blue-room-float {
+  position: absolute;
+  bottom: 36px;
+  left: 0;
+  border-radius: 15px;
+  background: #ffffffee;
+  color: #0067ac;
+  padding: 15px 20px;
+  box-shadow: 0 8px 25px #004c8050;
+  font-size: 12px;
+  transform: rotate(-6deg);
+}
+.blue-room-float span {
+  margin-left: 24px;
+}
+.scene-1 .sheet-back {
+  transform: rotate(-24deg);
+}
+.scene-2 .sheet-front {
+  transform: rotate(2deg);
+}
+.blue-room-hero-bottom {
+  position: absolute;
+  bottom: 27px;
+  left: 9%;
+  right: 9%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.blue-room-hero-bottom > span {
+  font-size: 11px;
+  color: #eaf5fc;
+}
+.blue-room-pagination {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 11px;
+}
+.blue-room-pagination button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  font-size: 17px;
+}
+.blue-room-pagination button:hover {
+  background: #ffffff25;
+}
+.blue-room-pagination span {
+  color: #ffffff80;
+}
+.blue-room-pagination b {
+  color: #fff;
+  font-weight: 500;
+}
+.blue-room-track {
+  position: absolute;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: #ffffff30;
+}
+.blue-room-track i {
+  display: block;
+  height: 100%;
+  background: #20c4f4;
+  transition: width 0.4s;
+}
+.blue-room-intro {
+  text-align: center;
+  padding: 78px 0 25px;
+}
+.blue-room-intro > span {
+  font-size: 10px;
+  color: #0083ca;
+  letter-spacing: 2px;
+}
+.blue-room-intro h2 {
+  font-size: 32px;
+  line-height: 1.5;
+  letter-spacing: -1.3px;
+  margin-top: 20px;
+  font-weight: 400;
+}
+.blue-room-intro h2 strong {
+  font-weight: 650;
+}
+.blue-room-intro p {
+  color: #64748b;
+  font-size: 13px;
+  margin-top: 16px;
+}
+.blue-room .showcase-gallery-heading h2,
+.blue-room .showcase-gallery-heading .showcase-kicker,
+.blue-room .showcase-gallery-heading > div:last-child > p {
+  display: none;
+}
+.blue-room .showcase-gallery-heading {
+  justify-content: center;
+  margin-bottom: 30px;
+}
+.blue-room .showcase-gallery-heading > div:first-child {
+  display: none;
+}
+.blue-room .showcase-filter {
+  margin: 0;
+  background: #eaf5fc;
+  padding: 5px;
+  border-radius: 30px;
+}
+.blue-room .showcase-filter button {
+  padding: 10px 26px;
+}
+.blue-room .showcase-filter button[aria-pressed='true'] {
+  background: #0067ac;
+  color: #fff;
+}
+.blue-room .showcase-card-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+.blue-room .showcase-feature-card {
+  min-height: 255px;
+  background: linear-gradient(140deg, #fff, #eaf5fc);
+  border: 1px solid #d9e9f3;
+  border-radius: 18px;
+  color: #172b4d;
+  box-shadow: none;
+}
+.blue-room .showcase-feature-card:nth-child(3n + 2) {
+  background: linear-gradient(135deg, #eaf5fc, #d5effb);
+}
+.blue-room .showcase-feature-card:nth-child(3n) {
+  background: linear-gradient(135deg, #0067ac, #0083ca);
+  color: #fff;
+}
+.blue-room .showcase-feature-card > p {
+  color: inherit;
+  opacity: 0.75;
+}
+.blue-room .showcase-feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 30px #0067ac18;
+}
+.blue-room .showcase-card-art > span {
+  color: #0067ac;
+}
+.blue-room .showcase-feature-card:nth-child(3n) .showcase-card-art > span {
+  color: #fff;
+}
+.blue-room .studio-section {
+  margin-top: 60px;
+}
+.blue-room .studio-section-title h2 {
+  font-size: 26px;
+}
+.blue-room .studio-review-card {
+  background: #fff;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+}
+.blue-room .studio-button {
+  border-radius: 28px;
+  background: #0067ac;
+}
+.blue-room .studio-button:hover {
+  background: #004c80;
+}
+.blue-room .studio-button.secondary {
+  background: #fff;
+  color: #0067ac;
+}
+.blue-room .studio-page-heading h1 {
+  font-size: clamp(34px, 3.3vw, 52px);
+}
+.blue-room .showcase-login {
+  padding: 0;
+  gap: 0;
+  background: #f7f9fc;
+}
+.blue-room .showcase-login-brand {
+  border-radius: 0;
+  background: linear-gradient(135deg, #004c80, #0067ac 60%, #0083ca);
+}
+.blue-room .showcase-login-brand h1,
+.blue-room .showcase-login-brand > p,
+.blue-room .showcase-login-brand .studio-wordmark {
+  color: #fff;
+}
+.blue-room .showcase-login-form {
+  padding: 35px 12%;
+}
+@media (min-width: 1700px) {
+  .blue-room .studio-sidebar {
+    width: 100%;
+  }
+  .blue-room .studio-body {
+    margin-left: 0;
+  }
+  .blue-room main {
+    padding-inline: 5%;
+  }
+  .blue-room-hero {
+    min-height: 650px;
+  }
+  .blue-room-scene {
+    transform: scale(1.2);
+  }
+}
+@media (max-width: 1000px) {
+  .blue-room .sidebar-caption {
+    display: none;
+  }
+  .blue-room .studio-sidebar {
+    gap: 15px;
+    padding-inline: 4%;
+  }
+  .blue-room .studio-sidebar nav button {
+    padding-inline: 12px;
+  }
+  .blue-room-hero {
+    padding-inline: 7%;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .blue-room-scene {
+    transform: scale(0.85);
+    transform-origin: center;
+  }
+  .blue-room .showcase-card-grid {
+    gap: 14px;
+  }
+  .blue-room .showcase-feature-card {
+    min-height: 220px;
+  }
+}
+@media (max-width: 600px) {
+  .blue-room .studio-sidebar {
+    height: auto;
+    min-height: 80px;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-block: 15px;
+  }
+  .blue-room .studio-sidebar nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .blue-room .showcase-logout {
+    margin-left: auto;
+  }
+  .blue-room .studio-topbar {
+    padding-inline: 4%;
+  }
+  .blue-room main {
+    padding-inline: 5%;
+  }
+  .blue-room-hero {
+    grid-template-columns: 1fr;
+    padding: 40px 8% 80px;
+  }
+  .blue-room .blue-room-story h1 {
+    font-size: 44px;
+  }
+  .blue-room-description {
+    font-size: 13px;
+  }
+  .blue-room-scene {
+    height: 320px;
+    transform: scale(0.85);
+    margin-top: 15px;
+  }
+  .blue-room-hero-bottom > span {
+    display: none;
+  }
+  .blue-room-hero-bottom {
+    justify-content: flex-end;
+  }
+  .blue-room-intro {
+    padding-top: 50px;
+  }
+  .blue-room-intro h2 {
+    font-size: 26px;
+  }
+  .blue-room .showcase-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .blue-room .showcase-filter button {
+    padding: 9px 13px;
+  }
+  .blue-room .showcase-login-form {
+    padding: 30px 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blue-room *,
+  .blue-room *::before,
+  .blue-room *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -18,6 +18,7 @@ function reportSearchParams(search) {
   const safe = new URLSearchParams();
   for (const key of [
     'mock',
+    'design',
     'scenario',
     'personaSource',
     'personaScenario',

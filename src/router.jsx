@@ -18,6 +18,28 @@ const getAnalysisPath = ({ reviewId, search }) => analysisPath(reviewId, search)
 const getApprovalPath = ({ reviewId, search }) => approvalRoute(reviewId, search);
 
 export const router = createBrowserRouter([
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/design-preview/walk-card',
+          lazy: async () => ({
+            Component: (await import('@/pages/design-preview/walk-card/WalkCardPage')).default,
+          }),
+        },
+        {
+          path: '/design-preview',
+          lazy: async () => ({
+            Component: (await import('@/pages/design-preview/DesignPreviewPage')).default,
+          }),
+        },
+        {
+          path: '/design-preview/blue-room',
+          lazy: async () => ({
+            Component: (await import('@/pages/design-preview/blue-room/BlueRoomPage')).default,
+          }),
+        },
+      ]
+    : []),
   {
     path: '/',
     loader: ({ request }) =>

@@ -37,7 +37,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
       </Link>
       <section className={`${panel} p-[calc(18*var(--r))]`}>
         <div className="grid grid-cols-[calc(96*var(--r))_minmax(0,1fr)] items-center gap-[calc(20*var(--r))]">
-          <Avatar sex={p.sex} size={96} />
+          <Avatar persona={p} sex={p.sex} size={96} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-start justify-between gap-[calc(12*var(--r))]">
               <div>

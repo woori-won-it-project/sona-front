@@ -1,3 +1,5 @@
+import Portrait from '../walk-report/Portrait';
+import { usePortraits } from '../walk-report/portraitContext';
 // 08 개편 리포트 공통 스타일과 작은 부품 (이슈 #43). 크기는 기존 화면처럼 --r(1280×780 배율)로 맞춘다.
 import femaleAvatar from '@/assets/analysis-report/avatar-female.png';
 import maleAvatar from '@/assets/analysis-report/avatar-male.png';
@@ -114,7 +116,9 @@ export function ResultDots({ answers, questions }) {
   );
 }
 
-export function Avatar({ sex, size = 44 }) {
+export function Avatar({ sex, size = 44, persona }) {
+  const people = usePortraits();
+  if (people && persona) return <Portrait persona={persona} size={size} />;
   return (
     <span
       aria-hidden="true"
