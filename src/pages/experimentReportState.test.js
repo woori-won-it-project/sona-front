@@ -138,6 +138,16 @@ describe('08 개편 리포트 계산 (이슈 #43)', () => {
         report.personas.length,
       );
     }
+    // 실제 고정 패널과 같은 구성: 81명, 나이 × 가구 × 금융지식 27칸에 3명씩
+    expect(report.personas).toHaveLength(81);
+    expect(new Set(report.personas.map((p) => p.name)).size).toBe(81);
+    const cells = new Map();
+    for (const p of report.personas) {
+      const key = `${p.ageGroup}/${p.household}/${p.financialLiteracy}`;
+      cells.set(key, (cells.get(key) ?? 0) + 1);
+    }
+    expect(cells.size).toBe(27);
+    expect([...cells.values()].every((n) => n === 3)).toBe(true);
     const legacy = buildMockExperimentReport({ reviewId: '201', experimentId: '1', legacy: true });
     expect(legacy.questions.every((q) => q.evidence.readCount === null)).toBe(true);
   });
