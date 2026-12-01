@@ -16,7 +16,9 @@ const QUESTIONS = [
     evidence:
       '(다만, 유방암의 경우 계약일로부터 180일경과 이전에 지급사유 발생시에는 특약 보험가입금액의 10% 지급)',
     aside: true,
-    difficulty: 0.35,
+    // 금융지식 단계별 정답률과 오답 중 치명적 오답 비율: 실제 파일럿(WON 암보험 81명) 결과에 맞춤
+    target: { HIGH: 0.19, MEDIUM: 0.41, LOW: 0.26 },
+    criticalShare: 0.66,
   },
   {
     title: '암주요치료비 횟수',
@@ -29,7 +31,8 @@ const QUESTIONS = [
     reason: '암주요치료비는 최초 암진단확정일부터 최대 10년간, 최대 10회 지급됩니다.',
     evidence: '최초 암진단확정일부터 10년 이내 최대 10회 지급',
     aside: false,
-    difficulty: 0.75,
+    target: { HIGH: 1, MEDIUM: 0.7, LOW: 0.37 },
+    criticalShare: 0.05,
   },
   {
     title: '최초 암수술비',
@@ -42,7 +45,8 @@ const QUESTIONS = [
     reason: '가입금액 1,000만원 기준으로 최초 수술 시 500만원, 2회 이후에는 150만원입니다.',
     evidence: '최초 1회 500만원, 2회이후 150만원',
     aside: false,
-    difficulty: 1.1,
+    target: { HIGH: 0.81, MEDIUM: 1, LOW: 1 },
+    criticalShare: 0.1,
   },
   {
     title: '암입원 1회 한도',
@@ -55,7 +59,8 @@ const QUESTIONS = [
     reason: '설명서는 1회 입원당 지급일수를 120일로 제한합니다.',
     evidence: '(1회 입원당 지급일수 120일한도)',
     aside: true,
-    difficulty: 0.45,
+    target: { HIGH: 0.96, MEDIUM: 0.19, LOW: 0 },
+    criticalShare: 1,
   },
   {
     title: '요양병원 입원 1회 한도',
@@ -68,7 +73,8 @@ const QUESTIONS = [
     reason: '요양병원암입원비는 1회 입원당 60일 한도로 지급합니다.',
     evidence: '요양병원암입원비의 지급일수는 1회 입원당 60일을 최고한도로 합니다.',
     aside: false,
-    difficulty: 0.55,
+    target: { HIGH: 0.93, MEDIUM: 0.3, LOW: 0.11 },
+    criticalShare: 0.78,
   },
   {
     title: '요양병원 누적 한도',
@@ -82,39 +88,17 @@ const QUESTIONS = [
     reason: '동일 질병의 누적 지급일수가 365일을 넘으면 그 뒤에는 지급하지 않습니다.',
     evidence: '누적 총 지급일수가 365일을 초과 시에는 지급하지 않습니다.',
     aside: false,
-    difficulty: 0.85,
+    target: { HIGH: 0.89, MEDIUM: 0.56, LOW: 0.81 },
+    criticalShare: 1,
   },
 ];
 
-const NAMES = [
-  '김서연',
-  '이도윤',
-  '박지우',
-  '최하준',
-  '정수아',
-  '강시우',
-  '조하은',
-  '윤주원',
-  '장지민',
-  '임예준',
-  '한채원',
-  '오건우',
-  '서윤서',
-  '신우진',
-  '권다은',
-  '황민재',
-  '안소율',
-  '송지호',
-  '전서진',
-  '홍예린',
-  '유현우',
-  '고은서',
-  '문도현',
-  '양지아',
-  '손준서',
-  '배하린',
-  '백승민',
-];
+// 실제 고정 패널과 같은 구성: 나이 3 × 가구 3 × 금융지식 3, 칸마다 3명 = 81명
+const PER_CELL = 3;
+const SURNAMES = ['김', '이', '박', '최', '정', '강', '조', '윤', '장'];
+const GIVEN = ['서연', '도윤', '지우', '하준', '수아', '시우', '하은', '주원', '지민'];
+// 81명 모두 다른 합성 이름 (성 9 × 이름 9)
+const nameOf = (id) => SURNAMES[(id - 1) % 9] + GIVEN[Math.floor((id - 1) / 9) % 9];
 const OCCUPATIONS = [
   '사무원',
   '자영업',
@@ -150,14 +134,16 @@ const round1 = (v) => Math.round(v * 10) / 10;
 const pct = (a, b) => (b ? round1((a / b) * 100) : 0);
 const level = (accuracy) => (accuracy < 50 ? 'RISK' : accuracy < 80 ? 'CAUTION' : 'GOOD');
 
-function answerFor(id, q, { base, ageGroup, literacy, legacy }) {
+function answerFor(id, q, { ageGroup, literacy, legacy }) {
+  // 40대는 기억 배수가 가장 커서 조금 더 맞힌다 (실제 규칙과 같은 방향)
   const correct =
     rand(id, q.questionId) <
-    Math.min(0.97, base * q.difficulty + (ageGroup === 'FORTIES' ? 0.08 : 0));
+    Math.min(1, q.target[literacy] + (ageGroup === 'FORTIES' ? 0.05 : -0.025));
   const seen =
-    rand(id, q.questionId + 50) < (q.aside ? 0.25 : 0.7) + (literacy === 'HIGH' ? 0.2 : 0);
+    correct ||
+    rand(id, q.questionId + 50) < (q.aside ? 0.1 : 0.5) + (literacy === 'HIGH' ? 0.2 : 0);
   const inMemo = seen && rand(id, q.questionId + 90) < (correct ? 0.7 : 0.05);
-  const critical = !correct && rand(id, q.questionId + 7) < 0.7;
+  const critical = !correct && rand(id, q.questionId + 7) < q.criticalShare;
   const option = correct
     ? q.options.findIndex(([, c]) => c)
     : q.options.findIndex(([, c, crit]) => !c && crit === critical);
@@ -187,64 +173,65 @@ export function buildMockExperimentReport({ reviewId, experimentId, legacy = fal
   let id = 0;
   for (const [ageGroup, age] of AGES)
     for (const household of HOUSES)
-      for (const [literacy, base, diligence, chunks] of LITERACY) {
-        id += 1;
-        const raw = questions.map((q) => answerFor(id, q, { base, ageGroup, literacy, legacy }));
-        const answers = raw.map((r) => r.answer);
-        const memo = [
-          '이 보험은 암 진단·수술·입원을 보장하는 상품이다.',
-          ...raw
-            .filter((r) => r.inMemo)
-            .map((r) => {
-              const q = questions.find((x) => x.questionId === r.answer.questionId);
-              return `${q.title}: ${q.options.find(([, c]) => c)[0]}`;
-            }),
-          '세부 조건과 예외가 많아 가입 전에 확인이 필요하다.',
-        ];
-        const text = memo.map((line) => `- ${line}`).join('\n');
-        const correctCount = answers.filter((a) => a.gradingResult === 'CORRECT').length;
-        people.push({
-          raw,
-          report: {
-            reviewPersonaId: id,
-            personaId: id,
-            name: NAMES[id - 1],
-            age: age - (id % 4),
-            sex: id % 2 ? '여자' : '남자',
-            ageGroup,
-            household,
-            financialLiteracy: literacy,
-            finScore: round1(40 + base * 60),
-            diligence,
-            education: id % 3 ? '4년제 대학교' : '고등학교',
-            occupation: OCCUPATIONS[id % OCCUPATIONS.length],
-            description: `${NAMES[id - 1]} 씨는 합성 데이터로 만든 가상 인물입니다.`,
-            score: pct(correctCount, questions.length),
-            correctCount,
-            criticalCount: answers.filter((a) => a.critical).length,
-            memo: {
-              text,
-              firstImpression: '보장 내용이 많아서 한 번에 다 기억하기는 어렵다.',
-              budget: legacy ? null : chunks * 480,
-              length: text.length,
-              readCount: legacy ? null : 600 + (id % 7) * 40,
-              totalSentences: legacy ? null : 929,
+      for (const [literacy, base, diligence, chunks] of LITERACY)
+        for (let k = 0; k < PER_CELL; k += 1) {
+          id += 1;
+          const raw = questions.map((q) => answerFor(id, q, { ageGroup, literacy, legacy }));
+          const answers = raw.map((r) => r.answer);
+          const memo = [
+            '이 보험은 암 진단·수술·입원을 보장하는 상품이다.',
+            ...raw
+              .filter((r) => r.inMemo)
+              .map((r) => {
+                const q = questions.find((x) => x.questionId === r.answer.questionId);
+                return `${q.title}: ${q.options.find(([, c]) => c)[0]}`;
+              }),
+            '세부 조건과 예외가 많아 가입 전에 확인이 필요하다.',
+          ];
+          const text = memo.map((line) => `- ${line}`).join('\n');
+          const correctCount = answers.filter((a) => a.gradingResult === 'CORRECT').length;
+          people.push({
+            raw,
+            report: {
+              reviewPersonaId: id,
+              personaId: id,
+              name: nameOf(id),
+              age: age - (id % 7),
+              sex: id % 2 ? '여자' : '남자',
+              ageGroup,
+              household,
+              financialLiteracy: literacy,
+              finScore: round1(40 + base * 60),
+              diligence,
+              education: id % 3 ? '4년제 대학교' : '고등학교',
+              occupation: OCCUPATIONS[id % OCCUPATIONS.length],
+              description: `${nameOf(id)} 씨는 합성 데이터로 만든 가상 인물입니다.`,
+              score: pct(correctCount, questions.length),
+              correctCount,
+              criticalCount: answers.filter((a) => a.critical).length,
+              memo: {
+                text,
+                firstImpression: '보장 내용이 많아서 한 번에 다 기억하기는 어렵다.',
+                budget: legacy ? null : chunks * 480,
+                length: text.length,
+                readCount: legacy ? null : 600 + (id % 7) * 40,
+                totalSentences: legacy ? null : 929,
+              },
+              missedQuestionIds: legacy
+                ? []
+                : raw
+                    .filter((r) => !r.seen && rand(id, r.answer.questionId + 3) < 0.5)
+                    .map((r) => r.answer.questionId),
+              maskedTerms:
+                literacy === 'LOW'
+                  ? ['보험금 지급기간', '부활(효력회복)']
+                  : literacy === 'MEDIUM'
+                    ? ['선택특약']
+                    : [],
+              answers,
             },
-            missedQuestionIds: legacy
-              ? []
-              : raw
-                  .filter((r) => !r.seen && rand(id, r.answer.questionId + 3) < 0.5)
-                  .map((r) => r.answer.questionId),
-            maskedTerms:
-              literacy === 'LOW'
-                ? ['보험금 지급기간', '부활(효력회복)']
-                : literacy === 'MEDIUM'
-                  ? ['선택특약']
-                  : [],
-            answers,
-          },
-        });
-      }
+          });
+        }
 
   const questionReports = questions.map((q) => {
     const rows = people.map((p) => p.raw.find((r) => r.answer.questionId === q.questionId));
