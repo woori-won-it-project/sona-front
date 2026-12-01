@@ -14,4 +14,45 @@
     /* Fit the complete 1280 × 780 frame inside the visible viewport. */
     --login-pixel: min(calc(100cqw / 1280), calc(100dvh / 780));
   }
+
+  .login-intro-copy {
+    transform: translateX(calc(2.5 * var(--login-pixel)));
+  }
+}
+
+.login-intro {
+  background:
+    radial-gradient(ellipse 71.43% 79.37% at 50% 44%, #f5fbff 0%, #f5fbff00 70%),
+    linear-gradient(155.19deg, #e0f2fd, #cde8f9 59%, #c0dff4);
+}
+
+.login-portrait {
+  --portrait-depth: min(var(--login-pixel), max(0.55px, 0.14vw));
+  border-radius: 100% 100% 8px 8px / 75% 75% 8px 8px;
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.login-portrait img {
+  filter: drop-shadow(
+    calc(1 * var(--portrait-depth)) calc(2 * var(--portrait-depth)) calc(3 * var(--portrait-depth))
+      #172b4d14
+  );
+}
+
+@media (width < 40rem) and (height <= 640px) {
+  .login-intro {
+    padding-block: 12px;
+  }
+
+  .login-intro .login-portrait {
+    max-height: 66px;
+    justify-self: center;
+  }
+
+  .login-portrait img {
+    object-fit: cover;
+    object-position: top;
+  }
 }
