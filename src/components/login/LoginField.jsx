@@ -22,7 +22,7 @@ export default function LoginField({ id, label, error, className, type, ...input
           type={isPassword && passwordVisible ? 'text' : type}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`workflow-control block h-[calc(47*var(--login-pixel))] w-full rounded-[calc(10*var(--login-pixel))] border border-(--color-border) bg-(--color-surface) pl-[calc(15*var(--login-pixel))] text-[length:calc(16*var(--login-pixel))] font-medium text-(color:--color-sub-text) placeholder:text-(color:--color-sub-text) focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 focus:outline-none disabled:opacity-60 enabled:aria-invalid:not-focus:border-[#dc2626]/60 ${isPassword ? 'pr-12' : 'pr-[calc(15*var(--login-pixel))]'}`}
+          className={`workflow-control block h-[calc(47*var(--login-pixel))] w-full rounded-[calc(10*var(--login-pixel))] border border-(--color-border) bg-(--color-surface) pl-[calc(15*var(--login-pixel))] text-[length:calc(16*var(--login-pixel))] font-medium text-(color:--color-body) placeholder:text-(color:--color-sub-text) focus:border-(--color-focus) focus:ring-2 focus:ring-(--color-focus)/25 focus:outline-none disabled:opacity-60 enabled:aria-invalid:not-focus:border-[#dc2626]/60 ${isPassword ? 'pr-12' : 'pr-[calc(15*var(--login-pixel))]'}`}
         />
         {isPassword && (
           <button
@@ -31,7 +31,7 @@ export default function LoginField({ id, label, error, className, type, ...input
             aria-controls={id}
             disabled={inputProps.disabled}
             onClick={() => setPasswordVisible((visible) => !visible)}
-            className="workflow-control absolute top-[calc(3*var(--login-pixel))] right-[calc(5*var(--login-pixel))] grid h-[calc(39*var(--login-pixel))] w-[calc(40*var(--login-pixel))] cursor-pointer place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:cursor-default disabled:opacity-60"
+            className="workflow-control absolute top-[calc(3*var(--login-pixel))] right-[calc(5*var(--login-pixel))] grid h-[calc(39*var(--login-pixel))] w-[calc(40*var(--login-pixel))] cursor-pointer place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-(--color-primary) enabled:hover:bg-(--color-surface-hover) disabled:cursor-default disabled:opacity-60"
           >
             <img
               src={passwordVisible ? passwordHideIcon : passwordShowIcon}

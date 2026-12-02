@@ -2,21 +2,34 @@
 @import './styles/workflowMotion.css';
 
 :root {
-  /* 브랜드 컬러 */
-  --color-hover: #004c80;
-  --color-primary: #0067ac;
-  --color-secondary: #0083ca;
-  --color-accent: #20c4f4;
-  --color-selected: #eaf5fc;
+  --color-primary: #577a9e;
+  --color-primary-button: #56799d;
+  --color-hover: #496b8d;
+  --color-active: #3d5b79;
+  --color-link: var(--color-hover);
+  --color-secondary: var(--color-selected);
+  --color-secondary-hover: #dce7f1;
+  --color-accent: #a2b8ce;
+  --color-selected: #e8eff6;
+  --color-surface-hover: #f0f5fa;
+  --color-disabled-bg: #dce4ed;
+  --color-focus: var(--color-primary);
+  --color-progress: var(--color-primary);
+  --color-progress-track: var(--color-selected);
+  --color-data-blue: var(--color-primary);
 
-  /* 배경 및 텍스트 */
+  --color-navigation: #293f56;
   --color-surface: #ffffff;
-  --color-background: #f7f9fc;
-  --color-border: #e2e8f0;
+  --color-background: #faf8f3;
+  --color-cream: #f2eee6;
+  --color-warm-taupe: #c4b29e;
+  --color-border: #dce5ef;
+  --color-control-border: #c8d6e4;
   --color-sub-text: #64748b;
-  --color-text: #172b4d;
+  --color-text: #293f56;
+  --color-body: #344b60;
 
-  /* 정답 · 승인 */
+  /* Semantic result colors */
   --color-correct: #16a34a;
   --color-correct-bg: #f0fdf4;
   --color-correct-text: #166534;
@@ -27,12 +40,240 @@
   --color-incorrect-text: #b45353;
 
   /* 치명적 오답 */
+  --color-danger-action: #a94a47;
+  --color-danger-action-hover: #953e3b;
+  --color-danger-action-active: #823533;
   --color-critical: #b91c1c;
   --color-critical-bg: #fce8e8;
   --color-critical-text: #991b1b;
 
   /* 분석 진행 */
-  --color-processing: #0067ac;
-  --color-processing-bg: #eaf5fc;
-  --color-processing-text: #004c80;
+  --color-processing: var(--color-progress);
+  --color-processing-bg: var(--color-progress-track);
+  --color-processing-text: var(--color-text);
+}
+
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-body);
+  }
+
+  :is(input, select, textarea) {
+    accent-color: var(--color-primary);
+    caret-color: var(--color-link);
+  }
+
+  ::selection {
+    background: var(--color-selected);
+    color: var(--color-text);
+  }
+}
+
+.sona-action {
+  @apply inline-flex items-center justify-center text-center leading-none font-semibold shadow-sm;
+  height: calc(36 * var(--sona-action-unit, 1px));
+  gap: calc(10 * var(--sona-action-unit, 1px));
+  padding-inline: calc(16 * var(--sona-action-unit, 1px));
+  border-radius: calc(10 * var(--sona-action-unit, 1px));
+  font-size: calc(14 * var(--sona-action-unit, 1px));
+}
+
+.sona-action:disabled {
+  opacity: 1;
+  background-color: var(--color-disabled-bg);
+  color: var(--color-sub-text);
+  box-shadow: none;
+}
+
+.sona-primary {
+  background-color: var(--color-primary-button);
+  border-color: var(--color-primary-button);
+  color: var(--color-surface);
+}
+
+.sona-primary:not(:disabled, [aria-disabled='true']):hover {
+  background-color: var(--color-hover);
+  border-color: var(--color-hover);
+}
+
+.sona-primary:not(:disabled, [aria-disabled='true']):active {
+  background-color: var(--color-active);
+  border-color: var(--color-active);
+}
+
+.sona-primary:disabled,
+.sona-primary[aria-disabled='true'] {
+  background-color: var(--color-disabled-bg);
+  border-color: var(--color-disabled-bg);
+  color: var(--color-sub-text);
+  opacity: 1;
+}
+
+:is(.sona-primary, .sona-secondary, .sona-outline, .sona-link, .sona-danger):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.sona-secondary,
+.sona-outline {
+  background-color: var(--color-selected);
+  border-color: var(--color-control-border);
+  color: var(--color-text);
+}
+
+.sona-outline {
+  background-color: var(--color-surface);
+}
+
+:is(.sona-secondary, .sona-outline):enabled:hover {
+  background-color: var(--color-secondary-hover);
+}
+
+:is(.sona-secondary, .sona-outline):enabled:active {
+  background-color: var(--color-disabled-bg);
+}
+
+:is(.sona-secondary, .sona-outline):disabled {
+  color: var(--color-sub-text);
+}
+
+.sona-link {
+  color: var(--color-link);
+}
+
+.sona-link:hover {
+  color: var(--color-text);
+}
+
+.sona-danger {
+  background-color: var(--color-danger-action);
+  color: var(--color-surface);
+}
+
+.sona-danger:enabled:hover {
+  background-color: var(--color-danger-action-hover);
+}
+
+.sona-danger:enabled:active {
+  background-color: var(--color-danger-action-active);
+}
+
+.sona-scrollbar {
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) var(--color-selected);
+}
+
+.sona-scrollbar:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .sona-scrollbar {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .sona-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .sona-scrollbar::-webkit-scrollbar-track {
+    background: var(--color-selected);
+    border-radius: 6px;
+    margin-block: 4px;
+  }
+
+  .sona-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--color-accent);
+    border-radius: 6px;
+  }
+
+  .sona-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+  }
+}
+
+.sona-clay {
+  --clay-base: var(--color-cream);
+  --clay-ink: var(--color-text);
+  --clay-hover: #e9e2d7;
+  --clay-active: #e2dace;
+  --clay-lift: #29405714;
+  --clay-shade: #29405720;
+  --clay-light: #ffffff70;
+  background: linear-gradient(180deg, #ffffff0d, #29405706), var(--clay-base);
+  color: var(--clay-ink);
+  box-shadow:
+    0 5px 8px var(--clay-lift),
+    inset 0 2px 3px var(--clay-light),
+    inset 0 -3px 4px var(--clay-shade);
+}
+
+.sona-clay[data-tone='primary'] {
+  --clay-base: var(--color-primary-button);
+  --clay-ink: var(--color-surface);
+  --clay-hover: var(--color-hover);
+  --clay-active: var(--color-active);
+  --clay-lift: #29405738;
+  --clay-shade: #29405747;
+  --clay-light: #ffffff5c;
+}
+
+.sona-clay[data-tone='danger'] {
+  --clay-base: #faeae7;
+  --clay-ink: #913936;
+  --clay-hover: #f3dcd7;
+  --clay-active: #eccfc9;
+}
+
+.sona-clay[data-tone='danger-solid'] {
+  --clay-base: var(--color-danger-action);
+  --clay-ink: var(--color-surface);
+  --clay-hover: var(--color-danger-action-hover);
+  --clay-active: var(--color-danger-action-active);
+}
+
+.sona-clay[data-tone='mist'] {
+  --clay-base: var(--color-selected);
+  --clay-hover: var(--color-secondary-hover);
+  --clay-active: var(--color-disabled-bg);
+}
+
+.sona-clay[data-tone='success'] {
+  --clay-base: #e4ece0;
+  --clay-ink: #36533c;
+}
+
+.sona-clay[data-tone='processing'] {
+  --clay-base: var(--color-selected);
+}
+
+:is(button:enabled, a).sona-clay:hover {
+  background-color: var(--clay-hover);
+}
+
+:is(button:enabled, a).sona-clay:active {
+  background-color: var(--clay-active);
+}
+
+:is(button, a).sona-clay:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+button.sona-clay:disabled {
+  --clay-lift: #2940570a;
+  --clay-shade: #29405712;
+  --clay-light: #ffffff40;
+
+  background: linear-gradient(180deg, #ffffff24, #29405705), var(--color-disabled-bg);
+  color: var(--color-sub-text);
+  box-shadow:
+    0 5px 8px var(--clay-lift),
+    inset 0 2px 3px var(--clay-light),
+    inset 0 -3px 4px var(--clay-shade);
 }

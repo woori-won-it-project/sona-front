@@ -1,8 +1,9 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import alertIcon from '@/assets/document-registration/alert.svg';
-import summaryIllustration from '@/assets/document-registration/summary.svg';
-import policyIllustration from '@/assets/document-registration/policy.svg';
+import clayLogout from '@/assets/document-registration/clay-logout.png';
+import { logout } from '@/api/auth';
 import DocumentUploadCard from '@/components/documents/DocumentUploadCard';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
@@ -19,13 +20,11 @@ const fields = [
     kind: 'summary',
     title: '상품요약서(설명서)',
     description: '상품요약서·설명서 PDF를 여기에 놓으세요.',
-    illustration: summaryIllustration,
   },
   {
     kind: 'policy',
     title: '약관',
     description: '보험약관 PDF를 여기에 놓으세요.',
-    illustration: policyIllustration,
   },
 ];
 
@@ -89,7 +88,7 @@ function UploadProgressDialog({ progress }) {
       ref={dialog}
       aria-labelledby={titleId}
       onCancel={(event) => event.preventDefault()}
-      className="workflow-dialog m-auto min-h-[calc(150*var(--review-pixel))] w-[calc(400*var(--review-pixel))] max-w-[calc(100%-2rem)] rounded-[calc(18*var(--review-pixel))] bg-white p-[calc(24*var(--review-pixel))] text-[#172b4d] shadow-[0_2px_8px_#172b4d14] backdrop:bg-[#172b4d]/15"
+      className="workflow-dialog m-auto min-h-[calc(150*var(--review-pixel))] w-[calc(400*var(--review-pixel))] max-w-[calc(100%-2rem)] rounded-[calc(18*var(--review-pixel))] bg-(--color-surface) p-[calc(24*var(--review-pixel))] text-(color:--color-text) shadow-[0_2px_8px_#172b4d14] backdrop:bg-(--color-text)/15"
     >
       <h2
         id={titleId}
@@ -102,17 +101,18 @@ function UploadProgressDialog({ progress }) {
         <div
           role="progressbar"
           aria-label="첨부 파일 등록 중"
-          className="mt-5 size-5 rounded-full border-2 border-[#e2e8f0] border-t-[#0067ac] motion-safe:animate-spin"
+          className="border-t-(var(--color-primary)) mt-5 size-5 rounded-full border-2 border-(--color-border) motion-safe:animate-spin"
         />
       ) : (
         <div
           role="progressbar"
           aria-label="첨부 파일 전송률"
           aria-valuenow={progress}
-          className="mt-[calc(29*var(--review-pixel))] h-[calc(4*var(--review-pixel))] overflow-hidden rounded-full bg-[#e2e8f0]"
+          className="mt-[calc(29*var(--review-pixel))] h-[calc(4*var(--review-pixel))] overflow-hidden rounded-full bg-(--color-progress-track)"
         >
           <div
-            className="workflow-progress h-full rounded-full bg-[#0067ac]"
+            className="workflow-progress sona-clay h-full rounded-full"
+            data-tone="primary"
             style={{ transform: `scaleX(${progress / 100})` }}
           />
         </div>
@@ -126,7 +126,8 @@ function UploadAlert({ id, error, onRetry, disabled, title }) {
     <div
       id={id}
       role="alert"
-      className="workflow-feedback flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-[#e2e8f0] px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-[#a44b00] shadow-[0_2px_4px_#172b4d14]"
+      className="workflow-feedback sona-clay flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-(--color-incorrect) px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))]"
+      data-tone="danger"
     >
       <img
         src={alertIcon}
@@ -142,7 +143,7 @@ function UploadAlert({ id, error, onRetry, disabled, title }) {
           type="button"
           disabled={disabled}
           onClick={onRetry}
-          className="rounded-md border border-[#e2e8f0] px-3 py-1 text-[#0067ac]"
+          className="workflow-control workflow-press sona-action sona-clay"
         >
           다시 시도
         </button>
@@ -162,6 +163,25 @@ function DocumentRegistration({
   fromQuestionSelection,
 }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const signOut = useMutation({
+    async mutationFn() {
+      if (mock) {
+        (await import('@/api/mocks/auth')).logoutMock();
+        const filters = { queryKey: ['review-home', ['mock']] };
+        await queryClient.cancelQueries(filters);
+        queryClient.removeQueries(filters);
+      } else {
+        await logout();
+        await queryClient.cancelQueries();
+        queryClient.clear();
+      }
+      navigate(mock ? '/login?mock=1' : '/login', {
+        replace: true,
+        viewTransition: workflowMotionAllowed(),
+      });
+    },
+  });
   const registration = useDocumentRegistration({ reviewId, mock, scenario });
   const { detail, documents, errors, failure, uploading, locked, canRegister } = registration;
   useConfirmLeaving(uploading, registration.hasPendingWork);
@@ -221,20 +241,42 @@ function DocumentRegistration({
       homePath={homePath}
       reportPath={reportPath}
       viewTransition={workflowMotionAllowed()}
+      contentClassName="document-registration"
+      sidebarStyle="clay"
+      sidebarFooter={
+        <div className="document-sidebar-footer">
+          {signOut.isError && (
+            <p role="alert" className="mb-2 text-sm text-(color:--color-critical-text)">
+              로그아웃하지 못했어요. 다시 시도해 주세요.
+            </p>
+          )}
+          <button
+            type="button"
+            className="workflow-control workflow-press sona-clay document-sidebar-logout"
+            disabled={locked || signOut.isPending}
+            onClick={() => signOut.mutate()}
+          >
+            <span aria-hidden="true" className="document-logout-icon">
+              <img src={clayLogout} alt="" />
+            </span>
+            {signOut.isPending ? '로그아웃 중…' : '로그아웃'}
+          </button>
+        </div>
+      }
     >
       <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold">
+          <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(38*var(--review-pixel))] font-semibold">
             문서 등록
           </h1>
-          <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
+          <p className="mt-[calc(13*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))] text-(color:--color-sub-text)">
             {mock && scenario === 'numeric'
               ? '가상 보험상품의 상품설명서와 약관을 등록해 주세요.'
               : '상품요약서(설명서)와 약관을 문서 종류에 맞게 첨부해 주세요.'}
           </p>
         </div>
         <div className="lg:mt-[calc(7*var(--review-pixel))]">
-          <ReviewSteps steps={steps} current="03 문서 등록" />
+          <ReviewSteps clay steps={steps} current="03 문서 등록" />
         </div>
       </div>
 
@@ -267,10 +309,11 @@ function DocumentRegistration({
           </div>
         )}
 
-        <div className="grid gap-[calc(20*var(--review-pixel))] md:grid-cols-2">
+        <div className="grid gap-[calc(16*var(--review-pixel))] md:grid-cols-2">
           {fields.map(({ kind, ...field }) => (
             <DocumentUploadCard
               key={kind}
+              kind={kind}
               {...field}
               document={documents[kind]}
               uploading={uploading}
@@ -283,9 +326,9 @@ function DocumentRegistration({
           ))}
         </div>
 
-        <footer className="mt-[calc(27*var(--review-pixel))] flex flex-wrap items-center justify-between gap-4 border-t border-[#e2e8f0] pt-[calc(17*var(--review-pixel))]">
+        <footer className="mt-[calc(27*var(--review-pixel))] flex flex-wrap items-center justify-between gap-4 border-t border-(--color-border) pt-[calc(17*var(--review-pixel))]">
           <p
-            className={`workflow-control text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-[#0067ac]' : 'text-[#64748b]'}`}
+            className={`workflow-control text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-(color:--color-link)' : 'text-(color:--color-sub-text)'}`}
             aria-live="polite"
           >
             <span key={statusText} className="workflow-feedback inline-block">
@@ -297,7 +340,8 @@ function DocumentRegistration({
             disabled={!canProceed}
             aria-busy={uploading}
             onClick={beginAnalysis}
-            className="workflow-control workflow-press h-[calc(44*var(--review-pixel))] w-[calc(159*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] text-[length:calc(16*var(--review-pixel))] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80] disabled:bg-[#eaf5fc] disabled:text-[#64748b]"
+            className="workflow-control workflow-press sona-action sona-clay document-primary-action"
+            data-tone="primary"
           >
             {fromQuestionSelection
               ? '검증 질문 선택으로'
