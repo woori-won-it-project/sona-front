@@ -97,10 +97,10 @@ export function createMockQuestionSelectionApi(scenario) {
       const numeric = scenario === 'numeric';
       const saved = numeric ? getNumericReview(id) : null;
       const questions = numeric
-        ? numericQuestions.map(({ questionId, questionText }) => ({
+        ? numericQuestions.map(({ questionId, questionText, sourceType }) => ({
             questionId,
             questionText,
-            sourceType: 'MISUNDERSTANDING',
+            sourceType: sourceType === 'CASE_BASED' ? sourceType : 'MISUNDERSTANDING',
             status: saved.approvedIds.includes(questionId)
               ? 'APPROVED'
               : saved.selection?.includes(questionId)
@@ -172,7 +172,9 @@ export function createMockQuestionSelectionApi(scenario) {
           ...question,
           mock: true,
           generationReason: item
-            ? item.misconception + ' ' + item.evidence
+            ? item.caseTitle
+              ? item.evidence
+              : item.misconception + ' ' + item.evidence
             : '직접 작성한 문항의 근거는 확인이 필요해요.',
           evidences: item
             ? [
@@ -180,9 +182,14 @@ export function createMockQuestionSelectionApi(scenario) {
                   evidenceId: questionId,
                   filename: item.source,
                   clauseNumber: item.clause,
+                  clauseTitle: item.clauseTitle,
                   sourcePage: item.page,
                   documentId: 1,
+                  evidenceText: item.original,
                 },
+                ...(item.caseTitle
+                  ? [{ caseTitle: item.caseTitle, evidenceText: item.misconception }]
+                  : []),
               ]
             : [],
         };

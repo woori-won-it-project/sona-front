@@ -4,10 +4,11 @@ import clayLogout from '@/assets/document-registration/clay-logout.png';
 import { logout } from '@/api/auth';
 import { workflowMotionAllowed } from '@/pages/workflowMotion';
 
-export default function ReviewSidebarLogout({ mock, disabled }) {
+export default function ReviewSidebarLogout({ mock, disabled, onBeforeLogout, onLogoutError }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const signOut = useMutation({
+    onError: onLogoutError,
     async mutationFn() {
       if (mock) {
         (await import('@/api/mocks/auth')).logoutMock();
@@ -37,7 +38,9 @@ export default function ReviewSidebarLogout({ mock, disabled }) {
         type="button"
         className="workflow-control workflow-press sona-clay document-sidebar-logout"
         disabled={disabled || signOut.isPending}
-        onClick={() => signOut.mutate()}
+        onClick={() => {
+          if (!onBeforeLogout || onBeforeLogout()) signOut.mutate();
+        }}
       >
         <span aria-hidden="true" className="document-logout-icon">
           <img src={clayLogout} alt="" />
