@@ -13,7 +13,7 @@ describe('수정 문서 API 계약 (응답 대역)', () => {
       data: {
         data:
           path === '/reviews/31'
-            ? { reviewId: 31, productName: '테스트 상품', documents: [{ version: 4 }] }
+            ? { reviewId: 31, title: '테스트 상품', documents: [{ version: 4 }] }
             : { reviewId: 31, experimentId: 7 },
       },
     }));

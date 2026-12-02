@@ -38,6 +38,16 @@ describe('11 read-only server status', () => {
     expect(client.get).toHaveBeenLastCalledWith('/experiments/20/report', expect.any(Object));
   });
 
+  it('treats the server REPORT_NOT_READY code as a report that is not saved yet', async () => {
+    client.get
+      .mockResolvedValueOnce(completed)
+      .mockRejectedValueOnce({ status: 409, code: 'REPORT_NOT_READY' });
+    await expect(getReExperiment(scope)).resolves.toMatchObject({
+      status: 'COMPLETED',
+      resultsSaved: null,
+    });
+  });
+
   it('rejects a report that belongs to another review', async () => {
     client.get.mockResolvedValueOnce(completed).mockResolvedValueOnce({
       data: { data: { reviewId: 11, experimentId: 20, roundNumber: 2 } },
