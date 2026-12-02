@@ -38,9 +38,9 @@ export default function DocumentUploadCard({
       aria-busy={uploading}
       {...dropZone}
       data-editable={!locked && !saved}
-      className="workflow-control document-upload-card flex min-w-0 flex-col rounded-[calc(14*var(--review-pixel))] border border-(--color-border) bg-(--color-surface) p-[calc(22*var(--review-pixel))]"
+      className="workflow-control document-upload-card flex min-w-0 flex-col rounded-[calc(16*var(--review-pixel))] bg-(--color-surface)"
     >
-      <div className="flex items-center justify-between gap-[calc(8*var(--review-pixel))]">
+      <div className="document-card-heading flex items-center justify-between gap-[calc(8*var(--review-pixel))]">
         <h2
           id={headingId}
           className="text-[length:calc(20*var(--review-pixel))] leading-[calc(28*var(--review-pixel))] font-medium"
@@ -57,7 +57,7 @@ export default function DocumentUploadCard({
           </span>
         </span>
       </div>
-      <div className="document-drop-surface mt-[calc(12*var(--review-pixel))] flex min-h-[calc(143*var(--review-pixel))] flex-1 items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] border border-dashed border-(--color-warm-taupe) bg-(--color-background) px-[calc(24*var(--review-pixel))] py-[calc(8*var(--review-pixel))]">
+      <div className="document-drop-surface flex min-h-[calc(143*var(--review-pixel))] items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] px-[calc(28*var(--review-pixel))] py-[calc(8*var(--review-pixel))]">
         <div key={document?.name ?? 'empty'} className="workflow-feedback min-w-0">
           {document ? (
             <>
@@ -85,7 +85,7 @@ export default function DocumentUploadCard({
         />
       </div>
       {!saved && (
-        <div className="mt-[calc(16*var(--review-pixel))] flex items-center justify-between gap-[calc(12*var(--review-pixel))]">
+        <div className="document-card-actions flex items-center justify-between gap-[calc(12*var(--review-pixel))]">
           <input
             ref={picker}
             type="file"
