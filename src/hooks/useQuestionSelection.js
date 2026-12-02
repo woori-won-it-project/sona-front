@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { questionSelectionApi } from '@/api/questionSelection';
 import { validateQuestionForMode, validationWarningKey } from '@/utils/questionValidation';
-import { requiresNumericAnswer } from '@/utils/numericQuestion';
 import {
   canManageQuestion,
   confirmQuestionSelection,
@@ -182,8 +181,6 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     if (confirmation?.status === 'saved') return confirmation;
     const verifying = confirmation?.status === 'unconfirmed';
     if (!verifying && (!ready || !selectedIds.length)) return null;
-    if (!mock && !verifying && selected.some(({ text }) => requiresNumericAnswer(text)))
-      return null;
     const { data, aborted } = await execute(verifying ? 'verify' : 'confirm', {
       questionIds: selectedIds,
     });
