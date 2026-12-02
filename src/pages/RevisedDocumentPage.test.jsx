@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import RevisedDocumentPage from './RevisedDocumentPage';
 import { getMockRevisedContext } from '@/api/mocks/revisedDocument';
 
@@ -17,6 +18,14 @@ vi.mock('react-router', async () => {
   };
 });
 
+function renderPage() {
+  return renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <RevisedDocumentPage />
+    </QueryClientProvider>,
+  );
+}
+
 describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
   beforeEach(async () => {
     state.context = {
@@ -27,7 +36,7 @@ describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
     };
   });
   it('공통 메뉴·제목·원본·예정 버전과 미첨부 버튼을 표시한다', () => {
-    const html = renderToStaticMarkup(<RevisedDocumentPage />);
+    const html = renderPage();
     for (const text of [
       'Sona',
       '상품설명서 업로드',
@@ -42,13 +51,13 @@ describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
       expect(html).toContain(text);
     expect(html).toMatch(/disabled=""[^>]*>재실험 하기/);
     expect(html).toContain('/reviews/31/experiments/7/report?mock=1');
-    expect(html).toContain('bg-white/12 font-bold');
+    expect(html).toContain('review-sidebar-selected');
     expect(html).not.toContain('첨부 해제');
     expect(html).not.toContain('PDF 선택 후 이용 가능');
   });
   it('조회 실패 시 원본을 꾸며내지 않고 재시도를 표시한다', () => {
     state.context = { data: undefined, isError: true };
-    const html = renderToStaticMarkup(<RevisedDocumentPage />);
+    const html = renderPage();
     expect(html).toContain('최초 실험 정보를 불러오지 못했어요.');
     expect(html).toContain('다시 시도');
     expect(html).not.toContain('엔젤New암치료_설명서_V1.pdf');
@@ -56,7 +65,7 @@ describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
   });
   it('원본 조회 중 등록을 차단한다', () => {
     state.context = { data: undefined, isPending: true, isFetching: true };
-    const html = renderToStaticMarkup(<RevisedDocumentPage />);
+    const html = renderPage();
     expect(html).toContain('최초 실험 정보를 불러오고 있어요.');
     expect(html).toContain('aria-busy="true"');
     expect(html).toMatch(/disabled=""[^>]*>재실험 하기/);

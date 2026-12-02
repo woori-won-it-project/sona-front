@@ -56,14 +56,14 @@ function ReportPreview({ reviewId, experimentId }) {
 
 export default function PersonaHandoffDemo({ reviewId, destination, experimentId, resumePath }) {
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-8 text-[#172b4d]">
+    <main className="mx-auto max-w-3xl space-y-4 p-8 text-(color:--color-text)">
       <h1 className="text-xl font-semibold">
         07번 목업 인계 · {destination === 'report' ? '08 연결 확인' : '02 연결 확인'}
       </h1>
       {destination === 'report' && experimentId && (
         <ReportPreview reviewId={reviewId} experimentId={Number(experimentId)} />
       )}
-      <Link className="font-semibold text-[#0067ac] underline" to={resumePath}>
+      <Link className="font-semibold text-(color:--color-link) underline" to={resumePath}>
         검수 이어하기
       </Link>
     </main>

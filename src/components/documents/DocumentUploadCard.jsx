@@ -49,7 +49,7 @@ export default function DocumentUploadCard({
         </h2>
         <span
           className="document-status sona-clay grid h-[calc(34*var(--review-pixel))] w-[calc(94*var(--review-pixel))] shrink-0 place-items-center rounded-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
-          data-tone={(uploading ? kind === 'policy' : Boolean(document)) ? 'success' : undefined}
+          data-tone={uploading ? 'uploading' : document ? 'success' : undefined}
           role="status"
         >
           <span key={status} className="workflow-feedback">
@@ -57,7 +57,7 @@ export default function DocumentUploadCard({
           </span>
         </span>
       </div>
-      <div className="document-drop-surface mt-[calc(12*var(--review-pixel))] flex min-h-[calc(143*var(--review-pixel))] flex-1 items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] border border-dashed border-(--color-warm-taupe) bg-(--color-background) px-[calc(24*var(--review-pixel))] py-[calc(8*var(--review-pixel))]">
+      <div className="document-drop-surface mt-[calc(12*var(--review-pixel))] flex min-h-[calc(143*var(--review-pixel))] flex-1 items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] border border-(--color-selected) bg-[#eaf3fa] px-[calc(24*var(--review-pixel))] py-[calc(8*var(--review-pixel))]">
         <div key={document?.name ?? 'empty'} className="workflow-feedback min-w-0">
           {document ? (
             <>

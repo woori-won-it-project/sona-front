@@ -2,10 +2,29 @@
   --review-pixel: 1px;
 }
 
+.review-workspace:where(:has(> .review-sidebar-clay)) {
+  background-color: #f7fafd;
+}
+
 @media (width >= 64rem) {
   .review-workspace {
     /* Keep the Figma frame's scale while fitting the available width and height. */
     --review-pixel: min(calc(100cqw / 1280), calc(100dvh / 780));
+  }
+
+  .review-workspace.review-workspace-scroll {
+    height: calc(780 * var(--review-pixel));
+  }
+
+  .review-workspace-scroll > .review-workspace-body {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .review-workspace-scroll > .review-workspace-body > main {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 }
 
@@ -37,6 +56,24 @@
   width: calc(31 * var(--review-pixel));
   height: calc(31 * var(--review-pixel));
   object-fit: contain;
+}
+
+.review-sidebar-clay :is(.review-sidebar-selected, .review-sidebar-resting) {
+  position: relative;
+  justify-content: center;
+  padding-inline: calc(45 * var(--review-pixel)) calc(18 * var(--review-pixel));
+  white-space: nowrap;
+}
+
+.review-sidebar-clay .review-sidebar-icon {
+  position: absolute;
+  inset-inline-start: calc(13 * var(--review-pixel));
+}
+
+.review-header-home.sona-clay {
+  --clay-base: var(--color-selected);
+  --clay-hover: var(--color-secondary-hover);
+  --clay-active: var(--color-disabled-bg);
 }
 .clay-review-steps {
   display: flex;

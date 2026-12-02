@@ -89,7 +89,7 @@ export default function ReportComparisonModal({
         dismiss();
       }}
       aria-labelledby="report-comparison-title"
-      className={`${motion ? 'workflow-dialog' : ''} ${panel} m-auto w-[calc(100%-32px)] max-w-[440px] p-5 text-[#172b4d] backdrop:bg-[#172b4d]/40 sm:p-6`}
+      className={`${motion ? 'workflow-dialog' : ''} ${panel} m-auto w-[calc(100%-32px)] max-w-[440px] p-5 text-(color:--color-text) backdrop:bg-(--color-text)/40 sm:p-6`}
     >
       <form onSubmit={compare}>
         <h2 id="report-comparison-title" className="text-xl font-semibold">
@@ -98,7 +98,7 @@ export default function ReportComparisonModal({
         <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-3 text-sm">
           <div>
             <p className={`${muted} font-medium`}>현재 버전</p>
-            <p className="mt-2 flex h-11 items-center rounded-lg border border-[#e2e8f0] bg-[#f7f9fc] px-3.5 font-semibold tabular-nums">
+            <p className="mt-2 flex h-11 items-center rounded-lg border border-(--color-border) bg-(--color-background) px-3.5 font-semibold tabular-nums">
               V{report.roundNumber}
             </p>
           </div>
@@ -108,7 +108,7 @@ export default function ReportComparisonModal({
               <select
                 name="comparisonExperimentId"
                 disabled={!versions.length || list.isFetching || list.isError}
-                className="block h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#b8d5e8] bg-white pr-10 pl-3.5 font-semibold text-[#172b4d] tabular-nums hover:bg-[#f7f9fc] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0067ac]"
+                className="block h-11 w-full cursor-pointer appearance-none rounded-lg border border-(--color-control-border) bg-(--color-surface) pr-10 pl-3.5 font-semibold text-(color:--color-text) tabular-nums hover:bg-(--color-background) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-primary)"
               >
                 {!versions.length && <option value="">선택 가능한 버전 없음</option>}
                 {versions.map((version) => (
@@ -145,7 +145,7 @@ export default function ReportComparisonModal({
             </button>
           )}
         </p>
-        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-[#e2e8f0] pt-4">
+        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-(--color-border) pt-4">
           <button type="button" className={button} onClick={dismiss}>
             닫기
           </button>

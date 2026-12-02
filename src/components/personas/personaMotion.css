@@ -15,7 +15,7 @@
 }
 
 .persona-option[aria-pressed='true'] {
-  border-color: #c9dfed;
+  border-color: var(--color-control-border);
 }
 
 .persona-option[aria-pressed='true'] .persona-option-label {
@@ -30,22 +30,22 @@
 @media (hover: hover) {
   .persona-action--secondary:hover:enabled,
   .persona-option:hover {
-    border-color: #b5d2e4;
-    background-color: #f1f7fb;
+    border-color: var(--color-control-border);
+    background-color: var(--color-surface-hover);
   }
 
   .persona-option[aria-pressed='true']:hover {
-    background-color: #e0eff8;
+    background-color: var(--color-selected);
   }
 }
 
 .persona-action--primary:active:enabled {
-  background-color: #004c80;
+  background-color: var(--color-active);
 }
 
 .persona-action--secondary:active:enabled,
 .persona-option:active {
-  background-color: #dceef9;
+  background-color: var(--color-secondary-hover);
 }
 
 .persona-guidance {
@@ -64,7 +64,7 @@
 .persona-answer-list {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #c7dbe8 transparent;
+  scrollbar-color: var(--color-control-border) transparent;
 }
 
 .persona-status-card:has(.persona-status-action) {

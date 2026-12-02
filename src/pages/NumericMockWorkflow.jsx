@@ -1,9 +1,6 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
-import documentIcon from '@/assets/review-home/document.svg';
-import radioIcon from '@/assets/question-approval/radio.svg';
-import selectedRadioIcon from '@/assets/question-approval/radio-selected.svg';
 import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import {
@@ -25,16 +22,25 @@ import {
 } from '@/api/mocks/numericReview';
 import { getMockQuestionReview } from '@/api/mocks/questionSelection';
 import { mockPersonaCatalog } from '@/api/mocks/personaCatalog';
-import { ApprovalQuestionList } from './QuestionApprovalPage';
+import ApprovalLogout from '@/components/layout/ApprovalLogout';
+import {
+  ApprovalDetail,
+  ApprovalQuestionList,
+  MissingApprovalDialog,
+  approvalAction,
+  approvalFooter,
+  approvalGrid,
+  approvalPanel,
+} from './QuestionApprovalPage';
+import { missingApprovalQuestions, nextApprovalAction } from './questionApprovalState';
 import { getPersonaPanel, togglePersonaId } from './personaConfigurationState';
-import { questionTypes } from './questionSelectionState';
 import { workflowMotionAllowed } from './workflowMotion';
 
 const numericAction =
-  'workflow-control workflow-press inline-flex items-center justify-center rounded-lg bg-[#0067ac] px-4 py-2 font-semibold text-white enabled:hover:bg-[#005b99] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]';
+  'workflow-control workflow-press inline-flex items-center justify-center rounded-lg sona-primary px-4 py-2 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)';
 const secondary =
-  'workflow-control workflow-press inline-flex items-center rounded-lg border border-[#dce5ef] bg-white px-4 py-2 text-[#0067ac] hover:bg-[#eaf5fc]';
-const panel = personaCard + ' min-w-0 bg-white p-[calc(18*var(--review-pixel))]';
+  'workflow-control workflow-press inline-flex items-center rounded-lg border border-(--color-border) bg-(--color-surface) px-4 py-2 text-(color:--color-link) hover:bg-(--color-selected)';
+const panel = personaCard + ' min-w-0 bg-(--color-surface) p-[calc(18*var(--review-pixel))]';
 const questionStep = '05 검증 질문 선택';
 const approvalStep = '06 검증 문항 승인';
 const personaStep = '07 페르소나 실험';
@@ -72,147 +78,94 @@ const mockFaults = {
 };
 const personas = getPersonaPanel(mockPersonaCatalog);
 
-function Approval({ review, reviewId, paths, refresh, navigate }) {
+function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
   const questions = numericQuestionsFor(review);
   const labels = getMockQuestionReview(reviewId, 'numeric')?.questions ?? [];
   const [selected, setSelected] = useState(null);
+  const [missing, setMissing] = useState(false);
+  const [changedApprovals, setChangedApprovals] = useState(() => new Set());
   const current = questions.find(({ questionId }) => questionId === selected) ?? questions[0];
-  const questionText =
-    current?.questionText ??
-    labels.find((row) => row.questionId === current?.questionId)?.questionText;
+  const metadata = labels.find((row) => row.questionId === current?.questionId);
   const active = isNumericRunActive(review);
   const allApproved = questions.length > 0 && questions.every((item) => item.approved);
   const showCompletion = allApproved && selected === null;
   if (!current) return <Empty to={paths.questions}>먼저 검증 질문을 선택하고 확정해 주세요.</Empty>;
+
+  const list = questions.map((item) => ({
+    questionId: item.questionId,
+    title: item.title ?? '직접 작성 질문',
+    status: item.approved ? 'APPROVED' : 'SELECTED',
+  }));
+  const item = {
+    questionText: current.questionText ?? metadata?.questionText,
+    sourceType: current.sourceType ?? metadata?.sourceType,
+    aiReferenceAnswer: current.recommendedOptionId,
+    referenceAnswerReason: current.evidence,
+    evidences: [
+      {
+        filename: current.source,
+        clauseNumber: current.clause,
+        clauseTitle: current.clauseTitle,
+        sourcePage: current.page,
+      },
+      ...(current.caseTitle && !hideCases
+        ? [{ caseTitle: current.caseTitle, evidenceText: current.misconception }]
+        : []),
+    ],
+  };
+  const missingQuestions = missingApprovalQuestions(list);
+
+  function moveNext() {
+    const id = nextApprovalAction(list, current.questionId);
+    if (id != null) setSelected(id);
+    else if (allApproved) setSelected(null);
+    else setMissing(true);
+  }
+
   return (
     <>
-      <div className="grid min-h-0 gap-[calc(20*var(--review-pixel))] lg:h-[calc(432*var(--review-pixel))] lg:grid-cols-[minmax(0,304fr)_minmax(0,656fr)]">
+      <div className={approvalGrid}>
         <ApprovalQuestionList
-          questions={questions.map((item) => ({
-            questionId: item.questionId,
-            title: item.title ?? '직접 작성 질문',
-            status: item.approved ? 'APPROVED' : 'SELECTED',
-          }))}
+          questions={list}
           currentId={showCompletion ? null : current.questionId}
           onSelect={setSelected}
         />
-        <section className={panel + ' overflow-y-auto'} aria-label="숫자 선택지 및 기준 정답">
+        <section
+          className={
+            showCompletion || !current.options ? approvalPanel + ' min-h-0 p-6' : 'min-h-0 min-w-0'
+          }
+          aria-label="숫자 선택지 및 기준 정답"
+        >
           {showCompletion ? (
-            <div className="workflow-swap p-[calc(10*var(--review-pixel))]">
-              <p className="text-sm font-medium text-[#15803d]">승인 완료</p>
+            <div className="workflow-swap px-[calc(4*var(--review-pixel))] py-[calc(10*var(--review-pixel))]">
+              <p className="text-sm font-medium text-(color:--color-correct-text)">승인 완료</p>
               <h2 className="mt-[calc(34*var(--review-pixel))] text-[length:calc(28*var(--review-pixel))] font-semibold">
                 선택한 문항을 모두 승인했어요.
               </h2>
-              <p className="mt-[calc(36*var(--review-pixel))] text-[#64748b]">
+              <p className="mt-[calc(36*var(--review-pixel))] text-(color:--color-sub-text)">
                 승인한 기준답안으로 페르소나의 응답을 채점해요.
               </p>
-              <p className="mt-3 text-[#64748b]">
+              <p className="mt-3 text-(color:--color-sub-text)">
                 문항을 다시 선택하면 승인한 기준답안과 약관 근거를 확인할 수 있어요.
               </p>
             </div>
           ) : current.options ? (
-            <>
-              <p className="flex items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(23*var(--review-pixel))]">
-                <span
-                  aria-hidden="true"
-                  className="h-[calc(12*var(--review-pixel))] w-[calc(3*var(--review-pixel))] rounded-[calc(1*var(--review-pixel))] bg-[#64748b]"
-                />
-                {questionTypes.MISUNDERSTANDING}
-              </p>
-              <h2 className="mt-[calc(12*var(--review-pixel))] text-[length:calc(19*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] font-medium wrap-anywhere">
-                {current.questionText}
-              </h2>
-              <fieldset
-                className="mt-[calc(24*var(--review-pixel))] grid min-w-0 gap-[calc(14*var(--review-pixel))] min-[600px]:grid-cols-2"
-                disabled={active}
-              >
-                <legend className="sr-only">기준 정답</legend>
-                {current.options.map((option) => (
-                  <label
-                    key={option.id}
-                    className={
-                      'workflow-control flex min-h-[calc(54*var(--review-pixel))] items-center gap-[calc(10*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] border border-[#e2e8f0] pr-[calc(13*var(--review-pixel))] pl-[calc(17*var(--review-pixel))] shadow-[0_2px_4px_rgba(23,43,77,0.09)] has-[:enabled]:cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#0067ac] ' +
-                      (option.id === current.correctOptionId
-                        ? 'border-[#b8d5e8]! bg-[#eaf5fc]'
-                        : 'bg-white')
-                    }
-                  >
-                    <input
-                      type="radio"
-                      name="numeric-reference-answer"
-                      className="sr-only"
-                      aria-label={option.label}
-                      aria-describedby={
-                        option.id === current.recommendedOptionId
-                          ? 'numeric-recommended-answer'
-                          : undefined
-                      }
-                      checked={option.id === current.correctOptionId}
-                      onChange={() => {
-                        selectNumericAnswer(reviewId, current.questionId, option.id);
-                        refresh();
-                      }}
-                    />
-                    <span
-                      className="relative grid size-[calc(20*var(--review-pixel))] shrink-0 place-items-center"
-                      aria-hidden="true"
-                    >
-                      <img
-                        src={radioIcon}
-                        alt=""
-                        width={20}
-                        height={20}
-                        className="absolute inset-0 block size-full"
-                      />
-                      <img
-                        src={selectedRadioIcon}
-                        alt=""
-                        width={8}
-                        height={8}
-                        className="workflow-control relative size-[calc(8*var(--review-pixel))]"
-                        style={{ opacity: option.id === current.correctOptionId ? 1 : 0 }}
-                      />
-                    </span>
-                    <span
-                      className={
-                        'workflow-control text-[length:calc(15*var(--review-pixel))] leading-none ' +
-                        (option.id === current.correctOptionId ? 'font-medium text-[#0067ac]' : '')
-                      }
-                    >
-                      {option.label}
-                    </span>
-                    {option.id === current.recommendedOptionId && (
-                      <span
-                        id="numeric-recommended-answer"
-                        className="ml-auto grid min-h-[calc(22*var(--review-pixel))] w-[calc(94*var(--review-pixel))] place-items-center rounded-[calc(7*var(--review-pixel))] bg-[#eaf5fc] text-center text-[length:calc(11*var(--review-pixel))] leading-tight font-medium text-[#0067ac]"
-                      >
-                        AI 생성 응답
-                      </span>
-                    )}
-                  </label>
-                ))}
-              </fieldset>
-              <div className="mt-[calc(18*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] bg-[#f7f9fc] p-[calc(16*var(--review-pixel))]">
-                <h3 className="flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] font-semibold">
-                  <img
-                    src={documentIcon}
-                    alt=""
-                    width={24}
-                    height={28}
-                    className="h-auto w-[calc(16*var(--review-pixel))] shrink-0"
-                  />
-                  답안 근거
-                </h3>
-                <div className="mt-[calc(6*var(--review-pixel))] space-y-1 text-[length:calc(13*var(--review-pixel))] leading-[calc(21*var(--review-pixel))]">
-                  <p>{current.evidence}</p>
-                  <p className="text-[#52647a]">{current.misconception}</p>
-                  <p className="text-[#52647a]">
-                    {current.source} · {current.clause} · p.{current.page}
-                  </p>
-                </div>
-              </div>
+            <ApprovalDetail
+              key={current.questionId}
+              item={item}
+              options={current.options.map(({ id, label }) => ({ value: id, label }))}
+              answer={current.correctOptionId}
+              disabled={active}
+              onAnswer={(id) => {
+                if (current.approved && id !== current.correctOptionId) {
+                  setChangedApprovals((previous) => new Set(previous).add(current.questionId));
+                }
+                selectNumericAnswer(reviewId, current.questionId, id);
+                refresh();
+              }}
+            >
               {review.runs[1] && !active && (
-                <p className="mt-2 text-sm text-[#52647a]">
+                <p className="mt-2 text-sm text-(color:--color-sub-text)">
                   이미 시작한 실험과 해당 재실험은 당시 승인본을 사용해요.
                 </p>
               )}
@@ -224,12 +177,12 @@ function Approval({ review, reviewId, paths, refresh, navigate }) {
                   {optionErrors[current.approvalIssue] ?? '선택지 구성을 확인해 주세요.'}
                 </p>
               )}
-            </>
+            </ApprovalDetail>
           ) : (
             <>
-              {questionText && (
-                <h2 className="text-[length:calc(19*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] font-medium wrap-anywhere">
-                  {questionText}
+              {item.questionText && (
+                <h2 className="text-[length:calc(19*var(--review-pixel))] font-medium wrap-anywhere">
+                  {item.questionText}
                 </h2>
               )}
               <p role="status" className="mt-3">
@@ -240,40 +193,67 @@ function Approval({ review, reviewId, paths, refresh, navigate }) {
           )}
         </section>
       </div>
-      <footer
-        className={
-          panel +
-          ' flex min-h-[calc(94*var(--review-pixel))] flex-wrap items-center justify-end gap-3'
-        }
-      >
-        <p className="flex-1 text-center text-sm text-[#64748b]">
-          {allApproved
-            ? '모든 문항의 기준답안이 승인되었어요.'
-            : '숫자 선택지에서 기준 정답을 고르고 약관 근거를 확인해 주세요.'}
+      <footer className={approvalFooter}>
+        <p className="flex min-h-[calc(38*var(--review-pixel))] min-w-0 basis-full items-center justify-center text-center text-[length:calc(14*var(--review-pixel))] text-(color:--color-link) sm:flex-1">
+          {showCompletion
+            ? '모든 문항의 기준답안이 승인되었습니다.'
+            : current.approved
+              ? '이 문항의 기준답안이 승인되었습니다.'
+              : changedApprovals.has(current.questionId)
+                ? '기준답안이 변경되었습니다. 변경된 답안을 다시 승인해 주세요.'
+                : current.correctOptionId !== current.recommendedOptionId
+                  ? '응답과 근거를 확인하셨나요? 선택한 답변을 검토한 뒤 승인해 주세요.'
+                  : '세 가지 숫자형 답안 중 하나를 선택하고 승인해 주세요.'}
         </p>
-        {!showCompletion && (
+        {allApproved ? (
           <button
             type="button"
-            className={numericAction + ' min-w-[calc(152*var(--review-pixel))]'}
-            disabled={current.approved || active || Boolean(current.approvalIssue)}
-            onClick={() => {
-              const saved = approveNumericQuestion(reviewId, current.questionId);
-              if (numericQuestionsFor(saved).every((item) => item.approved)) setSelected(null);
-              refresh();
-            }}
+            data-tone="primary"
+            className={approvalAction + ' min-w-[calc(194*var(--review-pixel))]'}
+            onClick={() => navigate(paths.personas, { viewTransition: workflowMotionAllowed() })}
           >
-            {current.approved ? '문항 승인 완료' : '문항 승인'}
+            페르소나 선택으로
           </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              data-tone="primary"
+              className={approvalAction + ' min-w-[calc(152*var(--review-pixel))]'}
+              disabled={current.approved || active || Boolean(current.approvalIssue)}
+              onClick={() => {
+                const saved = approveNumericQuestion(reviewId, current.questionId);
+                if (numericQuestionsFor(saved).every((question) => question.approved))
+                  setSelected(null);
+                setChangedApprovals((previous) => {
+                  const next = new Set(previous);
+                  next.delete(current.questionId);
+                  return next;
+                });
+                refresh();
+              }}
+            >
+              답안 승인
+            </button>
+            <button
+              type="button"
+              data-tone="mist"
+              className={approvalAction + ' min-w-[calc(152*var(--review-pixel))]'}
+              onClick={moveNext}
+            >
+              다음 →
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          className={numericAction + ' min-w-[calc(148*var(--review-pixel))]'}
-          disabled={!allApproved}
-          onClick={() => navigate(paths.personas, { viewTransition: workflowMotionAllowed() })}
-        >
-          페르소나 선택으로
-        </button>
       </footer>
+      {missing && missingQuestions.length > 0 && (
+        <MissingApprovalDialog
+          missing={missingQuestions}
+          questions={list}
+          onClose={() => setMissing(false)}
+          onSelect={setSelected}
+        />
+      )}
     </>
   );
 }
@@ -308,7 +288,7 @@ function PersonaSelection({ review, reviewId, paths, params, refresh }) {
   };
   return (
     <>
-      <div className="flex min-h-0 flex-col lg:h-[calc(589*var(--review-pixel))]">
+      <div className="min-h-0">
         <PersonaOptionsPanel
           personas={personas}
           selected={selected}
@@ -338,6 +318,8 @@ function PersonaSelection({ review, reviewId, paths, params, refresh }) {
 
 function Run({ reviewId, version, run, paths, refresh }) {
   const navigate = useNavigate();
+  const runAction =
+    version === 1 ? 'workflow-control workflow-press sona-clay persona-button' : numericAction;
   useEffect(() => {
     if (run?.status !== 'RUNNING') return undefined;
     const timer = window.setTimeout(
@@ -372,15 +354,21 @@ function Run({ reviewId, version, run, paths, refresh }) {
     <section
       className={
         panel +
+        (version === 1 ? ' persona-status-card' : '') +
         ' min-h-[calc(276*var(--review-pixel))] px-[calc(26*var(--review-pixel))] py-[calc(26*var(--review-pixel))]'
       }
+      data-state={done ? 'completed' : failed ? 'failed' : undefined}
       aria-label="실험 상태"
     >
       <p
         role="status"
         className={
           'text-sm font-medium ' +
-          (done ? 'text-[#15803d]' : failed ? 'text-[#b91c1c]' : 'text-[#0067ac]')
+          (done
+            ? 'text-(color:--color-correct-text)'
+            : failed
+              ? 'text-[#b91c1c]'
+              : 'text-(color:--color-processing-text)')
         }
       >
         • V{version} {done ? '실험 완료' : failed ? '실험 결과 확인 필요' : '실험 진행 중'}
@@ -391,7 +379,7 @@ function Run({ reviewId, version, run, paths, refresh }) {
         activeDescription={copy}
         descriptions={[copy]}
       />
-      <p className="mt-2 text-sm text-[#64748b]">
+      <p className="mt-2 text-sm text-(color:--color-sub-text)">
         페르소나 {run.personaIds.length}명 · 문항 {run.questions.length}개 · 예상 응답{' '}
         {run.personaIds.length * run.questions.length}건
       </p>
@@ -410,7 +398,8 @@ function Run({ reviewId, version, run, paths, refresh }) {
           </ul>
           <button
             type="button"
-            className={numericAction}
+            className={runAction}
+            data-tone="primary"
             onClick={() => {
               retryNumericRun(reviewId, version);
               refresh();
@@ -425,7 +414,8 @@ function Run({ reviewId, version, run, paths, refresh }) {
       {done && (
         <button
           type="button"
-          className={numericAction + ' mt-4'}
+          className={runAction + ' mt-4'}
+          data-tone="primary"
           onClick={() =>
             navigate(paths.report(version), { viewTransition: workflowMotionAllowed() })
           }
@@ -457,7 +447,9 @@ export default function NumericMockWorkflow({ section }) {
     ],
     personas: [
       review.runs[1] ? '페르소나 실험 진행' : '실험 페르소나 선택',
-      '보험상품에 대한 이해도를 검증할 가상 소비자를 선택해 주세요.',
+      review.runs[1]
+        ? '선택한 페르소나별 응답을 생성하고 담당자 기준답안과 비교해요.'
+        : '보험상품 이해도 검증에 참여할 페르소나를 선택해 주세요.',
     ],
   };
   const [heading, description] = headings[section];
@@ -470,13 +462,16 @@ export default function NumericMockWorkflow({ section }) {
         : null;
   const steps =
     section === 'approval'
-      ? [questionStep, approvalStep, personaStep]
-      : selecting
-        ? [approvalStep, personaStep, '08 분석 리포트']
-        : null;
+      ? [questionStep, approvalStep, '07 페르소나 선택']
+      : [approvalStep, personaStep, '08 분석 리포트'];
   let content;
   if (section === 'approval')
-    content = <Approval {...{ review, reviewId, paths, refresh, navigate }} />;
+    content = (
+      <Approval
+        {...{ review, reviewId, paths, refresh, navigate }}
+        hideCases={params.get('caseEvidence') === 'none'}
+      />
+    );
   if (section === 'personas')
     content = <PersonaSelection {...{ review, reviewId, paths, params, refresh }} />;
   return (
@@ -484,33 +479,43 @@ export default function NumericMockWorkflow({ section }) {
       homePath="/reviews?mock=1"
       reportPath={paths.report(1)}
       headerStart={previous && <ReviewPreviousStep to={previous[0]} destination={previous[1]} />}
-      contentClassName="workflow-enter"
+      sidebarStyle={section === 'approval' ? 'clay' : undefined}
+      sidebarFooter={section === 'approval' ? <ApprovalLogout mock /> : undefined}
+      contentClassName={
+        section === 'approval'
+          ? 'question-approval workflow-enter'
+          : 'persona-workspace workflow-enter'
+      }
     >
-      <header className="flex flex-wrap items-start justify-between gap-2">
+      <header
+        className={
+          section === 'approval'
+            ? 'approval-heading flex flex-wrap items-start justify-between gap-2'
+            : 'persona-page-heading'
+        }
+      >
         <div>
           <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold">
             {heading}
           </h1>
           {description && (
-            <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
+            <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
               {description}
             </p>
           )}
         </div>
-        {steps && (
+        {section === 'approval' ? (
           <div className="mt-[calc(8*var(--review-pixel))]">
-            <ReviewSteps steps={steps} current={selecting ? personaStep : approvalStep} />
+            <ReviewSteps steps={steps} current={approvalStep} clay />
           </div>
+        ) : (
+          <ReviewSteps steps={steps} current={personaStep} clay />
         )}
       </header>
       <div
         className={
           'flex min-w-0 flex-col ' +
-          (section === 'approval'
-            ? 'mt-[calc(26*var(--review-pixel))] gap-[calc(26*var(--review-pixel))]'
-            : selecting
-              ? ''
-              : 'mt-[calc(18*var(--review-pixel))] gap-[calc(16*var(--review-pixel))]')
+          (section === 'approval' ? 'gap-[calc(26*var(--review-pixel))]' : '')
         }
       >
         {content}

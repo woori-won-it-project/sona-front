@@ -4,8 +4,10 @@ import homeWhite from '@/assets/document-registration/home-white.svg';
 import reportIcon from '@/assets/document-registration/report.svg';
 import wave from '@/assets/document-registration/wave.svg';
 import clayHome from '@/assets/document-registration/clay-home.png';
+import clayHomeReturn from '@/assets/document-registration/clay-home-return.png';
 import clayReport from '@/assets/document-registration/clay-report.png';
 import clayCharacters from '@/assets/document-registration/clay-characters.png';
+import ApprovalLogout from './ApprovalLogout';
 import './reviewWorkspace.css';
 
 function Destination({ to, className, children, current, onClick, viewTransition }) {
@@ -37,12 +39,14 @@ export default function ReviewWorkspaceLayout({
   waveSrc = wave,
   viewTransition,
   contentClassName,
-  sidebarStyle,
+  scrollContent = false,
+  sidebarStyle = 'clay',
   sidebarFooter,
 }) {
   const [search] = useSearchParams();
   const reportSearch = new URLSearchParams();
-  if (import.meta.env.DEV && search.get('mock') === '1') {
+  const mock = import.meta.env.DEV && search.get('mock') === '1';
+  if (mock) {
     reportSearch.set('mock', '1');
     if (search.get('homeScenario')) reportSearch.set('homeScenario', search.get('homeScenario'));
   }
@@ -56,7 +60,9 @@ export default function ReviewWorkspaceLayout({
     'block px-[calc(12*var(--review-pixel))] pt-[calc(30*var(--review-pixel))] text-[length:calc(25*var(--review-pixel))] leading-[calc(30*var(--review-pixel))] font-bold';
   return (
     <div className="@container bg-(--color-surface) lg:grid lg:min-h-dvh lg:place-items-center">
-      <div className="review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))] lg:grid-cols-[calc(212*var(--review-pixel))_minmax(0,1fr)]">
+      <div
+        className={`review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))] lg:grid-cols-[calc(212*var(--review-pixel))_minmax(0,1fr)] ${scrollContent ? 'review-workspace-scroll' : ''}`}
+      >
         <aside
           className={`relative overflow-hidden px-[calc(12*var(--review-pixel))] ${clay ? 'review-sidebar-clay' : 'bg-(--color-navigation) text-white'}`}
         >
@@ -115,9 +121,9 @@ export default function ReviewWorkspaceLayout({
               className="pointer-events-none absolute bottom-[calc(94*var(--review-pixel))] left-1/2 hidden w-[calc(208*var(--review-pixel))] -translate-x-1/2 lg:block"
             />
           )}
-          {sidebarFooter}
+          {sidebarFooter ?? (clay && <ApprovalLogout mock={mock} disabled={!homePath} />)}
         </aside>
-        <div className="min-w-0">
+        <div className="review-workspace-body min-w-0">
           <header
             className={`flex h-[calc(57*var(--review-pixel))] items-start justify-end border-b border-(--color-border) px-4 pt-[calc(4*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${clay ? 'lg:pr-[calc(27*var(--review-pixel))]' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
           >
@@ -126,13 +132,13 @@ export default function ReviewWorkspaceLayout({
               <Destination
                 to={homePath}
                 viewTransition={viewTransition}
-                className={`flex items-center whitespace-nowrap ${clay ? 'sona-clay mt-[calc(8*var(--review-pixel))] h-[calc(34*var(--review-pixel))] w-[calc(124*var(--review-pixel))] gap-[calc(2*var(--review-pixel))] rounded-[calc(11*var(--review-pixel))] pl-[calc(4*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] font-medium' : 'h-[calc(44*var(--review-pixel))] w-[calc(132*var(--review-pixel))] gap-[calc(6*var(--review-pixel))] px-[calc(12*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] text-(color:--color-link)'}`}
+                className={`flex items-center whitespace-nowrap ${clay ? 'review-header-home sona-clay mt-[calc(8*var(--review-pixel))] h-[calc(34*var(--review-pixel))] w-[calc(124*var(--review-pixel))] gap-[calc(2*var(--review-pixel))] rounded-[calc(11*var(--review-pixel))] pl-[calc(4*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] font-medium' : 'h-[calc(44*var(--review-pixel))] w-[calc(132*var(--review-pixel))] gap-[calc(6*var(--review-pixel))] px-[calc(12*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] text-(color:--color-link)'}`}
               >
                 <img
-                  src={clay ? clayHome : homeBlue}
+                  src={clay ? clayHomeReturn : homeBlue}
                   alt=""
-                  width={18}
-                  height={18}
+                  width={clay ? 28 : 18}
+                  height={clay ? 28 : 18}
                   className={
                     clay
                       ? 'size-[calc(28*var(--review-pixel))] shrink-0 object-contain'

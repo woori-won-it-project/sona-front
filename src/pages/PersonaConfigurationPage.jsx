@@ -36,7 +36,7 @@ const PersonaHandoffDemo = import.meta.env.DEV
   : null;
 const reportDelay = 2000;
 const backClass =
-  'workflow-control workflow-press mr-auto mt-[calc(14*var(--review-pixel))] text-left text-[length:calc(14*var(--review-pixel))] font-bold text-[#64748b] hover:enabled:text-[#0067ac] focus-visible:outline-2 focus-visible:outline-[#0067ac]';
+  'workflow-control workflow-press mr-auto mt-[calc(14*var(--review-pixel))] text-left text-[length:calc(14*var(--review-pixel))] font-bold text-(color:--color-sub-text) hover:enabled:text-(color:--color-link) focus-visible:outline-2 focus-visible:outline-(--color-primary)';
 
 function QueryNotice({ query, label }) {
   if (query.isError) {
@@ -45,7 +45,7 @@ function QueryNotice({ query, label }) {
         {label} 정보를 불러오지 못했어요.{' '}
         <button
           type="button"
-          className="font-semibold text-[#0067ac] underline"
+          className="font-semibold text-(color:--color-link) underline"
           onClick={() => void query.refetch()}
           disabled={query.isFetching}
         >
@@ -55,7 +55,7 @@ function QueryNotice({ query, label }) {
     );
   }
   return query.isPending || query.isFetching ? (
-    <p role="status" className="my-3 text-[#64748b]">
+    <p role="status" className="my-3 text-(color:--color-sub-text)">
       {label} 정보를 불러오고 있어요.
     </p>
   ) : null;
@@ -227,11 +227,17 @@ function PersonaConfiguration({
       homePath={homePath}
       reportPath={reportPath ?? false}
       headerStart={headerStart}
+      contentClassName="persona-workspace"
     >
       {screen === 'experiment' ? (
         <div className="workflow-enter">
-          <div className="lg:-mt-[calc(3*var(--review-pixel))]">
-            <PersonaExperimentHeading headingRef={heading} />
+          <div>
+            <div className="persona-page-heading">
+              <div>
+                <PersonaExperimentHeading headingRef={heading} />
+              </div>
+              <ReviewSteps clay steps={steps} current={currentStep} />
+            </div>
             <PersonaExperimentStatus
               experiment={experiment}
               mock={mock}
@@ -246,8 +252,8 @@ function PersonaConfiguration({
         </div>
       ) : (
         <div className="workflow-enter">
-          <div className="flex min-h-0 flex-col lg:h-[calc(672*var(--review-pixel))]">
-            <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-h-0">
+            <div className="persona-page-heading">
               <div>
                 <h1
                   ref={heading}
@@ -256,13 +262,11 @@ function PersonaConfiguration({
                 >
                   실험 페르소나 선택
                 </h1>
-                <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
+                <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
                   보험상품 이해도 검증에 참여할 페르소나를 선택해 주세요.
                 </p>
               </div>
-              <div className="lg:mt-[calc(7*var(--review-pixel))]">
-                <ReviewSteps steps={steps} current={currentStep} />
-              </div>
+              <ReviewSteps clay steps={steps} current={currentStep} />
             </div>
             {restoring && <QueryNotice query={recovery} label="실험 상태" />}
             <QueryNotice query={review} label="검수" />

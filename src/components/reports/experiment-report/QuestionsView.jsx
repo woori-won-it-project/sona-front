@@ -29,7 +29,7 @@ function QuestionBody({ question, personaCount }) {
         <h3 className="text-[length:calc(14*var(--r))] font-bold">질문</h3>
         <p>{question.questionText}</p>
         <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-          정답 <b className="text-[#172b4d]">{question.correctAnswer ?? '확인 불가'}</b>
+          정답 <b className="text-(color:--color-text)">{question.correctAnswer ?? '확인 불가'}</b>
           {question.referenceReason && ` · ${question.referenceReason}`}
         </p>
       </section>
@@ -72,9 +72,9 @@ function QuestionBody({ question, personaCount }) {
             {WRONG_CAUSES.map((key) => (
               <div
                 key={key}
-                className={`grid gap-[calc(4*var(--r))] rounded-[calc(12*var(--r))] border p-[calc(12*var(--r))] ${key === top ? 'border-[#0083ca] bg-[#eaf5fc]' : 'border-[#e2e8f0] bg-[#f7f9fc]'}`}
+                className={`grid gap-[calc(4*var(--r))] rounded-[calc(12*var(--r))] border p-[calc(12*var(--r))] ${key === top ? 'border-(--color-primary) bg-(--color-selected)' : 'border-(--color-border) bg-(--color-background)'}`}
               >
-                <span className="grid size-[calc(28*var(--r))] place-items-center rounded-[calc(8*var(--r))] bg-[#eaf5fc] text-[#0067ac]">
+                <span className="grid size-[calc(28*var(--r))] place-items-center rounded-[calc(8*var(--r))] bg-(--color-selected) text-(color:--color-link)">
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 20 20"
@@ -128,7 +128,7 @@ function QuestionBody({ question, personaCount }) {
         <section className="grid gap-[calc(8*var(--r))]">
           <h3 className="text-[length:calc(14*var(--r))] font-bold">정답 근거 문장</h3>
           <div
-            className={`grid gap-[calc(4*var(--r))] border-l-[3px] py-[calc(6*var(--r))] pl-[calc(12*var(--r))] text-[length:calc(14*var(--r))] ${evidence.aside ? 'border-[#ff1a1a]' : 'border-[#e2e8f0]'}`}
+            className={`grid gap-[calc(4*var(--r))] border-l-[3px] py-[calc(6*var(--r))] pl-[calc(12*var(--r))] text-[length:calc(14*var(--r))] ${evidence.aside ? 'border-[#ff1a1a]' : 'border-(--color-border)'}`}
           >
             <p className="break-words">{evidence.text}</p>
             <p
@@ -136,8 +136,9 @@ function QuestionBody({ question, personaCount }) {
             >
               {evidence.readCount != null ? (
                 <span>
-                  {personaCount}명 중 <b className="text-[#172b4d]">{evidence.readCount}명</b>이 이
-                  문장을 읽었어요
+                  {personaCount}명 중{' '}
+                  <b className="text-(color:--color-text)">{evidence.readCount}명</b>이 이 문장을
+                  읽었어요
                 </span>
               ) : (
                 <span>이 실험에는 읽기 기록이 없어요</span>
@@ -163,16 +164,16 @@ export default function QuestionsView({ report, openId, paths }) {
             <div
               key={q.questionId}
               id={`question-${q.questionId}`}
-              className={i ? 'border-t border-[#e2e8f0]' : ''}
+              className={i ? 'border-t border-(--color-border)' : ''}
             >
               <Link
                 to={open ? paths.view('questions') : paths.question(q.questionId)}
                 replace
                 preventScrollReset
                 aria-expanded={open}
-                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-[#f7f9fc] focus-visible:outline-2 focus-visible:outline-[#0067ac] lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(240*var(--r))_calc(20*var(--r))]"
+                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(240*var(--r))_calc(20*var(--r))]"
               >
-                <span className="text-[length:calc(18*var(--r))] font-bold text-[#0067ac]">
+                <span className="text-[length:calc(18*var(--r))] font-bold text-(color:--color-link)">
                   Q{q.number}
                 </span>
                 <span className="grid min-w-0 gap-[calc(2*var(--r))]">
@@ -196,7 +197,9 @@ export default function QuestionsView({ report, openId, paths }) {
                   <span className={`text-[length:calc(12.5*var(--r))] tabular-nums ${muted}`}>
                     정답 {q.correctCount} · 일반 오답 {q.wrongCount}
                     {q.undeterminedCount > 0 ? ` · 판단 불가 ${q.undeterminedCount}` : ''} ·{' '}
-                    <span className="text-[#991b1b]">치명 {q.criticalCount}</span>
+                    <span className="text-(color:--color-critical-text)">
+                      치명 {q.criticalCount}
+                    </span>
                   </span>
                 </span>
               </Link>

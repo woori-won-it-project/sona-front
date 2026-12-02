@@ -78,6 +78,10 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
   const selected = getSelectedQuestions(questions, localIds ?? storedQuestionIds(questions));
   const selectedIds = selected.map(({ id }) => id);
   const locked = ['saved', 'unconfirmed'].includes(confirmation?.status);
+  const busy = mutation.isPending;
+  const unsupportedSelection = !mock && selected.some(({ text }) => requiresNumericAnswer(text));
+  const canConfirm =
+    !busy && (locked || (ready && selectedIds.length > 0 && !unsupportedSelection));
 
   async function execute(operation, values = {}) {
     if (activeRequest.current) return { aborted: true };
@@ -168,12 +172,9 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
   }
 
   async function confirm() {
-    if (activeRequest.current) return null;
+    if (activeRequest.current || !canConfirm) return null;
     if (confirmation?.status === 'saved') return confirmation;
     const verifying = confirmation?.status === 'unconfirmed';
-    if (!verifying && (!ready || !selectedIds.length)) return null;
-    if (!mock && !verifying && selected.some(({ text }) => requiresNumericAnswer(text)))
-      return null;
     const { data, aborted } = await execute(verifying ? 'verify' : 'confirm', {
       questionIds: selectedIds,
     });
@@ -194,7 +195,9 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     locked,
     confirmation,
     removeFailed,
-    busy: mutation.isPending,
+    busy,
+    canConfirm,
+    unsupportedSelection,
     validating: mutation.isPending && ['create', 'update'].includes(operation),
     saving: mutation.isPending && operation === 'confirm',
     verifying: mutation.isPending && operation === 'verify',

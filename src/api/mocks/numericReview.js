@@ -27,6 +27,8 @@ const entries = [
     '암 주요치료비를 지급합니다.',
     '치료를 받을 때마다 보험금을 받을 수 있다고 이해할 수 있어요.',
     '치료 횟수와 관계없이, 암 주요치료비는 보험연도마다 최대 1회만 지급합니다.',
+    'CASE_BASED',
+    '암 주요치료비 지급 횟수 관련 분쟁 (가상 예시)',
   ],
   [
     '암 진단 면책기간',
@@ -40,6 +42,7 @@ const entries = [
     '암 진단에 면책기간이 적용됩니다.',
     '실제보다 짧은 면책기간으로 보장개시일을 오해할 수 있어요.',
     '계약일을 포함한 최초 90일은 암 진단 면책기간으로, 이 기간의 암 진단에는 보험금을 지급하지 않습니다.',
+    'MISUNDERSTANDING',
   ],
   [
     '감액기간 보험금 지급률',
@@ -53,6 +56,7 @@ const entries = [
     '감액기간에는 보험금이 감액됩니다.',
     '감액기간에도 가입금액 전액을 받는다고 오해할 수 있어요.',
     '감액기간의 보험금은 보험가입금액의 50%입니다. 이 기간에는 가입금액 전액을 지급하지 않습니다.',
+    'MANUAL',
   ],
   [
     '암 주요치료비 보장기간',
@@ -96,6 +100,8 @@ export const numericQuestions = entries.map(
       original,
       misconception,
       suggestion,
+      sourceType = 'MISUNDERSTANDING',
+      caseTitle,
     ],
     i,
   ) => {
@@ -125,6 +131,7 @@ export const numericQuestions = entries.map(
       questionId,
       title,
       questionText,
+      sourceType,
       questionVersion: 1,
       questionType: 'NUMERIC_MULTIPLE_CHOICE',
       answerType,
@@ -137,8 +144,10 @@ export const numericQuestions = entries.map(
       original,
       evidence,
       misconception,
+      caseTitle,
       suggestion,
       clause: '제' + (i === 4 ? 3 : questionId) + '조',
+      clauseTitle: title,
       page: i === 4 ? 5 : questionId + 2,
       source: '가상 암 주요치료비 보험약관.pdf',
     };

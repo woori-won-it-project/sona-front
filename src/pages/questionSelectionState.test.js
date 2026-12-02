@@ -131,6 +131,22 @@ it('keeps an unresolved save locked and rechecks with a read only', async () => 
   expect(api.getReview).toHaveBeenCalledTimes(2);
 });
 
+it('allows a retry with the same selected IDs after a confirmed AI failure', async () => {
+  const api = {
+    confirm: vi
+      .fn()
+      .mockRejectedValueOnce({ status: 502, code: 'AI_CALL_FAILED' })
+      .mockResolvedValueOnce({ reviewId: 3, currentStep: 'ANSWER_APPROVE' }),
+    getReview: vi.fn(),
+  };
+  const params = { api, ...selection, scope: 'ai-failure-retry' };
+
+  await expect(confirmQuestionSelection(params)).resolves.toEqual({ status: 'retry' });
+  await expect(confirmQuestionSelection(params)).resolves.toEqual({ status: 'saved', reviewId: 3 });
+  expect(api.confirm.mock.calls).toEqual([[selection], [selection]]);
+  expect(api.getReview).not.toHaveBeenCalled();
+});
+
 it('keeps a processing conflict locked after reload and unlocks only after approval is confirmed', async () => {
   const storage = new Map();
   vi.stubGlobal('sessionStorage', {
