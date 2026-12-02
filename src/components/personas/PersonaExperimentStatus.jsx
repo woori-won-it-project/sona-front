@@ -128,6 +128,7 @@ export default function PersonaExperimentStatus({
   return (
     <section
       className="persona-status-card mt-[calc(20*var(--review-pixel))] min-h-[calc(278*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(27*var(--review-pixel))] pt-[calc(26*var(--review-pixel))] pb-[calc(36*var(--review-pixel))]"
+      data-state={completed ? 'completed' : failed ? 'failed' : undefined}
       aria-busy={checking || retrying || starting}
     >
       <div role={hasError ? 'alert' : 'status'}>

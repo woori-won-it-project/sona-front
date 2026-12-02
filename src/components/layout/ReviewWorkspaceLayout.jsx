@@ -3,10 +3,10 @@ import homeWhite from '@/assets/document-registration/home-white.svg';
 import reportIcon from '@/assets/document-registration/report.svg';
 import wave from '@/assets/document-registration/wave.svg';
 import clayHome from '@/assets/document-registration/clay-home.png';
+import clayHomeReturn from '@/assets/document-registration/clay-home-return.png';
 import clayReport from '@/assets/document-registration/clay-report.png';
 import clayCharacters from '@/assets/document-registration/clay-characters.png';
-import clayHomeReturn from '@/assets/document-registration/clay-home-return.png';
-import ReviewSidebarLogout from './ReviewSidebarLogout';
+import ApprovalLogout from './ApprovalLogout';
 import './reviewWorkspace.css';
 
 function Destination({ to, className, children, current, onClick, viewTransition }) {
@@ -61,7 +61,7 @@ export default function ReviewWorkspaceLayout({
     <div className="@container bg-(--color-surface) lg:grid lg:min-h-dvh lg:place-items-center">
       <div
         data-surface={clay ? 'clay' : undefined}
-        className={`review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))]${scrollContent ? ' review-workspace-scroll' : ''}`}
+        className={`review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))] ${scrollContent ? ' review-workspace-scroll' : ''}`}
       >
         <aside
           className={`relative overflow-hidden px-[calc(12*var(--review-pixel))] ${clay ? 'review-sidebar-clay' : 'bg-(--color-navigation) text-white'}`}
@@ -121,10 +121,12 @@ export default function ReviewWorkspaceLayout({
               className="pointer-events-none absolute bottom-[calc(94*var(--review-pixel))] left-1/2 hidden w-[calc(208*var(--review-pixel))] -translate-x-1/2 lg:block"
             />
           )}
-          {sidebarFooter ?? (clay && <ReviewSidebarLogout mock={mock} disabled={!homePath} />)}
+          {sidebarFooter ?? (clay && <ApprovalLogout mock={mock} disabled={!homePath} />)}
         </aside>
         <div className="review-workspace-body min-w-0">
-          <header className="review-workspace-header">
+          <header
+            className={`flex h-[calc(57*var(--review-pixel))] items-start justify-end border-b border-(--color-border) px-4 pt-[calc(4*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${clay ? 'lg:pr-[calc(27*var(--review-pixel))]' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
+          >
             {headerStart}
             {headerAction ?? (
               <Destination

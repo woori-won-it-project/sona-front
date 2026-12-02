@@ -3,19 +3,18 @@ import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'r
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
-import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
-import documentIcon from '@/assets/question-approval/clay-answer-evidence.png';
-import scalesIcon from '@/assets/question-approval/clay-dispute-evidence.png';
-import {
-  ApprovalAnswerOptions,
-  ApprovalQuestionCard,
-  ApprovalSource,
-} from '@/components/question-approval/ApprovalCards';
-import './numericApproval.css';
+import radioIcon from '@/assets/question-approval/radio.svg';
+import selectedRadioIcon from '@/assets/question-approval/radio-selected.svg';
+import evidenceIcon from '@/assets/question-approval/clay-evidence.png';
+import sourceIcon from '@/assets/question-approval/clay-source.png';
+import disputeIcon from '@/assets/question-approval/clay-dispute.png';
+import ApprovalLogout from '@/components/layout/ApprovalLogout';
+import './questionApproval.css';
 import { useQuestionApproval } from '@/hooks/useQuestionApproval';
 import { questionApprovalMockContext } from '@/api/mocks/questionApproval';
 import { questionTypes } from './questionSelectionState';
 import {
+  answerOptions,
   approvalAnswerOptions,
   canCompleteApproval,
   isReferenceAnswer,
@@ -28,21 +27,33 @@ import { resumePath } from './reviewHomeState';
 const steps = ['05 검증 질문 선택', '06 검증 문항 승인', '07 페르소나 선택'];
 const lookupError = '검증 문항을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
 const discardMessage = '저장하지 않은 답안 변경이 있어요. 변경 내용을 버리고 이동할까요?';
-const action = 'approval-action sona-clay workflow-control workflow-press';
+export const approvalPanel = 'approval-panel';
+export const approvalGrid =
+  'grid min-h-0 gap-[calc(20*var(--review-pixel))] lg:h-[calc(432*var(--review-pixel))] lg:grid-cols-[minmax(0,304fr)_minmax(0,656fr)]';
+export const approvalAction =
+  'workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(10*var(--review-pixel))] px-[calc(10*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold';
+export const approvalFooter =
+  'approval-panel flex min-h-[calc(94*var(--review-pixel))] flex-wrap items-start justify-end gap-[calc(8*var(--review-pixel))] px-[calc(24*var(--review-pixel))] pt-[calc(23*var(--review-pixel))] pb-[calc(18*var(--review-pixel))]';
 const titleOf = (question) => question.title || question.questionText;
 const retryClass = 'mt-2 text-(color:--color-link) underline disabled:opacity-50';
 
 export function ApprovalQuestionList({ questions, currentId, disabled, onSelect }) {
   return (
-    <aside className="approval-paper approval-list min-w-0" aria-labelledby="selected-questions">
+    <aside
+      className={
+        approvalPanel +
+        ' flex min-h-0 flex-col px-[calc(15*var(--review-pixel))] pt-[calc(21*var(--review-pixel))] pb-[calc(15*var(--review-pixel))]'
+      }
+      aria-labelledby="selected-questions"
+    >
       <h2
         id="selected-questions"
-        className="text-[length:calc(18*var(--review-pixel))] leading-[calc(27*var(--review-pixel))] font-semibold"
+        className="text-[length:calc(19*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] font-medium"
       >
         선택한 문항
       </h2>
-      <ul className="mt-[calc(15*var(--review-pixel))] space-y-[calc(10*var(--review-pixel))] overflow-y-auto">
-        {questions.map((question, index) => {
+      <ul className="sona-scrollbar mt-[calc(19*var(--review-pixel))] min-h-0 space-y-[calc(13*var(--review-pixel))] overflow-y-auto pb-2">
+        {questions.map((question) => {
           const approved = question.status === 'APPROVED';
           const current = currentId === question.questionId;
           return (
@@ -52,17 +63,13 @@ export function ApprovalQuestionList({ questions, currentId, disabled, onSelect 
                 aria-current={current ? 'true' : undefined}
                 disabled={disabled}
                 onClick={() => onSelect(question.questionId)}
-                className="approval-list-item workflow-control flex w-full flex-col items-start gap-[calc(7*var(--review-pixel))] text-left focus-visible:-outline-offset-2"
+                className="approval-list-item workflow-control flex min-h-[calc(80*var(--review-pixel))] w-full flex-col gap-[calc(6*var(--review-pixel))] px-[calc(12*var(--review-pixel))] py-[calc(10*var(--review-pixel))] text-left focus-visible:-outline-offset-2"
               >
-                <span
-                  className="w-full text-[length:calc(17*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] font-semibold wrap-anywhere"
-                  title={titleOf(question)}
-                >
-                  <span className="sr-only">문항 {index + 1} · </span>
+                <span className="w-full text-[length:calc(17*var(--review-pixel))] leading-[calc(21*var(--review-pixel))] font-semibold wrap-anywhere">
                   {titleOf(question)}
                 </span>
                 <span
-                  className="approval-status sona-clay"
+                  className="sona-clay grid h-[calc(32*var(--review-pixel))] w-[calc(94*var(--review-pixel))] place-items-center rounded-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] leading-none font-semibold"
                   data-tone={approved ? 'success' : undefined}
                 >
                   <span key={String(approved)} className="workflow-feedback">
@@ -78,80 +85,190 @@ export function ApprovalQuestionList({ questions, currentId, disabled, onSelect 
   );
 }
 
-function AnswerEvidence({ item }) {
-  const evidences = item.evidences ?? [];
-  const documents = evidences.filter(
-    (entry) =>
-      entry.documentId != null || entry.clauseId != null || entry.filename || entry.clauseNumber,
-  );
-  const cases = evidences.filter(
-    (entry) => entry.disputeCaseId != null || entry.caseChunkId != null || entry.caseTitle,
-  );
-  const sources = documents.map((entry, index) => ({
-    id: entry.evidenceId ?? index,
-    fields: [
-      ['파일명', entry.filename],
-      ['조항 번호', entry.clauseNumber],
-      ['조항명', entry.clauseTitle],
-      ['페이지', entry.sourcePage == null ? null : 'PDF p.' + entry.sourcePage],
-    ].filter(([, value]) => value),
-  }));
-
+function EvidenceHeading({ icon, children }) {
   return (
-    <div className="approval-paper approval-evidence">
-      <div className="approval-evidence-copy">
-        {(item.referenceAnswerReason || documents.length > 0 || cases.length === 0) && (
-          <section aria-labelledby="answer-evidence">
-            <h3 id="answer-evidence">
-              <img src={documentIcon} alt="" width={32} height={32} />
-              답안 근거
-            </h3>
-            {item.referenceAnswerReason && (
-              <p className="approval-answer-copy">{item.referenceAnswerReason}</p>
-            )}
-            {documents.map((entry, index) =>
-              entry.evidenceText ? (
-                <p key={entry.evidenceId ?? index}>{entry.evidenceText}</p>
-              ) : null,
-            )}
-            {!item.referenceAnswerReason && !documents.length && <p>표시할 답안 근거가 없어요.</p>}
-          </section>
-        )}
-        {cases.length > 0 && (
-          <section className="approval-case" aria-labelledby="case-evidence">
-            <h3 id="case-evidence">
-              <img src={scalesIcon} alt="" width={32} height={32} />
-              분쟁사례 추천 근거
-            </h3>
-            {cases.map((entry, index) => (
-              <div key={entry.evidenceId ?? index}>
-                {entry.caseTitle && <p className="font-semibold">{entry.caseTitle}</p>}
-                {entry.evidenceText && <p>{entry.evidenceText}</p>}
-                {entry.sourceUrl && <p>{entry.sourceUrl}</p>}
-              </div>
-            ))}
-          </section>
-        )}
-      </div>
-      <ApprovalSource sources={sources} />
+    <h3 className="flex min-w-0 items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(17*var(--review-pixel))] leading-snug font-semibold">
+      <img
+        alt=""
+        src={icon}
+        className="size-[calc(32*var(--review-pixel))] shrink-0 object-contain"
+      />
+      {children}
+    </h3>
+  );
+}
+
+function PolicySource({ fields }) {
+  return (
+    <div className="approval-source min-w-0 rounded-[calc(12*var(--review-pixel))] px-[calc(19*var(--review-pixel))] pt-[calc(10*var(--review-pixel))] pb-[calc(24*var(--review-pixel))]">
+      <EvidenceHeading icon={sourceIcon}>약관 출처</EvidenceHeading>
+      <dl aria-label="약관 출처" className="mt-[calc(10*var(--review-pixel))]">
+        {fields.map(([label, value]) => (
+          <div key={label} className="approval-source-row">
+            <dt className="text-(color:--color-sub-text)">{label}</dt>
+            <dd className="font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
-function QuestionDetail({ item, answer, disabled, onAnswer }) {
+function AnswerEvidence({ item }) {
+  const entries = item.evidences ?? [];
+  const documents = entries.filter(
+    (entry) =>
+      entry.documentId != null ||
+      entry.clauseId != null ||
+      entry.filename ||
+      entry.clauseNumber ||
+      entry.clauseTitle ||
+      entry.sourcePage != null,
+  );
+  const cases = entries.filter(
+    (entry) => entry.disputeCaseId != null || entry.caseChunkId != null || entry.caseTitle,
+  );
+  const sources = documents
+    .map((entry) =>
+      [
+        ['파일명', entry.filename],
+        ['조항 번호', entry.clauseNumber],
+        ['조항명', entry.clauseTitle],
+        ['페이지', entry.sourcePage == null ? null : 'PDF p.' + entry.sourcePage],
+      ].filter(([, value]) => value),
+    )
+    .filter((fields) => fields.length);
+
   return (
-    <div className="approval-details workflow-swap flex-1">
-      <ApprovalQuestionCard source={questionTypes[item.sourceType]} title={item.questionText}>
-        <ApprovalAnswerOptions
-          options={approvalAnswerOptions(item)}
-          answer={answer}
-          recommended={item.aiReferenceAnswer}
+    <section
+      className={
+        approvalPanel +
+        ' mt-[calc(12*var(--review-pixel))] grid min-h-[calc(281*var(--review-pixel))] content-start gap-[calc(24*var(--review-pixel))] p-[calc(16*var(--review-pixel))] wrap-anywhere ' +
+        (sources.length
+          ? 'min-[660px]:grid-cols-[minmax(0,1fr)_minmax(0,225fr)] lg:grid-cols-[minmax(0,367fr)_minmax(0,225fr)]'
+          : '')
+      }
+    >
+      <div className="min-w-0 px-[calc(6*var(--review-pixel))] pt-[calc(10*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(21*var(--review-pixel))]">
+        <EvidenceHeading icon={evidenceIcon}>답안 근거</EvidenceHeading>
+        <div className="mt-[calc(20*var(--review-pixel))] space-y-2 whitespace-pre-line text-(color:--color-link)">
+          {item.referenceAnswerReason && <p>{item.referenceAnswerReason}</p>}
+          {documents.map(
+            (entry, index) =>
+              entry.evidenceText &&
+              entry.evidenceText !== item.referenceAnswerReason && (
+                <p key={entry.evidenceId ?? index}>{entry.evidenceText}</p>
+              ),
+          )}
+          {!item.referenceAnswerReason && !documents.some((entry) => entry.evidenceText) && (
+            <p>표시할 답안 근거가 없어요.</p>
+          )}
+        </div>
+        {cases.length > 0 && (
+          <div className="approval-case mt-[calc(20*var(--review-pixel))] pt-[calc(14*var(--review-pixel))]">
+            <EvidenceHeading icon={disputeIcon}>분쟁사례 추천 근거</EvidenceHeading>
+            {cases.map((entry, index) => (
+              <div
+                key={entry.evidenceId ?? index}
+                className="mt-[calc(12*var(--review-pixel))] space-y-[calc(12*var(--review-pixel))]"
+              >
+                {entry.caseTitle && <p className="font-semibold">{entry.caseTitle}</p>}
+                {entry.evidenceText && (
+                  <p className="whitespace-pre-line text-(color:--color-link)">
+                    {entry.evidenceText}
+                  </p>
+                )}
+                {entry.sourceUrl && (
+                  <p className="text-(color:--color-sub-text)">{entry.sourceUrl}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {sources.length > 0 && (
+        <div className="grid min-w-0 content-start gap-2">
+          {sources.map((fields, index) => (
+            <PolicySource key={index} fields={fields} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function ApprovalDetail({
+  item,
+  answer,
+  disabled,
+  onAnswer,
+  options = answerOptions,
+  children,
+}) {
+  return (
+    <div className="approval-detail-scroll workflow-swap sona-scrollbar min-h-0 overflow-y-auto">
+      <div
+        className={
+          approvalPanel +
+          ' px-[calc(10*var(--review-pixel))] pt-[calc(13*var(--review-pixel))] pb-[calc(10*var(--review-pixel))]'
+        }
+      >
+        <p className="mx-[calc(10*var(--review-pixel))] flex items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] leading-[calc(22*var(--review-pixel))] text-(color:--color-sub-text)">
+          <span
+            aria-hidden="true"
+            className="h-[calc(12*var(--review-pixel))] w-[calc(3*var(--review-pixel))] shrink-0 rounded-[calc(1*var(--review-pixel))] bg-(--color-primary)"
+          />
+          {questionTypes[item.sourceType]}
+        </p>
+        <h2 className="mx-[calc(10*var(--review-pixel))] mt-[calc(4*var(--review-pixel))] text-[length:calc(18*var(--review-pixel))] leading-[calc(26*var(--review-pixel))] font-semibold wrap-anywhere">
+          {item.questionText}
+        </h2>
+        <fieldset
+          className="approval-answer-tray mt-[calc(6*var(--review-pixel))] grid min-w-0 gap-[calc(8*var(--review-pixel))] rounded-[calc(15*var(--review-pixel))] p-[calc(6*var(--review-pixel))]"
+          style={{ '--approval-options': options.length }}
           disabled={disabled}
-          name="referenceAnswer"
-          onAnswer={onAnswer}
-        />
-      </ApprovalQuestionCard>
+        >
+          <legend className="sr-only">기준답안</legend>
+          {options.map(({ value, label }) => (
+            <label
+              key={value}
+              className="approval-answer workflow-control flex min-h-[calc(46*var(--review-pixel))] min-w-0 flex-wrap items-center gap-[calc(8*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] py-1 has-[:enabled]:cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-(--color-primary)"
+            >
+              <input
+                type="radio"
+                name="referenceAnswer"
+                value={value}
+                checked={answer === value}
+                onChange={() => onAnswer(value)}
+                className="sr-only"
+              />
+              <span
+                className="relative grid size-[calc(16*var(--review-pixel))] shrink-0 place-items-center"
+                aria-hidden="true"
+              >
+                <img src={radioIcon} alt="" className="absolute inset-0 block size-full" />
+                {answer === value && (
+                  <img
+                    src={selectedRadioIcon}
+                    alt=""
+                    className="relative size-[calc(8*var(--review-pixel))]"
+                  />
+                )}
+              </span>
+              <span className="min-w-0 text-[length:calc(16*var(--review-pixel))] leading-snug font-semibold wrap-anywhere">
+                {label}
+              </span>
+              {item.aiReferenceAnswer === value && (
+                <span className="ml-auto rounded-[calc(7*var(--review-pixel))] bg-(--approval-ivory) px-[calc(10*var(--review-pixel))] py-[calc(2*var(--review-pixel))] text-center text-[length:calc(11*var(--review-pixel))] leading-tight font-medium text-(color:--color-link)">
+                  AI 생성 응답
+                </span>
+              )}
+            </label>
+          ))}
+        </fieldset>
+      </div>
       <AnswerEvidence item={item} />
+      {children}
     </div>
   );
 }
@@ -171,12 +288,15 @@ export function MissingApprovalDialog({ missing, questions, onClose, onSelect })
         event.preventDefault();
         void closeWorkflowDialog(dialog.current, onClose);
       }}
-      className="approval-dialog approval-paper workflow-dialog fixed inset-0 m-auto max-h-[90dvh] w-[calc(480*var(--review-pixel))] max-w-[95vw] overflow-y-auto p-[calc(24*var(--review-pixel))] leading-normal backdrop:bg-slate-900/25"
+      className="approval-panel workflow-dialog fixed inset-0 m-auto max-h-[90dvh] w-[calc(480*var(--review-pixel))] max-w-[95vw] overflow-y-auto rounded-[calc(14*var(--review-pixel))] px-[calc(24*var(--review-pixel))] pt-[calc(24*var(--review-pixel))] pb-[calc(20*var(--review-pixel))] leading-[normal] text-(color:--color-text) backdrop:bg-slate-900/25"
     >
-      <h2 id="missing-title" className="text-[length:calc(24*var(--review-pixel))] font-semibold">
+      <h2
+        id="missing-title"
+        className="text-[length:calc(24*var(--review-pixel))] font-semibold text-(color:--color-hover)"
+      >
         아직 승인하지 않은 문항이 있어요
       </h2>
-      <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-[#64748b]">
+      <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-(color:--color-sub-text)">
         아래 문항을 선택해 답안을 확인하고 승인해 주세요.
       </p>
       <ul className="mt-[calc(20*var(--review-pixel))] space-y-[calc(8*var(--review-pixel))]">
@@ -188,7 +308,7 @@ export function MissingApprovalDialog({ missing, questions, onClose, onSelect })
                 void closeWorkflowDialog(dialog.current, onClose);
                 onSelect(question.questionId, { keepDialog: true });
               }}
-              className="sona-clay flex min-h-[calc(48*var(--review-pixel))] w-full items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left"
+              className="approval-panel flex min-h-[calc(48*var(--review-pixel))] w-full items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] py-2 text-left text-(color:--color-link)"
             >
               <span className="min-w-0 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere">
                 문항 {questions.findIndex((item) => item.questionId === question.questionId) + 1} ·{' '}
@@ -204,7 +324,7 @@ export function MissingApprovalDialog({ missing, questions, onClose, onSelect })
           type="button"
           autoFocus
           onClick={() => void closeWorkflowDialog(dialog.current, onClose)}
-          className="sona-clay min-h-[calc(38*var(--review-pixel))] min-w-[calc(85*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium"
+          className={approvalAction + ' min-w-[calc(84*var(--review-pixel))]'}
           data-tone="mist"
         >
           닫기
@@ -382,7 +502,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
       homePath={busy ? undefined : homePath}
       sidebarStyle="clay"
       sidebarFooter={
-        <ReviewSidebarLogout
+        <ApprovalLogout
           mock={mock}
           disabled={busy}
           onBeforeLogout={() => {
@@ -395,7 +515,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
           }}
         />
       }
-      contentClassName="approval-page workflow-enter"
+      contentClassName="question-approval workflow-enter"
       headerStart={
         <ReviewPreviousStep
           destination="검증 질문 선택"
@@ -404,19 +524,21 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         />
       }
     >
-      <div className="review-design-heading">
+      <div className="approval-heading flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="review-design-title">검증 문항 승인</h1>
-          <p className="review-design-description">
+          <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold">
+            검증 문항 승인
+          </h1>
+          <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
             AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.
           </p>
         </div>
-        <div className="review-design-steps">
-          <ReviewSteps steps={steps} current="06 검증 문항 승인" clay />
+        <div className="mt-[calc(8*var(--review-pixel))]">
+          <ReviewSteps clay steps={steps} current="06 검증 문항 승인" />
         </div>
       </div>
 
-      <div className="mt-[calc(20*var(--review-pixel))] grid min-h-0 gap-[calc(20*var(--review-pixel))] lg:min-h-[calc(432*var(--review-pixel))] lg:grid-cols-[minmax(0,304fr)_minmax(0,656fr)]">
+      <div className={approvalGrid}>
         <ApprovalQuestionList
           questions={reviewQuestions}
           currentId={completedPanel ? null : questionId}
@@ -426,10 +548,14 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         <section
           aria-label="문항 상세"
           aria-busy={review.isPending || list.isFetching || detail.isFetching || busy}
-          className="approval-details"
+          className={
+            (item && !completedPanel && !detail.isError && !review.isError && !list.isError
+              ? ''
+              : approvalPanel) + ' min-h-[240px] min-w-0 lg:min-h-0'
+          }
         >
           {review.isError || list.isError ? (
-            <div className="approval-paper flex-1 p-5" role="alert">
+            <div className="p-5" role="alert">
               <p>{lookupError}</p>
               <button
                 type="button"
@@ -442,56 +568,59 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
           ) : review.isPending ||
             (!available && review.isFetching) ||
             (available && list.isPending) ? (
-            <p className="approval-paper flex-1 p-5 text-(color:--color-sub-text)" role="status">
+            <p className="p-5 text-(color:--color-sub-text)" role="status">
               선택한 문항을 불러오는 중이에요.
             </p>
           ) : !available ? (
-            <p className="approval-paper flex-1 p-5 text-(color:--color-sub-text)">
+            <p className="p-5 text-(color:--color-sub-text)">
               현재 단계에서 문항 승인을 진행할 수 없어요.
             </p>
           ) : questions.length === 0 ? (
-            <p className="approval-paper flex-1 p-5 text-(color:--color-sub-text)">
+            <p className="p-5 text-(color:--color-sub-text)">
               승인할 문항이 없어요. 이전 단계에서 검증 질문을 선택해 주세요.
             </p>
           ) : completedPanel ? (
-            <div className="approval-paper workflow-swap flex-1 px-[calc(28*var(--review-pixel))] py-[calc(36*var(--review-pixel))] leading-normal">
-              <p className="text-[length:calc(15*var(--review-pixel))] text-[#16a34a]">승인 완료</p>
+            <div className="workflow-swap px-[calc(26*var(--review-pixel))] py-[calc(34*var(--review-pixel))] leading-[normal]">
+              <p className="text-[length:calc(15*var(--review-pixel))] text-(color:--color-correct-text)">
+                승인 완료
+              </p>
               <h2 className="mt-[calc(34*var(--review-pixel))] text-[length:calc(28*var(--review-pixel))] font-semibold">
                 선택한 문항을 모두 승인했어요.
               </h2>
-              <p className="mt-[calc(44*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-[#64748b]">
+              <p className="mt-[calc(44*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-(color:--color-sub-text)">
                 승인한 기준답안으로 페르소나의 응답을 채점해요.
               </p>
-              <p className="mt-[calc(23*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-[#64748b]">
+              <p className="mt-[calc(23*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-(color:--color-sub-text)">
                 다음 단계에서 실험에 참여할 페르소나를 선택하세요.
               </p>
             </div>
           ) : detail.isError ? (
-            <div className="approval-paper flex-1 p-5" role="alert">
+            <div className="p-5" role="alert">
               <p>{lookupError}</p>
               <button type="button" className={retryClass} onClick={() => void detail.refetch()}>
                 다시 시도
               </button>
             </div>
           ) : item ? (
-            <QuestionDetail
+            <ApprovalDetail
               key={item.questionId}
               item={item}
+              options={approvalAnswerOptions(item)}
               answer={answer}
               disabled={unavailable || readOnly || detail.isFetching}
               onAnswer={changeAnswer}
             />
           ) : (
-            <p className="approval-paper flex-1 p-5 text-(color:--color-sub-text)" role="status">
+            <p className="p-5 text-(color:--color-sub-text)" role="status">
               문항 상세를 불러오는 중이에요.
             </p>
           )}
         </section>
       </div>
 
-      <footer className="approval-paper approval-actions mt-[calc(26*var(--review-pixel))] flex min-h-[calc(94*var(--review-pixel))] flex-wrap items-start justify-end gap-[calc(8*var(--review-pixel))]">
+      <footer className={approvalFooter + ' mt-[calc(26*var(--review-pixel))]'}>
         <div
-          className={`flex min-h-[calc(44*var(--review-pixel))] min-w-0 basis-full flex-col justify-center text-center leading-[normal] text-[#64748b] sm:flex-1 ${allApproved ? 'text-[length:calc(15*var(--review-pixel))]' : 'text-[length:calc(14*var(--review-pixel))]'}`}
+          className={`flex min-h-[calc(44*var(--review-pixel))] min-w-0 basis-full flex-col justify-center text-center leading-[normal] text-(color:--color-sub-text) sm:flex-1 ${allApproved ? 'text-[length:calc(15*var(--review-pixel))]' : 'text-[length:calc(14*var(--review-pixel))]'}`}
         >
           <p
             key={JSON.stringify([completedPanel, savedApproval, hasDraft])}
@@ -516,8 +645,8 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         {allApproved ? (
           <button
             type="button"
-            className={action + ' w-[calc(194*var(--review-pixel))]'}
             data-tone="primary"
+            className={approvalAction + ' w-[calc(194*var(--review-pixel))]'}
             disabled={unavailable || !available || list.isError || review.isError}
             onClick={() => void run('complete')}
           >
@@ -527,8 +656,8 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
           <>
             <button
               type="button"
-              className={action}
               data-tone="primary"
+              className={approvalAction + ' w-[calc(152*var(--review-pixel))]'}
               disabled={unavailable || !canApprove || list.isError || review.isError}
               onClick={() => void run('approve')}
             >
@@ -536,8 +665,8 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
             </button>
             <button
               type="button"
-              className={action}
               data-tone="mist"
+              className={approvalAction + ' w-[calc(152*var(--review-pixel))]'}
               disabled={unavailable || !questions.length || list.isError || review.isError}
               onClick={next}
             >

@@ -230,12 +230,17 @@ function PersonaConfiguration({
       homePath={homePath}
       reportPath={reportPath ?? false}
       headerStart={headerStart}
-      contentClassName={screen === 'configure' ? 'persona-configure' : undefined}
+      contentClassName="persona-workspace"
     >
       {screen === 'experiment' ? (
         <div className="workflow-enter">
-          <div className="lg:-mt-[calc(3*var(--review-pixel))]">
-            <PersonaExperimentHeading headingRef={heading} />
+          <div>
+            <div className="persona-page-heading">
+              <div>
+                <PersonaExperimentHeading headingRef={heading} />
+              </div>
+              <ReviewSteps clay steps={steps} current={currentStep} />
+            </div>
             <PersonaExperimentStatus
               experiment={experiment}
               mock={mock}
@@ -250,19 +255,17 @@ function PersonaConfiguration({
         </div>
       ) : (
         <div className="workflow-enter">
-          <div className="flex min-h-0 flex-col">
-            <div className="review-design-heading">
+          <div className="min-h-0">
+            <div className="persona-page-heading">
               <div>
                 <h1 ref={heading} tabIndex={-1} className="review-design-title focus:outline-none">
                   실험 페르소나 선택
                 </h1>
-                <p className="review-design-description">
+                <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
                   보험상품 이해도 검증에 참여할 페르소나를 선택해 주세요.
                 </p>
               </div>
-              <div className="review-design-steps">
-                <ReviewSteps clay steps={steps} current={currentStep} />
-              </div>
+              <ReviewSteps clay steps={steps} current={currentStep} />
             </div>
             {restoring && <QueryNotice query={recovery} label="실험 상태" />}
             <QueryNotice query={review} label="검수" />

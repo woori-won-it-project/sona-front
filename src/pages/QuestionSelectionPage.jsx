@@ -1,9 +1,11 @@
+import wave from '@/assets/question-selection/wave.svg';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
+import ApprovalLogout from '@/components/layout/ApprovalLogout';
 import QuestionEditor from '@/components/questions/QuestionEditor';
 import QuestionList, { QuestionEvidence } from '@/components/questions/QuestionList';
 import { useQuestionSelection } from '@/hooks/useQuestionSelection';
@@ -19,9 +21,12 @@ function SelectedQuestions({ selected }) {
   const hasMore = selected.length > previewCount;
   const open = hasMore && expanded;
   return (
-    <section aria-label="선택한 질문" className="min-w-0 flex-1 text-[length:calc(14*var(--q))]">
-      <div className="flex flex-wrap items-center gap-x-[calc(10*var(--q))] leading-[calc(18*var(--q))]">
-        <p aria-live="polite" className="font-semibold">
+    <section
+      aria-label="선택한 질문"
+      className="min-w-0 flex-1 text-[length:calc(15*var(--q))] leading-[calc(20*var(--q))]"
+    >
+      <div className="flex flex-wrap items-center gap-x-[calc(10*var(--q))]">
+        <p aria-live="polite" className="font-medium">
           선택한 질문{' '}
           <span key={selected.length} className="workflow-feedback inline-block tabular-nums">
             {selected.length}개
@@ -33,7 +38,7 @@ function SelectedQuestions({ selected }) {
             aria-expanded={open}
             aria-controls="selected-questions"
             onClick={() => setExpanded(!expanded)}
-            className="font-semibold text-(color:--color-link) underline-offset-4 hover:underline"
+            className="font-semibold text-(color:--color-link)"
           >
             {open ? '접기' : '+' + (selected.length - previewCount) + '개 더보기'}
           </button>
@@ -42,7 +47,7 @@ function SelectedQuestions({ selected }) {
       {selected.length > 0 && (
         <ul
           id="selected-questions"
-          className="question-scroll mt-[calc(4*var(--q))] flex max-h-[calc(48*var(--q))] flex-wrap gap-[calc(4*var(--q))] overflow-y-auto text-[length:calc(12*var(--q))] leading-[calc(16*var(--q))]"
+          className="mt-[calc(5*var(--q))] flex max-h-[calc(45*var(--q))] flex-wrap gap-[calc(5*var(--q))] overflow-y-auto text-[length:calc(12*var(--q))] leading-[calc(14*var(--q))]"
         >
           {(open ? selected : selected.slice(0, previewCount)).map((question) => (
             <li
@@ -73,8 +78,18 @@ function QuestionSelection({
   const [editor, setEditor] = useState(null);
   const [limitError, setLimitError] = useState('');
   const selection = useQuestionSelection({ reviewId, mock, scenario, evidenceId });
-  const { list, questions, selected, confirmation, evidence, validating, saving, verifying, busy } =
-    selection;
+  const {
+    list,
+    questions,
+    selected,
+    confirmation,
+    evidence,
+    validating,
+    saving,
+    verifying,
+    busy,
+    canConfirm,
+  } = selection;
   const saved = confirmation?.status === 'saved';
   const unconfirmed = confirmation?.status === 'unconfirmed';
   const savedWithoutDestination = saved && !getApprovalPath;
@@ -118,22 +133,25 @@ function QuestionSelection({
       homePath={homePath}
       reportPath={reportPath}
       headerStart={previous}
+      waveSrc={wave}
       sidebarStyle="clay"
-      sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={busy} />}
+      sidebarFooter={<ApprovalLogout mock={mock} disabled={busy} />}
       contentClassName="question-selection workflow-enter"
     >
       <div className="[--q:var(--review-pixel)]">
-        <div className="review-design-heading">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:pl-[calc(32*var(--q))]">
           <div className="min-w-0">
-            <h1 className="review-design-title">검증 질문 선택</h1>
-            <p className="review-design-description">
+            <h1 className="text-[length:calc(38*var(--q))] leading-[calc(45*var(--q))] font-bold">
+              검증 질문 선택
+            </h1>
+            <p className="mt-[calc(4*var(--q))] text-[length:calc(14*var(--q))] leading-[calc(18*var(--q))] text-(color:--color-sub-text)">
               {mock && scenario === 'numeric'
-                ? '보험상품에 대한 소비자의 오해 가능성을 확인할 질문을 선택해 주세요.'
+                ? '상품의 보장 기간, 횟수, 금액 등 숫자로 답하는 검증 질문을 선택해 주세요.'
                 : '분석 결과를 바탕으로 실험에 사용할 검증 질문을 선택해 주세요.'}
             </p>
           </div>
-          <div className="review-design-steps">
-            <ReviewSteps steps={steps} current="05 검증 질문 선택" clay />
+          <div className="lg:w-[calc(444*var(--q))]">
+            <ReviewSteps clay steps={steps} current="05 검증 질문 선택" />
           </div>
         </div>
         <div className="mt-[calc(20*var(--q))] grid gap-[calc(20*var(--q))] lg:grid-cols-[minmax(0,564fr)_minmax(0,396fr)]">
@@ -163,9 +181,9 @@ function QuestionSelection({
         </div>
         <footer
           aria-busy={saving || verifying}
-          className="question-paper question-selection-footer mt-[calc(26*var(--q))] flex flex-wrap items-center justify-between gap-[calc(12*var(--q))]"
+          className="question-panel mt-[calc(26*var(--q))] grid min-h-[calc(94*var(--q))] items-center gap-[calc(12*var(--q))] py-[calc(12*var(--q))] pr-[calc(24*var(--q))] pl-[calc(20*var(--q))] sm:grid-cols-[minmax(0,1fr)_auto]"
         >
-          <div className="min-w-0 basis-full sm:flex-1">
+          <div className="min-w-0">
             <SelectedQuestions selected={selected} />
             {limitError && (
               <p role="alert" className="mt-1 text-[length:calc(14*var(--q))] text-red-700">
@@ -190,12 +208,11 @@ function QuestionSelection({
           </div>
           <button
             type="button"
-            disabled={
-              busy || savedWithoutDestination || (!unconfirmed && !saved && !selected.length)
-            }
+            disabled={!canConfirm || savedWithoutDestination}
             onClick={confirm}
-            className="question-primary sona-clay workflow-control workflow-press ml-auto min-w-[calc(188*var(--q))] shrink-0"
             data-tone="primary"
+            data-question-action="next"
+            className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] w-[calc(188*var(--q))] max-w-full justify-self-end rounded-[calc(12*var(--q))] text-[length:calc(14*var(--q))] font-semibold"
             aria-busy={saving || verifying}
           >
             <span key={nextLabel} className="workflow-feedback inline-block">

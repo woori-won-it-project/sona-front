@@ -27,6 +27,21 @@
     overflow-y: auto;
     overscroll-behavior-y: contain;
   }
+
+  .review-workspace.review-workspace-scroll {
+    height: calc(780 * var(--review-pixel));
+  }
+
+  .review-workspace-scroll > .review-workspace-body {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .review-workspace-scroll > .review-workspace-body > main {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
 }
 
 .review-sidebar-clay {

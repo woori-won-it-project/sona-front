@@ -57,7 +57,7 @@ export default function DocumentUploadCard({
           </span>
         </span>
       </div>
-      <div className="document-drop-surface flex min-h-[calc(143*var(--review-pixel))] items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] px-[calc(28*var(--review-pixel))] py-[calc(8*var(--review-pixel))]">
+      <div className="document-drop-surface mt-[calc(12*var(--review-pixel))] flex min-h-[calc(143*var(--review-pixel))] flex-1 items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] border border-(--color-selected) bg-[#eaf3fa] px-[calc(24*var(--review-pixel))] py-[calc(8*var(--review-pixel))]">
         <div key={document?.name ?? 'empty'} className="workflow-feedback min-w-0">
           {document ? (
             <>

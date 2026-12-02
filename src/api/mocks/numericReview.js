@@ -42,6 +42,7 @@ const entries = [
     '암 진단에 면책기간이 적용됩니다.',
     '실제보다 짧은 면책기간으로 보장개시일을 오해할 수 있어요.',
     '계약일을 포함한 최초 90일은 암 진단 면책기간으로, 이 기간의 암 진단에는 보험금을 지급하지 않습니다.',
+    'MISUNDERSTANDING',
   ],
   [
     '감액기간 보험금 지급률',
@@ -131,8 +132,6 @@ export const numericQuestions = entries.map(
       title,
       questionText,
       sourceType,
-      caseTitle,
-      clauseTitle: title,
       questionVersion: 1,
       questionType: 'NUMERIC_MULTIPLE_CHOICE',
       answerType,
@@ -145,8 +144,10 @@ export const numericQuestions = entries.map(
       original,
       evidence,
       misconception,
+      caseTitle,
       suggestion,
       clause: '제' + (i === 4 ? 3 : questionId) + '조',
+      clauseTitle: title,
       page: i === 4 ? 5 : questionId + 2,
       source: '가상 암 주요치료비 보험약관.pdf',
     };
