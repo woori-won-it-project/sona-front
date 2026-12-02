@@ -11,17 +11,18 @@ import arrowIcon from '@/assets/review-home/arrow.svg';
 import chevronIcon from '@/assets/review-home/chevron.svg';
 import documentIcon from '@/assets/review-home/document.svg';
 import emptyIcon from '@/assets/review-home/empty.svg';
-import logoutIcon from '@/assets/review-home/log-out.svg';
+import clayLogout from '@/assets/document-registration/clay-logout.png';
+import clayLounge from '@/assets/review-home/clay-lounge.png';
 import { analysisWriteMarkers } from './analysisProgressState';
 import { canDeleteReview, resumePath, stageLabel } from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
 import './reviewHome.css';
 
 const panel =
-  'overflow-hidden rounded-[calc(14*var(--u))] border border-[#e2e8f0] bg-white shadow-[0_2px_8px_rgba(23,43,77,0.08)]';
-const primary =
-  'workflow-control workflow-press inline-flex items-center justify-center gap-[calc(10*var(--u))] rounded-[calc(10*var(--u))] bg-[#0067ac] font-semibold text-white shadow-sm hover:bg-[#005b99] active:bg-[#004c80] disabled:opacity-50';
-const sectionTitle = 'text-[length:calc(20*var(--u))] leading-[calc(28*var(--u))] font-medium';
+  'overflow-hidden rounded-[calc(14*var(--u))] border border-(--color-border) bg-(--color-surface) shadow-[0_2px_8px_rgba(23,43,77,0.08)]';
+const action = 'workflow-control workflow-press sona-action sona-clay';
+const sectionTitle =
+  'text-[length:calc(20*var(--u))] leading-[calc(28*var(--u))] font-medium text-(color:--color-text)';
 const filename = (review) => review.filename ?? '파일명 없음';
 
 function ReviewCard({ review, busy, onResume, onDelete }) {
@@ -29,48 +30,57 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
   return (
     <li
       data-review-position={review.reviewId}
-      className="workflow-control review-home-hover grid h-[calc(102*var(--u))] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-[#e2e8f0] px-[calc(22*var(--u))] last:border-b-0"
+      className="workflow-control review-home-hover flex min-h-[calc(140*var(--u))] min-w-0 flex-col justify-center gap-[calc(12*var(--u))] rounded-[calc(16*var(--u))] bg-(--color-surface) px-[calc(20*var(--u))] py-3"
     >
       <div className="max-w-[calc(640*var(--u))] min-w-0">
         <p className="truncate text-[length:calc(18*var(--u))] font-medium" title={name}>
           {name}
         </p>
-        <div className="mt-[calc(5*var(--u))] flex justify-between gap-2 text-[#64748b]">
+        <div className="mt-[calc(5*var(--u))] flex justify-between gap-2 text-(color:--color-sub-text)">
           <span>
             최근 작업 · {review.analysisFailed ? '분석 실패' : stageLabel(review.currentStep)}
           </span>
-          <span>{review.progress == null ? '—' : review.progress + '%'}</span>
+          <span className="text-(color:--color-text)">
+            {review.progress == null ? '—' : review.progress + '%'}
+          </span>
         </div>
         <div
-          className="mt-[calc(12*var(--u))] h-[calc(6*var(--u))] overflow-hidden rounded-full bg-[#e2e8f0]"
+          className="mt-[calc(12*var(--u))] h-[calc(6*var(--u))] overflow-hidden rounded-full bg-(--color-progress-track)"
           role={review.progress == null ? undefined : 'progressbar'}
           aria-label={name + ' 검수 진행률'}
           aria-valuenow={review.progress}
         >
           {review.progress != null && (
             <div
-              className="h-full rounded-full bg-[#0067ac]"
+              className="h-full rounded-full bg-(--color-progress)"
               style={{ width: review.progress + '%' }}
             />
           )}
         </div>
       </div>
-      <div className="flex flex-col items-end gap-[calc(10*var(--u))]">
+      <div className="flex flex-row-reverse justify-between gap-2">
         <button
           type="button"
           disabled={busy || !canDeleteReview(review)}
           onClick={() => onDelete(review)}
           aria-label={name + ' 삭제하기'}
-          className="workflow-control workflow-press flex items-center gap-[calc(16*var(--u))] px-1 font-medium text-[#dc2626] disabled:opacity-45"
+          className={action}
+          data-tone="danger-solid"
         >
-          <img src={trashIcon} alt="" className="h-auto w-[calc(8.6625*var(--u))]" /> 삭제하기
+          <span
+            aria-hidden="true"
+            className="size-[calc(14*var(--u))] shrink-0 bg-current mask-contain mask-center mask-no-repeat"
+            style={{ maskImage: `url("${trashIcon}")` }}
+          />{' '}
+          삭제하기
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={() => onResume(review)}
           aria-label={name + ' 검수 이어하기'}
-          className={primary + ' h-[calc(36*var(--u))] w-[calc(136*var(--u))]'}
+          className={action + ' min-w-[calc(117*var(--u))]'}
+          data-tone="primary"
         >
           검수 이어하기 <img src={arrowIcon} alt="" className="size-[calc(16*var(--u))]" />
         </button>
@@ -97,7 +107,7 @@ function DeleteDialog({ open, target, pending, error, onCancel, onConfirm }) {
         event.preventDefault();
         if (!pending) onCancel();
       }}
-      className="workflow-dialog fixed inset-0 m-auto max-h-[90dvh] w-[calc(460*var(--u))] max-w-[95vw] rounded-[calc(18*var(--u))] bg-white p-[calc(28*var(--u))] text-[#172b4d] shadow-[0_2px_8px_rgba(23,43,77,0.08)] backdrop:bg-slate-900/25"
+      className="workflow-dialog fixed inset-0 m-auto max-h-[90dvh] w-[calc(460*var(--u))] max-w-[95vw] rounded-[calc(18*var(--u))] bg-(--color-surface) p-[calc(28*var(--u))] text-(color:--color-text) shadow-[0_2px_8px_rgba(23,43,77,0.08)] backdrop:bg-slate-900/25"
     >
       <h2 id="delete-title" className="text-[length:calc(23*var(--u))] font-medium">
         진행 중인 검수를 삭제할까요?
@@ -108,7 +118,10 @@ function DeleteDialog({ open, target, pending, error, onCancel, onConfirm }) {
       >
         {filename(target.review)}
       </p>
-      <p id="delete-description" className="mt-[calc(9*var(--u))] text-[#64748b]">
+      <p
+        id="delete-description"
+        className="mt-[calc(9*var(--u))] rounded-lg bg-[#faeae7] px-3 py-2 text-[#913936]"
+      >
         {target.replace
           ? '새 문서를 등록하면 이 검수의 진행 내용이 삭제돼요.'
           : '이 문서의 검수 진행 내용은 삭제돼요.'}
@@ -119,7 +132,7 @@ function DeleteDialog({ open, target, pending, error, onCancel, onConfirm }) {
         </p>
       )}
       <div
-        className="mt-[calc(36*var(--u))] flex justify-end gap-[calc(12*var(--u))]"
+        className="mt-[calc(14*var(--u))] flex justify-end gap-[calc(12*var(--u))]"
         aria-busy={pending}
       >
         <button
@@ -127,7 +140,8 @@ function DeleteDialog({ open, target, pending, error, onCancel, onConfirm }) {
           autoFocus
           disabled={pending}
           onClick={onCancel}
-          className="workflow-control workflow-press h-[calc(46*var(--u))] w-[calc(96*var(--u))] rounded-[calc(9*var(--u))] border border-[#e2e8f0] font-semibold text-[#64748b]"
+          className={action + ' min-w-[calc(84*var(--u))]'}
+          data-tone="mist"
         >
           취소
         </button>
@@ -135,7 +149,8 @@ function DeleteDialog({ open, target, pending, error, onCancel, onConfirm }) {
           type="button"
           disabled={pending}
           onClick={onConfirm}
-          className="workflow-control workflow-press h-[calc(46*var(--u))] w-[calc(208*var(--u))] rounded-[calc(9*var(--u))] bg-[#dc2626] font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-50"
+          className={action + ' min-w-[calc(108*var(--u))]'}
+          data-tone="danger-solid"
         >
           {pending ? '삭제 중…' : target.replace ? '삭제하고 새 문서 등록' : '검수 삭제'}
         </button>
@@ -152,15 +167,20 @@ function ReviewHistory({ reviews, onReport, busy }) {
       aria-labelledby="history-title"
     >
       <h2 id="history-title" className={sectionTitle}>
-        이전 검수 내역
+        이전 검수 내역 <span aria-live="polite">{reviews.length}건</span>
       </h2>
-      <div className={panel + ' mt-[calc(8*var(--u))]'}>
-        <div role="table" aria-labelledby="history-title">
+      <div className={panel + ' mt-[calc(12*var(--u))]'}>
+        <div
+          role="table"
+          aria-labelledby="history-title"
+          tabIndex={reviews.length > 3 ? 0 : undefined}
+          className="sona-scrollbar max-h-[calc(200*var(--u))] overflow-y-auto"
+        >
           <div
             role="row"
-            className="history-grid h-[calc(32*var(--u))] items-center bg-[#e8f3fa] font-medium"
+            className="history-grid sticky top-0 z-10 h-[calc(32*var(--u))] items-center bg-(--color-selected) font-medium"
           >
-            <span role="columnheader" className="pl-[calc(36*var(--u))]">
+            <span role="columnheader" className="pl-[calc(77*var(--u))]">
               파일명
             </span>
             <span role="columnheader" className="text-center">
@@ -170,16 +190,12 @@ function ReviewHistory({ reviews, onReport, busy }) {
               분석 결과
             </span>
           </div>
-          <div
-            role="rowgroup"
-            tabIndex={reviews.length > 3 ? 0 : undefined}
-            className="review-home-scroll max-h-[calc(120*var(--u))] overflow-y-auto"
-          >
+          <div role="rowgroup">
             {reviews.map((review) => (
               <div
                 key={review.reviewId}
                 role="row"
-                className="history-grid workflow-control review-home-hover h-[calc(40*var(--u))] items-center border-b border-[#e2e8f0] last:border-b-0"
+                className="history-grid workflow-control review-home-hover min-h-[calc(56*var(--u))] items-center border-b border-(--color-border) last:border-b-0"
               >
                 <span role="cell" className="flex min-w-0 items-center gap-[calc(12*var(--u))]">
                   <img
@@ -191,7 +207,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
                     {filename(review)}
                   </span>
                 </span>
-                <span role="cell" className="text-center text-[#64748b]">
+                <span role="cell" className="text-center text-(color:--color-sub-text)">
                   {review.documentType === 'PRODUCT_GUIDE'
                     ? '상품설명서'
                     : review.documentType === 'TERMS'
@@ -204,7 +220,8 @@ function ReviewHistory({ reviews, onReport, busy }) {
                     disabled={busy}
                     onClick={() => onReport(review.reviewId)}
                     aria-label={filename(review) + ' 리포트 보기'}
-                    className="workflow-control workflow-press flex w-full items-center justify-between gap-1 pl-[calc(18*var(--u))] text-[#64748b] hover:text-[#0067ac]"
+                    className={action + ' review-history-action w-full'}
+                    data-tone="mist"
                   >
                     리포트 보기{' '}
                     <img src={chevronIcon} className="size-[calc(15*var(--u))]" alt="" />
@@ -215,7 +232,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
           </div>
         </div>
         {!reviews.length && (
-          <p className="p-4 text-center text-[#64748b]">이전 검수 내역이 없어요.</p>
+          <p className="p-4 text-center text-(color:--color-sub-text)">이전 검수 내역이 없어요.</p>
         )}
       </div>
     </section>
@@ -403,13 +420,11 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       type="button"
       disabled={busy}
       onClick={logout}
-      className="mr-[calc(43*var(--review-pixel))] flex h-[calc(48*var(--review-pixel))] items-center gap-[8px] text-[length:calc(14*var(--review-pixel))] text-[#64748b] hover:text-[#0067ac] disabled:opacity-50"
+      className={action + ' document-sidebar-logout'}
     >
-      <span
-        aria-hidden="true"
-        className="size-[18px] shrink-0 bg-current mask-contain mask-center mask-no-repeat"
-        style={{ maskImage: `url("${logoutIcon}")` }}
-      />
+      <span aria-hidden="true" className="document-logout-icon">
+        <img src={clayLogout} alt="" />
+      </span>
       <span>{signOut.isPending ? '로그아웃 중…' : '로그아웃'}</span>
     </button>
   );
@@ -419,9 +434,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       <img src={plusIcon} alt="" className="size-[calc(20*var(--u))]" /> 새 문서 등록하기
     </>
   );
-  const createClass =
-    primary +
-    ' mt-[calc(12*var(--u))] h-[calc(46*var(--u))] min-w-[calc(179*var(--u))] text-[length:calc(15*var(--u))]';
+  const createClass = action + ' mt-[calc(18*var(--u))] min-w-[calc(163*var(--u))]';
 
   return (
     <ReviewWorkspaceLayout
@@ -433,32 +446,41 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       reportPath={reportPath}
       onReport={() => showReport()}
       homeCurrent
-      headerAction={headerAction}
+      headerAction={false}
+      sidebarStyle="clay"
+      sidebarFooter={<div className="document-sidebar-footer">{headerAction}</div>}
     >
       <div className="review-home">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="review-home-lounge">
           <div>
-            <h1 className="text-[length:calc(32*var(--u))] leading-[calc(38*var(--u))] font-semibold">
+            <h1 className="text-[length:calc(38*var(--u))] leading-[calc(45*var(--u))] font-bold">
               검수 홈
             </h1>
-            <p className="mt-[calc(13*var(--u))] text-[length:calc(16*var(--u))] leading-[calc(19*var(--u))] text-[#64748b]">
+            <p className="mt-1 text-[length:calc(15*var(--u))] leading-[calc(19*var(--u))] text-(color:--color-sub-text)">
               진행 중인 검수와 이전 검수 결과를 확인하세요.
             </p>
+            {replacement ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => openDelete(replacement, true)}
+                className={createClass}
+                data-tone="primary"
+              >
+                {createContent}
+              </button>
+            ) : (
+              <Link
+                to={createPath}
+                className={createClass}
+                data-tone="primary"
+                viewTransition={workflowMotionAllowed()}
+              >
+                {createContent}
+              </Link>
+            )}
           </div>
-          {replacement ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => openDelete(replacement, true)}
-              className={createClass}
-            >
-              {createContent}
-            </button>
-          ) : (
-            <Link to={createPath} className={createClass} viewTransition={workflowMotionAllowed()}>
-              {createContent}
-            </Link>
-          )}
+          <img src={clayLounge} alt="" width={296} height={167} />
         </div>
 
         {feedback && !deleteOpen && (
@@ -467,7 +489,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
           </p>
         )}
         {list.isPending && (
-          <p role="status" className="mt-6 text-[#64748b]">
+          <p role="status" className="mt-6 text-(color:--color-sub-text)">
             검수 목록을 불러오는 중이에요.
           </p>
         )}
@@ -476,7 +498,8 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
             <p role="alert">검수 내역을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
             <button
               type="button"
-              className="underline"
+              className={action + ' shrink-0'}
+              data-tone="primary"
               disabled={list.isFetching}
               onClick={() => void list.refetch()}
             >
@@ -491,17 +514,18 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
                 <h2 id="active-reviews-title" tabIndex={-1} className={sectionTitle}>
                   진행 중인 검수 <span aria-live="polite">{active.length}건</span>
                 </h2>
-                {active.length > 2 && <p className="text-[#64748b]">스크롤하여 더 보기</p>}
+                {active.length > 2 && (
+                  <p className="text-(color:--color-sub-text)">스크롤하여 더 보기</p>
+                )}
               </div>
               {active.length ? (
                 <div
                   tabIndex={active.length > 2 ? 0 : undefined}
                   className={
-                    panel +
-                    ' review-home-scroll mt-[calc(12*var(--u))] max-h-[calc(204*var(--u)+2px)] overflow-y-auto'
+                    'sona-scrollbar mt-[calc(12*var(--u))] overflow-y-auto sm:max-h-[calc(140*var(--u))]'
                   }
                 >
-                  <ul>
+                  <ul className="grid gap-[calc(16*var(--u))] sm:grid-cols-2">
                     {active.map((review) => (
                       <ReviewCard
                         key={review.reviewId}
@@ -517,10 +541,10 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
                 <div
                   className={
                     panel +
-                    ' mt-[calc(6*var(--u))] grid h-[calc(204*var(--u))] place-content-center justify-items-center text-center'
+                    ' mt-[calc(12*var(--u))] grid place-content-center justify-items-center py-[calc(20*var(--u))] text-center'
                   }
                 >
-                  <div className="grid size-[calc(48*var(--u))] place-items-center rounded-[calc(14*var(--u))] bg-[#e8f3fa]">
+                  <div className="grid size-[calc(48*var(--u))] place-items-center rounded-[calc(14*var(--u))] bg-(--color-selected)">
                     <img
                       src={emptyIcon}
                       alt=""
@@ -530,7 +554,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
                   <p className="mt-[calc(12*var(--u))] text-[length:calc(26*var(--u))] font-medium">
                     진행 중인 검수가 없어요.
                   </p>
-                  <p className="mt-[calc(8*var(--u))] text-[#64748b]">
+                  <p className="mt-[calc(8*var(--u))] text-(color:--color-sub-text)">
                     새 문서를 등록해 검수를 시작해 보세요.
                   </p>
                 </div>

@@ -1,28 +1,7 @@
 ﻿.review-home {
   --u: var(--review-pixel);
+  --sona-action-unit: var(--u);
   font-size: calc(13 * var(--u));
-}
-
-.review-home-scroll {
-  overscroll-behavior-y: contain;
-  scrollbar-gutter: stable;
-}
-
-.review-home-scroll::-webkit-scrollbar {
-  width: calc(13 * var(--u));
-}
-
-.review-home-scroll::-webkit-scrollbar-track {
-  margin-block: calc(5 * var(--u));
-  border-inline: calc(3 * var(--u)) solid white;
-  border-radius: 8px;
-  background: #e2e8f0;
-}
-
-.review-home-scroll::-webkit-scrollbar-thumb {
-  border-inline: calc(3 * var(--u)) solid white;
-  border-radius: 8px;
-  background: #64748b;
 }
 
 .history-grid {
@@ -31,16 +10,50 @@
   padding-inline: calc(24 * var(--u)) calc(11 * var(--u));
 }
 
-.history-grid[role='row']:has([role='columnheader']) {
-  padding-inline-end: calc(24 * var(--u));
-}
-
 @media (hover: hover) {
   .review-home-hover:hover {
-    background-color: #f7f9fc;
+    background-color: var(--color-background);
   }
 }
 
 .review-home-hover:focus-within {
-  background-color: #f7f9fc;
+  background-color: var(--color-background);
+}
+
+.review-home .review-history-action {
+  display: flex;
+  max-width: calc(111 * var(--u));
+  margin-inline: auto;
+  gap: calc(4 * var(--u));
+  height: calc(32 * var(--u));
+  padding-block: 0;
+  padding-inline: calc(8 * var(--u));
+  border-radius: calc(8 * var(--u));
+  font-size: calc(13 * var(--u));
+  white-space: nowrap;
+  box-shadow:
+    0 2px 4px var(--clay-lift),
+    inset 0 1px 2px var(--clay-light),
+    inset 0 -2px 3px var(--clay-shade);
+}
+.review-home-lounge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(16 * var(--u));
+  min-height: calc(198 * var(--u));
+  padding: calc(22 * var(--u)) calc(32 * var(--u));
+  border-radius: calc(22 * var(--u));
+  background: var(--color-selected);
+}
+
+.review-home-lounge img[width='296'] {
+  width: min(36%, calc(296 * var(--u)));
+  height: auto;
+}
+
+@media (max-width: 639px) {
+  .review-home-lounge img[width='296'] {
+    display: none;
+  }
 }

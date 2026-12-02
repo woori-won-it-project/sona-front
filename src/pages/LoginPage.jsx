@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import readerArch from '@/assets/login/reader-arch.svg';
 import readerPortrait from '@/assets/login/reader.webp';
-import researcherArch from '@/assets/login/researcher-arch.svg';
 import researcherPortrait from '@/assets/login/researcher.webp';
-import seniorArch from '@/assets/login/senior-arch.svg';
 import seniorPortrait from '@/assets/login/senior.webp';
 import LoginField from '@/components/login/LoginField';
 import { useLogin } from '@/hooks/useLogin';
@@ -12,9 +9,9 @@ import { normalizeEmployeeNumber } from '@/pages/loginInput';
 import './login.css';
 
 const loginPortraits = [
-  { image: readerPortrait, backdrop: readerArch },
-  { image: researcherPortrait, backdrop: researcherArch },
-  { image: seniorPortrait, backdrop: seniorArch },
+  { image: readerPortrait, tone: 'reader' },
+  { image: researcherPortrait, tone: 'researcher' },
+  { image: seniorPortrait, tone: 'senior' },
 ];
 
 export default function LoginPage({ onLoginSuccess }) {
@@ -58,15 +55,15 @@ function LoginForm({ mock, onLoginSuccess }) {
   }
 
   return (
-    <main className="@container bg-(--color-surface) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-dvh lg:place-items-center">
+    <main className="@container bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-dvh lg:place-items-center">
       <div className="login-grid grid min-h-dvh lg:min-h-[calc(780*var(--login-pixel))] lg:w-[calc(1280*var(--login-pixel))] lg:grid-cols-2">
-        <section className="login-intro flex flex-col items-center px-6 py-5 text-center text-[#173c62] lg:px-[calc(30*var(--login-pixel))] lg:pt-[calc(191*var(--login-pixel))]">
+        <section className="login-intro flex flex-col items-center px-6 py-5 text-center text-(color:--color-text) lg:px-[calc(30*var(--login-pixel))] lg:pt-[calc(191*var(--login-pixel))]">
           <h1 className="login-intro-copy text-[clamp(26px,6.4vw,36px)] leading-[1.08] font-extrabold tracking-[-0.075em] lg:text-[length:calc(56*var(--login-pixel))]">
             한 문서,
             <br />
             81개의 시선.
           </h1>
-          <p className="login-intro-copy mt-2 text-[13px] leading-snug break-keep text-[#315b7b] lg:mt-[calc(17*var(--login-pixel))] lg:text-[length:calc(16*var(--login-pixel))]">
+          <p className="login-intro-copy mt-2 text-[13px] leading-snug break-keep text-(color:--color-link) lg:mt-[calc(17*var(--login-pixel))] lg:text-[length:calc(16*var(--login-pixel))]">
             가상 고객과 함께 상품설명서의 오해를 발견하세요.
           </p>
           <div className="flex w-full flex-col items-center">
@@ -74,23 +71,22 @@ function LoginForm({ mock, onLoginSuccess }) {
               aria-hidden="true"
               className="mt-3 grid w-full max-w-[190px] grid-cols-3 gap-[6%] lg:mt-[calc(63*var(--login-pixel))] lg:w-[calc(460*var(--login-pixel))] lg:max-w-none lg:grid-cols-[repeat(3,calc(133.47*var(--login-pixel)))] lg:gap-[calc(29.53*var(--login-pixel))]"
             >
-              {loginPortraits.map(({ image, backdrop }) => (
+              {loginPortraits.map(({ image, tone }) => (
                 <div
                   key={image}
-                  className="login-portrait aspect-[133.47/196.3] overflow-hidden"
-                  style={{ backgroundImage: `url("${backdrop}")` }}
+                  className={`login-portrait login-portrait--${tone} aspect-[133.47/196.3] overflow-hidden`}
                 >
                   <img
                     src={image}
                     alt=""
                     width={720}
                     height={1059}
-                    className="block h-full w-full"
+                    className="block h-full w-full object-contain object-bottom"
                   />
                 </div>
               ))}
             </div>
-            <p className="login-intro-copy mt-2 text-[11px] tracking-[0.025em] text-[#315b7b] lg:mt-[calc(20.7*var(--login-pixel))] lg:text-[length:calc(12*var(--login-pixel))]">
+            <p className="login-intro-copy mt-2 text-[11px] tracking-[0.025em] text-(color:--color-link) lg:mt-[calc(20.7*var(--login-pixel))] lg:text-[length:calc(12*var(--login-pixel))]">
               SONA 페르소나 패널 · 81명
             </p>
           </div>
@@ -113,7 +109,7 @@ function LoginForm({ mock, onLoginSuccess }) {
                 <button
                   type="button"
                   onClick={() => void login.retryCsrf()}
-                  className="ml-[calc(4*var(--login-pixel))] font-semibold text-(color:--color-primary) underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+                  className="ml-[calc(4*var(--login-pixel))] font-semibold text-(color:--color-link) underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
                 >
                   다시 시도
                 </button>
@@ -165,7 +161,7 @@ function LoginForm({ mock, onLoginSuccess }) {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="workflow-control workflow-press mt-6 block h-[calc(51*var(--login-pixel))] w-full rounded-[calc(10*var(--login-pixel))] bg-(--color-primary) text-[length:calc(17*var(--login-pixel))] font-medium text-white shadow-[0_2px_4px_rgba(23,43,77,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) enabled:hover:bg-(--color-hover) enabled:active:bg-(--color-hover) disabled:cursor-not-allowed disabled:text-[length:calc(18*var(--login-pixel))] lg:mt-[calc(52*var(--login-pixel))]"
+                className="workflow-control workflow-press sona-action sona-primary mt-6 w-full lg:mt-[calc(40*var(--login-pixel))]"
               >
                 {pending ? '로그인 중…' : complete ? '로그인 완료' : '로그인'}
               </button>

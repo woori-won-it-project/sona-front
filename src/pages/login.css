@@ -7,6 +7,7 @@
 
 .login-grid {
   --login-pixel: 1px;
+  --sona-action-unit: var(--login-pixel);
 }
 
 @media (width >= 64rem) {
@@ -21,24 +22,29 @@
 }
 
 .login-intro {
-  background:
-    radial-gradient(ellipse 71.43% 79.37% at 50% 44%, #f5fbff 0%, #f5fbff00 70%),
-    linear-gradient(155.19deg, #e0f2fd, #cde8f9 59%, #c0dff4);
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    #f5f8fc 0%,
+    var(--color-selected) 45%,
+    #c3d5e6 100%
+  );
 }
 
 .login-portrait {
-  --portrait-depth: min(var(--login-pixel), max(0.55px, 0.14vw));
   border-radius: 100% 100% 8px 8px / 75% 75% 8px 8px;
-  background-position: center top;
-  background-size: cover;
-  background-repeat: no-repeat;
+  background: radial-gradient(ellipse at 47% 34%, #fff8ee55, transparent 68%), var(--portrait-tone);
 }
 
-.login-portrait img {
-  filter: drop-shadow(
-    calc(1 * var(--portrait-depth)) calc(2 * var(--portrait-depth)) calc(3 * var(--portrait-depth))
-      #172b4d14
-  );
+.login-portrait--reader {
+  --portrait-tone: #dfc2be;
+}
+
+.login-portrait--researcher {
+  --portrait-tone: #e6d7b8;
+}
+
+.login-portrait--senior {
+  --portrait-tone: #b8cadc;
 }
 
 @media (width < 40rem) and (height <= 640px) {

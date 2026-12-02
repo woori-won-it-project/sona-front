@@ -8,10 +8,10 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router';
-import documentIllustration from '@/assets/analysis-progress/document.svg';
+import clayDocument from '@/assets/analysis-progress/clay-document.png';
+import clayMagnifier from '@/assets/analysis-progress/clay-magnifier.png';
 import runningDot from '@/assets/analysis-progress/status-running.svg';
 import failedDot from '@/assets/analysis-progress/status-failed.svg';
-import wave from '@/assets/analysis-progress/wave.svg';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import { useAnalysisProgress } from '@/hooks/useAnalysisProgress';
@@ -40,7 +40,7 @@ const mockProgressBeforeFinishing = 80;
 
 const advanceDelay = 2000;
 const actionClass =
-  'workflow-control workflow-press inline-flex h-[calc(40*var(--review-pixel))] min-w-[calc(188*var(--review-pixel))] items-center justify-center rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white shadow-sm enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80] disabled:opacity-50';
+  'workflow-control workflow-press inline-flex h-[calc(38*var(--review-pixel))] min-w-[calc(117*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] sona-clay px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white shadow-sm';
 
 function getCard({ detail, write, completion, review, pending, failed, recoverable }, mock) {
   const timeoutCodes = ['ECONNABORTED', 'ETIMEDOUT'];
@@ -221,28 +221,25 @@ function AnalysisCard({ card, refreshing, onAction }) {
   } = card;
   const tone =
     kind === 'complete'
-      ? 'text-[#15803d]'
+      ? 'text-(color:--color-correct-text)'
       : kind === 'failed'
         ? 'text-[#dc2626]'
-        : 'text-[#0067ac]';
+        : 'text-(color:--color-processing-text)';
   return (
     <section
-      className={
-        'workflow-control analysis-motion mt-[calc(54*var(--review-pixel))] grid overflow-hidden rounded-[calc(14*var(--review-pixel))] border bg-white shadow-[0_2px_8px_rgba(23,43,77,0.08)] sm:grid-cols-[minmax(0,1fr)_31.8%] lg:min-h-[calc(265*var(--review-pixel))] ' +
-        (kind === 'failed' ? 'border-[#e2e8f0]' : 'border-[#172b4d]')
-      }
+      className="workflow-control analysis-motion mt-[calc(24*var(--review-pixel))] grid overflow-hidden rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) sm:grid-cols-[minmax(0,1fr)_31.8%] lg:min-h-[calc(224*var(--review-pixel))]"
       aria-label="문서 분석 상태"
       data-state={kind}
       data-progress={kind === 'complete' ? progress : undefined}
     >
-      <div className="flex min-w-0 flex-col gap-[calc(11*var(--review-pixel))] pt-[calc(28*var(--review-pixel))] pr-[calc(20*var(--review-pixel))] pb-[calc(24*var(--review-pixel))] pl-[calc(41*var(--review-pixel))]">
+      <div className="flex min-w-0 flex-col gap-[calc(11*var(--review-pixel))] p-[calc(24*var(--review-pixel))]">
         <div
           role={kind === 'failed' || (kind === 'check' && action) ? 'alert' : 'status'}
           className="min-w-0"
         >
           <p
             className={
-              'flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ' +
+              'analysis-status sona-clay flex h-[calc(34*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ' +
               tone
             }
           >
@@ -268,13 +265,13 @@ function AnalysisCard({ card, refreshing, onAction }) {
             <>
               <h2
                 key={title}
-                className="workflow-enter mt-[calc(18*var(--review-pixel))] flex min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel))] leading-[1.22] font-semibold break-keep text-[#004c80]"
+                className="workflow-enter mt-[calc(18*var(--review-pixel))] flex min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel))] leading-[1.22] font-semibold break-keep text-(color:--color-processing-text)"
               >
                 {title}
               </h2>
               <p
                 key={description}
-                className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-[#64748b]"
+                className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-(color:--color-sub-text)"
               >
                 {description}
               </p>
@@ -292,6 +289,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
           <button
             type="button"
             onClick={() => onAction(action)}
+            data-tone="primary"
             disabled={refreshing}
             className={
               actionClass +
@@ -303,24 +301,14 @@ function AnalysisCard({ card, refreshing, onAction }) {
           </button>
         )}
       </div>
-      <div className="relative grid min-h-[calc(120*var(--review-pixel))] place-items-center overflow-hidden bg-[#eaf5fc]">
-        <div className="relative w-full max-w-[calc(311*var(--review-pixel))]">
-          <img
-            src={documentIllustration}
-            alt=""
-            width={311}
-            height={263}
-            className="block h-auto w-full"
-          />
-          {kind === 'running' && (
-            <span
-              aria-hidden="true"
-              className="analysis-scan pointer-events-none absolute top-[36.88%] left-[37%] h-[25.1%] w-[35%]"
-            >
-              <span className="block h-[calc(3*var(--review-pixel))] rounded-full bg-[#0067ac]" />
-            </span>
-          )}
-        </div>
+      <div className="analysis-art" aria-hidden="true">
+        <img src={clayDocument} alt="" className="analysis-document" />
+        <img
+          src={clayMagnifier}
+          alt=""
+          className="analysis-magnifier"
+          data-scanning={kind === 'running'}
+        />
       </div>
     </section>
   );
@@ -411,22 +399,22 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
   return (
     <ReviewWorkspaceLayout
       homePath={busy ? undefined : homePath}
-      waveSrc={wave}
+      sidebarStyle="clay"
       headerAction={false}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(38*var(--review-pixel))] font-semibold">
             분석 진행
           </h1>
-          <p className="mt-[calc(13*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))] text-[#64748b]">
+          <p className="mt-[calc(13*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))] text-(color:--color-sub-text)">
             {mock && scenario === 'numeric'
               ? '보험약관과 상품설명서에서 지급 횟수, 면책기간, 감액률, 보장기간을 확인해요.'
               : '등록한 문서의 분석 상태를 확인하세요.'}
           </p>
         </div>
         <div className="mt-[calc(8*var(--review-pixel))]">
-          <ReviewSteps steps={steps} current="04 분석 진행" />
+          <ReviewSteps clay steps={steps} current="04 분석 진행" />
         </div>
       </div>
       <AnalysisCard

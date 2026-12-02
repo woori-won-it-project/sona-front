@@ -8,3 +8,65 @@
     --review-pixel: min(calc(100cqw / 1280), calc(100dvh / 780));
   }
 }
+
+.review-sidebar-clay {
+  background: #f5f1ea;
+  color: var(--color-text);
+  border-inline-end: 1px solid #e4ddd3;
+}
+
+.review-sidebar-clay .review-sidebar-selected {
+  color: var(--color-surface);
+  background: var(--color-primary-button);
+  box-shadow:
+    0 5px 8px #293f5638,
+    inset 0 2px 3px #ffffff5c,
+    inset 0 -3px 4px #293f5647;
+  border-radius: calc(14 * var(--review-pixel));
+  font-weight: 600;
+}
+
+.review-sidebar-clay .review-sidebar-resting {
+  background: #efeae1;
+  box-shadow: 0 3px 5px #293f560a;
+  border-radius: calc(12 * var(--review-pixel));
+  font-weight: 600;
+}
+
+.review-sidebar-icon {
+  width: calc(31 * var(--review-pixel));
+  height: calc(31 * var(--review-pixel));
+  object-fit: contain;
+}
+.clay-review-steps {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--review-pixel));
+  font-size: calc(13 * var(--review-pixel));
+  color: var(--color-sub-text);
+}
+
+.clay-review-steps li {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--review-pixel));
+  white-space: nowrap;
+}
+
+.clay-review-steps .sona-clay {
+  display: grid;
+  width: calc(28 * var(--review-pixel));
+  height: calc(28 * var(--review-pixel));
+  place-items: center;
+  border-radius: calc(8 * var(--review-pixel));
+  font-weight: 600;
+}
+
+.clay-review-steps [aria-current='step'] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.clay-review-arrow {
+  color: #809ab5;
+}
