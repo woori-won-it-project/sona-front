@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
@@ -9,6 +9,7 @@ import { reviewHomeApi } from '@/api/reviewHome';
 import wave from '@/assets/analysis-progress/wave.svg';
 import { isReportId } from '@/api/analysisReport';
 import { useExperimentReport } from '@/hooks/useExperimentReport';
+import { useReportVersions } from '@/hooks/useReportVersions';
 import SummaryView from '@/components/reports/experiment-report/SummaryView';
 import QuestionsView from '@/components/reports/experiment-report/QuestionsView';
 import SegmentsView from '@/components/reports/experiment-report/SegmentsView';
@@ -118,6 +119,9 @@ export default function AnalysisReportPage() {
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
   const query = useExperimentReport({ reviewId, experimentId, mock, scenario });
+  // 같은 검수의 완료된 버전(V1, V2 …). 제목 옆에서 골라 그 버전의 리포트로 이동한다
+  const versionList = useReportVersions({ reviewId, experimentId, mock, scenario });
+  const navigate = useNavigate();
   const report = query.data;
   const alias =
     view === 'responses'
@@ -190,7 +194,17 @@ export default function AnalysisReportPage() {
       <div className="text-[length:calc(15*var(--r))]" style={{ '--r': 'var(--review-pixel)' }}>
         <div className="flex flex-wrap items-end justify-between gap-x-[calc(20*var(--r))] gap-y-[calc(10*var(--r))]">
           <div className="grid min-w-0 flex-1 basis-[calc(320*var(--r))] gap-[calc(6*var(--r))]">
-            <h1 className={title}>{version ? `V${version} ` : ''}분석 리포트</h1>
+            <div className="flex flex-wrap items-center gap-[calc(10*var(--r))]">
+              <h1 className={title}>{version ? `V${version} ` : ''}분석 리포트</h1>
+              <VersionSelect
+                versions={versionList.data?.versions}
+                reviewId={reviewId}
+                experimentId={experimentId}
+                onSelect={(id) =>
+                  navigate(reportRoute({ reviewId, experimentId: id, view: tab, search }))
+                }
+              />
+            </div>
             {report && (
               <div className="flex flex-wrap gap-[calc(6*var(--r))] text-[length:calc(12*var(--r))]">
                 {[
@@ -330,6 +344,30 @@ export function AnalysisReportEntryPage() {
       />
     );
   return reviewId ? <LatestReportRedirect reviewId={reviewId} /> : <ReportList />;
+}
+
+/** 리포트 버전 선택: 같은 검수의 완료된 실험이 둘 이상일 때만 보인다 */
+function VersionSelect({ versions, reviewId, experimentId, onSelect }) {
+  const options = (versions ?? [])
+    .filter((v) => String(v.reviewId) === String(reviewId) && v.status === 'COMPLETED')
+    .sort((a, b) => a.roundNumber - b.roundNumber);
+  if (options.length < 2) return null;
+  return (
+    <label className="flex items-center gap-[calc(6*var(--r))] text-[length:calc(14*var(--r))]">
+      <span className="sr-only">리포트 버전</span>
+      <select
+        className="rounded-[calc(8*var(--r))] border border-(--color-border) bg-(--color-surface) px-[calc(10*var(--r))] py-[calc(5*var(--r))] font-semibold"
+        value={String(experimentId)}
+        onChange={(event) => onSelect(event.target.value)}
+      >
+        {options.map((v) => (
+          <option key={v.experimentId} value={String(v.experimentId)}>
+            V{v.roundNumber} {v.roundNumber === 1 ? '원본' : '수정'}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
 /** /reviews/:id/report → 이 검수의 가장 최근 완료 실험 리포트 (V1, V2 … 중 마지막) */
