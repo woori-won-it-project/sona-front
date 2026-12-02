@@ -1,7 +1,7 @@
 import client from './client';
 
-/** AI 가 수정 제안을 만들고 코드 검사로 다시 만들 수도 있어 일반 요청보다 오래 기다린다 */
-const GENERATE_TIMEOUT = 120_000;
+/** 만드는 중 상세를 다시 읽는 간격 (sona-server #114 비동기) */
+export const REVISION_POLL_MS = 2000;
 
 const base = (experimentId) => `/experiments/${encodeURIComponent(experimentId)}`;
 
@@ -10,6 +10,17 @@ function assertExperiment(data, experimentId) {
     throw { code: 'REVISION_CONTEXT_MISMATCH' };
   }
   return data;
+}
+
+/** 수정 제안 작업 상태 (sona-server #114). 이 셋이면 아직 만드는 중 */
+const ACTIVE_JOBS = ['PENDING', 'QUEUED', 'RUNNING'];
+export const isRevisionJobActive = (status) => ACTIVE_JOBS.includes(status);
+
+/** 만들기 작업 상태를 화면 상태로: 만드는 중 processing / 실패 failed / 그 밖은 제안 유무 */
+export function revisionState(generation, suggestion) {
+  if (isRevisionJobActive(generation?.status)) return 'processing';
+  if (generation?.status === 'FAILED') return 'failed';
+  return suggestion ? 'saved' : 'idle';
 }
 
 /** 서버 목록 한 줄 → 09.1 문항 카드 */
@@ -24,13 +35,14 @@ export function toRevisionQuestion(item) {
     needsRevision: Boolean(item.needsRevision),
     suggested: Boolean(item.suggested),
     changeType: item.changeType ?? null,
+    generating: isRevisionJobActive(item.generationStatus),
     ...(item.sourceAvailable ? {} : { sourceUnavailableReason: 'EXCERPT_UNAVAILABLE' }),
   };
 }
 
 /** 서버 상세 → 09.2 화면 모델 (개발 목업과 같은 모양) */
 export function toRevisionDetail(data) {
-  const { source, suggestion } = data;
+  const { source, suggestion, generation } = data;
   return {
     question: {
       questionId: String(data.questionId),
@@ -55,7 +67,10 @@ export function toRevisionDetail(data) {
       : null,
     sourceUnavailableReason: source ? null : 'EXCERPT_UNAVAILABLE',
     nextVersion: source?.version != null ? source.version + 1 : null,
-    state: suggestion ? 'saved' : 'idle',
+    // FAILED 여도 이전 제안(suggestion)은 그대로 보여 준다
+    state: revisionState(generation, suggestion),
+    failureCode: generation?.status === 'FAILED' ? (generation.failureCode ?? null) : null,
+    jobId: generation?.jobId ?? null,
     suggestion: suggestion
       ? {
           suggestionId: String(suggestion.suggestionId),
@@ -89,12 +104,18 @@ export const documentRevisionApi = {
     );
     return toRevisionDetail(assertExperiment(data?.data, experimentId));
   },
-  async generate({ experimentId, questionId }) {
-    const { data } = await client.post(
+  /**
+   * 만들기 접수 (sona-server #114): 202 { jobId, questionId, status }. 결과는 상세 GET 의 generation.status 를 폴링해 본다.
+   * 같은 문항에 진행 중 작업이 있으면 서버가 그 작업을 돌려준다. 접수 직후 상세를 다시 읽어 화면 상태(processing 등)를 돌려준다.
+   */
+  async generate({ experimentId, questionId, signal }) {
+    const { data, status } = await client.post(
       `${base(experimentId)}/questions/${encodeURIComponent(questionId)}/revision`,
-      undefined,
-      { timeout: GENERATE_TIMEOUT },
     );
-    return toRevisionDetail(assertExperiment(data?.data, experimentId));
+    const job = data?.data;
+    if (status !== 202 || !job?.jobId || String(job.questionId) !== String(questionId)) {
+      throw { code: 'REVISION_RESPONSE_UNCONFIRMED' };
+    }
+    return documentRevisionApi.getDetail({ experimentId, questionId, signal });
   },
 };

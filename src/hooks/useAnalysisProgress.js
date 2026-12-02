@@ -3,8 +3,10 @@ import { useMutation, useMutationState, useQuery, useQueryClient } from '@tansta
 import { analysisProgressApi } from '@/api/analysisProgress';
 import { createMockAnalysisApi, getMockAnalysis } from '@/api/mocks/analysisProgress';
 import {
+  analysisPollInterval,
   analysisWriteMarkers,
   canOpenQuestions,
+  isAnalysisFailedAfterAccept,
   isDefiniteAnalysisFailure,
 } from '@/pages/analysisProgressState';
 
@@ -34,6 +36,8 @@ export function useAnalysisReview(reviewId, mock, scenario = null, enabled = tru
     },
     enabled: enabled && Number.isSafeInteger(Number(reviewId)) && /^[1-9]\d*$/.test(reviewId ?? ''),
     retry: false,
+    // 서버는 분석을 202 로 접수하고 뒤에서 돈다 (sona-server #108). 분석 중이면 3초마다 다시 읽는다
+    refetchInterval: ({ state }) => analysisPollInterval(state.data, mock),
   });
   return { api, detail, scope };
 }
@@ -62,9 +66,12 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
         }
         submitted = true;
         markers.failed.clear();
+        markers.accepted.clear();
         markers.pending.mark();
         const result = await api.start({ reviewId });
         markers.pending.clear();
+        // 접수됨: 이 뒤에 DOC_UPLOAD 로 돌아오면 분석 실패로 본다
+        markers.accepted.mark();
         return { kind: 'state', review: result };
       } catch (error) {
         if (!submitted) return { kind: 'lookup-error', code: error?.code };
@@ -111,6 +118,7 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
     const markers = analysisWriteMarkers(reviewId, mock);
     markers.pending.clear();
     markers.failed.clear();
+    markers.accepted.clear();
   }, [analysisFinished, mock, pending, reviewId]);
   const completion = useQuery({
     queryKey: ['analysis-questions', scope, reviewId, scenario],
@@ -124,7 +132,12 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
   });
   const failed =
     review?.currentStep === 'DOC_UPLOAD' &&
-    (review.failedStage != null || markers.failed.isPending());
+    (review.failedStage != null ||
+      markers.failed.isPending() ||
+      isAnalysisFailedAfterAccept(review, {
+        accepted: markers.accepted.isPending(),
+        writing: pending,
+      }));
   const recoverable = review?.currentStep === 'DOC_UPLOAD' && markers.pending.isPending();
   return { detail, write, completion, review, pending, start, failed, recoverable };
 }
