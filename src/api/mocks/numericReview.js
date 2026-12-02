@@ -27,6 +27,8 @@ const entries = [
     '암 주요치료비를 지급합니다.',
     '치료를 받을 때마다 보험금을 받을 수 있다고 이해할 수 있어요.',
     '치료 횟수와 관계없이, 암 주요치료비는 보험연도마다 최대 1회만 지급합니다.',
+    'CASE_BASED',
+    '암 주요치료비 지급 횟수 관련 분쟁 (가상 예시)',
   ],
   [
     '암 진단 면책기간',
@@ -53,6 +55,7 @@ const entries = [
     '감액기간에는 보험금이 감액됩니다.',
     '감액기간에도 가입금액 전액을 받는다고 오해할 수 있어요.',
     '감액기간의 보험금은 보험가입금액의 50%입니다. 이 기간에는 가입금액 전액을 지급하지 않습니다.',
+    'MANUAL',
   ],
   [
     '암 주요치료비 보장기간',
@@ -96,6 +99,8 @@ export const numericQuestions = entries.map(
       original,
       misconception,
       suggestion,
+      sourceType = 'MISUNDERSTANDING',
+      caseTitle,
     ],
     i,
   ) => {
@@ -125,6 +130,9 @@ export const numericQuestions = entries.map(
       questionId,
       title,
       questionText,
+      sourceType,
+      caseTitle,
+      clauseTitle: title,
       questionVersion: 1,
       questionType: 'NUMERIC_MULTIPLE_CHOICE',
       answerType,

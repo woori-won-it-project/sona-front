@@ -222,7 +222,7 @@ function DocumentRegistration({
       viewTransition={workflowMotionAllowed()}
       contentClassName="document-registration"
       sidebarStyle="clay"
-      sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={locked} />}
+      sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={uploading} />}
     >
       <div className="review-design-heading">
         <div>

@@ -94,18 +94,18 @@ export default function QuestionEditor({
         event.preventDefault();
         if (!validating) dismiss();
       }}
-      className="workflow-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(560*var(--q))] max-w-[calc(100%-2rem)] overflow-auto rounded-[calc(16*var(--q))] border border-[#e2e8f0] bg-white p-[calc(23*var(--q))] text-[#172b4d] shadow-[0_2px_8px_#172b4d14] backdrop:bg-[#172b4d]/20"
+      className="question-paper question-editor workflow-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(560*var(--q))] max-w-[calc(100%-2rem)] overflow-auto p-[calc(24*var(--q))] backdrop:bg-slate-900/25"
     >
       <form onSubmit={submit} aria-busy={validating}>
         <h2
           id={titleId}
-          className="text-[length:calc(22*var(--q))] leading-[calc(28*var(--q))] font-medium"
+          className="text-[length:calc(22*var(--q))] leading-[calc(28*var(--q))] font-semibold"
         >
           {question ? '질문 수정' : '질문 직접 작성'}
         </h2>
         <label
           htmlFor={fieldId}
-          className="mt-[calc(21*var(--q))] block text-[length:calc(14*var(--q))] text-[#64748b]"
+          className="mt-[calc(21*var(--q))] block text-[length:calc(14*var(--q))] text-(color:--question-copy)"
         >
           검증 질문
         </label>
@@ -132,7 +132,7 @@ export default function QuestionEditor({
             setShowInputError(false);
           }}
           onBlur={() => setShowInputError(true)}
-          className="mt-[calc(8*var(--q))] block h-[calc(112*var(--q))] w-full resize-none rounded-[calc(14*var(--q))] border border-[#dce5ef] px-[calc(15*var(--q))] py-[calc(10*var(--q))] text-[length:calc(16*var(--q))] shadow-[0_2px_8px_#172b4d14] placeholder:text-[#64748b] focus-visible:outline-2 focus-visible:outline-[#0067ac] aria-invalid:border-red-600"
+          className="question-field mt-[calc(8*var(--q))] block h-[calc(112*var(--q))] w-full resize-none px-[calc(16*var(--q))] py-[calc(10*var(--q))] text-[length:calc(16*var(--q))]"
         />
         <div className="mt-1 flex min-h-[calc(21*var(--q))] justify-between gap-2 text-[length:calc(12*var(--q))]">
           <p
@@ -157,11 +157,14 @@ export default function QuestionEditor({
               </>
             )}
           </p>
-          <span id={fieldId + '-count'} className="shrink-0 text-[#64748b]">
+          <span id={fieldId + '-count'} className="shrink-0 text-(color:--question-copy)">
             {[...value.trim()].length}/{maxQuestionLength}
           </span>
         </div>
-        <p id={fieldId + '-guide'} className="text-[length:calc(12*var(--q))] text-[#64748b]">
+        <p
+          id={fieldId + '-guide'}
+          className="text-[length:calc(12*var(--q))] text-(color:--question-copy)"
+        >
           {mock
             ? '보험금, 보장기간, 지급 횟수 등 소비자가 오해할 수 있는 구체적인 수치를 확인하는 질문을 작성해 주세요. 예: 암 주요치료비는 연간 최대 몇 회 지급되나요?'
             : '현재 서버에서는 예 또는 아니오로 답하는 질문을 승인할 수 있어요.'}
@@ -171,14 +174,16 @@ export default function QuestionEditor({
             type="button"
             disabled={validating}
             onClick={dismiss}
-            className="workflow-control workflow-press h-[calc(40*var(--q))] w-[calc(85*var(--q))] rounded-[calc(10*var(--q))] border border-[#dce5ef] text-[#64748b]"
+            className="question-primary sona-clay workflow-control workflow-press min-w-[calc(85*var(--q))]"
+            data-tone="mist"
           >
             취소
           </button>
           <button
             type="submit"
             disabled={inputError === 'empty' || inputError === 'length' || validating}
-            className="workflow-control workflow-press h-[calc(40*var(--q))] w-[calc(156*var(--q))] rounded-[calc(10*var(--q))] bg-[#0067ac] text-white shadow-[0_2px_4px_#172b4d17] disabled:text-[#dbe7f1]"
+            className="question-primary sona-clay workflow-control workflow-press min-w-[calc(156*var(--q))]"
+            data-tone="primary"
           >
             {validating
               ? '질문 확인 중…'
