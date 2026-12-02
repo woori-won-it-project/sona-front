@@ -21,6 +21,8 @@ export const questionApprovalApi = {
   },
   /** POST /questions/{id}/approve {correctOptionKey} → {questionId, correctOptionKey, status, ...} */
   async approve({ questionId, referenceAnswer }) {
+    // 서버 승인은 보기 키만 받는다 (예/아니요는 개발 목업 전용)
+    if (!['A', 'B', 'C'].includes(referenceAnswer)) throw { code: 'INVALID_INPUT' };
     const { data } = await client.post(
       '/questions/' + encodeURIComponent(questionId) + '/approve',
       { correctOptionKey: referenceAnswer },

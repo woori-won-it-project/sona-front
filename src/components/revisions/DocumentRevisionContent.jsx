@@ -15,6 +15,9 @@ const ERROR_MESSAGES = {
     'AI 가 사실(숫자·핵심 문구)을 지키는 수정안을 만들지 못했어요. 다시 시도해 주세요.',
   AI_CALL_FAILED: 'AI 호출에 실패했어요. 잠시 뒤 다시 시도해 주세요.',
   REPORT_NOT_READY: '실험이 끝나야 수정 제안을 만들 수 있어요.',
+  RECOVERY_EXHAUSTED: '수정 제안을 만드는 중 여러 번 중단돼 멈췄어요. 다시 시도해 주세요.',
+  INTERRUPTED: '서버가 다시 시작돼 수정 제안 만들기가 중단됐어요. 다시 시도해 주세요.',
+  INTERNAL_ERROR: '수정 제안을 만드는 중 오류가 났어요. 다시 시도해 주세요.',
 };
 
 const card =
@@ -115,6 +118,7 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
           accuracy,
           suggested,
           changeType,
+          generating,
         }) => (
           <li
             key={questionId}
@@ -125,7 +129,7 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
             </span>
             <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere text-(color:--color-hover)">
               {questionText}
-              {(level || suggested || sourceUnavailableReason) && (
+              {(level || suggested || generating || sourceUnavailableReason) && (
                 <span className="mt-1 flex flex-wrap items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-normal text-(color:--color-sub-text)">
                   {LEVEL_TONES[level] && (
                     <span
@@ -138,6 +142,11 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
                   {suggested && (
                     <span className="rounded bg-(--color-selected) px-1.5 py-0.5 text-(color:--color-link)">
                       제안 있음 · {changeLabel(changeType)}
+                    </span>
+                  )}
+                  {generating && (
+                    <span className="rounded bg-(--color-selected) px-1.5 py-0.5 text-(color:--color-link)">
+                      제안 만드는 중
                     </span>
                   )}
                   {sourceUnavailableReason && (

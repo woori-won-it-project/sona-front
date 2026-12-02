@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { documentRevisionApi } from '@/api/documentRevision';
+import { REVISION_POLL_MS, documentRevisionApi } from '@/api/documentRevision';
 
 const queryOptions = { retry: false, refetchOnWindowFocus: false };
 
@@ -38,6 +38,11 @@ export function useDocumentRevision({
     ...queryOptions,
     queryKey: [...cacheKey, 'context'],
     queryFn: async ({ signal }) => (await getApi()).getContext({ ...scope, signal }),
+    // 목록의 "만드는 중" 표시 (sona-server #114 generationStatus) 가 끝날 때까지 다시 읽는다
+    refetchInterval: ({ state }) =>
+      !useMock && state.data?.questions?.some(({ generating }) => generating)
+        ? REVISION_POLL_MS
+        : false,
   });
   return { scope, context, cacheKey, getApi, canGenerate, useMock };
 }
@@ -63,7 +68,9 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate, useM
     queryFn: async ({ signal }) => (await getApi()).getDetail({ ...questionScope, signal }),
     enabled: canGenerate,
     refetchOnMount: 'always',
-    refetchInterval: ({ state }) => (state.data?.state === 'processing' ? 600 : false),
+    // 서버는 만들기를 202 로 접수하고 뒤에서 만든다 (sona-server #114). 만드는 중이면 2초마다 상세를 다시 읽는다
+    refetchInterval: ({ state }) =>
+      state.data?.state === 'processing' ? (useMock ? 600 : REVISION_POLL_MS) : false,
   });
   const mutationFilter = { mutationKey: [...queryKey, 'generate'], exact: true };
   const inFlight = useIsMutating(mutationFilter) > 0;
@@ -75,8 +82,24 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate, useM
       if (!canGenerate) throw { code: 'REVISION_WRITE_BLOCKED' };
       return (await getApi()).generate(questionScope);
     },
-    onSuccess: (result) => queryClient.setQueryData(queryKey, result),
+    onSuccess: (result) => {
+      queryClient.setQueryData(queryKey, result);
+      void queryClient.invalidateQueries({ queryKey: [...cacheKey, 'context'], exact: true });
+    },
   });
+  // 작업이 끝나면(만드는 중 → 저장·실패) 목록의 제안 표시도 새로 읽는다
+  const currentState = detail.data?.state ?? null;
+  const contextKey = JSON.stringify(cacheKey);
+  const previousState = useRef(null);
+  useEffect(() => {
+    if (previousState.current === 'processing' && currentState !== 'processing') {
+      void queryClient.invalidateQueries({
+        queryKey: [...JSON.parse(contextKey), 'context'],
+        exact: true,
+      });
+    }
+    previousState.current = currentState;
+  }, [contextKey, currentState, queryClient]);
   const uncertain = generation.isError && !DEFINITE_FAILURES.includes(generation.error?.code);
   const generating = inFlight || generation.isPending || detail.data?.state === 'processing';
   const canRun =
@@ -118,7 +141,10 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate, useM
     canRegenerate,
     generate,
     check,
-    errorCode: generation.isError ? (generation.error?.code ?? null) : null,
+    // 서버 작업 실패(generation.failureCode)가 요청 오류보다 뒤에 알게 된 결과라 먼저 본다
+    errorCode:
+      (detail.data?.state === 'failed' ? detail.data.failureCode : null) ??
+      (generation.isError ? (generation.error?.code ?? null) : null),
     failed: !uncertain && (generation.isError || detail.data?.state === 'failed'),
   };
 }

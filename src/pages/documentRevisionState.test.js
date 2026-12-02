@@ -109,16 +109,21 @@ describe('09 수정 제안 화면 계산 (이슈 #47)', () => {
 });
 
 describe('09 서버 API 호출', () => {
-  it('만들기는 POST 로 부르고 오래 기다린다', async () => {
+  it('만들기는 POST 로 접수(202)만 받고 결과는 상세 조회로 본다 (sona-server #114)', async () => {
     vi.resetModules();
     const post = vi.fn().mockResolvedValue({
+      status: 202,
+      data: { data: { jobId: 'j1', questionId: 7, status: 'PENDING' } },
+    });
+    const get = vi.fn().mockResolvedValue({
       data: { data: { experimentId: 3, questionId: 7, source: null, suggestion: null } },
     });
-    vi.doMock('../api/client', () => ({ default: { post, get: vi.fn() } }));
+    vi.doMock('../api/client', () => ({ default: { post, get } }));
     const { documentRevisionApi } = await import('../api/documentRevision');
     await documentRevisionApi.generate({ experimentId: '3', questionId: '7' });
-    expect(post).toHaveBeenCalledWith('/experiments/3/questions/7/revision', undefined, {
-      timeout: 120_000,
+    expect(post).toHaveBeenCalledWith('/experiments/3/questions/7/revision');
+    expect(get).toHaveBeenCalledWith('/experiments/3/questions/7/revision', {
+      signal: undefined,
     });
     vi.doUnmock('../api/client');
   });
