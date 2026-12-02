@@ -122,7 +122,13 @@ export default function AnalysisReportPage() {
   // 같은 검수의 완료된 버전(V1, V2 …). 제목 옆에서 골라 그 버전의 리포트로 이동한다
   const versionList = useReportVersions({ reviewId, experimentId, mock, scenario });
   const navigate = useNavigate();
-  const report = query.data;
+  const mockVersion = mock
+    ? versionList.data?.versions.find((entry) => String(entry.experimentId) === experimentId)
+    : undefined;
+  const report =
+    query.data && mockVersion
+      ? { ...query.data, roundNumber: mockVersion.roundNumber }
+      : query.data;
   const alias =
     view === 'responses'
       ? 'personas'
@@ -168,9 +174,7 @@ export default function AnalysisReportPage() {
       ),
   };
 
-  const versions = versionList.data?.versions ?? [];
-  const selectedVersion = versions.find((entry) => String(entry.experimentId) === experimentId);
-  const version = (mock ? selectedVersion?.roundNumber : undefined) ?? report?.roundNumber;
+  const version = report?.roundNumber;
   const riskFree = report?.questions.every((q) => q.accuracy === 100);
   const revisionSearch = new URLSearchParams(search);
   for (const key of PERSONA_FILTER_KEYS) revisionSearch.delete(key);
