@@ -129,10 +129,9 @@ export default function DocumentRevisionPage(props) {
       {...{ reviewId, experimentId, questionId, search, mock, scenario }}
       homePath={reviewHomeRoute(mock, search)}
       getReportPath={(scope) => reportRoute({ ...scope, search })}
-      getUploadPath={
-        mock
-          ? ({ reviewId, experimentId }) => revisedDocumentRoute({ reviewId, experimentId, search })
-          : undefined
+      // 수정 제안을 보고 바로 10 수정본 등록으로 간다 (실서버 10 연결: #64)
+      getUploadPath={({ reviewId, experimentId }) =>
+        revisedDocumentRoute({ reviewId, experimentId, search })
       }
       {...props}
     />
