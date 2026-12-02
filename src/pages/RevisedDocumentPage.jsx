@@ -94,7 +94,6 @@ function Upload({ reviewId, experimentId, search }) {
   const original = context.data?.original;
   const version = context.data?.nextVersion;
   const canStart =
-    mock &&
     context.isSuccess &&
     context.data.available &&
     version >= 2 &&
@@ -118,7 +117,8 @@ function Upload({ reviewId, experimentId, search }) {
       const run = await context.start.mutateAsync(file);
       registrationSucceeded.current = true;
       const path = `/reviews/${encodeURIComponent(run.reviewId)}/experiments/${encodeURIComponent(run.experimentId)}/rerun/${encodeURIComponent(run.documentVersion)}`;
-      navigate(`${path}?${search}`);
+      // 실서버 11 화면은 인계 정보(문서·기준 실험)가 있어야 상태를 조회한다. 새로고침해도 history 에 남는다
+      navigate(mock ? `${path}?${search}` : path, mock ? undefined : { state: { handoff: run } });
     } catch {
       // Mutation errors are rendered with the selected file still attached.
     } finally {

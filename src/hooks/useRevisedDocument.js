@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getRevisedDocumentContext } from '@/api/revisedDocument';
+import { getRevisedDocumentContext, startRevisedExperiment } from '@/api/revisedDocument';
 
 export function useRevisedDocument(scope) {
   const context = useQuery({
@@ -27,7 +27,16 @@ export function useRevisedDocument(scope) {
     retry: false,
     networkMode: 'always',
     mutationFn: async (file) => {
-      if (!import.meta.env.DEV || !scope.mock) throw { code: 'RERUN_WRITE_BLOCKED' };
+      if (!scope.mock) {
+        // 실서버: 수정본 등록 → 재실험 시작. 11 화면에 넘길 인계 정보를 돌려준다
+        return startRevisedExperiment({
+          reviewId: scope.reviewId,
+          experimentId: scope.experimentId,
+          file,
+          participantCount: context.data?.participantCount ?? null,
+        });
+      }
+      if (!import.meta.env.DEV) throw { code: 'RERUN_WRITE_BLOCKED' };
       const { startMockRevisedDocument } = await import('@/api/mocks/revisedDocument');
       return startMockRevisedDocument({ ...scope, file });
     },
