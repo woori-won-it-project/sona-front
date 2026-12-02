@@ -1,5 +1,4 @@
 import { Link, useSearchParams } from 'react-router';
-import homeBlue from '@/assets/document-registration/home-blue.svg';
 import homeWhite from '@/assets/document-registration/home-white.svg';
 import reportIcon from '@/assets/document-registration/report.svg';
 import wave from '@/assets/document-registration/wave.svg';
@@ -56,7 +55,10 @@ export default function ReviewWorkspaceLayout({
     'block px-[calc(12*var(--review-pixel))] pt-[calc(30*var(--review-pixel))] text-[length:calc(25*var(--review-pixel))] leading-[calc(30*var(--review-pixel))] font-bold';
   return (
     <div className="@container bg-(--color-surface) lg:grid lg:min-h-dvh lg:place-items-center">
-      <div className="review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))] lg:grid-cols-[calc(212*var(--review-pixel))_minmax(0,1fr)]">
+      <div
+        data-surface={clay ? 'clay' : undefined}
+        className="review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))] lg:grid-cols-[calc(212*var(--review-pixel))_minmax(0,1fr)]"
+      >
         <aside
           className={`relative overflow-hidden px-[calc(12*var(--review-pixel))] ${clay ? 'review-sidebar-clay' : 'bg-(--color-navigation) text-white'}`}
         >
@@ -106,7 +108,7 @@ export default function ReviewWorkspaceLayout({
             src={waveSrc}
             alt=""
             width={292}
-            className={`pointer-events-none absolute left-1/2 hidden w-[calc(292*var(--review-pixel))] max-w-none -translate-x-1/2 lg:block ${clay ? 'bottom-[calc(69*var(--review-pixel))] opacity-[.26]' : 'bottom-[calc(20*var(--review-pixel))]'}`}
+            className={`pointer-events-none absolute left-1/2 hidden w-[calc(292*var(--review-pixel))] max-w-none -translate-x-1/2 lg:block ${clay ? 'review-sidebar-wave bottom-[calc(69*var(--review-pixel))] opacity-[.26]' : 'bottom-[calc(20*var(--review-pixel))]'}`}
           />
           {clay && (
             <img
@@ -118,27 +120,15 @@ export default function ReviewWorkspaceLayout({
           {sidebarFooter}
         </aside>
         <div className="min-w-0">
-          <header
-            className={`flex h-[calc(57*var(--review-pixel))] items-start justify-end border-b border-(--color-border) px-4 pt-[calc(4*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${clay ? 'lg:pr-[calc(27*var(--review-pixel))]' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
-          >
+          <header className="review-workspace-header">
             {headerStart}
             {headerAction ?? (
               <Destination
                 to={homePath}
                 viewTransition={viewTransition}
-                className={`flex items-center whitespace-nowrap ${clay ? 'sona-clay mt-[calc(8*var(--review-pixel))] h-[calc(34*var(--review-pixel))] w-[calc(124*var(--review-pixel))] gap-[calc(2*var(--review-pixel))] rounded-[calc(11*var(--review-pixel))] pl-[calc(4*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] font-medium' : 'h-[calc(44*var(--review-pixel))] w-[calc(132*var(--review-pixel))] gap-[calc(6*var(--review-pixel))] px-[calc(12*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] text-(color:--color-link)'}`}
+                className="review-return-home sona-clay"
               >
-                <img
-                  src={clay ? clayHome : homeBlue}
-                  alt=""
-                  width={18}
-                  height={18}
-                  className={
-                    clay
-                      ? 'size-[calc(28*var(--review-pixel))] shrink-0 object-contain'
-                      : 'h-auto w-[calc(18*var(--review-pixel))]'
-                  }
-                />
+                <img src={clayHome} alt="" width={28} height={28} />
                 홈으로 돌아가기
               </Destination>
             )}
