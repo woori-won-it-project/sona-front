@@ -66,8 +66,24 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
   }, [navigate, redirect]);
 
   const missing = (!mock && !handoff) || experiment.error?.code === 'RERUN_HANDOFF_REQUIRED';
-  const canRetry =
-    mock && !uncertain && experiment.isSuccess && experiment.data?.retryable === true;
+  const canRetry = mock
+    ? !uncertain && experiment.isSuccess && experiment.data?.retryable === true
+    : // 실서버: 재실험이 실패하면 같은 수정본으로 다시 시작할 수 있다
+      !uncertain &&
+      Boolean(handoff) &&
+      experiment.isSuccess &&
+      experiment.data?.status === 'FAILED';
+
+  async function retry() {
+    const result = await submit(false);
+    if (mock || !result?.experimentId) return;
+    // 새 재실험 화면으로 옮긴다. 인계 정보는 실험 ID 만 바꾼다
+    const next = { ...handoff, experimentId: String(result.experimentId) };
+    navigate(
+      `/reviews/${encodeURIComponent(scope.reviewId)}/experiments/${encodeURIComponent(next.experimentId)}/rerun/${encodeURIComponent(scope.documentVersion)}`,
+      { replace: true, state: { handoff: next } },
+    );
+  }
 
   return (
     <ReviewWorkspaceLayout
@@ -133,7 +149,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
                 checking={experiment.isFetching}
                 retrying={pending}
                 onCheck={check}
-                onRetry={canRetry ? () => void submit(false) : undefined}
+                onRetry={canRetry ? () => void retry() : undefined}
               />
             )}
           </div>

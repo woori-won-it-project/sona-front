@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getReExperiment } from '@/api/reExperiment';
+import { getReExperiment, restartRerun } from '@/api/reExperiment';
 import { hasSavedExperimentResults } from '@/pages/personaConfigurationState';
 
 export function useReExperiment({ scope, handoff, mock, scenario, mode }) {
@@ -55,9 +55,19 @@ export function useReExperiment({ scope, handoff, mock, scenario, mode }) {
         const api = await getMockApi();
         return start ? api.registerAndStart(scope) : api.retryExperiment(scope);
       }
+      // 실서버: 실패한 재실험은 같은 수정본·같은 기준 실험으로 재실험을 새로 시작한다 (새 실험 ID)
+      if (!start && handoff?.parentExperimentId != null) {
+        return restartRerun({
+          reviewId: scope.reviewId,
+          parentExperimentId: handoff.parentExperimentId,
+        });
+      }
       throw { code: 'RERUN_WRITE_BLOCKED' };
     },
-    onSuccess: (result) => queryClient.setQueryData(queryKey, result),
+    onSuccess: (result) => {
+      // 목업은 같은 화면 상태를 바꾸고, 실서버는 새 실험 화면으로 옮긴다(호출한 쪽)
+      if (mock) queryClient.setQueryData(queryKey, result);
+    },
     retry: false,
     networkMode: 'always',
   });
@@ -66,8 +76,8 @@ export function useReExperiment({ scope, handoff, mock, scenario, mode }) {
     if (submitting.current) return false;
     submitting.current = true;
     try {
-      await action.mutateAsync(start);
-      return true;
+      // 시작 결과(실서버는 새 실험 ID)를 돌려준다. 실패면 false
+      return (await action.mutateAsync(start)) ?? true;
     } catch {
       return false;
     } finally {
