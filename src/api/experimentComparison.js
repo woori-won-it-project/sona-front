@@ -76,5 +76,7 @@ export async function getExperimentComparison(scope, signal) {
       signal,
     },
   );
-  return readComparison(data?.data, scope);
+  const comparison = readComparison(data?.data, scope);
+  // 조항별 비교(rows)도 함께 넘긴다. readComparison 은 두 버전만 검증해 돌려준다
+  return comparison && { ...comparison, rows: Array.isArray(data.data.rows) ? data.data.rows : [] };
 }

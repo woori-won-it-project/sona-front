@@ -49,8 +49,23 @@ describe('experiment comparison selection and verified server response', () => {
       params: { baselineExperimentId: '1', targetExperimentId: '2' },
       signal,
     });
-    expect(comparison).toEqual({ baseline: payload.baseline, target: payload.target });
+    expect(comparison).toEqual({ baseline: payload.baseline, target: payload.target, rows: [] });
     expect(comparison.target.undeterminedCount).toBeUndefined();
+  });
+
+  it('passes the server clause rows through to the 13 clause table', async () => {
+    const rows = [
+      {
+        questionId: 7,
+        page: 3,
+        clause: 'Q1',
+        before: '원문',
+        after: '수정문',
+        result: { before: 60, after: 10, metric: '오답률', label: '오해 해소' },
+      },
+    ];
+    client.get.mockResolvedValueOnce({ data: { data: { ...payload, rows } } });
+    await expect(getExperimentComparison(scope)).resolves.toMatchObject({ rows });
   });
 
   it('rejects cross-review, mismatched experiment and reversed rounds', () => {
