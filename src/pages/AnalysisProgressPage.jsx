@@ -106,14 +106,14 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
   if (review?.currentStep === 'DOC_UPLOAD' && review.status === 'IN_PROGRESS') {
     return {
       kind: 'ready',
-      badge: '분석 대기',
+      badge: recoverable ? '분석 미완료' : '분석 대기',
       title: timedOut
         ? '분석 요청 시간이 초과됐어요.'
         : recoverable
-          ? '분석 완료를 확인하지 못했어요.'
+          ? '이전 분석이 끝나지 않았어요.'
           : '분석을 시작할 수 있어요.',
       description: recoverable
-        ? '서버에서 문서 등록 상태를 확인했어요. 첨부한 문서로 다시 시도할 수 있어요.'
+        ? '등록한 문서는 그대로 남아 있어요. 같은 문서로 분석을 다시 시작할 수 있어요.'
         : '등록된 문서로 분석을 시작해 주세요.',
       action: recoverable ? 'retry' : 'start',
     };
