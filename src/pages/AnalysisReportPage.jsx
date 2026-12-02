@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
+import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
+import { useQuery } from '@tanstack/react-query';
+import { listCompletedExperiments } from '@/api/experimentComparison';
+import { reviewHomeApi } from '@/api/reviewHome';
 import wave from '@/assets/analysis-progress/wave.svg';
 import { isReportId } from '@/api/analysisReport';
 import { useExperimentReport } from '@/hooks/useExperimentReport';
@@ -13,7 +17,7 @@ import PersonaDetail from '@/components/reports/experiment-report/PersonaDetail'
 import { button, muted, panel, primary } from '@/components/reports/experiment-report/styles';
 import { reportRoute, revisedDocumentRoute } from './analysisReportState';
 import { PERSONA_FILTER_KEYS } from './experimentReportState';
-import { reviewHomeRoute } from './reviewHomeState';
+import { hasReport, reviewHomeRoute } from './reviewHomeState';
 import './analysisReport.css';
 
 const title = 'text-[length:calc(28*var(--r))] leading-[calc(33*var(--r))] font-bold break-words';
@@ -325,16 +329,104 @@ export function AnalysisReportEntryPage() {
         to={reportRoute({ reviewId: reviewId ?? '201', experimentId: '1', search })}
       />
     );
+  return reviewId ? <LatestReportRedirect reviewId={reviewId} /> : <ReportList />;
+}
+
+/** /reviews/:id/report → 이 검수의 가장 최근 완료 실험 리포트 (V1, V2 … 중 마지막) */
+function LatestReportRedirect({ reviewId }) {
+  const versions = useQuery({
+    queryKey: ['report-entry', 'latest', reviewId],
+    queryFn: ({ signal }) => listCompletedExperiments({ reviewId, signal }),
+    retry: false,
+  });
+  const latest = versions.data?.reduce(
+    (best, version) => (!best || version.roundNumber > best.roundNumber ? version : best),
+    null,
+  );
+  if (latest) {
+    return (
+      <Navigate
+        replace
+        to={reportRoute({ reviewId, experimentId: latest.experimentId, search: '' })}
+      />
+    );
+  }
   return (
-    <ReviewWorkspaceLayout homePath="/reviews" activeSection="report">
-      <h1 className={title} style={{ '--r': 'var(--review-pixel)' }}>
-        분석 리포트
-      </h1>
+    <ReportEntryLayout>
       <p className="mt-6 text-(color:--color-sub-text)" role="status">
-        {reviewId
-          ? '이 검수의 분석 리포트를 열 수 없어요.'
-          : '검수 홈의 이전 검수 내역에서 분석 리포트를 선택해 주세요.'}
+        {versions.isPending
+          ? '분석 리포트를 찾고 있어요.'
+          : versions.isError
+            ? '분석 리포트를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
+            : '이 검수는 아직 끝난 실험이 없어 리포트가 없어요.'}
       </p>
+    </ReportEntryLayout>
+  );
+}
+
+/** 사이드바 분석 리포트: 리포트가 있는 검수(실험이 끝난 검수) 목록 */
+function ReportList() {
+  const reviews = useQuery({
+    queryKey: ['report-entry', 'reviews'],
+    queryFn: ({ signal }) => reviewHomeApi.list({ signal }),
+    retry: false,
+  });
+  const rows = (reviews.data ?? []).filter(hasReport);
+  return (
+    <ReportEntryLayout>
+      <p className="mt-2 text-(color:--color-sub-text)">
+        실험이 끝난 검수의 분석 리포트를 확인하세요.
+      </p>
+      {reviews.isPending ? (
+        <p className="mt-6 text-(color:--color-sub-text)" role="status">
+          검수 목록을 불러오고 있어요.
+        </p>
+      ) : reviews.isError ? (
+        <p className="mt-6 text-red-700" role="alert">
+          검수 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.
+        </p>
+      ) : !rows.length ? (
+        <p className="mt-6 text-(color:--color-sub-text)" role="status">
+          아직 분석 리포트가 있는 검수가 없어요.
+        </p>
+      ) : (
+        <ul className="mt-6 grid gap-3">
+          {rows.map((review) => (
+            <li
+              key={review.reviewId}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[calc(12*var(--review-pixel))] bg-(--color-surface) px-5 py-4"
+            >
+              <span className="min-w-0 truncate font-medium" title={review.filename ?? undefined}>
+                {review.filename ?? '파일명 없음'}
+              </span>
+              <Link
+                to={`/reviews/${encodeURIComponent(review.reviewId)}/report`}
+                className="workflow-control workflow-press sona-action sona-clay px-4"
+                data-tone="mist"
+              >
+                리포트 보기 <span aria-hidden="true">›</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </ReportEntryLayout>
+  );
+}
+
+function ReportEntryLayout({ children }) {
+  return (
+    <ReviewWorkspaceLayout
+      homePath="/reviews"
+      activeSection="report"
+      scrollContent
+      waveSrc={wave}
+      sidebarFooter={<ReviewSidebarLogout />}
+    >
+      <div style={{ '--r': 'var(--review-pixel)' }}>
+        <h1 className={title}>분석 리포트</h1>
+        {children}
+      </div>
     </ReviewWorkspaceLayout>
   );
 }
