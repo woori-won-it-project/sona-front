@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { requiresNumericAnswer } from '@/utils/numericQuestion';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
@@ -17,7 +16,7 @@ import { useQuestionApproval } from '@/hooks/useQuestionApproval';
 import { questionApprovalMockContext } from '@/api/mocks/questionApproval';
 import { questionTypes } from './questionSelectionState';
 import {
-  answerOptions,
+  approvalAnswerOptions,
   canCompleteApproval,
   isReferenceAnswer,
   missingApprovalQuestions,
@@ -144,7 +143,7 @@ function QuestionDetail({ item, answer, disabled, onAnswer }) {
     <div className="approval-details workflow-swap flex-1">
       <ApprovalQuestionCard source={questionTypes[item.sourceType]} title={item.questionText}>
         <ApprovalAnswerOptions
-          options={answerOptions}
+          options={approvalAnswerOptions(item)}
           answer={answer}
           recommended={item.aiReferenceAnswer}
           disabled={disabled}
@@ -258,16 +257,12 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
       ? { ...question, status: 'SELECTED' }
       : question,
   );
-  const unsupported =
-    !mock && reviewQuestions.some(({ questionText }) => requiresNumericAnswer(questionText));
-  const unsupportedItem = !mock && requiresNumericAnswer(item?.questionText);
-  const allApproved = !unsupported && canCompleteApproval(reviewQuestions);
+  const allApproved = canCompleteApproval(reviewQuestions);
   const completedPanel = allApproved && !showApprovedDetail;
   const savedApproval = selected?.status === 'APPROVED' && item?.status === 'APPROVED';
   const hasDraft = Object.hasOwn(answers, questionId);
   const answer = answers[questionId] ?? item?.referenceAnswer;
   const canApprove =
-    !unsupportedItem &&
     !readOnly &&
     item != null &&
     !detail.isFetching &&
@@ -413,9 +408,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         <div>
           <h1 className="review-design-title">검증 문항 승인</h1>
           <p className="review-design-description">
-            {unsupported
-              ? '서버는 아직 숫자형 문항 승인을 지원하지 않아요. 이전 단계에서 해당 문항을 선택 해제해 주세요.'
-              : 'AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.'}
+            AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.
           </p>
         </div>
         <div className="review-design-steps">

@@ -7,7 +7,6 @@ import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
 import QuestionEditor from '@/components/questions/QuestionEditor';
 import QuestionList, { QuestionEvidence } from '@/components/questions/QuestionList';
 import { useQuestionSelection } from '@/hooks/useQuestionSelection';
-import { requiresNumericAnswer } from '@/utils/numericQuestion';
 import { documentReviewPath } from './documentRegistrationState';
 import { maxSelectedQuestions, selectionLimitMessage } from './questionSelectionState';
 import './questionSelection.css';
@@ -80,7 +79,6 @@ function QuestionSelection({
   const unconfirmed = confirmation?.status === 'unconfirmed';
   const savedWithoutDestination = saved && !getApprovalPath;
   const selectedIds = new Set(selected.map(({ id }) => id));
-  const unsupportedSelection = !mock && selected.some(({ text }) => requiresNumericAnswer(text));
   const previous = (
     <ReviewPreviousStep
       destination="문서 등록"
@@ -100,7 +98,6 @@ function QuestionSelection({
   }
 
   async function confirm() {
-    if (unsupportedSelection && !unconfirmed && !saved) return;
     const result = await selection.confirm();
     const destination = result && getApprovalPath?.({ reviewId: result.reviewId });
     if (destination) navigate(destination);
@@ -194,9 +191,7 @@ function QuestionSelection({
           <button
             type="button"
             disabled={
-              busy ||
-              savedWithoutDestination ||
-              (!unconfirmed && !saved && (!selected.length || unsupportedSelection))
+              busy || savedWithoutDestination || (!unconfirmed && !saved && !selected.length)
             }
             onClick={confirm}
             className="question-primary sona-clay workflow-control workflow-press ml-auto min-w-[calc(188*var(--q))] shrink-0"
@@ -208,12 +203,6 @@ function QuestionSelection({
             </span>
           </button>
         </footer>
-        {unsupportedSelection && !unconfirmed && !saved && (
-          <p role="status" className="mt-2 text-sm text-[#64748b]">
-            서버는 아직 숫자형 문항 승인을 지원하지 않아요. 숫자형 문항을 선택 해제하면 기존 문항의
-            승인을 계속할 수 있어요.
-          </p>
-        )}
         {editor && (
           <QuestionEditor
             mock={mock}
