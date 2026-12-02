@@ -168,7 +168,9 @@ export default function AnalysisReportPage() {
       ),
   };
 
-  const version = report?.roundNumber;
+  const versions = versionList.data?.versions ?? [];
+  const selectedVersion = versions.find((entry) => String(entry.experimentId) === experimentId);
+  const version = (mock ? selectedVersion?.roundNumber : undefined) ?? report?.roundNumber;
   const riskFree = report?.questions.every((q) => q.accuracy === 100);
   const revisionSearch = new URLSearchParams(search);
   for (const key of PERSONA_FILTER_KEYS) revisionSearch.delete(key);
