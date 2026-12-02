@@ -66,7 +66,15 @@ describe('experiment comparison selection and verified server response', () => {
     expect(readComparison(null, scope)).toBeNull();
     expect(readComparison({ ...payload, target: undefined }, scope)).toBeNull();
     expect(isComparisonUnavailable({ code: 'EXPERIMENT_NOT_COMPLETED' })).toBe(true);
+    for (const code of [
+      'INVALID_INPUT',
+      'NOT_FOUND',
+      'REPORT_NOT_READY',
+      'COMPARISON_NOT_AVAILABLE',
+    ])
+      expect(isComparisonUnavailable({ code })).toBe(true);
     expect(isComparisonUnavailable({ code: 'ERR_NETWORK' })).toBe(false);
+    expect(isComparisonUnavailable({ code: 'INTERNAL_ERROR' })).toBe(false);
   });
 });
 

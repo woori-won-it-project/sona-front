@@ -11,7 +11,7 @@ export async function getRevisedDocumentContext({ reviewId, experimentId, signal
     throw { code: 'REVISION_CONTEXT_MISMATCH' };
   }
   // Review documents are not proof of which document the initial run consumed.
-  return { productName: review.productName, available: false };
+  return { productName: review.title, available: false };
 }
 
 export async function registerRevisedDocument({ reviewId, file, signal }) {

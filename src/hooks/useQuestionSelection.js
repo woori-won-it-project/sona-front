@@ -16,6 +16,15 @@ import {
   verifyQuestionSelection,
 } from '@/pages/questionSelectionState';
 
+// 서버가 질문 내용 때문에 거절한 경우: 화면에 서버 문구(사유별 안내)를 그대로 띄운다
+const serverQuestionIssues = [
+  'QUESTION_VALIDATION_FAILED',
+  'QUESTION_VALIDATION_WARNING',
+  'QUESTION_VALIDATION_CONTEXT_UNAVAILABLE',
+  'QUESTION_VALIDATION_CONFLICT',
+  'QUESTION_CORRECTION_CONFIRMATION_REQUIRED',
+];
+
 export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
   const queryClient = useQueryClient();
   const scope = ['question-selection', reviewId, mock ? ['mock', scenario] : 'server'];
@@ -137,7 +146,8 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
           : error?.code === 'INVALID_QUESTION_STATUS'
             ? 'status'
             : 'request';
-      return { status: 'invalid', reason, message: mockIssue?.message };
+      const serverMessage = serverQuestionIssues.includes(error?.code) ? error.message : undefined;
+      return { status: 'invalid', reason, message: mockIssue?.message ?? serverMessage };
     }
     const question = toQuestion(data);
     queryClient.setQueryData(listKey, (current) =>

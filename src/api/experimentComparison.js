@@ -11,6 +11,12 @@ export function isComparisonSelectionValid({ reviewId, baselineExperimentId, tar
 
 export function isComparisonUnavailable(error) {
   return [
+    // 서버 ErrorCode
+    'INVALID_INPUT',
+    'NOT_FOUND',
+    'REPORT_NOT_READY',
+    'COMPARISON_NOT_AVAILABLE',
+    // 개발 목업 코드
     'INVALID_REQUEST',
     'REVIEW_NOT_FOUND',
     'EXPERIMENT_NOT_FOUND',

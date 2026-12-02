@@ -48,12 +48,12 @@ it('uses the server ID and exact questionText and questionIds request bodies', a
   expect(client.post).toHaveBeenCalledExactlyOnceWith(
     '/reviews/7/questions',
     { questionText: 'Example?' },
-    { signal },
+    { signal, timeout: 120_000 },
   );
   expect(client.patch).toHaveBeenCalledExactlyOnceWith(
     '/questions/9',
     { questionText: 'Example?' },
-    { signal },
+    { signal, timeout: 120_000 },
   );
   expect(client.delete).toHaveBeenCalledExactlyOnceWith('/questions/9', { signal });
   expect(client.put).toHaveBeenCalledExactlyOnceWith(
