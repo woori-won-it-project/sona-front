@@ -9,7 +9,13 @@ import documentIcon from '@/assets/review-home/clay-document.png';
 import clayLogout from '@/assets/document-registration/clay-logout.png';
 import clayLounge from '@/assets/review-home/clay-lounge.png';
 import { analysisWriteMarkers } from './analysisProgressState';
-import { canDeleteReview, resumePath, stageLabel, stepProgress } from './reviewHomeState';
+import {
+  canDeleteReview,
+  resumePath,
+  reviewMeta,
+  stageLabel,
+  stepProgress,
+} from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
 import './reviewHome.css';
 
@@ -213,8 +219,13 @@ function ReviewHistory({ reviews, onReport, busy }) {
                     height={20}
                     className="size-[calc(20*var(--u))] shrink-0 object-contain"
                   />
-                  <span className="truncate" title={filename(review)}>
-                    {filename(review)}
+                  <span className="grid min-w-0">
+                    <span className="truncate" title={filename(review)}>
+                      {filename(review)}
+                    </span>
+                    <span className="truncate text-[length:calc(12*var(--u))] text-(color:--color-sub-text)">
+                      {reviewMeta(review)}
+                    </span>
                   </span>
                 </span>
                 <span role="cell" className="text-center text-[#173657]">

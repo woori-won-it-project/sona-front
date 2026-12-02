@@ -18,7 +18,7 @@ import PersonaDetail from '@/components/reports/experiment-report/PersonaDetail'
 import { button, muted, panel, primary } from '@/components/reports/experiment-report/styles';
 import { reportRoute, revisedDocumentRoute } from './analysisReportState';
 import { PERSONA_FILTER_KEYS } from './experimentReportState';
-import { hasReport, reviewHomeRoute } from './reviewHomeState';
+import { hasReport, reviewHomeRoute, reviewMeta } from './reviewHomeState';
 import './analysisReport.css';
 
 const title = 'text-[length:calc(28*var(--r))] leading-[calc(33*var(--r))] font-bold break-words';
@@ -440,8 +440,11 @@ function ReportList() {
               key={review.reviewId}
               className="flex flex-wrap items-center justify-between gap-3 rounded-[calc(12*var(--review-pixel))] bg-(--color-surface) px-5 py-4"
             >
-              <span className="min-w-0 truncate font-medium" title={review.filename ?? undefined}>
-                {review.filename ?? '파일명 없음'}
+              <span className="grid min-w-0">
+                <span className="truncate font-medium" title={review.filename ?? undefined}>
+                  {review.filename ?? '파일명 없음'}
+                </span>
+                <span className="text-sm text-(color:--color-sub-text)">{reviewMeta(review)}</span>
               </span>
               <Link
                 to={`/reviews/${encodeURIComponent(review.reviewId)}/report`}
