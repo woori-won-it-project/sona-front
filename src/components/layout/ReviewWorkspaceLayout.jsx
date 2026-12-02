@@ -5,6 +5,8 @@ import wave from '@/assets/document-registration/wave.svg';
 import clayHome from '@/assets/document-registration/clay-home.png';
 import clayReport from '@/assets/document-registration/clay-report.png';
 import clayCharacters from '@/assets/document-registration/clay-characters.png';
+import clayHomeReturn from '@/assets/document-registration/clay-home-return.png';
+import ReviewSidebarLogout from './ReviewSidebarLogout';
 import './reviewWorkspace.css';
 
 function Destination({ to, className, children, current, onClick, viewTransition }) {
@@ -36,12 +38,14 @@ export default function ReviewWorkspaceLayout({
   waveSrc = wave,
   viewTransition,
   contentClassName,
-  sidebarStyle,
+  scrollContent = false,
+  sidebarStyle = 'clay',
   sidebarFooter,
 }) {
   const [search] = useSearchParams();
   const reportSearch = new URLSearchParams();
-  if (import.meta.env.DEV && search.get('mock') === '1') {
+  const mock = import.meta.env.DEV && search.get('mock') === '1';
+  if (mock) {
     reportSearch.set('mock', '1');
     if (search.get('homeScenario')) reportSearch.set('homeScenario', search.get('homeScenario'));
   }
@@ -57,7 +61,7 @@ export default function ReviewWorkspaceLayout({
     <div className="@container bg-(--color-surface) lg:grid lg:min-h-dvh lg:place-items-center">
       <div
         data-surface={clay ? 'clay' : undefined}
-        className="review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))] lg:grid-cols-[calc(212*var(--review-pixel))_minmax(0,1fr)]"
+        className={`review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))]${scrollContent ? ' review-workspace-scroll' : ''}`}
       >
         <aside
           className={`relative overflow-hidden px-[calc(12*var(--review-pixel))] ${clay ? 'review-sidebar-clay' : 'bg-(--color-navigation) text-white'}`}
@@ -117,9 +121,9 @@ export default function ReviewWorkspaceLayout({
               className="pointer-events-none absolute bottom-[calc(94*var(--review-pixel))] left-1/2 hidden w-[calc(208*var(--review-pixel))] -translate-x-1/2 lg:block"
             />
           )}
-          {sidebarFooter}
+          {sidebarFooter ?? (clay && <ReviewSidebarLogout mock={mock} disabled={!homePath} />)}
         </aside>
-        <div className="min-w-0">
+        <div className="review-workspace-body min-w-0">
           <header className="review-workspace-header">
             {headerStart}
             {headerAction ?? (
@@ -128,7 +132,7 @@ export default function ReviewWorkspaceLayout({
                 viewTransition={viewTransition}
                 className="review-return-home sona-clay"
               >
-                <img src={clayHome} alt="" width={28} height={28} />
+                <img src={clayHomeReturn} alt="" width={28} height={28} />
                 홈으로 돌아가기
               </Destination>
             )}

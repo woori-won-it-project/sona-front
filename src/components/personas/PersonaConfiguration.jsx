@@ -1,15 +1,15 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import chevronIcon from '@/assets/review-home/chevron.svg';
 import { filterPersonas, personaFilters } from '@/pages/personaConfigurationState';
+import PersonaPortrait from './PersonaPortrait';
 import './personaSelection.css';
 
 export const personaCard =
-  'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-[#dce5ef] shadow-[0_2px_6px_#172b4d12]';
+  'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-(--color-border) shadow-[0_2px_6px_#172b4d12]';
 const primary =
-  'workflow-control workflow-press enabled:active:bg-[#004c80] rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-4 font-semibold text-white hover:bg-[#005b99] focus-visible:outline-2 focus-visible:outline-[#0067ac] disabled:cursor-not-allowed disabled:bg-[#e8f3fa] disabled:text-[#64748b]';
+  'workflow-control workflow-press rounded-[calc(10*var(--review-pixel))] sona-primary px-4 font-semibold text-white focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:cursor-not-allowed';
 const secondary =
-  'workflow-control workflow-press enabled:hover:bg-[#f1f7fb] enabled:hover:border-[#b5d2e4] enabled:active:bg-[#dceef9] rounded-[calc(10*var(--review-pixel))] border border-[#dce5ef] bg-white px-3 font-semibold text-[#54677d] focus-visible:outline-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
-const actionHeight = 'min-h-[calc(38*var(--review-pixel))]';
+  'workflow-control workflow-press rounded-[calc(10*var(--review-pixel))] border sona-outline px-3 font-semibold focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60';
 const missing = '미제공';
 
 function profileValues(persona) {
@@ -23,15 +23,6 @@ function profileValues(persona) {
     literacy.options[persona.financialLiteracy] ?? missing,
     household.options[persona.household] ?? missing,
   ];
-}
-
-function ProfileIcon() {
-  return (
-    <span
-      aria-hidden="true"
-      className="persona-profile-icon size-[44px] shrink-0 rounded-full bg-[#e1eff9] text-[#0067ac]"
-    />
-  );
 }
 
 function PersonaDialog({ open, title, busy, onDismiss, children, footer }) {
@@ -55,11 +46,11 @@ function PersonaDialog({ open, title, busy, onDismiss, children, footer }) {
       }}
       className={
         personaCard +
-        ' workflow-dialog persona-selection-dialog m-auto max-h-[calc(100dvh-32px)] w-[min(580px,calc(100%-32px))] overflow-hidden bg-white text-base text-[#172b4d]'
+        ' workflow-dialog persona-selection-dialog m-auto max-h-[calc(100dvh-32px)] w-[min(580px,calc(100%-32px))] overflow-hidden bg-(--color-surface) text-base text-(color:--color-text)'
       }
     >
       <div className="grid max-h-[calc(100dvh-34px)] grid-rows-[auto_minmax(0,1fr)_auto]">
-        <header className="flex items-center justify-between gap-2 border-b border-[#e2e8f0] px-6 py-4">
+        <header className="flex items-center justify-between gap-2 border-b border-(--color-border) px-6 py-4">
           <h2 id={titleId} className="text-[22px] leading-tight font-semibold">
             {title}
           </h2>
@@ -68,13 +59,13 @@ function PersonaDialog({ open, title, busy, onDismiss, children, footer }) {
             aria-label="닫기"
             disabled={busy}
             onClick={onDismiss}
-            className="grid size-8 place-items-center rounded text-xl text-[#64748b] focus-visible:outline-2 focus-visible:outline-[#0067ac]"
+            className="grid size-8 place-items-center rounded text-xl text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary)"
           >
             ×
           </button>
         </header>
         <div className="min-h-0 overflow-y-auto px-6 py-5">{children}</div>
-        <footer className="flex justify-end gap-2 border-t border-[#e2e8f0] px-6 py-3">
+        <footer className="flex justify-end gap-2 border-t border-(--color-border) px-6 py-3">
           {footer}
         </footer>
       </div>
@@ -106,13 +97,13 @@ export function PersonaDetail({ persona, open, onDismiss }) {
       {persona && (
         <>
           <div className="flex items-center gap-3">
-            <ProfileIcon />
+            <PersonaPortrait persona={persona} className="size-[calc(76*var(--review-pixel))]" />
             <p className="text-lg font-semibold wrap-anywhere">{persona.name}</p>
           </div>
-          <dl className="mt-4 grid grid-cols-3 gap-3 rounded-lg bg-[#f7f9fc] p-4">
+          <dl className="mt-4 grid grid-cols-3 gap-3 rounded-lg bg-(--color-background) p-4">
             {profileValues(persona).map((value, index) => (
               <div key={personaFilters[index].key}>
-                <dt className="text-[#64748b]">{personaFilters[index].label}</dt>
+                <dt className="text-(color:--color-sub-text)">{personaFilters[index].label}</dt>
                 <dd className="mt-1 font-medium">{value}</dd>
               </div>
             ))}
@@ -122,12 +113,14 @@ export function PersonaDetail({ persona, open, onDismiss }) {
               {details.map(([label, value]) => (
                 <div key={label}>
                   <dt className="font-semibold">{label}</dt>
-                  <dd className="mt-1 wrap-anywhere whitespace-pre-line text-[#54677d]">{value}</dd>
+                  <dd className="mt-1 wrap-anywhere whitespace-pre-line text-(color:--color-sub-text)">
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p className="mt-3 text-[#64748b]">제공된 추가 프로필 정보가 없어요.</p>
+            <p className="mt-3 text-(color:--color-sub-text)">제공된 추가 프로필 정보가 없어요.</p>
           )}
         </>
       )}
@@ -172,7 +165,7 @@ export function PersonaConfirmation({
       }
     >
       <p>선택한 페르소나를 대상으로 보험상품 이해도 검증을 진행해요.</p>
-      <dl className="my-4 grid gap-3 rounded-lg bg-[#f7f9fc] p-4 tabular-nums">
+      <dl className="my-4 grid gap-3 rounded-lg bg-(--color-background) p-4 tabular-nums">
         {[
           ['선택한 페르소나', count + '명'],
           ['승인된 검증 문항', questionCount + '개'],
@@ -185,9 +178,11 @@ export function PersonaConfirmation({
         ))}
       </dl>
       {children}
-      <p className="text-[#64748b]">실험이 시작되면 참여 페르소나를 변경할 수 없어요.</p>
+      <p className="text-(color:--color-sub-text)">
+        실험이 시작되면 참여 페르소나를 변경할 수 없어요.
+      </p>
       {open && answers?.isFetching && (
-        <p role="status" className="mt-2 text-[#64748b]">
+        <p role="status" className="mt-2 text-(color:--color-sub-text)">
           승인 문항을 확인하고 있어요.
         </p>
       )}
@@ -205,7 +200,7 @@ export function PersonaConfirmation({
         </p>
       )}
       {live && (
-        <p role="status" className="mt-2 text-[#64748b]">
+        <p role="status" className="mt-2 text-(color:--color-sub-text)">
           현재 실험을 실행할 수 없어요.
         </p>
       )}
@@ -217,44 +212,33 @@ function PersonaProfileCard({ persona, selected, onToggle, onDetail }) {
   const [age, literacy, household] = profileValues(persona);
   return (
     <li
+      className="persona-profile-card workflow-control"
       data-selected={selected}
       data-persona-id={persona.personaId}
-      className="workflow-control flex min-h-[calc(84*var(--review-pixel))] min-w-0 items-center gap-[calc(12*var(--review-pixel))] rounded-xl border border-[#dce5ef] bg-white px-[calc(15*var(--review-pixel))] py-[calc(12*var(--review-pixel))] hover:border-[#a7c6dc] hover:shadow-[0_2px_8px_#172b4d14] data-[selected=true]:border-[#79acd1] data-[selected=true]:bg-[#eaf5fc]"
     >
-      <span className="relative grid shrink-0 place-items-center">
-        <input
-          type="checkbox"
-          className="workflow-control peer size-[18px] appearance-none rounded-[3px] border border-[#64748b] bg-white checked:border-[#0067ac] checked:bg-[#0067ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]"
-          aria-label={persona.name + ' 선택'}
-          checked={selected}
-          onChange={() => onToggle(persona.personaId)}
-        />
-        <span
-          aria-hidden="true"
-          className="workflow-control pointer-events-none absolute text-[14px] leading-none text-white opacity-0 peer-checked:opacity-100"
-        >
-          ✓
-        </span>
-      </span>
-      <ProfileIcon />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
-          <p className="min-w-0 text-[17px] leading-[22px] font-semibold wrap-anywhere text-[#172b4d]">
-            {persona.name}
-          </p>
-          <span className="shrink-0 text-[14px] leading-[20px] text-[#64748b]">{age}</span>
-        </div>
-        <p className="mt-1 text-[14px] leading-[20px] break-keep text-[#54677d]">
-          금융 이해도 {literacy} · {household}
+      <input
+        type="checkbox"
+        className="persona-profile-toggle workflow-control size-[calc(20*var(--review-pixel))] accent-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+        aria-label={persona.name + ' 선택'}
+        checked={selected}
+        onChange={() => onToggle(persona.personaId)}
+      />
+      <PersonaPortrait persona={persona} lazy className="persona-profile-portrait" />
+      <div className="persona-profile-title min-w-0">
+        <p className="font-semibold wrap-anywhere">{persona.name}</p>
+        <p className="persona-profile-copy">
+          {age} <span className="ml-2">{household}</span>
         </p>
       </div>
+      <p className="persona-profile-copy persona-profile-literacy">금융 이해도 {literacy}</p>
       <button
         type="button"
         aria-label={persona.name + ' 상세 정보'}
         onClick={() => onDetail(persona)}
-        className="workflow-control workflow-press grid size-[max(32px,calc(38*var(--review-pixel)))] shrink-0 place-items-center rounded-lg hover:bg-[#dceef9] focus-visible:outline-2 focus-visible:outline-[#0067ac]"
+        className="persona-profile-detail persona-clay-action sona-clay workflow-control workflow-press"
+        data-tone="mist"
       >
-        <img src={chevronIcon} alt="" width={20} height={20} />
+        프로필 보기 <span aria-hidden="true">↗</span>
       </button>
     </li>
   );
@@ -277,7 +261,7 @@ function PersonaFilterDropdown({ label, options, values, groupName, onChange }) 
   }, []);
 
   return (
-    <div className="grid min-w-0 gap-[calc(4*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-medium text-[#54677d]">
+    <div className="grid min-w-0 gap-[calc(4*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-medium text-(color:--color-sub-text)">
       <span id={labelId}>{label}</span>
       <details
         ref={dropdown}
@@ -299,7 +283,7 @@ function PersonaFilterDropdown({ label, options, values, groupName, onChange }) 
           ref={summary}
           aria-labelledby={labelId + ' ' + summaryId}
           title={caption}
-          className="flex h-[calc(35*var(--review-pixel))] min-w-0 cursor-pointer list-none items-center justify-between gap-1 rounded-lg border border-[#dce5ef] bg-white px-[calc(10*var(--review-pixel))] text-[#172b4d] focus-visible:outline-2 focus-visible:outline-[#0067ac] [&::-webkit-details-marker]:hidden"
+          className="flex h-[calc(35*var(--review-pixel))] min-w-0 cursor-pointer list-none items-center justify-between gap-1 rounded-lg border border-(--color-border) bg-(--color-surface) px-[calc(10*var(--review-pixel))] text-(color:--color-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) [&::-webkit-details-marker]:hidden"
         >
           <span id={summaryId} className="truncate">
             {caption}
@@ -315,24 +299,24 @@ function PersonaFilterDropdown({ label, options, values, groupName, onChange }) 
         <div
           role="group"
           aria-labelledby={labelId}
-          className="workflow-swap absolute top-full right-0 z-20 mt-1 w-max min-w-full rounded-lg border border-[#dce5ef] bg-white p-1 shadow-md"
+          className="workflow-swap absolute top-full right-0 z-20 mt-1 w-max min-w-full rounded-lg border border-(--color-border) bg-(--color-surface) p-1 shadow-md"
         >
           <button
             type="button"
             aria-pressed={!values.length}
             onClick={() => onChange([])}
-            className="block w-full rounded-md px-2 py-1.5 text-left hover:bg-[#eef6fc] focus-visible:outline-2 focus-visible:outline-[#0067ac] aria-pressed:bg-[#eaf5fc] aria-pressed:text-[#0067ac]"
+            className="block w-full rounded-md px-2 py-1.5 text-left hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-(--color-primary) aria-pressed:bg-(--color-selected) aria-pressed:text-(color:--color-link)"
           >
             전체
           </button>
           {Object.entries(options).map(([value, text]) => (
             <label
               key={value}
-              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-[#eef6fc]"
+              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-(--color-surface-hover)"
             >
               <input
                 type="checkbox"
-                className="size-4 accent-[#0067ac]"
+                className="size-4 accent-(--color-primary)"
                 checked={values.includes(value)}
                 onChange={(event) =>
                   onChange(
@@ -368,7 +352,8 @@ export function PersonaOptionsPanel({
   const filteredIds = filtered.map(({ personaId }) => personaId);
   const allVisible = filteredIds.every((id) => selected.has(id));
   const panel =
-    personaCard + ' bg-white px-[calc(16*var(--review-pixel))] py-[calc(12*var(--review-pixel))]';
+    personaCard +
+    ' bg-(--color-surface) px-[calc(16*var(--review-pixel))] py-[calc(12*var(--review-pixel))]';
   const heading = 'text-[length:calc(17*var(--review-pixel))] leading-tight font-semibold';
 
   function updateFilters(next) {
@@ -379,23 +364,11 @@ export function PersonaOptionsPanel({
   return (
     <section
       aria-label="페르소나 선택"
-      className="mt-[calc(16*var(--review-pixel))] flex min-h-0 flex-col gap-[calc(12*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] lg:flex-1"
+      className="persona-selection-grid text-[length:calc(14*var(--review-pixel))]"
     >
-      <section aria-label="페르소나 필터" className={panel + ' shrink-0'}>
-        <div className="mb-[calc(8*var(--review-pixel))] flex items-center justify-between gap-2">
-          <h2 className={heading}>페르소나 필터</h2>
-          <button
-            type="button"
-            className={
-              secondary +
-              ' min-h-[calc(28*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))]'
-            }
-            onClick={() => updateFilters({})}
-          >
-            필터 초기화
-          </button>
-        </div>
-        <div className="grid grid-cols-3 gap-[calc(12*var(--review-pixel))]">
+      <section aria-label="페르소나 필터" className={panel + ' persona-filter-panel'}>
+        <h2 className={heading}>페르소나 필터</h2>
+        <div className="persona-filter-fields">
           {personaFilters.map(({ key, label, options }) => (
             <PersonaFilterDropdown
               key={key}
@@ -407,15 +380,31 @@ export function PersonaOptionsPanel({
             />
           ))}
         </div>
+        <button
+          type="button"
+          className="persona-filter-reset persona-clay-action sona-clay workflow-control workflow-press w-full"
+          onClick={() => updateFilters({})}
+        >
+          필터 초기화
+        </button>
+        <p className="persona-filter-guidance">
+          다양한 고객의 잠재적 오해를 폭넓게 검증하기 위해 전체 페르소나 선택을 권장해요.
+        </p>
       </section>
 
-      <section aria-label="참여 페르소나 선택" className={panel + ' flex min-h-0 flex-col'}>
+      <section
+        aria-label="참여 페르소나 선택"
+        className={panel + ' persona-catalog-panel flex min-h-0 flex-col'}
+      >
         <div className="flex shrink-0 items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-[18px] leading-[24px] font-semibold">참여 페르소나 선택</h2>
-            <p aria-live="polite" className="mt-1 text-[14px] leading-[20px] text-[#54677d]">
+            <p
+              aria-live="polite"
+              className="mt-1 text-[14px] leading-[20px] text-(color:--color-sub-text)"
+            >
               검색 결과 {filtered.length}명 ·{' '}
-              <strong className="font-semibold text-[#0067ac]">
+              <strong className="font-semibold text-(color:--color-link)">
                 전체{' '}
                 <span key={selected.size} className="workflow-feedback inline-block tabular-nums">
                   {selected.size}명
@@ -426,19 +415,14 @@ export function PersonaOptionsPanel({
           </div>
           <button
             type="button"
-            className={secondary + ' ' + actionHeight + ' shrink-0'}
+            className="persona-clay-action sona-clay workflow-control workflow-press shrink-0"
+            data-tone="mist"
             disabled={allVisible}
             onClick={() => onSelectAll(filteredIds)}
           >
             전체 선택
           </button>
         </div>
-        <p className="my-[calc(10*var(--review-pixel))] flex shrink-0 items-start gap-2 rounded-lg bg-[#eef6fc] px-3 py-[calc(7*var(--review-pixel))] text-[13px] leading-snug text-[#004c80]">
-          <span aria-hidden="true" className="font-bold">
-            ⓘ
-          </span>
-          다양한 고객의 잠재적 오해를 폭넓게 검증하기 위해 전체 페르소나 선택을 권장해요.
-        </p>
         <div
           ref={viewport}
           className="persona-catalog-scroll relative max-h-[calc(395*var(--review-pixel))] min-h-0 overflow-x-hidden overflow-y-auto pr-1"
@@ -446,7 +430,7 @@ export function PersonaOptionsPanel({
           {filtered.length ? (
             <ul
               aria-label="참여 페르소나 목록"
-              className="grid auto-rows-fr grid-cols-1 gap-[max(12px,calc(14*var(--review-pixel)))] min-[600px]:grid-cols-2"
+              className="grid grid-cols-1 gap-[calc(12*var(--review-pixel))] min-[600px]:grid-cols-2"
             >
               {filtered.map((persona) => (
                 <PersonaProfileCard
@@ -464,7 +448,7 @@ export function PersonaOptionsPanel({
           ) : (
             <p
               role="status"
-              className="rounded-lg bg-[#f7f9fc] px-4 py-6 text-center text-[#64748b]"
+              className="rounded-lg bg-(--color-background) px-4 py-6 text-center text-(color:--color-sub-text)"
             >
               선택한 조건에 해당하는 페르소나가 없어요.
             </p>
@@ -472,13 +456,17 @@ export function PersonaOptionsPanel({
         </div>
       </section>
 
-      <footer className={panel + ' flex shrink-0 flex-wrap items-center justify-between gap-2'}>
+      <footer
+        className={
+          panel + ' persona-selection-footer flex flex-wrap items-center justify-between gap-2'
+        }
+      >
         <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-2 font-semibold">
           선택한 페르소나
-          <span className="font-normal text-[#64748b] tabular-nums">
+          <span className="font-normal text-(color:--color-sub-text) tabular-nums">
             <strong
               key={selected.size}
-              className="workflow-feedback inline-block text-[length:calc(17*var(--review-pixel))] font-bold text-[#0067ac]"
+              className="workflow-feedback inline-block text-[length:calc(22*var(--review-pixel))] font-bold text-(color:--color-link)"
             >
               {selected.size}명
             </strong>{' '}
@@ -488,7 +476,8 @@ export function PersonaOptionsPanel({
         <div className="flex gap-2">
           <button
             type="button"
-            className={secondary + ' ' + actionHeight}
+            className="persona-clay-action sona-clay workflow-control workflow-press"
+            data-tone="mist"
             disabled={!selected.size}
             onClick={onClear}
           >
@@ -496,7 +485,8 @@ export function PersonaOptionsPanel({
           </button>
           <button
             type="button"
-            className={primary + ' ' + actionHeight}
+            className="persona-clay-action sona-clay workflow-control workflow-press"
+            data-tone="primary"
             disabled={!selected.size}
             onClick={onConfirm}
           >

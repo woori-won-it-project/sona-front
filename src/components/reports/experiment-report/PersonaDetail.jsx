@@ -37,7 +37,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
       </Link>
       <section className={`${panel} p-[calc(18*var(--r))]`}>
         <div className="grid grid-cols-[calc(96*var(--r))_minmax(0,1fr)] items-center gap-[calc(20*var(--r))]">
-          <Avatar sex={p.sex} size={96} />
+          <Avatar persona={p} size={95} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-start justify-between gap-[calc(12*var(--r))]">
               <div>
@@ -47,7 +47,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                 </p>
               </div>
               <div className="text-right">
-                <strong className="text-[length:calc(34*var(--r))] text-[#0067ac] tabular-nums">
+                <strong className="text-[length:calc(34*var(--r))] text-(color:--color-link) tabular-nums">
                   {p.correctCount}
                 </strong>
                 <span className={muted}> / {questions.length}문항 정답</span>
@@ -81,7 +81,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
         </div>
         {p.description && (
           <p
-            className={`mt-[calc(12*var(--r))] rounded-[calc(10*var(--r))] bg-[#f7f9fc] px-[calc(12*var(--r))] py-[calc(10*var(--r))] text-[length:calc(14*var(--r))] ${muted}`}
+            className={`mt-[calc(12*var(--r))] rounded-[calc(10*var(--r))] bg-(--color-background) px-[calc(12*var(--r))] py-[calc(10*var(--r))] text-[length:calc(14*var(--r))] ${muted}`}
           >
             {p.description}
           </p>
@@ -98,7 +98,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                 {missed.map((q) => (
                   <li key={q.questionId}>
                     <Link
-                      className="text-[#0067ac] hover:underline"
+                      className="text-(color:--color-link) hover:underline"
                       to={paths.question(q.questionId)}
                     >
                       Q{q.number} {q.title ?? q.questionText}
@@ -128,7 +128,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                 {p.maskedTerms.map((t) => (
                   <span
                     key={t}
-                    className="rounded-[calc(7*var(--r))] bg-[#eef2f6] px-[calc(10*var(--r))] py-[calc(3*var(--r))] text-[length:calc(13*var(--r))]"
+                    className="rounded-[calc(7*var(--r))] bg-(--color-disabled-bg) px-[calc(10*var(--r))] py-[calc(3*var(--r))] text-[length:calc(13*var(--r))]"
                   >
                     {t}
                   </span>
@@ -161,7 +161,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
             <li key={step} className="flex items-center gap-[calc(8*var(--r))]">
               {i > 0 && <span aria-hidden="true">→</span>}
               <span
-                className={`rounded-[calc(8*var(--r))] px-[calc(10*var(--r))] py-[calc(4*var(--r))] font-semibold ${i === 1 ? 'bg-[#0067ac] text-white' : 'bg-[#eaf5fc] text-[#0067ac]'}`}
+                className={`rounded-[calc(8*var(--r))] px-[calc(10*var(--r))] py-[calc(4*var(--r))] font-semibold ${i === 1 ? 'bg-(--color-selected) text-(color:--color-text)' : 'bg-(--color-selected) text-(color:--color-link)'}`}
               >
                 {step}
               </span>
@@ -231,7 +231,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
         <h2 className={`${cardTitle} mb-[calc(8*var(--r))]`}>문항별 답</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[calc(720*var(--r))] border-collapse text-left text-[length:calc(14*var(--r))]">
-            <thead className={`bg-[#f7f9fc] text-[length:calc(13*var(--r))] ${muted}`}>
+            <thead className={`bg-(--color-background) text-[length:calc(13*var(--r))] ${muted}`}>
               <tr>
                 {['문항', '고른 답', '정답', '결과', '이유'].map((h) => (
                   <th
@@ -248,13 +248,13 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
               {questions.map((q) => {
                 const a = p.answers.find((x) => String(x.questionId) === String(q.questionId));
                 return (
-                  <tr key={q.questionId} className="border-b border-[#e2e8f0] align-top">
+                  <tr key={q.questionId} className="border-b border-(--color-border) align-top">
                     <th
                       scope="row"
                       className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] font-normal"
                     >
                       <Link
-                        className="text-[#0067ac] hover:underline"
+                        className="text-(color:--color-link) hover:underline"
                         to={paths.question(q.questionId)}
                       >
                         Q{q.number} {q.title ?? ''}

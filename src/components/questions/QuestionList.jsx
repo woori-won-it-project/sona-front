@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import documentIcon from '@/assets/question-approval/clay-evidence.png';
-import scalesIcon from '@/assets/question-approval/clay-scales.png';
+import documentIcon from '@/assets/question-selection/clay-source.png';
+import scalesIcon from '@/assets/question-selection/clay-dispute.png';
 import { canManageQuestion, questionTypes } from '@/pages/questionSelectionState';
 
 const action = 'question-secondary sona-clay workflow-control workflow-press';
@@ -205,12 +205,22 @@ function EvidenceDetails({ details }) {
             />
           </h3>
           <ul className="question-rail mt-[calc(6*var(--q))] space-y-[calc(10*var(--q))]">
-            {entries.map(({ id, title, text }) => (
+            {entries.map(({ id, title, text, metadata }) => (
               <li key={id}>
                 {title && (
                   <p className="text-[length:calc(14*var(--q))] leading-[calc(21*var(--q))] font-semibold">
                     {title}
                   </p>
+                )}
+                {metadata?.length > 0 && (
+                  <dl className="mt-1">
+                    {metadata.map(([label, value]) => (
+                      <div key={label} className="flex gap-2">
+                        <dt className="shrink-0 font-semibold">{label}</dt>
+                        <dd className="min-w-0 wrap-anywhere">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 )}
                 {text && (
                   <p className="mt-[calc(6*var(--q))] text-(color:--question-copy)">{text}</p>

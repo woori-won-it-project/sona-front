@@ -1,7 +1,7 @@
 .revision-scroll {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #c7dbe8 transparent;
+  scrollbar-color: var(--color-control-border) transparent;
   overscroll-behavior: contain;
 }
 
@@ -21,18 +21,18 @@
 
 @media (hover: hover) {
   .revision-question-card:hover {
-    border-color: #b8d5e8;
-    background-color: #f7f9fc;
+    border-color: var(--color-control-border);
+    background-color: var(--color-background);
   }
 }
 
 .revision-question-card:focus-within {
-  border-color: #b8d5e8;
+  border-color: var(--color-control-border);
 }
 
 .revision-question-card:has(a:active) {
-  border-color: #79acd1;
-  background-color: #eaf5fc;
+  border-color: var(--color-accent);
+  background-color: var(--color-selected);
 }
 
 @keyframes revision-breathe {

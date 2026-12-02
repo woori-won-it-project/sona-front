@@ -13,9 +13,8 @@ import { reportRoute } from './analysisReportState';
 import { workflowMotionAllowed } from './workflowMotion';
 
 const reportDelay = 2000;
-const demoAction =
-  'inline-block rounded-md bg-[#0067ac] px-5 py-2 font-semibold text-white disabled:opacity-60';
-const startAction = `workflow-control workflow-press ${demoAction} enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80]`;
+const demoAction = 'inline-block rounded-md sona-primary px-5 py-2 font-semibold text-white';
+const startAction = `workflow-control workflow-press ${demoAction} enabled:hover:bg-(--color-hover) enabled:active:bg-(--color-hover)`;
 const motionPreference = '(prefers-reduced-motion: no-preference)';
 
 function subscribeToMotionPreference(listener) {
@@ -74,6 +73,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
     <ReviewWorkspaceLayout
       homePath={scenario === 'numeric' ? reviewHomeRoute(mock, search) : mock ? demoHome : homePath}
       reportPath={reportPath ?? false}
+      activeSection="report"
       viewTransition={animateNavigation}
     >
       <div

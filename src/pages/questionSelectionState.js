@@ -49,7 +49,20 @@ export function toEvidence({ generationReason, evidences, mock }) {
     if (!title && !item.evidenceText) continue;
     const label = isCase ? '관련 분쟁사례' : '관련 문서';
     if (!sections.has(label)) sections.set(label, []);
-    sections.get(label).push({ id: item.evidenceId, title, text: item.evidenceText });
+    sections.get(label).push({
+      id: item.evidenceId,
+      title,
+      text: item.evidenceText,
+      ...(isCase
+        ? {}
+        : {
+            metadata: [
+              ['파일명', item.filename],
+              ['조항 번호', [item.clauseNumber, item.clauseTitle].filter(Boolean).join(' · ')],
+              ['페이지', item.sourcePage == null ? null : 'PDF p.' + item.sourcePage],
+            ].filter(([, value]) => value),
+          }),
+    });
   }
   if (!generationReason && !sections.size && !references.size) return null;
   return {
@@ -108,6 +121,7 @@ export async function confirmQuestionSelection({
     signal.throwIfAborted();
     const rejected = {
       INVALID_INPUT: 400,
+      AI_CALL_FAILED: 502,
       UNAUTHORIZED: 401,
       INVALID_CSRF_TOKEN: 403,
       NOT_FOUND: 404,

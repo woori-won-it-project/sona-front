@@ -19,11 +19,11 @@ function heat(value, low, high, invert) {
   if (invert) t = 1 - t;
   if (t < 0.5)
     return {
-      background: `color-mix(in srgb, #e5252a ${Math.round((0.5 - t) * 190)}%, #ffffff)`,
+      background: `color-mix(in srgb, #e5252a ${Math.round((0.5 - t) * 190)}%, var(--color-surface))`,
       color: t < 0.22 ? '#ffffff' : '#172b4d',
     };
   return {
-    background: `color-mix(in srgb, #0083ca ${Math.round((t - 0.5) * 190)}%, #ffffff)`,
+    background: `color-mix(in srgb, var(--color-data-blue) ${Math.round((t - 0.5) * 190)}%, var(--color-surface))`,
     color: t > 0.78 ? '#ffffff' : '#172b4d',
   };
 }
@@ -77,7 +77,7 @@ export default function SegmentsView({ report, paths }) {
                 type="button"
                 aria-pressed={household === key}
                 onClick={() => setHousehold(key)}
-                className={`rounded-full border px-[calc(12*var(--r))] py-[calc(5*var(--r))] text-[length:calc(13*var(--r))] focus-visible:outline-2 focus-visible:outline-[#0067ac] ${household === key ? 'border-[#0067ac] bg-[#0067ac] text-white' : 'border-[#e2e8f0] bg-white'}`}
+                className={`rounded-full border px-[calc(12*var(--r))] py-[calc(5*var(--r))] text-[length:calc(13*var(--r))] focus-visible:outline-2 focus-visible:outline-(--color-primary) ${household === key ? 'border-(--color-primary) bg-(--color-selected) text-(color:--color-text)' : 'border-(--color-border) bg-(--color-surface)'}`}
               >
                 {label}
               </button>
@@ -113,7 +113,7 @@ export default function SegmentsView({ report, paths }) {
                     onClick={() =>
                       setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })
                     }
-                    className={`grid justify-items-center gap-[calc(2*var(--r))] rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(14*var(--r))] focus-visible:outline-2 focus-visible:outline-[#0067ac] ${pressed ? 'outline-3 outline-offset-1 outline-[#172b4d]' : ''}`}
+                    className={`grid justify-items-center gap-[calc(2*var(--r))] rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(14*var(--r))] focus-visible:outline-2 focus-visible:outline-(--color-primary) ${pressed ? 'outline-3 outline-offset-1 outline-(--color-text)' : ''}`}
                     style={heat(cell.value, low, high, metric === 'critical')}
                   >
                     <span className="text-[length:calc(22*var(--r))] font-bold tabular-nums">
