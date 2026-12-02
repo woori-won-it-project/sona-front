@@ -49,6 +49,24 @@ export function readComparison(data, scope) {
   return { baseline, target };
 }
 
+/**
+ * 비교할 수 있는 버전 목록: 이 검수의 완료된 실험 (GET /reviews/{id}/experiments).
+ * 12 리포트의 비교 모달이 쓰는 모양 {reviewId, experimentId, roundNumber, status, documentVersion} 으로 바꾼다.
+ */
+export async function listCompletedExperiments({ reviewId, signal }) {
+  const { data } = await client.get(`/reviews/${encodeURIComponent(reviewId)}/experiments`, {
+    signal,
+  });
+  const rows = Array.isArray(data?.data) ? data.data : [];
+  return rows.map((row) => ({
+    reviewId: String(reviewId),
+    experimentId: String(row.experimentId),
+    roundNumber: row.roundNumber,
+    documentVersion: row.documentVersion,
+    status: 'COMPLETED',
+  }));
+}
+
 export async function getExperimentComparison(scope, signal) {
   const { reviewId, baselineExperimentId, targetExperimentId } = scope;
   const { data } = await client.get(
