@@ -1,6 +1,8 @@
 import client from './client';
 import { documentRegistrationApi } from './documentRegistration';
 import { questionSelectionApi } from './questionSelection';
+import { toApprovalDetail } from './questionApproval';
+import { isReferenceAnswer } from '@/pages/questionApprovalState';
 
 export function hasApprovedSelection(questions) {
   const selected = questions.filter(({ status }) => status !== 'DRAFT');
@@ -16,7 +18,7 @@ export async function readApprovedQuestions(api, { reviewId, questions, signal }
         if (
           detail?.questionId !== question.questionId ||
           detail.status !== 'APPROVED' ||
-          !['YES', 'NO'].includes(detail.referenceAnswer)
+          !isReferenceAnswer(detail.referenceAnswer)
         ) {
           throw { code: 'APPROVED_ANSWER_UNAVAILABLE' };
         }
@@ -61,7 +63,10 @@ export const personaExperimentApi = {
   },
   getReview: documentRegistrationApi.getReview,
   listQuestions: questionSelectionApi.list,
-  getQuestion: questionSelectionApi.evidence,
+  // 서버 문항은 숫자형 3지선다라 승인된 답이 보기 키(A·B·C)다. 06 승인 화면과 같은 방식으로 읽는다 (이슈 #59)
+  async getQuestion(input) {
+    return toApprovalDetail(await questionSelectionApi.evidence(input));
+  },
   async getExperiment({ experimentId, signal }) {
     const { data } = await client.get('/experiments/' + encodeURIComponent(experimentId), {
       signal,
