@@ -31,8 +31,25 @@
 }
 
 .login-portrait {
+  position: relative;
   border-radius: 100% 100% 8px 8px / 75% 75% 8px 8px;
   background: radial-gradient(ellipse at 47% 34%, #fff8ee55, transparent 68%), var(--portrait-tone);
+}
+
+.login-portrait img {
+  border-radius: inherit;
+}
+
+@media (width >= 64rem) {
+  .login-portrait::after {
+    position: absolute;
+    inset: auto calc(-4 * var(--login-pixel)) calc(-5 * var(--login-pixel));
+    height: calc(12 * var(--login-pixel));
+    border-radius: calc(4 * var(--login-pixel));
+    background-color: #f5f1e8;
+    box-shadow: 0 calc(3 * var(--login-pixel)) calc(5 * var(--login-pixel)) #2940571a;
+    content: '';
+  }
 }
 
 .login-portrait--reader {

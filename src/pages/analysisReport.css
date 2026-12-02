@@ -1,0 +1,37 @@
+.report-workspace-rerun .report-panel {
+  border-radius: calc(20 * var(--r));
+  background: var(--color-background);
+  box-shadow:
+    0 calc(8 * var(--r)) calc(18 * var(--r)) #2940571a,
+    inset 0 calc(2 * var(--r)) calc(4 * var(--r)) #ffffffd9,
+    inset 0 calc(-4 * var(--r)) calc(8 * var(--r)) #29405713;
+}
+
+.report-workspace-rerun .report-panel.report-metric {
+  background: var(--color-selected);
+}
+
+.report-clay-mist.sona-clay {
+  --clay-base: var(--color-selected);
+  --clay-hover: var(--color-secondary-hover);
+  --clay-active: var(--color-disabled-bg);
+}
+
+.report-clay-primary.sona-clay {
+  --clay-base: var(--color-primary-button);
+  --clay-ink: var(--color-surface);
+  --clay-hover: var(--color-hover);
+  --clay-active: var(--color-active);
+  --clay-lift: #29405738;
+  --clay-shade: #29405747;
+  --clay-light: #ffffff5c;
+}
+
+.report-tab[aria-current='page']::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(3 * var(--r));
+  border-radius: 0 0 calc(12 * var(--r)) calc(12 * var(--r));
+  background: var(--color-primary);
+  content: '';
+}

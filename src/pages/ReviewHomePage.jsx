@@ -5,12 +5,7 @@ import { createMockReviewHomeApi } from '@/api/mocks/reviewHome';
 import { useReviewHome } from '@/hooks/useReviewHome';
 import { isAnalysisWriteActive } from '@/hooks/useAnalysisProgress';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
-import plusIcon from '@/assets/review-home/plus.svg';
-import trashIcon from '@/assets/review-home/trash.svg';
-import arrowIcon from '@/assets/review-home/arrow.svg';
-import chevronIcon from '@/assets/review-home/chevron.svg';
-import documentIcon from '@/assets/review-home/document.svg';
-import emptyIcon from '@/assets/review-home/empty.svg';
+import documentIcon from '@/assets/review-home/clay-document.png';
 import clayLogout from '@/assets/document-registration/clay-logout.png';
 import clayLounge from '@/assets/review-home/clay-lounge.png';
 import { analysisWriteMarkers } from './analysisProgressState';
@@ -64,14 +59,9 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
           disabled={busy || !canDeleteReview(review)}
           onClick={() => onDelete(review)}
           aria-label={name + ' 삭제하기'}
-          className={action}
+          className={action + ' min-w-[calc(76*var(--u))]'}
           data-tone="danger-solid"
         >
-          <span
-            aria-hidden="true"
-            className="size-[calc(14*var(--u))] shrink-0 bg-current mask-contain mask-center mask-no-repeat"
-            style={{ maskImage: `url("${trashIcon}")` }}
-          />{' '}
           삭제하기
         </button>
         <button
@@ -82,7 +72,7 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
           className={action + ' min-w-[calc(117*var(--u))]'}
           data-tone="primary"
         >
-          검수 이어하기 <img src={arrowIcon} alt="" className="size-[calc(16*var(--u))]" />
+          검수 이어하기
         </button>
       </div>
     </li>
@@ -169,7 +159,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
       <h2 id="history-title" className={sectionTitle}>
         이전 검수 내역 <span aria-live="polite">{reviews.length}건</span>
       </h2>
-      <div className={panel + ' mt-[calc(12*var(--u))]'}>
+      <div className="review-history-panel mt-[calc(12*var(--u))] bg-(--color-surface)">
         <div
           role="table"
           aria-labelledby="history-title"
@@ -178,9 +168,9 @@ function ReviewHistory({ reviews, onReport, busy }) {
         >
           <div
             role="row"
-            className="history-grid sticky top-0 z-10 h-[calc(32*var(--u))] items-center bg-(--color-selected) font-medium"
+            className="history-grid sticky top-0 z-10 h-[calc(32*var(--u))] items-center rounded-[calc(8*var(--u))] bg-(--color-selected) font-medium"
           >
-            <span role="columnheader" className="pl-[calc(77*var(--u))]">
+            <span role="columnheader" className="lg:pl-[calc(64*var(--u))]">
               파일명
             </span>
             <span role="columnheader" className="text-center">
@@ -201,7 +191,9 @@ function ReviewHistory({ reviews, onReport, busy }) {
                   <img
                     src={documentIcon}
                     alt=""
-                    className="h-[calc(28*var(--u))] w-[calc(24*var(--u))] shrink-0"
+                    width={20}
+                    height={20}
+                    className="size-[calc(20*var(--u))] shrink-0 object-contain"
                   />
                   <span className="truncate" title={filename(review)}>
                     {filename(review)}
@@ -223,8 +215,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
                     className={action + ' review-history-action w-full'}
                     data-tone="mist"
                   >
-                    리포트 보기{' '}
-                    <img src={chevronIcon} className="size-[calc(15*var(--u))]" alt="" />
+                    리포트 보기 <span aria-hidden="true">›</span>
                   </button>
                 </span>
               </div>
@@ -431,7 +422,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
 
   const createContent = (
     <>
-      <img src={plusIcon} alt="" className="size-[calc(20*var(--u))]" /> 새 문서 등록하기
+      <span aria-hidden="true">＋</span> 새 문서 등록하기
     </>
   );
   const createClass = action + ' mt-[calc(18*var(--u))] min-w-[calc(163*var(--u))]';
@@ -541,20 +532,13 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
                 <div
                   className={
                     panel +
-                    ' mt-[calc(12*var(--u))] grid place-content-center justify-items-center py-[calc(20*var(--u))] text-center'
+                    ' mt-[calc(12*var(--u))] flex min-h-[calc(140*var(--u))] flex-col justify-center gap-[calc(8*var(--u))] px-[calc(28*var(--u))] py-[calc(20*var(--u))]'
                   }
                 >
-                  <div className="grid size-[calc(48*var(--u))] place-items-center rounded-[calc(14*var(--u))] bg-(--color-selected)">
-                    <img
-                      src={emptyIcon}
-                      alt=""
-                      className="h-[calc(28*var(--u))] w-[calc(24*var(--u))]"
-                    />
-                  </div>
-                  <p className="mt-[calc(12*var(--u))] text-[length:calc(26*var(--u))] font-medium">
+                  <p className="text-[length:calc(19*var(--u))] font-medium">
                     진행 중인 검수가 없어요.
                   </p>
-                  <p className="mt-[calc(8*var(--u))] text-(color:--color-sub-text)">
+                  <p className="text-[length:calc(14*var(--u))] text-(color:--color-sub-text)">
                     새 문서를 등록해 검수를 시작해 보세요.
                   </p>
                 </div>

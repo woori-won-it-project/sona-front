@@ -49,7 +49,7 @@ export default function DocumentUploadCard({
         </h2>
         <span
           className="document-status sona-clay grid h-[calc(34*var(--review-pixel))] w-[calc(94*var(--review-pixel))] shrink-0 place-items-center rounded-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
-          data-tone={(uploading ? kind === 'policy' : Boolean(document)) ? 'success' : undefined}
+          data-tone={uploading ? 'uploading' : document ? 'success' : undefined}
           role="status"
         >
           <span key={status} className="workflow-feedback">

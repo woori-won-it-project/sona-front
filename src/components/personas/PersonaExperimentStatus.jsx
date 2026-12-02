@@ -5,10 +5,9 @@ import {
   experimentProgress,
   hasSavedExperimentResults,
 } from '@/pages/personaConfigurationState';
-import { personaCard } from './PersonaConfiguration';
 
 const recheckButton =
-  'persona-status-action persona-action--secondary mt-4 rounded-md border border-[#dce5ef] bg-white px-4 py-2 font-semibold text-[#0067ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
+  'persona-status-action persona-action--secondary sona-clay mt-4 min-h-[calc(38*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-4 text-[length:calc(14*var(--review-pixel))] font-semibold';
 
 const experimentCopy = {
   initial: {
@@ -58,7 +57,7 @@ export function PersonaExperimentHeading({ headingRef }) {
       >
         페르소나 실험 진행
       </h1>
-      <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
+      <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
         선택한 페르소나별 응답을 생성하고 담당자 기준답안과 비교해요.
       </p>
     </>
@@ -128,15 +127,12 @@ export default function PersonaExperimentStatus({
 
   return (
     <section
-      className={
-        personaCard +
-        ' persona-status-card mt-[calc(20*var(--review-pixel))] min-h-[calc(278*var(--review-pixel))] bg-white px-[calc(26*var(--review-pixel))] pt-[calc(26*var(--review-pixel))] pb-[calc(36*var(--review-pixel))]'
-      }
+      className="persona-status-card mt-[calc(20*var(--review-pixel))] min-h-[calc(278*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(27*var(--review-pixel))] pt-[calc(26*var(--review-pixel))] pb-[calc(36*var(--review-pixel))]"
       aria-busy={checking || retrying || starting}
     >
       <div role={hasError ? 'alert' : 'status'}>
         <p
-          className={`workflow-control flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ${completed ? 'text-[#15803d]' : hasError ? 'text-[#dc2626]' : 'text-[#0067ac]'}`}
+          className={`workflow-control flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ${completed ? 'text-(color:--color-correct-text)' : hasError ? 'text-[#dc2626]' : 'text-(color:--color-processing-text)'}`}
         >
           <span
             aria-hidden="true"
@@ -165,6 +161,7 @@ export default function PersonaExperimentStatus({
       {onRetry && (
         <button
           type="button"
+          data-tone="primary"
           className={recheckButton + ' workflow-control workflow-press workflow-swap'}
           onClick={onRetry}
           disabled={retrying || checking}
@@ -175,6 +172,7 @@ export default function PersonaExperimentStatus({
       {!starting && !completed && !onRetry && onCheck && (hasError || !mock) && (
         <button
           type="button"
+          data-tone="mist"
           className={recheckButton + ' workflow-control workflow-press workflow-swap'}
           onClick={() => void onCheck()}
           disabled={checking || retrying}

@@ -8,7 +8,7 @@ export default function HomePage() {
       <h1 className="text-2xl font-semibold">백엔드 연결 확인</h1>
 
       {isPending && (
-        <div className="rounded-lg border border-slate-200 bg-white p-4 text-slate-500">
+        <div className="rounded-lg border border-(--color-border) bg-(--color-surface) p-4 text-(color:--color-sub-text)">
           서버 상태 확인 중…
         </div>
       )}
@@ -34,7 +34,7 @@ export default function HomePage() {
         type="button"
         onClick={() => refetch()}
         disabled={isFetching}
-        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+        className="sona-primary rounded-md px-4 py-2 text-sm font-medium text-white"
       >
         다시 확인
       </button>

@@ -52,7 +52,7 @@ function QuestionSummary({ question }) {
       {misconceptionText && (
         <>
           {(hasCounts || answer) && ' · '}
-          <b className="text-[#991b1b]">
+          <b className="text-(color:--color-critical-text)">
             {misconception.count}명이 {misconceptionText}
             {directionParticle(misconceptionText)} 이해
           </b>
@@ -71,9 +71,9 @@ export default function SummaryView({ report, paths }) {
     <div className="mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
       <section
         aria-label="핵심 지표"
-        className="grid content-center gap-[calc(10*var(--r))] rounded-[calc(14*var(--r))] bg-[#004c80] px-[calc(22*var(--r))] py-[calc(16*var(--r))] text-white lg:min-h-[calc(186*var(--r))]"
+        className="report-panel report-metric grid content-center gap-[calc(10*var(--r))] rounded-[calc(22*var(--r))] bg-(--color-selected) px-[calc(22*var(--r))] py-[calc(16*var(--r))] lg:min-h-[calc(186*var(--r))]"
       >
-        <h2 className="text-[length:calc(17*var(--r))] font-semibold text-[#eaf5fc]">핵심 지표</h2>
+        <h2 className="text-[length:calc(17*var(--r))] font-semibold">핵심 지표</h2>
         <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-3">
           {[
             [summary.riskyQuestionCount, `/ ${summary.questionCount}문항`, '절반 이상이 틀린 문항'],
@@ -86,15 +86,17 @@ export default function SummaryView({ report, paths }) {
           ].map(([value, unit, label], i) => (
             <div
               key={label}
-              className={`grid min-w-0 content-start gap-[calc(6*var(--r))] ${i ? 'sm:border-l sm:border-white/20 sm:pl-[calc(14*var(--r))]' : ''}`}
+              className={`grid min-w-0 content-start gap-[calc(6*var(--r))] ${i ? 'sm:border-l sm:border-white/35 sm:pl-[calc(14*var(--r))]' : ''}`}
             >
               <strong className="text-[length:calc(34*var(--r))] leading-tight font-bold whitespace-nowrap tabular-nums">
                 {value}
-                <small className="ml-[calc(3*var(--r))] text-[length:calc(15*var(--r))] font-medium text-[#b8d5e8]">
+                <small className="ml-[calc(3*var(--r))] text-[length:calc(15*var(--r))] font-medium text-(color:--color-link)">
                   {unit}
                 </small>
               </strong>
-              <span className="text-[length:calc(13*var(--r))] text-[#d7e8f5]">{label}</span>
+              <span className="text-[length:calc(13*var(--r))] text-(color:--color-body)">
+                {label}
+              </span>
             </div>
           ))}
         </div>
@@ -140,18 +142,20 @@ export default function SummaryView({ report, paths }) {
             <li
               key={q.questionId}
               className={
-                i ? 'mt-[calc(8*var(--r))] border-t border-[#e2e8f0] pt-[calc(8*var(--r))]' : ''
+                i
+                  ? 'mt-[calc(8*var(--r))] border-t border-(--color-border) pt-[calc(8*var(--r))]'
+                  : ''
               }
             >
               <Link
                 to={paths.question(q.questionId)}
-                className="group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(9*var(--r))] border border-transparent px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:border-[#dce5ef] hover:bg-[#eaf4fb] focus-visible:border-[#dce5ef] focus-visible:bg-[#eaf4fb] focus-visible:outline-2 focus-visible:outline-[#0067ac] lg:grid-cols-[calc(26*var(--r))_minmax(0,5fr)_minmax(0,4fr)]"
+                className={`group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,5fr)_minmax(0,4fr)] ${i === 0 ? 'bg-(--color-selected)' : ''}`}
               >
-                <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-[#eaf5fc] text-[length:calc(13*var(--r))] font-bold text-[#0067ac] group-hover:bg-[#d9eaf6] group-focus-visible:bg-[#d9eaf6]">
+                <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">
                   {i + 1}
                 </span>
                 <span className="grid gap-[calc(3*var(--r))]">
-                  <span className="flex flex-wrap items-center gap-[calc(6*var(--r))] text-[length:calc(15*var(--r))] font-bold group-hover:text-[#0067ac]">
+                  <span className="flex flex-wrap items-center gap-[calc(6*var(--r))] text-[length:calc(15*var(--r))] font-bold group-hover:text-(color:--color-link)">
                     Q{q.number} · {q.title ?? q.questionText}
                     <Pill tone={LEVELS[q.level]?.tone}>{LEVELS[q.level]?.label}</Pill>
                   </span>

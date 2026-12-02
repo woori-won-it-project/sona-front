@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router';
+import clayBackArrow from '@/assets/experiment-comparison/clay-back-arrow.png';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { ClauseComparison, ComparisonSummary } from '@/components/reports/ExperimentComparison';
 import { RevisionLink } from '@/components/revisions/DocumentRevisionContent';
@@ -9,8 +10,9 @@ import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
 
 const reportButton =
-  'inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(6*var(--review-pixel))] border border-[#dce5ef] bg-white px-3 text-[length:calc(14*var(--review-pixel))] font-semibold text-[#64748b] hover:bg-[#eef6fb] focus-visible:outline-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
-const notice = 'mt-6 rounded-xl border border-[#dce5ef] bg-white p-5 text-[#52647a]';
+  'sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(14*var(--review-pixel))] px-3 text-[length:calc(14*var(--review-pixel))] font-semibold';
+const notice =
+  'rounded-[calc(12*var(--review-pixel))] bg-(--color-cream) px-[calc(20*var(--review-pixel))] py-[calc(18*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))]';
 
 function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) {
   const valid = isComparisonSelectionValid(scope);
@@ -53,17 +55,19 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
       homePath={reviewHomeRoute(mock, search)}
       reportPath={backPath}
       activeSection="report"
+      scrollContent
+      contentClassName="comparison-workspace"
       headerStart={
         <RevisionLink
           to={demoReport ? `?${returnToComparison}` : backPath}
-          className="mr-auto inline-flex h-[calc(44*var(--review-pixel))] items-center text-left text-[length:calc(14*var(--review-pixel))] font-semibold text-[#64748b] focus-visible:outline-2 focus-visible:outline-[#0067ac] disabled:opacity-60"
+          className="mr-auto inline-flex h-[calc(44*var(--review-pixel))] items-center text-left text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60"
         >
           ‹ 이전 단계 · 재실험 분석 리포트
         </RevisionLink>
       }
     >
-      <div className="persona-motion persona-screen pt-[calc(7*var(--review-pixel))]">
-        <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(44*var(--review-pixel))] font-semibold">
+      <div className="persona-motion persona-screen">
+        <h1 className="text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold">
           {demoReport ? '12 재실험 분석 리포트 목업' : '실험 비교'}
         </h1>
         <div className="mt-[calc(22*var(--review-pixel))]" aria-busy={query.isFetching}>
@@ -77,6 +81,7 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
               <p role="alert">비교 결과를 불러오지 못했어요. 다시 시도해 주세요.</p>
               <button
                 type="button"
+                data-tone="primary"
                 className={`${reportButton} mt-3`}
                 disabled={query.isFetching}
                 onClick={() => void query.refetch({ cancelRefetch: false })}
@@ -106,12 +111,23 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
         </div>
         <div className="mt-[calc(20*var(--review-pixel))]">
           {demoReport ? (
-            <Link to={`?${returnToComparison}`} className={reportButton}>
+            <Link to={`?${returnToComparison}`} data-tone="mist" className={reportButton}>
               실험 비교로
             </Link>
           ) : (
-            <RevisionLink to={backPath} className={reportButton}>
-              ← 분석 리포트로
+            <RevisionLink
+              to={backPath}
+              tone="primary"
+              className={reportButton + ' gap-[calc(6*var(--review-pixel))]'}
+            >
+              <img
+                src={clayBackArrow}
+                alt=""
+                width={20}
+                height={15}
+                className="h-[calc(15*var(--review-pixel))] w-[calc(20*var(--review-pixel))] shrink-0 object-contain"
+              />
+              분석 리포트로
             </RevisionLink>
           )}
         </div>

@@ -1,9 +1,11 @@
-const card =
-  'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-[#dce5ef] bg-white shadow-[0_2px_8px_#172b4d14]';
+import clayArrow from '@/assets/experiment-comparison/clay-arrow.png';
+import './experimentComparison.css';
+
+const card = 'comparison-panel min-w-0';
 const heading = 'text-[length:calc(18*var(--review-pixel))] font-semibold';
 const responseTypes = [
-  { key: 'correctCount', label: '정답', dot: 'bg-green-600' },
-  { key: 'incorrectCount', label: '오답', dot: 'bg-red-600' },
+  { key: 'correctCount', label: '정답', dot: 'bg-(--color-correct)' },
+  { key: 'incorrectCount', label: '오답', dot: 'bg-(--color-incorrect)' },
   { key: 'undeterminedCount', label: '판단 불가', dot: 'bg-amber-600' },
 ];
 
@@ -20,14 +22,14 @@ export function ComparisonSummary({ baseline, target }) {
   const metric = numeric ? '치명적 오답' : '오답 응답';
   const types = numeric
     ? [
-        { key: 'correctCount', label: '정답', dot: 'bg-[#16a34a]' },
-        { key: 'incorrectCount', label: '일반 오답', dot: 'bg-[#f87171]' },
-        { key: 'criticalCount', label: '치명적 오답', dot: 'bg-[#dc2626]' },
+        { key: 'correctCount', label: '정답', dot: 'bg-(--color-correct)' },
+        { key: 'incorrectCount', label: '일반 오답', dot: 'bg-(--color-incorrect)' },
+        { key: 'criticalCount', label: '치명적 오답', dot: 'bg-(--color-critical)' },
       ]
     : responseTypes;
   return (
     <div className="grid gap-[calc(18*var(--review-pixel))] md:grid-cols-[378fr_584fr]">
-      <section className="min-h-[calc(193*var(--review-pixel))] min-w-0 rounded-[calc(16*var(--review-pixel))] bg-[#004c80] px-[calc(20*var(--review-pixel))] py-[calc(14*var(--review-pixel))] text-white shadow-[0_2px_8px_#172b4d14]">
+      <section className="comparison-panel comparison-panel-metric min-h-[calc(193*var(--review-pixel))] min-w-0 px-[calc(20*var(--review-pixel))] py-[calc(14*var(--review-pixel))]">
         <h2 className={heading}>{metric} 변화</h2>
         <div className="mt-[calc(24*var(--review-pixel))] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[calc(24*var(--review-pixel))]">
           {[baseline, target].map(({ roundNumber, incorrectCount, criticalCount }, index) => (
@@ -46,15 +48,14 @@ export function ComparisonSummary({ baseline, target }) {
               </p>
             </div>
           ))}
-          <span
-            className="col-start-2 row-start-1 mt-[calc(16*var(--review-pixel))] text-[length:calc(20*var(--review-pixel))]"
-            aria-label="에서"
-          >
-            →
-          </span>
+          <img
+            src={clayArrow}
+            alt="에서"
+            className="col-start-2 row-start-1 mt-[calc(16*var(--review-pixel))] h-[calc(32*var(--review-pixel))] w-[calc(40*var(--review-pixel))] object-contain"
+          />
         </div>
         {numeric && (
-          <p className="mt-2 text-[length:calc(14*var(--review-pixel))] text-[#eaf5fc]">
+          <p className="mt-2 text-[length:calc(14*var(--review-pixel))] text-(color:--color-body)">
             차이 {target.criticalCount - baseline.criticalCount}건
           </p>
         )}
@@ -62,14 +63,14 @@ export function ComparisonSummary({ baseline, target }) {
       <section
         className={`${card} px-[calc(19*var(--review-pixel))] py-[calc(14*var(--review-pixel))]`}
       >
-        <h2 className={`${heading} text-[#004c80]`} id="response-distribution">
+        <h2 className={`${heading} text-(color:--color-hover)`} id="response-distribution">
           응답 분포
         </h2>
         <table
           aria-labelledby="response-distribution"
-          className="mt-[calc(6*var(--review-pixel))] w-full table-fixed text-[length:calc(14*var(--review-pixel))] text-[#64748b]"
+          className="mt-[calc(6*var(--review-pixel))] w-full table-fixed text-[length:calc(14*var(--review-pixel))] text-(color:--color-sub-text)"
         >
-          <thead className="border-b border-[#e8f3fa] text-[length:calc(13*var(--review-pixel))]">
+          <thead className="border-b border-(--color-selected) text-[length:calc(13*var(--review-pixel))]">
             <tr>
               <th
                 scope="col"
@@ -80,7 +81,7 @@ export function ComparisonSummary({ baseline, target }) {
               <th scope="col" className="font-medium">
                 {versionLabel(baseline.roundNumber)}
               </th>
-              <th scope="col" className="font-medium text-[#0067ac]">
+              <th scope="col" className="font-medium text-(color:--color-link)">
                 {versionLabel(target.roundNumber)}
               </th>
               {numeric && (
@@ -107,7 +108,7 @@ export function ComparisonSummary({ baseline, target }) {
                   {count(baseline[key]) ?? '집계 없음'}
                   {numeric && <small className="block">({baseline.rates[key].toFixed(1)}%)</small>}
                 </td>
-                <td className="text-center text-[length:calc(16*var(--review-pixel))] font-semibold text-[#0067ac]">
+                <td className="text-center text-[length:calc(16*var(--review-pixel))] font-semibold text-(color:--color-link)">
                   {count(target[key]) ?? '집계 없음'}
                   {numeric && <small className="block">({target.rates[key].toFixed(1)}%)</small>}
                 </td>
@@ -134,14 +135,15 @@ function RowResult({ result }) {
     <>
       {label && (
         <p
-          className={`mx-auto mb-[calc(6*var(--review-pixel))] max-w-[calc(114*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] bg-[#e2e8f0] py-[calc(5*var(--review-pixel))] font-medium ${label === '오해 해소' ? 'text-green-700' : 'text-amber-800'}`}
+          data-tone={label === '오해 해소' ? 'mist' : undefined}
+          className={`sona-clay mx-auto mb-[calc(6*var(--review-pixel))] grid min-h-[calc(31*var(--review-pixel))] max-w-[calc(114*var(--review-pixel))] place-items-center rounded-[calc(11*var(--review-pixel))] font-medium ${label === '오해 해소' ? '' : 'comparison-badge-taupe'}`}
         >
           {label}
         </p>
       )}
       <p
         aria-label={result.metric ?? '오답·판단 불가 비율'}
-        className="font-semibold text-[#172b4d]"
+        className="font-semibold text-(color:--color-text)"
       >
         {Number.isFinite(before) && Number.isFinite(after)
           ? `${before}% → ${after}%`
@@ -153,7 +155,7 @@ function RowResult({ result }) {
 
 export function ClauseComparison({ baseline, target, rows }) {
   const headingCell =
-    'sticky top-0 bg-[#f4f7fb] px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-left font-semibold text-[#004c80]';
+    'comparison-heading-cell sticky top-0 bg-(--color-selected) px-[calc(16*var(--review-pixel))] py-[calc(9*var(--review-pixel))] text-left font-semibold text-(color:--color-text)';
   const cell =
     'px-[calc(16*var(--review-pixel))] py-[calc(18*var(--review-pixel))] align-top wrap-anywhere whitespace-pre-line';
   return (
@@ -161,7 +163,7 @@ export function ClauseComparison({ baseline, target, rows }) {
       className={`${card} mt-[calc(16*var(--review-pixel))] px-[calc(17*var(--review-pixel))] pt-[calc(15*var(--review-pixel))] pb-[calc(10*var(--review-pixel))]`}
     >
       <h2
-        className={`${heading} mb-[calc(11*var(--review-pixel))] pl-[calc(2*var(--review-pixel))] text-[#004c80]`}
+        className={`${heading} mb-[calc(11*var(--review-pixel))] pl-[calc(2*var(--review-pixel))] text-(color:--color-hover)`}
         id="clause-comparison"
       >
         조항별 수정 전후 비교
@@ -170,11 +172,11 @@ export function ClauseComparison({ baseline, target, rows }) {
         tabIndex={0}
         role="region"
         aria-labelledby="clause-comparison"
-        className="h-[calc(262*var(--review-pixel))] overflow-auto overscroll-contain rounded-[calc(6*var(--review-pixel))] focus-visible:outline-2 focus-visible:outline-[#0067ac]"
+        className="h-[calc(262*var(--review-pixel))] overflow-auto overscroll-contain rounded-[calc(6*var(--review-pixel))] focus-visible:outline-2 focus-visible:outline-(--color-primary)"
       >
         <table
           aria-labelledby="clause-comparison"
-          className="w-full min-w-[550px] table-fixed border-separate border-spacing-0 text-[length:calc(14*var(--review-pixel))] leading-[1.5] text-[#64748b] lg:min-w-0"
+          className="w-full min-w-[550px] table-fixed border-separate border-spacing-0 text-[length:calc(14*var(--review-pixel))] leading-[1.5] text-(color:--color-sub-text) lg:min-w-0"
         >
           <colgroup>
             <col className="w-[10%]" />
@@ -203,7 +205,7 @@ export function ClauseComparison({ baseline, target, rows }) {
               rows.map((row) => (
                 <tr
                   key={JSON.stringify([row.questionId, row.clauseId])}
-                  className="h-[calc(114*var(--review-pixel))] [&:not(:last-child)>*]:border-b [&:not(:last-child)>*]:border-[#e8f3fa]"
+                  className="h-[calc(114*var(--review-pixel))] [&:not(:last-child)>*]:border-b [&:not(:last-child)>*]:border-(--color-selected)"
                 >
                   <th scope="row" className={`${cell} text-left font-medium`}>
                     {row.page == null ? '페이지 없음' : `p.${row.page}`}
@@ -211,11 +213,11 @@ export function ClauseComparison({ baseline, target, rows }) {
                     {row.clause || '조항 없음'}
                   </th>
                   <td className={cell}>
-                    <p className="border-r border-[#e8f3fa] pr-[calc(8*var(--review-pixel))]">
+                    <p className="border-r border-(--color-selected) pr-[calc(8*var(--review-pixel))]">
                       {row.before || '등록 원문을 확인할 수 없어요.'}
                     </p>
                   </td>
-                  <td className={`${cell} text-[#004c80]`}>
+                  <td className={`${cell} text-(color:--color-hover)`}>
                     {row.after || '등록 원문을 확인할 수 없어요.'}
                   </td>
                   <td className={`${cell} text-center`}>

@@ -4,10 +4,32 @@
   font-size: calc(13 * var(--u));
 }
 
+@media (width >= 64rem) {
+  .review-workspace main:has(> .review-home) {
+    padding-bottom: calc(6 * var(--review-pixel));
+  }
+}
+
 .history-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18% 16%;
-  padding-inline: calc(24 * var(--u)) calc(11 * var(--u));
+  grid-template-columns: minmax(0, 415fr) minmax(0, 246fr) minmax(0, 238fr);
+  padding-inline: calc(17 * var(--u)) calc(24 * var(--u));
+}
+
+.review-history-panel {
+  border-radius: calc(16 * var(--u));
+  padding: calc(12 * var(--u)) calc(20 * var(--u));
+}
+
+@media (width < 40rem) {
+  .review-history-panel {
+    padding-inline: 8px;
+  }
+
+  .history-grid {
+    grid-template-columns: minmax(0, 1fr) 5.5rem 5.5rem;
+    padding-inline: 6px;
+  }
 }
 
 @media (hover: hover) {
@@ -50,6 +72,21 @@
 .review-home-lounge img[width='296'] {
   width: min(36%, calc(296 * var(--u)));
   height: auto;
+}
+
+@media (width >= 64rem) {
+  .review-home-lounge {
+    padding-block: calc(22 * var(--u)) calc(9 * var(--u));
+  }
+
+  .review-home-lounge > :first-child {
+    align-self: start;
+    margin-block-start: calc(10 * var(--u));
+  }
+
+  .review-home-lounge img[width='296'] {
+    margin-inline-end: calc(60 * var(--u));
+  }
 }
 
 @media (max-width: 639px) {

@@ -74,7 +74,7 @@ function LoginForm({ mock, onLoginSuccess }) {
               {loginPortraits.map(({ image, tone }) => (
                 <div
                   key={image}
-                  className={`login-portrait login-portrait--${tone} aspect-[133.47/196.3] overflow-hidden`}
+                  className={`login-portrait login-portrait--${tone} aspect-[133.47/196.3]`}
                 >
                   <img
                     src={image}
@@ -92,7 +92,7 @@ function LoginForm({ mock, onLoginSuccess }) {
           </div>
         </section>
 
-        <section className="flex min-w-0 justify-center px-6 py-6 lg:px-[calc(48*var(--login-pixel))] lg:pt-[calc(197*var(--login-pixel))]">
+        <section className="flex min-w-0 justify-center bg-(--color-surface) px-6 py-6 lg:px-[calc(48*var(--login-pixel))] lg:pt-[calc(197*var(--login-pixel))]">
           <div className="w-full max-w-[calc(411*var(--login-pixel))]">
             <h2 className="text-[length:calc(32*var(--login-pixel))] leading-[calc(38*var(--login-pixel))] font-semibold lg:-ml-[var(--login-pixel)]">
               {import.meta.env.DEV && mock ? '개발용 목업 로그인' : '사번 로그인'}
@@ -161,7 +161,8 @@ function LoginForm({ mock, onLoginSuccess }) {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="workflow-control workflow-press sona-action sona-primary mt-6 w-full lg:mt-[calc(40*var(--login-pixel))]"
+                data-tone="primary"
+                className="workflow-control workflow-press sona-clay mt-6 h-[calc(38*var(--login-pixel))] w-full rounded-[calc(12*var(--login-pixel))] text-[length:calc(14*var(--login-pixel))] font-semibold lg:mt-[calc(40*var(--login-pixel))]"
               >
                 {pending ? '로그인 중…' : complete ? '로그인 완료' : '로그인'}
               </button>
