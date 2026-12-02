@@ -1,6 +1,7 @@
+import wave from '@/assets/question-selection/wave.svg';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import wave from '@/assets/question-selection/wave.svg';
+import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
@@ -88,7 +89,6 @@ function QuestionSelection({
     verifying,
     busy,
     canConfirm,
-    unsupportedSelection,
   } = selection;
   const saved = confirmation?.status === 'saved';
   const unconfirmed = confirmation?.status === 'unconfirmed';
@@ -220,12 +220,6 @@ function QuestionSelection({
             </span>
           </button>
         </footer>
-        {unsupportedSelection && !unconfirmed && !saved && (
-          <p role="status" className="mt-2 text-sm text-(color:--color-sub-text)">
-            서버는 아직 숫자형 문항 승인을 지원하지 않아요. 숫자형 문항을 선택 해제하면 기존 문항의
-            승인을 계속할 수 있어요.
-          </p>
-        )}
         {editor && (
           <QuestionEditor
             mock={mock}

@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import PersonaExperimentStatus, {
   PersonaExperimentHeading,
@@ -143,8 +143,11 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
   );
 }
 
-export default function ReExperimentPage({ handoff, homePath, getReportPath } = {}) {
+export default function ReExperimentPage({ handoff: handoffProp, homePath, getReportPath } = {}) {
   const { reviewId, experimentId, documentVersion, mode } = useParams();
+  // 10 수정본 등록 화면이 navigate state 로 넘긴 인계 정보 (라우터는 prop 을 주지 않는다)
+  const location = useLocation();
+  const handoff = handoffProp ?? location.state?.handoff ?? null;
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;

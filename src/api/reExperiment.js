@@ -19,7 +19,7 @@ export async function getReExperiment({ experimentId, reviewId, participantCount
     }
     return { ...status, participantCount, resultsSaved: true };
   } catch (error) {
-    if (error.code !== 'EXPERIMENT_NOT_COMPLETED') throw error;
+    if (!['REPORT_NOT_READY', 'EXPERIMENT_NOT_COMPLETED'].includes(error.code)) throw error;
     return { ...status, participantCount };
   }
 }

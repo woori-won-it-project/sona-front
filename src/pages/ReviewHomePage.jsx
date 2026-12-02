@@ -9,7 +9,7 @@ import documentIcon from '@/assets/review-home/clay-document.png';
 import clayLogout from '@/assets/document-registration/clay-logout.png';
 import clayLounge from '@/assets/review-home/clay-lounge.png';
 import { analysisWriteMarkers } from './analysisProgressState';
-import { canDeleteReview, resumePath, stageLabel } from './reviewHomeState';
+import { canDeleteReview, resumePath, stageLabel, stepProgress } from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
 import './reviewHome.css';
 
@@ -34,7 +34,7 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
         </p>
         <div className="mt-[calc(8*var(--u))] flex justify-between gap-2 pr-[calc(4*var(--u))] leading-[calc(16*var(--u))] text-[#526e88]">
           <span>
-            최근 작업 · {review.analysisFailed ? '분석 실패' : stageLabel(review.currentStep)}
+            최근 작업 · {review.analysisFailed ? '분석 미완료' : stageLabel(review.currentStep)}
           </span>
           <span className="shrink-0 font-medium text-[#173657]">
             {review.progress == null ? '—' : review.progress + '%'}
@@ -169,11 +169,16 @@ function ReviewHistory({ reviews, onReport, busy }) {
       <h2 id="history-title" className={sectionTitle}>
         이전 검수 내역 <span aria-live="polite">{reviews.length}건</span>
       </h2>
-      <div className="review-history-panel mt-[calc(14*var(--u))] bg-(--color-surface)">
-        <div role="table" aria-labelledby="history-title">
+      <div className="review-history-panel mt-[calc(12*var(--u))] bg-(--color-surface)">
+        <div
+          role="table"
+          aria-labelledby="history-title"
+          tabIndex={reviews.length > 3 ? 0 : undefined}
+          className="sona-scrollbar max-h-[calc(200*var(--u))] overflow-y-auto"
+        >
           <div
             role="row"
-            className="history-grid h-[calc(32*var(--u))] items-center rounded-[calc(8*var(--u))] bg-[#eaf3fa] font-medium text-[#173657]"
+            className="history-grid sticky top-0 z-10 h-[calc(32*var(--u))] items-center rounded-[calc(8*var(--u))] bg-(--color-selected) font-medium"
           >
             <span role="columnheader" className="lg:pl-[calc(64*var(--u))]">
               파일명
@@ -269,17 +274,25 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
   const active =
     list.data
       ?.filter((review) => review.status === 'IN_PROGRESS')
-      .map((review) => ({
-        ...review,
-        currentStep:
-          isAnalysisWriteActive(review.reviewId, mock) && review.currentStep === 'DOC_UPLOAD'
-            ? 'ANALYZING'
-            : review.currentStep,
-        analysisFailed:
-          review.currentStep === 'DOC_UPLOAD' &&
-          (review.failedStage != null ||
-            analysisWriteMarkers(review.reviewId, mock).failed.isPending()),
-      })) ?? [];
+      .map((review) => {
+        const markers = analysisWriteMarkers(review.reviewId, mock);
+        const analyzing =
+          isAnalysisWriteActive(review.reviewId, mock) && review.currentStep === 'DOC_UPLOAD';
+        const currentStep = analyzing ? 'ANALYZING' : review.currentStep;
+        return {
+          ...review,
+          currentStep,
+          // 서버 목록에는 진행률이 없어 지금 단계로 계산한다
+          progress: review.progress ?? stepProgress(currentStep),
+          // 분석을 요청했지만 끝나지 않고 문서 등록 단계로 돌아온 검수 (실패·중단)
+          analysisFailed:
+            review.currentStep === 'DOC_UPLOAD' &&
+            !analyzing &&
+            (review.failedStage != null ||
+              markers.failed.isPending() ||
+              markers.pending.isPending()),
+        };
+      }) ?? [];
   const history = list.data?.filter((review) => review.status === 'COMPLETED') ?? [];
   const replacement =
     mock && scenario === 'replace' && active.find((review) => review.reviewId === 1);

@@ -107,3 +107,8 @@
   --clay-base: #faeae7;
   color: #913936;
 }
+
+.analysis-status {
+  min-width: calc(94 * var(--review-pixel));
+  justify-content: center;
+}

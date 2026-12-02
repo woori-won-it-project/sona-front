@@ -10,6 +10,22 @@
   .review-workspace {
     /* Keep the Figma frame's scale while fitting the available width and height. */
     --review-pixel: min(calc(100cqw / 1280), calc(100dvh / 780));
+    grid-template-columns: calc(212 * var(--review-pixel)) minmax(0, 1fr);
+  }
+
+  .review-workspace.review-workspace-scroll {
+    height: calc(780 * var(--review-pixel));
+  }
+
+  .review-workspace-scroll > .review-workspace-body {
+    display: grid;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .review-workspace-scroll > .review-workspace-body > main {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 
   .review-workspace.review-workspace-scroll {
@@ -106,4 +122,162 @@
 
 .clay-review-arrow {
   color: #809ab5;
+}
+
+.document-logout-icon {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+
+.document-logout-icon img {
+  position: absolute;
+  max-width: none;
+}
+
+.document-sidebar-footer {
+  padding: 12px 2px 16px;
+}
+
+.document-sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--review-pixel));
+  width: 100%;
+  min-height: calc(44 * var(--review-pixel));
+  padding-inline: calc(16 * var(--review-pixel));
+  border-radius: calc(12 * var(--review-pixel));
+  --clay-base: #e9e2d7;
+  font-weight: 600;
+}
+
+.document-logout-icon {
+  width: calc(23 * var(--review-pixel));
+  height: calc(23 * var(--review-pixel));
+}
+
+.document-logout-icon img {
+  top: -28.13%;
+  left: -30.63%;
+  width: 156.75%;
+  height: 156.75%;
+}
+
+@media (width >= 64rem) {
+  .document-sidebar-footer {
+    position: absolute;
+    inset-inline: calc(14 * var(--review-pixel));
+    bottom: calc(17 * var(--review-pixel));
+    padding: calc(12 * var(--review-pixel)) 0 0;
+    border-top: 1px solid #e2dace;
+  }
+}
+
+.review-workspace-header {
+  display: flex;
+  height: calc(57 * var(--review-pixel));
+  align-items: flex-start;
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--color-border);
+  padding: calc(4 * var(--review-pixel)) 16px 0;
+}
+
+.review-return-home.sona-clay {
+  --clay-base: var(--color-selected);
+  display: flex;
+  width: calc(124 * var(--review-pixel, 1px));
+  height: calc(34 * var(--review-pixel, 1px));
+  align-items: center;
+  gap: calc(2 * var(--review-pixel, 1px));
+  border-radius: calc(11 * var(--review-pixel, 1px));
+  padding-inline-start: calc(4 * var(--review-pixel, 1px));
+  font-size: calc(12 * var(--review-pixel, 1px));
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow:
+    0 2px 5px var(--clay-lift),
+    inset 0 1px 2px var(--clay-light),
+    inset 0 -2px 3px var(--clay-shade);
+}
+
+.review-workspace-header > .review-return-home.sona-clay {
+  margin-top: calc(8 * var(--review-pixel));
+}
+
+.review-return-home img {
+  width: calc(28 * var(--review-pixel, 1px));
+  height: calc(28 * var(--review-pixel, 1px));
+  flex: none;
+  object-fit: contain;
+}
+
+.review-return-home:disabled {
+  opacity: 0.65;
+}
+
+.review-design-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(12 * var(--review-pixel));
+}
+
+.review-design-title {
+  font-size: calc(38 * var(--review-pixel));
+  line-height: calc(45 * var(--review-pixel));
+  font-weight: 700;
+}
+
+.review-design-description {
+  margin-top: calc(4 * var(--review-pixel));
+  color: var(--color-sub-text);
+  font-size: calc(14 * var(--review-pixel));
+  line-height: calc(18 * var(--review-pixel));
+}
+
+.review-design-steps {
+  display: flex;
+  align-self: flex-start;
+  width: min(100%, calc(444 * var(--review-pixel)));
+  justify-content: center;
+}
+
+.clay-review-steps {
+  min-height: calc(32 * var(--review-pixel));
+  line-height: calc(20 * var(--review-pixel));
+}
+
+@media (width >= 64rem) {
+  .review-workspace-header {
+    padding-inline: calc(40 * var(--review-pixel)) calc(27 * var(--review-pixel));
+  }
+
+  .review-design-heading {
+    padding-top: calc(32 * var(--review-pixel));
+    padding-inline-start: calc(32 * var(--review-pixel));
+  }
+}
+
+.review-workspace[data-surface='clay'] {
+  background: #f7fafd;
+}
+
+.review-sidebar-clay nav > :is(a, button) {
+  position: relative;
+  justify-content: center;
+}
+
+.review-sidebar-clay .review-sidebar-icon {
+  position: absolute;
+  left: calc(17 * var(--review-pixel));
+}
+
+.review-sidebar-clay .review-sidebar-wave {
+  left: calc(114 * var(--review-pixel));
+}
+
+@media (width < 64rem) {
+  .review-sidebar-clay nav > :is(a, button) {
+    padding-inline-start: calc(48 * var(--review-pixel));
+  }
 }

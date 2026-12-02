@@ -185,7 +185,10 @@ function PersonaConfiguration({
       setExperimentId(result.experimentId);
       setStartState(null);
     } catch (error) {
-      if (error?.code === 'MOCK_START_REJECTED') {
+      // 서버가 분명히 거절(4xx)했으면 다시 시도할 수 있게 모달에 남긴다. 응답이 없거나 5xx 면 시작 여부를 알 수 없다
+      const rejectedByServer =
+        !mock && typeof error?.status === 'number' && error.status >= 400 && error.status < 500;
+      if (error?.code === 'MOCK_START_REJECTED' || rejectedByServer) {
         setStartState('rejected');
       } else {
         setStartState(null);
@@ -255,11 +258,7 @@ function PersonaConfiguration({
           <div className="min-h-0">
             <div className="persona-page-heading">
               <div>
-                <h1
-                  ref={heading}
-                  tabIndex={-1}
-                  className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold focus:outline-none"
-                >
+                <h1 ref={heading} tabIndex={-1} className="review-design-title focus:outline-none">
                   실험 페르소나 선택
                 </h1>
                 <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">

@@ -1,10 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import alertIcon from '@/assets/document-registration/alert.svg';
-import clayLogout from '@/assets/document-registration/clay-logout.png';
-import { logout } from '@/api/auth';
 import DocumentUploadCard from '@/components/documents/DocumentUploadCard';
+import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { useDocumentRegistration } from '@/hooks/useDocumentRegistration';
@@ -163,25 +161,6 @@ function DocumentRegistration({
   fromQuestionSelection,
 }) {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const signOut = useMutation({
-    async mutationFn() {
-      if (mock) {
-        (await import('@/api/mocks/auth')).logoutMock();
-        const filters = { queryKey: ['review-home', ['mock']] };
-        await queryClient.cancelQueries(filters);
-        queryClient.removeQueries(filters);
-      } else {
-        await logout();
-        await queryClient.cancelQueries();
-        queryClient.clear();
-      }
-      navigate(mock ? '/login?mock=1' : '/login', {
-        replace: true,
-        viewTransition: workflowMotionAllowed(),
-      });
-    },
-  });
   const registration = useDocumentRegistration({ reviewId, mock, scenario });
   const { detail, documents, errors, failure, uploading, locked, canRegister } = registration;
   useConfirmLeaving(uploading, registration.hasPendingWork);
@@ -243,44 +222,23 @@ function DocumentRegistration({
       viewTransition={workflowMotionAllowed()}
       contentClassName="document-registration"
       sidebarStyle="clay"
-      sidebarFooter={
-        <div className="document-sidebar-footer">
-          {signOut.isError && (
-            <p role="alert" className="mb-2 text-sm text-(color:--color-critical-text)">
-              로그아웃하지 못했어요. 다시 시도해 주세요.
-            </p>
-          )}
-          <button
-            type="button"
-            className="workflow-control workflow-press sona-clay document-sidebar-logout"
-            disabled={locked || signOut.isPending}
-            onClick={() => signOut.mutate()}
-          >
-            <span aria-hidden="true" className="document-logout-icon">
-              <img src={clayLogout} alt="" />
-            </span>
-            {signOut.isPending ? '로그아웃 중…' : '로그아웃'}
-          </button>
-        </div>
-      }
+      sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={uploading} />}
     >
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+      <div className="review-design-heading">
         <div>
-          <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(38*var(--review-pixel))] font-semibold">
-            문서 등록
-          </h1>
-          <p className="mt-[calc(13*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))] text-(color:--color-sub-text)">
+          <h1 className="review-design-title">문서 등록</h1>
+          <p className="review-design-description">
             {mock && scenario === 'numeric'
               ? '가상 보험상품의 상품설명서와 약관을 등록해 주세요.'
               : '상품요약서(설명서)와 약관을 문서 종류에 맞게 첨부해 주세요.'}
           </p>
         </div>
-        <div className="lg:mt-[calc(7*var(--review-pixel))]">
+        <div className="review-design-steps">
           <ReviewSteps clay steps={steps} current="03 문서 등록" />
         </div>
       </div>
 
-      <div className="mt-[calc(26*var(--review-pixel))]">
+      <div className="mt-[calc(20*var(--review-pixel))]">
         {(hasErrors || failure || (restored && detail.isError)) && (
           <div className="mb-[calc(16*var(--review-pixel))] grid gap-[calc(8*var(--review-pixel))]">
             {fields.map(({ kind, title }) => {

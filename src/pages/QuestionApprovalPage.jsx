@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { requiresNumericAnswer } from '@/utils/numericQuestion';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
@@ -16,6 +15,7 @@ import { questionApprovalMockContext } from '@/api/mocks/questionApproval';
 import { questionTypes } from './questionSelectionState';
 import {
   answerOptions,
+  approvalAnswerOptions,
   canCompleteApproval,
   isReferenceAnswer,
   missingApprovalQuestions,
@@ -377,16 +377,12 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
       ? { ...question, status: 'SELECTED' }
       : question,
   );
-  const unsupported =
-    !mock && reviewQuestions.some(({ questionText }) => requiresNumericAnswer(questionText));
-  const unsupportedItem = !mock && requiresNumericAnswer(item?.questionText);
-  const allApproved = !unsupported && canCompleteApproval(reviewQuestions);
+  const allApproved = canCompleteApproval(reviewQuestions);
   const completedPanel = allApproved && !showApprovedDetail;
   const savedApproval = selected?.status === 'APPROVED' && item?.status === 'APPROVED';
   const hasDraft = Object.hasOwn(answers, questionId);
   const answer = answers[questionId] ?? item?.referenceAnswer;
   const canApprove =
-    !unsupportedItem &&
     !readOnly &&
     item != null &&
     !detail.isFetching &&
@@ -534,9 +530,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
             검증 문항 승인
           </h1>
           <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
-            {unsupported
-              ? '서버는 아직 숫자형 문항 승인을 지원하지 않아요. 이전 단계에서 해당 문항을 선택 해제해 주세요.'
-              : 'AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.'}
+            AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.
           </p>
         </div>
         <div className="mt-[calc(8*var(--review-pixel))]">
@@ -611,6 +605,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
             <ApprovalDetail
               key={item.questionId}
               item={item}
+              options={approvalAnswerOptions(item)}
               answer={answer}
               disabled={unavailable || readOnly || detail.isFetching}
               onAnswer={changeAnswer}

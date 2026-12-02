@@ -21,6 +21,7 @@ const getApprovalPath = ({ reviewId, search }) => approvalRoute(reviewId, search
 export const router = createBrowserRouter([
   {
     path: '/',
+    hydrateFallbackElement: <p role="status">로그인 화면을 불러오고 있어요.</p>,
     loader: ({ request }) =>
       replace(
         import.meta.env.DEV && new URL(request.url).searchParams.get('mock') === '1'
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
     path: '/login',
     ...(import.meta.env.DEV
       ? {
+          hydrateFallbackElement: <p role="status">로그인 화면을 불러오고 있어요.</p>,
           async loader({ request }) {
             if (new URL(request.url).searchParams.get('mock') === '1') {
               const { hasMockSession } = await import('@/api/mocks/auth');
@@ -55,6 +57,7 @@ export const router = createBrowserRouter([
   { path: '/reviews', element: <ReviewHomePage /> },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/upload',
+    hydrateFallbackElement: <p role="status">문서 업로드 화면을 불러오고 있어요.</p>,
     lazy: async () => {
       const { default: RevisedDocumentPage } = await import('@/pages/RevisedDocumentPage');
       return {

@@ -227,13 +227,17 @@ describe('experiment lifecycle', () => {
     });
   });
 
-  it('keeps all live adapters read-only', () => {
+  // 서버 계약(PUT /reviews/{id}/personas, POST /reviews/{id}/experiments)이 생겨 실서버도 실험을 시작한다 (이슈 #59 후속)
+  it('exposes the live adapters including experiment start', () => {
     expect(Object.keys(personaExperimentApi).sort()).toEqual([
       'getExperiment',
+      'getInitialExperiment',
       'getQuestion',
       'getReview',
       'listPersonas',
       'listQuestions',
+      'retryExperiment',
+      'startExperiment',
     ]);
   });
 

@@ -10,6 +10,32 @@ const stages = {
   REUPLOAD: '수정 문서 등록',
 };
 
+// 첫 리포트까지의 단계. 진행 중 카드의 진행률은 지금 단계가 몇 번째인지로 계산한다 (서버 목록에는 진행률이 없다)
+const progressSteps = [
+  'DOC_UPLOAD',
+  'ANALYZING',
+  'QUESTION_SELECT',
+  'ANSWER_APPROVE',
+  'PERSONA_SELECT',
+  'EXPERIMENT',
+  'REPORT',
+];
+
+/** 지금 단계까지의 진행률(%). 리포트 이후(수정·수정본 등록)는 100, 모르는 단계는 null */
+export function stepProgress(step) {
+  if (['REPORT', 'REVISION', 'REUPLOAD'].includes(step)) return 100;
+  const index = progressSteps.indexOf(step);
+  return index < 0 ? null : Math.round(((index + 1) / progressSteps.length) * 100);
+}
+
+/** 실험을 마친 검수: 검수 완료이거나, 리포트 이후 단계(수정 제안·수정본 등록)에 있는 검수 */
+export function hasReport(review) {
+  return (
+    review?.status === 'COMPLETED' ||
+    ['REPORT', 'REVISION', 'REUPLOAD'].includes(review?.currentStep)
+  );
+}
+
 export function stageLabel(step) {
   return Object.hasOwn(stages, step) ? stages[step] : '단계 확인 필요';
 }
@@ -37,5 +63,8 @@ export function resumePath({ status, currentStep, reviewId }) {
   if (currentStep === 'QUESTION_SELECT') return '/questions/' + reviewId;
   if (currentStep === 'ANSWER_APPROVE') return '/approval/' + reviewId;
   if (currentStep === 'PERSONA_SELECT') return '/personas/' + reviewId;
+  // 실험 이후 단계는 이 검수의 최신 리포트로 (그 화면에서 수정 제안·수정본 등록으로 이어진다)
+  if (['REPORT', 'REVISION', 'REUPLOAD'].includes(currentStep))
+    return '/reviews/' + reviewId + '/report';
   return null;
 }

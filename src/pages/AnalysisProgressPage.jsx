@@ -13,6 +13,7 @@ import clayMagnifier from '@/assets/analysis-progress/clay-magnifier.png';
 import runningDot from '@/assets/analysis-progress/status-running.svg';
 import failedDot from '@/assets/analysis-progress/status-failed.svg';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
+import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import { useAnalysisProgress } from '@/hooks/useAnalysisProgress';
 import {
@@ -105,14 +106,14 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
   if (review?.currentStep === 'DOC_UPLOAD' && review.status === 'IN_PROGRESS') {
     return {
       kind: 'ready',
-      badge: '분석 대기',
+      badge: recoverable ? '분석 미완료' : '분석 대기',
       title: timedOut
         ? '분석 요청 시간이 초과됐어요.'
         : recoverable
-          ? '분석 완료를 확인하지 못했어요.'
+          ? '이전 분석이 끝나지 않았어요.'
           : '분석을 시작할 수 있어요.',
       description: recoverable
-        ? '서버에서 문서 등록 상태를 확인했어요. 첨부한 문서로 다시 시도할 수 있어요.'
+        ? '등록한 문서는 그대로 남아 있어요. 같은 문서로 분석을 다시 시작할 수 있어요.'
         : '등록된 문서로 분석을 시작해 주세요.',
       action: recoverable ? 'retry' : 'start',
     };
@@ -227,7 +228,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
         : 'text-(color:--color-processing-text)';
   return (
     <section
-      className="workflow-control analysis-motion mt-[calc(24*var(--review-pixel))] grid overflow-hidden rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) sm:grid-cols-[minmax(0,1fr)_31.8%] lg:min-h-[calc(224*var(--review-pixel))]"
+      className="workflow-control analysis-motion mt-[calc(20*var(--review-pixel))] grid overflow-hidden rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) sm:grid-cols-[minmax(0,1fr)_calc(296*var(--review-pixel))] lg:min-h-[calc(224*var(--review-pixel))]"
       aria-label="문서 분석 상태"
       data-state={kind}
       data-progress={kind === 'complete' ? progress : undefined}
@@ -400,20 +401,19 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
     <ReviewWorkspaceLayout
       homePath={busy ? undefined : homePath}
       sidebarStyle="clay"
+      sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={busy} />}
       headerAction={false}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="review-design-heading">
         <div>
-          <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(38*var(--review-pixel))] font-semibold">
-            분석 진행
-          </h1>
-          <p className="mt-[calc(13*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))] text-(color:--color-sub-text)">
+          <h1 className="review-design-title">분석 진행</h1>
+          <p className="review-design-description">
             {mock && scenario === 'numeric'
               ? '보험약관과 상품설명서에서 지급 횟수, 면책기간, 감액률, 보장기간을 확인해요.'
               : '등록한 문서의 분석 상태를 확인하세요.'}
           </p>
         </div>
-        <div className="mt-[calc(8*var(--review-pixel))]">
+        <div className="review-design-steps">
           <ReviewSteps clay steps={steps} current="04 분석 진행" />
         </div>
       </div>
