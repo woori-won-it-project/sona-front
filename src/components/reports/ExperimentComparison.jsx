@@ -146,9 +146,17 @@ function RowResult({ result }) {
         aria-label={result.metric ?? '오답·판단 불가 비율'}
         className={`font-semibold tabular-nums ${label === '오해 해소' ? 'text-(color:--color-correct-text)' : 'text-(color:--color-text)'}`}
       >
-        {Number.isFinite(before) && Number.isFinite(after)
-          ? `${before}% → ${after}%`
-          : '비율을 확인할 수 없어요.'}
+        {Number.isFinite(before) && Number.isFinite(after) ? (
+          <>
+            {/* 정답률인지 오답률인지 화면에서 바로 알 수 있게 (이슈 #121) */}
+            <span className="block text-[length:calc(13*var(--review-pixel))] font-normal text-(color:--color-sub-text)">
+              오답률
+            </span>
+            {`${before}% → ${after}%`}
+          </>
+        ) : (
+          '비율을 확인할 수 없어요.'
+        )}
       </p>
     </>
   );
@@ -197,7 +205,7 @@ export function ClauseComparison({ baseline, target, rows }) {
                 수정 후 (V{target.roundNumber})
               </th>
               <th scope="col" className={`${headingCell} text-center`}>
-                결과
+                결과 (오답률)
               </th>
             </tr>
           </thead>
