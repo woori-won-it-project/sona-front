@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
 import ReviewSteps from '@/components/layout/ReviewSteps';
@@ -443,6 +443,7 @@ function Run({ reviewId, version, run, paths, refresh }) {
 }
 
 export default function NumericMockWorkflow({ section }) {
+  const location = useLocation();
   const { reviewId } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -493,7 +494,17 @@ export default function NumericMockWorkflow({ section }) {
     <ReviewWorkspaceLayout
       homePath="/reviews?mock=1"
       reportPath={paths.report(1)}
-      headerStart={previous && <ReviewPreviousStep to={previous[0]} destination={previous[1]} />}
+      headerStart={
+        previous && (
+          <ReviewPreviousStep
+            to={previous[0]}
+            destination={previous[1]}
+            state={
+              location.state?.resumedReviewId === String(reviewId) ? location.state : undefined
+            }
+          />
+        )
+      }
       sidebarStyle={section === 'approval' ? 'clay' : undefined}
       sidebarFooter={section === 'approval' ? <ApprovalLogout mock /> : undefined}
       contentClassName={

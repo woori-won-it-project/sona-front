@@ -1,6 +1,6 @@
 import wave from '@/assets/question-selection/wave.svg';
-import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
@@ -72,6 +72,7 @@ function QuestionSelection({
   reportPath,
   previousPath,
   getApprovalPath,
+  resumeState,
 }) {
   const navigate = useNavigate();
   const [evidenceId, setEvidenceId] = useState(null);
@@ -96,7 +97,7 @@ function QuestionSelection({
   const unconfirmed = confirmation?.status === 'unconfirmed';
   const savedWithoutDestination = saved && !getApprovalPath;
   const selectedIds = new Set(selected.map(({ id }) => id));
-  const previous = (
+  const previous = !resumeState && (
     <ReviewPreviousStep
       destination="문서 등록"
       to={previousPath}
@@ -117,7 +118,10 @@ function QuestionSelection({
   async function confirm() {
     const result = await selection.confirm();
     const destination = result && getApprovalPath?.({ reviewId: result.reviewId });
-    if (destination) navigate(destination);
+    if (destination) {
+      if (resumeState) navigate(destination, { state: resumeState });
+      else navigate(destination);
+    }
   }
 
   const nextLabel = saving
@@ -260,6 +264,15 @@ function QuestionSelection({
 export default function QuestionSelectionPage(props) {
   const { reviewId } = useParams();
   const [search] = useSearchParams();
+  const location = useLocation();
+  const resumeState =
+    location.state?.resumedReviewId === String(reviewId) ? location.state : undefined;
+  const blocker = useBlocker(
+    ({ historyAction }) => Boolean(resumeState) && historyAction === 'POP',
+  );
+  useEffect(() => {
+    if (blocker.state === 'blocked') blocker.reset();
+  }, [blocker]);
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
   const homeScenario = mock ? search.get('homeScenario') : null;
@@ -272,6 +285,7 @@ export default function QuestionSelectionPage(props) {
       mock={mock}
       scenario={scenario}
       {...props}
+      resumeState={resumeState}
       previousPath={previousPath}
       getApprovalPath={
         props.getApprovalPath ? (result) => props.getApprovalPath({ ...result, search }) : undefined

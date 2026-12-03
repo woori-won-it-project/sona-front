@@ -317,7 +317,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
   );
 }
 
-function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
+function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent, resumeState }) {
   const navigate = useNavigate();
   const state = useAnalysisProgress(reviewId, mock, scenario);
   const { detail, completion, pending, review, start, write } = state;
@@ -367,15 +367,20 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
     if (!destination || pending || (mock && scenario === 'completed')) return;
     if (card.kind === 'complete') {
       const timer = setTimeout(
-        () => navigate(destination, { replace: true, viewTransition: workflowMotionAllowed() }),
+        () =>
+          navigate(destination, {
+            replace: true,
+            viewTransition: workflowMotionAllowed(),
+            state: resumeState,
+          }),
         advanceDelay,
       );
       return () => clearTimeout(timer);
     }
     if (canOpenQuestions(review) && review.currentStep !== 'QUESTION_SELECT') {
-      void navigate(destination, { replace: true });
+      void navigate(destination, { replace: true, state: resumeState });
     }
-  }, [card.kind, destination, mock, navigate, pending, review, scenario]);
+  }, [card.kind, destination, mock, navigate, pending, review, scenario, resumeState]);
 
   useEffect(() => {
     if (!pending || mock) return;
@@ -403,6 +408,7 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
     <ReviewWorkspaceLayout
       homePath={busy ? undefined : homePath}
       sidebarStyle="clay"
+      contentClassName="analysis-progress-content"
       sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={busy} />}
       headerAction={false}
     >
@@ -445,6 +451,9 @@ export default function AnalysisProgressPage() {
       scenario={scenario}
       homeScenario={mock ? search.get('homeScenario') : null}
       intent={location.state?.analysisIntent}
+      resumeState={
+        location.state?.resumedReviewId === String(reviewId) ? location.state : undefined
+      }
     />
   );
 }

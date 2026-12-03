@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { createInitialExperimentConditions } from '@/api/personaExperiment';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
@@ -72,6 +72,7 @@ function PersonaConfiguration({
   approvalMock,
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const heading = useRef(null);
   const executionInFlight = useRef(false);
   const draftKey = 'sona:persona-ids:' + JSON.stringify([reviewId, mock, scenario]);
@@ -208,7 +209,11 @@ function PersonaConfiguration({
   const headerStart =
     screen === 'configure' ? (
       approvalPath ? (
-        <Link className={backClass} to={approvalPath}>
+        <Link
+          className={backClass}
+          to={approvalPath}
+          state={location.state?.resumedReviewId === String(reviewId) ? location.state : undefined}
+        >
           {'<  이전 단계 · 검증 문항 승인'}
         </Link>
       ) : (

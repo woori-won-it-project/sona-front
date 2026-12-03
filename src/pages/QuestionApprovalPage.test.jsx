@@ -7,11 +7,13 @@ const state = vi.hoisted(() => ({
   perform: vi.fn().mockRejectedValue(new Error('Back API unavailable')),
   step: 'PERSONA_SELECT',
   previous: null,
+  locationState: null,
 }));
 
 vi.mock('react-router', async (original) => ({
   ...(await original()),
   useNavigate: () => state.navigate,
+  useLocation: () => ({ state: state.locationState }),
   useParams: () => ({ reviewId: '201' }),
   useSearchParams: () => [new URLSearchParams()],
   useBlocker: () => ({ state: 'unblocked' }),
@@ -38,7 +40,20 @@ vi.mock('@/components/layout/ReviewPreviousStep', () => ({
 }));
 
 describe('approval previous page navigation', () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    state.locationState = null;
+  });
+
+  it('keeps the resume origin when returning to question selection', async () => {
+    state.locationState = { resumedReviewId: '201' };
+    renderToStaticMarkup(<QuestionApprovalPage />);
+    await state.previous.onClick();
+    expect(state.navigate).toHaveBeenCalledWith('/questions/201', {
+      state: { resumedReviewId: '201' },
+    });
+    expect(state.perform).not.toHaveBeenCalled();
+  });
 
   it.each(['ANSWER_APPROVE', 'PERSONA_SELECT'])(
     'opens question selection from %s without depending on the back API',
