@@ -115,3 +115,38 @@
     inset calc(2 * var(--r)) calc(3 * var(--r)) calc(6 * var(--r)) #29405738,
     inset calc(-2 * var(--r)) calc(-2 * var(--r)) calc(4 * var(--r)) #ffffff70;
 }
+
+@media (width >= 64rem) {
+  .review-workspace-scroll > .review-workspace-body > main.report-workspace-shell,
+  .report-workspace-shell.review-workspace-scroll {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0;
+    scrollbar-gutter: auto;
+  }
+
+  .report-workspace-shell .report-page {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .report-workspace-shell .report-heading,
+  .report-workspace-shell nav[aria-label='리포트 탭'] {
+    flex-shrink: 0;
+  }
+
+  .report-workspace-shell .report-body-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    margin-inline-end: calc(-48 * var(--review-pixel));
+    padding-inline-end: calc(48 * var(--review-pixel));
+    padding-bottom: calc(32 * var(--review-pixel));
+  }
+}

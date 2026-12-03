@@ -1,7 +1,3 @@
-import FigmaImage from '@/components/FigmaImage';
-import editIcon from '@/assets/figma-icons/rerun-edit.png';
-import compareIcon from '@/assets/figma-icons/rerun-compare.png';
-import uploadIcon from '@/assets/figma-icons/rerun-upload.png';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
@@ -200,9 +196,12 @@ export default function AnalysisReportPage() {
       workflowStep={version > 1 ? '12' : '08'}
       scrollContent
       waveSrc={wave}
-      contentClassName={`report-workspace${version > 1 ? ' report-workspace-rerun' : ' report-workspace-initial'}`}
+      contentClassName={`report-workspace report-workspace-shell${version > 1 ? ' report-workspace-rerun' : ' report-workspace-initial'}`}
     >
-      <div className="text-[length:calc(15*var(--r))]" style={{ '--r': 'var(--review-pixel)' }}>
+      <div
+        className="report-page text-[length:calc(15*var(--r))]"
+        style={{ '--r': 'var(--review-pixel)' }}
+      >
         <div className="report-heading flex flex-wrap items-end justify-between gap-x-[calc(20*var(--r))] gap-y-[calc(10*var(--r))]">
           <div className="report-context grid min-w-0 flex-1 basis-[calc(320*var(--r))] gap-[calc(6*var(--r))]">
             <div className="flex flex-wrap items-center gap-[calc(10*var(--r))]">
@@ -241,56 +240,20 @@ export default function AnalysisReportPage() {
                 이 리포트 읽는 법
               </button>
               <button type="button" className={button} onClick={() => setComparisonOpen(true)}>
-                {version > 1 && (
-                  <FigmaImage
-                    src={compareIcon}
-                    alt=""
-                    width={32}
-                    height={32}
-                    className="size-[calc(32*var(--r))] shrink-0"
-                  />
-                )}
                 실험 결과 비교
               </button>
               <Link
                 className={button}
                 to={revisedDocumentRoute({ reviewId, experimentId, search })}
               >
-                {version > 1 && (
-                  <FigmaImage
-                    src={uploadIcon}
-                    alt=""
-                    width={32}
-                    height={32}
-                    className="size-[calc(32*var(--r))] shrink-0"
-                  />
-                )}
                 수정 문서 등록
               </Link>
               {revisionPath ? (
                 <Link className={primary} to={revisionPath}>
-                  {version > 1 && (
-                    <FigmaImage
-                      src={editIcon}
-                      alt=""
-                      width={32}
-                      height={32}
-                      className="size-[calc(32*var(--r))] shrink-0"
-                    />
-                  )}
                   수정 제안 보기
                 </Link>
               ) : (
                 <button type="button" className={primary} disabled title="오답 응답이 없어요.">
-                  {version > 1 && (
-                    <FigmaImage
-                      src={editIcon}
-                      alt=""
-                      width={32}
-                      height={32}
-                      className="size-[calc(32*var(--r))] shrink-0"
-                    />
-                  )}
                   수정 제안 보기
                 </button>
               )}
@@ -320,39 +283,46 @@ export default function AnalysisReportPage() {
             ))}
           </nav>
         )}
-        {invalid ? (
-          <ReportNotice>올바른 문서, 실험, 문항 또는 페르소나 주소가 아니에요.</ReportNotice>
-        ) : query.isPending ? (
-          <ReportNotice>분석 리포트를 불러오고 있어요.</ReportNotice>
-        ) : query.isError ? (
-          <ReportNotice
-            retry={() => query.refetch({ cancelRefetch: false })}
-            pending={query.isFetching}
-          >
-            {errorMessage(query.error?.code)}
-          </ReportNotice>
-        ) : !report.personas.length || !report.questions.length ? (
-          <ReportNotice>저장된 실험 응답이 없어요.</ReportNotice>
-        ) : tab === 'questions' ? (
-          <QuestionsView report={report} openId={questionId} paths={paths} />
-        ) : tab === 'segments' ? (
-          <SegmentsView report={report} paths={paths} />
-        ) : tab === 'personas' && reviewPersonaId != null ? (
-          persona ? (
-            <PersonaDetail
-              report={report}
-              persona={persona}
-              paths={paths}
-              backTo={withFilters(paths.view('personas'))}
-            />
+        <section
+          key={`${experimentId}:${tab}:${questionId ?? reviewPersonaId ?? ''}`}
+          className="report-body-scroll"
+          aria-label="리포트 본문"
+          tabIndex={0}
+        >
+          {invalid ? (
+            <ReportNotice>올바른 문서, 실험, 문항 또는 페르소나 주소가 아니에요.</ReportNotice>
+          ) : query.isPending ? (
+            <ReportNotice>분석 리포트를 불러오고 있어요.</ReportNotice>
+          ) : query.isError ? (
+            <ReportNotice
+              retry={() => query.refetch({ cancelRefetch: false })}
+              pending={query.isFetching}
+            >
+              {errorMessage(query.error?.code)}
+            </ReportNotice>
+          ) : !report.personas.length || !report.questions.length ? (
+            <ReportNotice>저장된 실험 응답이 없어요.</ReportNotice>
+          ) : tab === 'questions' ? (
+            <QuestionsView report={report} openId={questionId} paths={paths} />
+          ) : tab === 'segments' ? (
+            <SegmentsView report={report} paths={paths} />
+          ) : tab === 'personas' && reviewPersonaId != null ? (
+            persona ? (
+              <PersonaDetail
+                report={report}
+                persona={persona}
+                paths={paths}
+                backTo={withFilters(paths.view('personas'))}
+              />
+            ) : (
+              <ReportNotice>이 실험에 참여한 페르소나를 찾을 수 없어요.</ReportNotice>
+            )
+          ) : tab === 'personas' ? (
+            <PersonasView report={report} search={search} setSearch={setSearch} paths={paths} />
           ) : (
-            <ReportNotice>이 실험에 참여한 페르소나를 찾을 수 없어요.</ReportNotice>
-          )
-        ) : tab === 'personas' ? (
-          <PersonasView report={report} search={search} setSearch={setSearch} paths={paths} />
-        ) : (
-          <SummaryView report={report} paths={paths} />
-        )}
+            <SummaryView report={report} paths={paths} />
+          )}
+        </section>
         {comparisonOpen && report && (
           <ReportComparisonModal
             key={`${reviewId}:${experimentId}`}
