@@ -12,7 +12,7 @@ import {
   wrongTotal,
 } from '@/pages/experimentReportState';
 import { Bar, Pill, ResultLegend, ResultStack } from './ui';
-import { COLORS, cardTitle, linkText, muted, panel } from './styles';
+import { COLORS, cardTitle, muted, panel } from './styles';
 
 function directionParticle(text) {
   const last = text.at(-1);
@@ -145,14 +145,11 @@ export default function SummaryView({ report, paths }) {
         </div>
       </section>
       <section
-        aria-label="가장 이해가 낮은 고객"
+        aria-label="가장 오해가 많은 고객"
         className={`${panel} report-weakest grid content-start gap-[calc(8*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))]`}
       >
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className={cardTitle}>가장 이해가 낮은 고객</h2>
-          <Link className={linkText} to={paths.view('segments')}>
-            유형별 보기
-          </Link>
+          <h2 className={cardTitle}>가장 오해가 많은 고객</h2>
         </div>
         {weak.map((cell) => (
           <div
@@ -177,11 +174,11 @@ export default function SummaryView({ report, paths }) {
         </div>
       </section>
       <section
-        aria-label="이 설명서의 문제점"
+        aria-label="가장 높은 오답률 TOP3"
         className={`${panel} report-problems px-[calc(18*var(--r))] py-[calc(14*var(--r))] lg:col-span-2`}
       >
         <div className="mb-[calc(14*var(--r))] flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className={cardTitle}>이 설명서의 문제점 TOP {top.length}</h2>
+          <h2 className={cardTitle}>가장 높은 오답률 TOP3</h2>
           <ResultLegend compact />
         </div>
         <ol>
@@ -195,7 +192,7 @@ export default function SummaryView({ report, paths }) {
               }
             >
               <Link
-                to={paths.view('questions')}
+                to={paths.question(q.questionId)}
                 className={`group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,calc(50%_-_38*var(--r)))_minmax(0,1fr)] ${i === 0 ? 'bg-(--color-selected)' : ''}`}
               >
                 <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">

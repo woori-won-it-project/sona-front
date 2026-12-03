@@ -5,6 +5,7 @@ import {
   canManageQuestion,
   confirmQuestionSelection,
   getSelectedQuestions,
+  selectAllQuestions,
   storedQuestionIds,
   toEvidence,
   toQuestion,
@@ -14,6 +15,23 @@ import {
 
 const signal = new AbortController().signal;
 const selection = { reviewId: '3', questionIds: [1, 5], signal };
+
+it('selects every question including manual questions without changing saved statuses', () => {
+  const questions = [
+    { id: 1, type: 'CASE_BASED', status: 'SELECTED' },
+    { id: 5, type: 'MANUAL', status: 'DRAFT' },
+    { id: 8, type: 'MISUNDERSTANDING', status: 'DRAFT' },
+  ];
+  expect(getSelectedQuestions(questions, selectAllQuestions(questions))).toEqual(questions);
+  expect(storedQuestionIds(questions)).toEqual([1]);
+  expect(selectAllQuestions([])).toEqual([]);
+});
+
+it('accepts ten questions and refuses an entire selection over the limit', () => {
+  const questions = Array.from({ length: 10 }, (_, id) => ({ id }));
+  expect(selectAllQuestions(questions)).toHaveLength(10);
+  expect(selectAllQuestions([...questions, { id: 10 }])).toBeNull();
+});
 
 it('restores only saved selections and leaves checkbox changes outside the question list', () => {
   const questions = [

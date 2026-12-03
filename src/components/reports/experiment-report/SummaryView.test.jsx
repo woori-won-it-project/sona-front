@@ -54,9 +54,18 @@ describe('report question summary', () => {
     expect(markup).toContain('3명이 가입 즉시 보장으로 이해');
     expect(markup).toContain('정답 4명, 일반 오답 2명, 치명적 오답 4명');
     expect(markup).not.toContain('원인 ·');
-    expect(markup).toContain('href="/questions"');
-    expect(markup).not.toContain('href="/questions/42"');
+    expect(markup).toContain('href="/questions/42"');
+    expect(markup).not.toContain('href="/questions"');
   });
+
+  it.each([42, 101, 309])(
+    'opens the detail using question ID %s rather than its display number',
+    (questionId) => {
+      const markup = summaryMarkup({ questionId, number: 2 });
+      expect(markup).toContain(`href="/questions/${questionId}"`);
+      expect(markup).not.toContain('href="/questions/2"');
+    },
+  );
 
   it('omits unprovided answer and misunderstanding text', () => {
     const markup = summaryMarkup({ correctAnswer: null, options: [{ count: 4, critical: true }] });

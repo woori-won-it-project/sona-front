@@ -4,12 +4,10 @@ import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from
 import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
-import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
 import ApprovalLogout from '@/components/layout/ApprovalLogout';
 import QuestionEditor from '@/components/questions/QuestionEditor';
 import QuestionList, { QuestionEvidence } from '@/components/questions/QuestionList';
 import { useQuestionSelection } from '@/hooks/useQuestionSelection';
-import { documentReviewPath } from './documentRegistrationState';
 import { maxSelectedQuestions, selectionLimitMessage } from './questionSelectionState';
 import './questionSelection.css';
 
@@ -70,7 +68,6 @@ function QuestionSelection({
   scenario,
   homePath,
   reportPath,
-  previousPath,
   getApprovalPath,
   resumeState,
 }) {
@@ -97,14 +94,6 @@ function QuestionSelection({
   const unconfirmed = confirmation?.status === 'unconfirmed';
   const savedWithoutDestination = saved && !getApprovalPath;
   const selectedIds = new Set(selected.map(({ id }) => id));
-  const previous = !resumeState && (
-    <ReviewPreviousStep
-      destination="문서 등록"
-      to={previousPath}
-      state={{ fromQuestionSelection: true }}
-      disabled={!previousPath || busy}
-    />
-  );
 
   function addQuestion() {
     if (selected.length >= maxSelectedQuestions) {
@@ -138,7 +127,6 @@ function QuestionSelection({
     <ReviewWorkspaceLayout
       homePath={homePath}
       reportPath={reportPath}
-      headerStart={previous}
       waveSrc={wave}
       sidebarStyle="clay"
       sidebarFooter={<ApprovalLogout mock={mock} disabled={busy} />}
@@ -169,6 +157,7 @@ function QuestionSelection({
             evidenceId={evidenceId}
             disabled={busy || selection.locked}
             onAdd={addQuestion}
+            onSelectAll={() => setLimitError(selection.selectAll() ? '' : selectionLimitMessage)}
             onToggle={(id) => setLimitError(selection.toggle(id) ? '' : selectionLimitMessage)}
             onEvidence={(id) => setEvidenceId((current) => (current === id ? null : id))}
             onEdit={(question) => {
@@ -276,8 +265,6 @@ export default function QuestionSelectionPage(props) {
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
   const homeScenario = mock ? search.get('homeScenario') : null;
-  const query = search.toString();
-  const previousPath = reviewId && documentReviewPath(reviewId, query ? '?' + query : '');
   return (
     <QuestionSelection
       key={JSON.stringify([reviewId, mock, scenario])}
@@ -286,7 +273,6 @@ export default function QuestionSelectionPage(props) {
       scenario={scenario}
       {...props}
       resumeState={resumeState}
-      previousPath={previousPath}
       getApprovalPath={
         props.getApprovalPath ? (result) => props.getApprovalPath({ ...result, search }) : undefined
       }

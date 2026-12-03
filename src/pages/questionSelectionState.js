@@ -26,6 +26,11 @@ export function toggleQuestionSelection(ids, id) {
   return ids.length < maxSelectedQuestions ? [...ids, id] : ids;
 }
 
+export function selectAllQuestions(questions) {
+  const ids = [...new Set(questions.map(({ id }) => id))];
+  return ids.length <= maxSelectedQuestions ? ids : null;
+}
+
 export function getSelectedQuestions(questions, selectedIds) {
   const byId = new Map(questions.map((question) => [question.id, question]));
   return selectedIds.map((id) => byId.get(id)).filter(Boolean);
