@@ -90,6 +90,8 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
       homePath={scenario === 'numeric' ? reviewHomeRoute(mock, search) : mock ? demoHome : homePath}
       reportPath={reportPath ?? false}
       activeSection="report"
+      workflowStep="11"
+      scrollContent
       viewTransition={animateNavigation}
     >
       <div
@@ -180,7 +182,12 @@ export default function ReExperimentPage({ handoff: handoffProp, homePath, getRe
 
   if (!valid || (mode && (!mock || !['home', 'report'].includes(mode)))) {
     return (
-      <ReviewWorkspaceLayout homePath={mock ? reviewHomeRoute(mock, search) : homePath}>
+      <ReviewWorkspaceLayout
+        homePath={mock ? reviewHomeRoute(mock, search) : homePath}
+        workflowStep="11"
+        activeSection="report"
+        scrollContent
+      >
         <p role="alert">재실험 정보를 확인할 수 없어요.</p>
       </ReviewWorkspaceLayout>
     );

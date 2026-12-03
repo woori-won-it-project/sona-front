@@ -1,3 +1,16 @@
+.experiment-progress-motion .persona-status-card {
+  border-radius: calc(20 * var(--review-pixel));
+  background: var(--color-background);
+  box-shadow:
+    0 calc(8 * var(--review-pixel)) calc(18 * var(--review-pixel)) #2940571a,
+    inset 0 calc(2 * var(--review-pixel)) calc(4 * var(--review-pixel)) #ffffffd9,
+    inset 0 calc(-4 * var(--review-pixel)) calc(8 * var(--review-pixel)) #29405713;
+}
+
+.experiment-progress-motion .persona-status-action {
+  margin-top: calc(16 * var(--review-pixel));
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .experiment-progress-motion:not(.workflow-swap) {
     animation: persona-fade-in 300ms var(--persona-ease) both;
