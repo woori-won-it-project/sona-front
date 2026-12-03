@@ -129,7 +129,7 @@
 }
 
 .approval-list-item .approval-body-text,
-.approval-answer:has(:checked) .approval-option-text {
+.approval-answer:not([data-numbered]):has(:checked) .approval-option-text {
   @apply font-medium;
 }
 
@@ -138,12 +138,14 @@
 }
 
 .approval-list-item .approval-status {
-  background: var(--approval-ivory);
+  box-shadow:
+    0 calc(2 * var(--review-pixel)) calc(5 * var(--review-pixel)) var(--clay-lift),
+    inset 0 calc(1 * var(--review-pixel)) calc(2 * var(--review-pixel)) var(--clay-light),
+    inset 0 calc(-2 * var(--review-pixel)) calc(3 * var(--review-pixel)) var(--clay-shade);
 }
 
-.approval-list-item .approval-status[data-tone='success'] {
-  background: var(--color-correct-bg);
-  color: var(--color-correct-text);
+.approval-list-item .approval-status:not([data-tone]) {
+  --clay-base: var(--approval-ivory);
 }
 
 .approval-answer-tray {
@@ -153,7 +155,40 @@
 
 .approval-answer {
   grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 1fr minmax(calc(18 * var(--review-pixel)), auto);
   background: var(--approval-cream);
+}
+
+.approval-answer[data-numbered] {
+  grid-template: 1fr / minmax(0, 1fr);
+}
+
+.approval-answer[data-numbered] .approval-option-content {
+  display: grid;
+  min-inline-size: 0;
+  row-gap: inherit;
+}
+
+.approval-answer-tray[data-inline-options] .approval-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+}
+
+.approval-answer-tray[data-inline-options] .approval-option-content {
+  display: flex;
+  align-items: center;
+  column-gap: inherit;
+}
+
+.approval-answer-tray[data-inline-options] .approval-option-recommendation {
+  align-self: center;
+  margin-inline-start: auto;
+}
+
+.approval-answer:not([data-numbered]) .approval-option-radio {
+  margin-top: calc(3 * var(--review-pixel));
 }
 
 .approval-answer:has(:checked) {
@@ -186,6 +221,17 @@
 .approval-option-text {
   font-size: calc(16 * var(--review-pixel));
   line-height: 1.5;
+}
+
+.approval-answer[data-numbered] :is(.approval-option-text, .approval-option-measure) {
+  font-size: calc(14.5 * var(--review-pixel));
+  line-height: 1.55;
+}
+
+.approval-answer-tray:not([data-inline-options])
+  .approval-answer[data-numbered]
+  .approval-option-text {
+  grid-area: 2 / 1;
 }
 
 .approval-body-text {

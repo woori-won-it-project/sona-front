@@ -173,8 +173,10 @@
 }
 
 .persona-catalog-header > button {
+  flex: 0 0 calc(117 * var(--p));
   margin-top: calc(4 * var(--p));
   margin-inline-end: calc(-8 * var(--p));
+  white-space: nowrap;
 }
 
 .persona-catalog-count {
@@ -355,11 +357,8 @@
 }
 
 .persona-selection-total,
-.persona-selection-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(12 * var(--p));
+.persona-selection-footer > button {
+  margin-inline-start: auto;
 }
 
 .persona-selection-total {
@@ -383,14 +382,6 @@
   .persona-selection-total > :first-child {
     width: calc(111 * var(--p));
   }
-}
-
-.persona-clear {
-  min-width: calc(96 * var(--p));
-}
-
-.persona-clear.sona-clay:disabled {
-  background: var(--persona-panel);
 }
 
 .persona-selection-dialog {
