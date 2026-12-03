@@ -56,6 +56,7 @@ function DocumentRevision({
       homePath={homePath}
       reportPath={reportPath}
       activeSection="report"
+      workflowStep="09"
       contentClassName={questionId ? 'revision-detail-content' : undefined}
       scrollContent={!questionId}
     >
