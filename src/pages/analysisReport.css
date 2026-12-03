@@ -71,9 +71,13 @@
 }
 .report-segment-cell[aria-pressed='true'] {
   box-shadow:
-    inset 0 0 0 2px #355779,
-    inset calc(2 * var(--r)) calc(3 * var(--r)) calc(6 * var(--r)) #29405738,
-    inset calc(-2 * var(--r)) calc(-2 * var(--r)) calc(4 * var(--r)) #ffffff70;
+    inset 0 0 0 2px var(--color-primary),
+    inset 0 calc(2 * var(--r)) calc(5 * var(--r)) #2940571a;
+}
+
+.report-segment-cell[aria-pressed='true']:focus-visible {
+  outline-offset: -2px;
+  box-shadow: inset 0 calc(2 * var(--r)) calc(5 * var(--r)) #2940571a;
 }
 
 @media (forced-colors: active) {
