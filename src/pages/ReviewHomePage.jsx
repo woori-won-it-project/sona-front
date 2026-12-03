@@ -371,6 +371,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
         return;
       }
       navigate(destination + suffix + (mock && detail.numeric ? '&scenario=numeric' : ''), {
+        state: { resumedReviewId: String(detail.reviewId) },
         viewTransition:
           /^\/(documents|analysis)(\/|$)/.test(destination) && workflowMotionAllowed(),
       });

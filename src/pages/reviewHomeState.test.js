@@ -61,7 +61,7 @@ describe('review home actions', () => {
 describe('검수 목록 구분 정보', () => {
   it('검수 번호, 최신 버전, 마지막 진행 시간을 보여준다', () => {
     expect(reviewMeta({ reviewId: 15, latestVersion: 2, updatedAt: '2026-12-02T18:05:00' })).toBe(
-      '검수 #15 · V2까지 · 12월 2일 18:05',
+      '검수 #15 · V2 · 12월 2일 18:05',
     );
     expect(reviewMeta({ reviewId: 12, latestVersion: 1, updatedAt: '2026-12-02T09:20:00' })).toBe(
       '검수 #12 · V1 · 12월 2일 09:20',

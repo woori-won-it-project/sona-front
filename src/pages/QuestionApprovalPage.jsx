@@ -1,6 +1,13 @@
 import FigmaImage from '@/components/FigmaImage';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
+import {
+  Navigate,
+  useBlocker,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
@@ -498,6 +505,9 @@ export function MissingApprovalDialog({ missing, questions, onClose, onSelect })
 
 function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const resumeState =
+    location.state?.resumedReviewId === String(reviewId) ? location.state : undefined;
   const [selectedId, setSelectedId] = useState(null);
   const [answers, setAnswers] = useState({});
   const [missing, setMissing] = useState(null);
@@ -602,17 +612,18 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
     }
     setFeedback('');
     if (action === 'back') {
-      navigate(questionPath);
+      if (resumeState) navigate(questionPath, { state: resumeState });
+      else navigate(questionPath);
       return;
     }
     if (action === 'complete' && personaStep) {
-      navigate(personaPath);
+      navigate(personaPath, { state: resumeState });
       return;
     }
     try {
       const result = await perform({ action, targetId: questionId, referenceAnswer: answer });
       if (!result || !mounted.current) return;
-      if (action === 'complete') navigate(personaPath);
+      if (action === 'complete') navigate(personaPath, { state: resumeState });
       if (action === 'approve') {
         setAnswers((current) => {
           const copy = { ...current };

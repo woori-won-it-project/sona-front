@@ -1,3 +1,7 @@
+.review-workspace:has(.analysis-progress-content) .document-sidebar-logout {
+  background: linear-gradient(180deg, #ffffff0d, #29405706), #e9e2d7;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .analysis-motion .analysis-copy-layer,
   .analysis-motion .analysis-progress-fill {
