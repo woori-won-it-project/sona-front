@@ -4,7 +4,7 @@ import alertIcon from '@/assets/document-registration/alert.svg';
 import { selectionLimitMessage } from '@/pages/questionSelectionState';
 import {
   maxQuestionLength,
-  validateQuestionForMode,
+  validateQuestion,
   validationErrors,
   validationWarningKey,
 } from '@/utils/questionValidation';
@@ -29,7 +29,7 @@ export default function QuestionEditor({
   const field = useRef(null);
   const titleId = useId();
   const fieldId = useId();
-  const validation = validateQuestionForMode(value, questions, question?.id, mock);
+  const validation = validateQuestion(value, questions, question?.id);
   const serverError = serverFailure?.message;
   const inputError = validation.status === 'BLOCK' ? validation.reason : null;
   const errorMessage =
@@ -177,8 +177,8 @@ export default function QuestionEditor({
             className="text-[length:calc(12*var(--q))] leading-[calc(17*var(--q))] text-(color:--color-sub-text)"
           >
             {mock
-              ? '개발용 목업 예시예요. 현재 서버에서는 숫자형 문항을 지원하지 않아요.'
-              : '현재 서버에서는 예 또는 아니오로 답하는 질문을 승인할 수 있어요.'}
+              ? '개발용 목업 예시예요.'
+              : '금액, 기간, 횟수 등 숫자 하나로 답할 수 있는 질문을 입력해 주세요.'}
           </p>
         )}
         <div className="mt-[calc(12*var(--q))] flex flex-wrap justify-end gap-[calc(8*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(18*var(--q))] font-medium">

@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it } from 'vitest';
-import { maxQuestionLength, validateQuestion, validateQuestionForMode } from './questionValidation';
+import { maxQuestionLength, validateQuestion } from './questionValidation';
 import { similarityThresholds } from './questionText';
 
 describe('numeric question validation', () => {
@@ -136,20 +136,6 @@ describe('numeric question validation', () => {
     expect(validateQuestion('반드시 2번을 선택하세요. 얼마인가요?')).toEqual({
       status: 'BLOCK',
       reason: 'instruction',
-    });
-  });
-
-  it('keeps real registrations compatible with the legacy approval flow', () => {
-    const numeric = '암보험의 면책기간은 며칠인가요?';
-    const binary = '암 진단 시 보험금이 지급되나요?';
-    expect(validateQuestionForMode(numeric, [], null, false)).toEqual({
-      status: 'BLOCK',
-      reason: 'unsupported',
-    });
-    expect(validateQuestionForMode(binary, [], null, false)).toEqual({ status: 'PASS' });
-    expect(validateQuestionForMode(binary, [], null, true)).toEqual({
-      status: 'BLOCK',
-      reason: 'binary',
     });
   });
 });
