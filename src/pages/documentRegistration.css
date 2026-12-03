@@ -52,6 +52,10 @@
     inset 0 calc(-3 * var(--review-pixel)) calc(4 * var(--review-pixel)) #29405724;
 }
 
+.document-status.sona-clay[data-tone='uploading'] {
+  --clay-ink: #526e88;
+}
+
 .document-status.sona-clay[data-tone='success'] {
   --clay-base: #e4ece0;
   --clay-ink: #36533c;
