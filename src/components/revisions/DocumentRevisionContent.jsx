@@ -30,6 +30,10 @@ const badge =
   'self-start rounded-md bg-(--color-selected) px-[calc(12*var(--review-pixel))] py-[calc(4*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-medium';
 const scroll =
   'revision-scroll min-h-0 overflow-y-auto rounded-sm focus-visible:outline-2 focus-visible:outline-(--color-primary)';
+const comparisonGrid =
+  'grid min-w-0 gap-x-[calc(20*var(--review-pixel))] gap-y-[calc(22*var(--review-pixel))] md:grid-cols-2';
+const comparisonSize =
+  'min-w-0 min-h-[calc(300*var(--review-pixel))] lg:min-h-[calc(400*var(--review-pixel))]';
 
 export function RevisionLink({
   to,
@@ -219,15 +223,12 @@ function DiffBox({ label, segments, tone }) {
   return (
     <section
       aria-label={label}
-      className={`rounded-[calc(14*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-[calc(16*var(--review-pixel))] ${tone === 'after' ? 'bg-(--color-selected)' : 'bg-(--color-background)'}`}
+      className={`${comparisonSize} rounded-[calc(14*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-[calc(16*var(--review-pixel))] ${tone === 'after' ? 'bg-(--color-selected)' : 'bg-(--color-background)'}`}
     >
       <h2 className="text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text)">
         {label}
       </h2>
-      <p
-        className={`${scroll} mt-[calc(8*var(--review-pixel))] max-h-[calc(170*var(--review-pixel))] text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-(color:--color-text)`}
-        tabIndex={0}
-      >
+      <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-(color:--color-text)">
         {segments.map((segment, index) =>
           segment.type === 'same' ? (
             <span key={index}>{segment.text}</span>
@@ -266,13 +267,15 @@ function SuggestionView({ original, suggestion, personaCount }) {
           {changeLabel(suggestion.changeType)}
         </span>
         {where && (
-          <span className="text-[length:calc(15*var(--review-pixel))] text-(color:--color-sub-text)">
+          <span className="min-w-0 text-[length:calc(15*var(--review-pixel))] wrap-anywhere text-(color:--color-sub-text)">
             위치 · {where}
           </span>
         )}
       </div>
-      <DiffBox label="바꾸기 전" segments={removed} tone="before" />
-      <DiffBox label="바꾼 후" segments={added} tone="after" />
+      <div className={comparisonGrid}>
+        <DiffBox label="바꾸기 전" segments={removed} tone="before" />
+        <DiffBox label="바꾼 후" segments={added} tone="after" />
+      </div>
       {evidence && (
         <p className="text-[length:calc(15*var(--review-pixel))] text-(color:--color-text)">
           <span className="mr-[calc(8*var(--review-pixel))] text-(color:--color-sub-text)">
@@ -308,7 +311,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
       documentId: original.documentId,
       documentVersion: original.version,
     });
-  const panel = `${card} flex min-h-[calc(252*var(--review-pixel))] flex-col gap-[calc(16*var(--review-pixel))] p-[calc(22*var(--review-pixel))] lg:h-[calc(252*var(--review-pixel))]`;
+  const panel = `${card} ${comparisonSize} flex flex-col gap-[calc(16*var(--review-pixel))] p-[calc(22*var(--review-pixel))]`;
   const failure =
     failed && !generating ? (
       <p role="alert" className="workflow-swap text-red-700">
@@ -364,7 +367,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
 
   return (
     <>
-      <div className="workflow-swap grid gap-x-[calc(20*var(--review-pixel))] gap-y-[calc(22*var(--review-pixel))] md:grid-cols-2">
+      <div className={'workflow-swap ' + comparisonGrid}>
         <section className={panel} aria-label="기존 설명문" aria-busy={detail.isFetching}>
           <h2 className={`${badge} text-(color:--color-sub-text)`}>
             기존 설명문{original?.version != null ? `(V${original.version})` : ''}
@@ -373,10 +376,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
             <RevisionNotice query={detail} />
           ) : original ? (
             <>
-              <div
-                className={`${scroll} flex-1 text-[length:calc(18*var(--review-pixel))] wrap-anywhere whitespace-pre-wrap`}
-                tabIndex={0}
-              >
+              <div className="grow text-[length:calc(18*var(--review-pixel))] wrap-anywhere whitespace-pre-wrap">
                 {original.text}
               </div>
               {original.readCount != null && personaCount ? (
@@ -398,11 +398,11 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
             </p>
           )}
         </section>
-        <section className={`${panel} relative`} aria-label="수정 설명문" aria-busy={generating}>
+        <section className={panel} aria-label="수정 설명문" aria-busy={generating}>
           <h2 className={`${badge} text-(color:--color-link)`}>
             수정 설명문{nextVersion != null ? `(V${nextVersion})` : ''}
           </h2>
-          <div className="grid flex-1 content-center justify-items-center gap-2 text-center text-[length:calc(14*var(--review-pixel))] lg:absolute lg:inset-0 lg:px-[calc(22*var(--review-pixel))]">
+          <div className="grid grow content-center justify-items-center gap-2 text-center text-[length:calc(14*var(--review-pixel))]">
             {uncertain ? (
               <>
                 <p className="workflow-swap text-(color:--color-sub-text)" role="alert">
