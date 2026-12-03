@@ -193,13 +193,14 @@ export default function AnalysisReportPage() {
       homePath={reviewHomeRoute(mock, search)}
       reportPath={!invalid ? paths.view('') : undefined}
       activeSection="report"
+      workflowStep={version > 1 ? '12' : '08'}
       scrollContent
       waveSrc={wave}
-      contentClassName={version > 1 ? 'report-workspace-rerun' : undefined}
+      contentClassName={`report-workspace${version > 1 ? ' report-workspace-rerun' : ''}`}
     >
       <div className="text-[length:calc(15*var(--r))]" style={{ '--r': 'var(--review-pixel)' }}>
         <div className="flex flex-wrap items-end justify-between gap-x-[calc(20*var(--r))] gap-y-[calc(10*var(--r))]">
-          <div className="grid min-w-0 flex-1 basis-[calc(320*var(--r))] gap-[calc(6*var(--r))]">
+          <div className="report-context grid min-w-0 flex-1 basis-[calc(320*var(--r))] gap-[calc(6*var(--r))]">
             <div className="flex flex-wrap items-center gap-[calc(10*var(--r))]">
               <h1 className={title}>{version ? `V${version} ` : ''}분석 리포트</h1>
               <VersionSelect
@@ -231,7 +232,7 @@ export default function AnalysisReportPage() {
             )}
           </div>
           {report && (
-            <div className="flex flex-wrap items-center gap-[calc(8*var(--r))]">
+            <div className="flex flex-wrap items-center gap-[calc(8*var(--r))] lg:basis-full lg:justify-end">
               <button type="button" className={button} onClick={() => setHowToOpen(true)}>
                 이 리포트 읽는 법
               </button>

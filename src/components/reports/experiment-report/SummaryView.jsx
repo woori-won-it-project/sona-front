@@ -114,7 +114,7 @@ export default function SummaryView({ report, paths }) {
         {weak.map((cell) => (
           <div
             key={`${cell.age}-${cell.literacy}`}
-            className="grid grid-cols-[calc(116*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]"
+            className="grid grid-cols-[calc(140*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]"
           >
             <span>
               {ageLabel(cell.age)} · 금융지식 {literacyLabel(cell.literacy)}
@@ -123,7 +123,7 @@ export default function SummaryView({ report, paths }) {
             <span className="text-right tabular-nums">{cell.value}점</span>
           </div>
         ))}
-        <div className="grid grid-cols-[calc(116*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]">
+        <div className="grid grid-cols-[calc(140*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]">
           <span className={muted}>전체 평균</span>
           <Bar value={summary.averageScore} label={`전체 평균 ${summary.averageScore}점`} />
           <span className="text-right tabular-nums">{summary.averageScore}점</span>
