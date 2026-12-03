@@ -1,3 +1,5 @@
+import FigmaImage from '@/components/FigmaImage';
+import uploadIcon from '@/assets/figma-icons/upload.png';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import useDocumentDropZone from '@/components/documents/useDocumentDropZone';
@@ -9,8 +11,8 @@ import { reviewHomeRoute } from './reviewHomeState';
 import { fileErrors, serverMismatchMessage } from './documentRegistrationState';
 import './documentRegistration.css';
 import './revisedDocument.css';
-import documentIcon from '@/assets/question-selection/clay-source.png';
-import backArrow from '@/assets/experiment-comparison/clay-back-arrow.png';
+import documentIcon from '@/assets/figma-icons/approval-document.png';
+import backArrow from '@/assets/figma-icons/arrow-back.png';
 
 const card =
   'revised-document-panel rounded-[calc(20*var(--review-pixel))] p-[calc(21*var(--review-pixel))]';
@@ -23,7 +25,7 @@ function FileRow({ name, size, version }) {
   return (
     <div className="mt-[calc(12*var(--review-pixel))] grid min-h-[calc(52*var(--review-pixel))] grid-cols-[auto_minmax(0,1fr)] items-center gap-[calc(10*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] bg-(--color-selected) px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto]">
       <span className="flex items-center gap-[calc(6*var(--review-pixel))]">
-        <img
+        <FigmaImage
           src={documentIcon}
           alt=""
           className="size-[calc(30*var(--review-pixel))] object-contain"
@@ -250,18 +252,13 @@ function Upload({ reviewId, experimentId, search }) {
             data-editable={!pending}
             className="revised-document-drop workflow-control workflow-swap document-upload-card mt-[calc(12*var(--review-pixel))] flex min-h-[calc(137*var(--review-pixel))] flex-col items-center justify-center gap-[calc(8*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] border border-(--color-border) p-[calc(16*var(--review-pixel))] text-center"
           >
-            <svg
-              className="size-[calc(24*var(--review-pixel))] text-(color:--color-link)"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-            </svg>
+            <FigmaImage
+              src={uploadIcon}
+              alt=""
+              width={24}
+              height={24}
+              className="size-[calc(24*var(--review-pixel))]"
+            />
             <p className="text-[length:calc(15*var(--review-pixel))] text-(color:--color-sub-text)">
               승인 문구를 반영한 PDF를 선택해 주세요.
             </p>
@@ -291,7 +288,7 @@ function Upload({ reviewId, experimentId, search }) {
           data-tone="primary"
           className={`${buttonBase} min-w-[calc(166*var(--review-pixel))] gap-[calc(8*var(--review-pixel))]`}
         >
-          <img
+          <FigmaImage
             src={backArrow}
             alt=""
             className="h-[calc(18*var(--review-pixel))] w-[calc(24*var(--review-pixel))] object-contain"

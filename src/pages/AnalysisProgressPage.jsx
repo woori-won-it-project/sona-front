@@ -1,3 +1,4 @@
+import FigmaImage from '@/components/FigmaImage';
 import { ReviewProgressBar, ReviewProgressCopy } from '@/components/progress/ReviewProgress';
 import { useEffect, useState } from 'react';
 import {
@@ -8,8 +9,8 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router';
-import clayDocument from '@/assets/analysis-progress/clay-document.png';
-import clayMagnifier from '@/assets/analysis-progress/clay-magnifier.png';
+import clayDocument from '@/assets/figma-icons/analysis-document.png';
+import clayMagnifier from '@/assets/figma-icons/analysis-magnifier.png';
 import runningDot from '@/assets/analysis-progress/status-running.svg';
 import failedDot from '@/assets/analysis-progress/status-failed.svg';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
@@ -252,7 +253,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
                 className="size-[calc(6*var(--review-pixel))] rounded-full bg-current"
               />
             ) : (
-              <img
+              <FigmaImage
                 src={kind === 'failed' ? failedDot : runningDot}
                 alt=""
                 className="size-[calc(6*var(--review-pixel))]"
@@ -303,8 +304,8 @@ function AnalysisCard({ card, refreshing, onAction }) {
         )}
       </div>
       <div className="analysis-art" aria-hidden="true">
-        <img src={clayDocument} alt="" className="analysis-document" />
-        <img
+        <FigmaImage src={clayDocument} alt="" className="analysis-document" />
+        <FigmaImage
           src={clayMagnifier}
           alt=""
           className="analysis-magnifier"

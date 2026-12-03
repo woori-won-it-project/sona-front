@@ -1,4 +1,5 @@
-import clayArrow from '@/assets/experiment-comparison/clay-arrow.png';
+import FigmaImage from '@/components/FigmaImage';
+import clayArrow from '@/assets/figma-icons/comparison-arrow.png';
 import './experimentComparison.css';
 
 const card = 'comparison-panel min-w-0';
@@ -48,7 +49,7 @@ export function ComparisonSummary({ baseline, target }) {
               </p>
             </div>
           ))}
-          <img
+          <FigmaImage
             src={clayArrow}
             alt="에서"
             className="col-start-2 row-start-1 mt-[calc(16*var(--review-pixel))] h-[calc(32*var(--review-pixel))] w-[calc(40*var(--review-pixel))] object-contain"

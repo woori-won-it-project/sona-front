@@ -47,3 +47,52 @@
   background: var(--color-primary);
   content: '';
 }
+
+.report-workspace-initial {
+  --color-incorrect: #f87171;
+  --color-critical: #dc2626;
+}
+
+.report-workspace-initial .report-heading h1 {
+  font-size: calc(25.7 * var(--r));
+  line-height: calc(32.12 * var(--r));
+}
+
+.report-workspace-initial .report-tab {
+  font-size: calc(14.82 * var(--r));
+}
+
+.report-workspace-initial .report-clay-mist {
+  --clay-ink: var(--color-link);
+  box-shadow:
+    0 calc(2 * var(--r)) calc(5 * var(--r)) #29405714,
+    inset 0 calc(1 * var(--r)) calc(2 * var(--r)) #ffffff70,
+    inset 0 calc(-2 * var(--r)) calc(3 * var(--r)) #29405720;
+}
+
+.report-workspace-initial .report-weakest > div:not(:first-child) {
+  grid-template-columns: minmax(0, 128fr) minmax(0, 139fr) calc(48 * var(--r));
+  line-height: calc(19.27 * var(--r));
+}
+
+.report-workspace-initial .report-weakest > div:not(:first-child) > span {
+  white-space: nowrap;
+}
+
+.report-workspace-initial .report-problems ol > li:first-child > a {
+  background: #eaf3fa;
+}
+
+@media (width >= 64rem) {
+  .report-workspace-initial [aria-label='검수 단계'] {
+    min-height: calc(34 * var(--review-pixel));
+  }
+
+  .report-workspace-initial > div:first-child {
+    top: calc(48 * var(--review-pixel));
+  }
+
+  .report-workspace-initial .report-weakest > div:first-child {
+    margin-bottom: calc(8 * var(--r));
+  }
+}

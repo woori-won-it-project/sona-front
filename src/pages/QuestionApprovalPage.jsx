@@ -1,3 +1,4 @@
+import FigmaImage from '@/components/FigmaImage';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
@@ -5,9 +6,9 @@ import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewPreviousStep from '@/components/layout/ReviewPreviousStep';
 import radioIcon from '@/assets/question-approval/radio.svg';
 import selectedRadioIcon from '@/assets/question-approval/radio-selected.svg';
-import evidenceIcon from '@/assets/question-approval/clay-evidence.png';
-import sourceIcon from '@/assets/question-approval/clay-source.png';
-import disputeIcon from '@/assets/question-approval/clay-dispute.png';
+import evidenceIcon from '@/assets/figma-icons/approval-document.png';
+import sourceIcon from '@/assets/figma-icons/approval-document-small.png';
+import disputeIcon from '@/assets/figma-icons/approval-scales.png';
 import ApprovalLogout from '@/components/layout/ApprovalLogout';
 import './questionApproval.css';
 import { useQuestionApproval } from '@/hooks/useQuestionApproval';
@@ -90,7 +91,7 @@ function EvidenceHeading({ icon, id, children, as: Heading = 'h3' }) {
       id={id}
       className="approval-section-title flex items-center gap-[calc(8*var(--review-pixel))]"
     >
-      <img alt="" src={icon} className="size-[1.5em] shrink-0 object-contain" />
+      <FigmaImage alt="" src={icon} className="size-[1.5em] shrink-0 object-contain" />
       {children}
     </Heading>
   );
@@ -335,9 +336,9 @@ export function ApprovalDetail({
                 className="relative col-start-1 row-start-1 mt-[calc(3*var(--review-pixel))] grid size-[calc(16*var(--review-pixel))] place-items-center"
                 aria-hidden="true"
               >
-                <img src={radioIcon} alt="" className="absolute inset-0 block size-full" />
+                <FigmaImage src={radioIcon} alt="" className="absolute inset-0 block size-full" />
                 {answer === value && (
-                  <img
+                  <FigmaImage
                     src={selectedRadioIcon}
                     alt=""
                     className="relative size-[calc(8*var(--review-pixel))]"

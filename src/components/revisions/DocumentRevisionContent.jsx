@@ -1,5 +1,6 @@
+import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
-import documentIcon from '@/assets/question-selection/clay-source.png';
+import documentIcon from '@/assets/figma-icons/approval-document.png';
 import { useRevisionQuestion } from '@/hooks/useDocumentRevision';
 import { changeLabel, diffText, evidenceLine } from '@/pages/documentRevisionState';
 
@@ -181,7 +182,7 @@ function Source({ original }) {
   if (!original.filename && original.page == null) return null;
   return (
     <div className="flex min-h-[calc(58*var(--review-pixel))] items-center gap-3 rounded-[calc(10*var(--review-pixel))] border border-(--color-border) px-[calc(11*var(--review-pixel))] py-2 text-[length:calc(13*var(--review-pixel))]">
-      <img
+      <FigmaImage
         src={documentIcon}
         alt=""
         className="size-[calc(40*var(--review-pixel))] shrink-0 object-contain"

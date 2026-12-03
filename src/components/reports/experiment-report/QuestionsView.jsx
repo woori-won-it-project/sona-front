@@ -1,4 +1,8 @@
+import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
+import bookIcon from '@/assets/figma-icons/report-book.png';
+import notepadIcon from '@/assets/figma-icons/report-notepad.png';
+import checklistIcon from '@/assets/figma-icons/report-checklist.png';
 import {
   CAUSES,
   LEVELS,
@@ -12,10 +16,9 @@ import { Bar, Pill, ResultLegend, ResultStack } from './ui';
 import { COLORS, muted, panel, resultLabel } from './styles';
 
 const causeIcons = {
-  NOT_SEEN: 'M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6zM3 3l14 14',
-  NOT_REMEMBERED:
-    'M6 2.5h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM7 7h6M7 10.5h3',
-  REMEMBERED_BUT_WRONG: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM7.5 7.5l5 5M12.5 7.5l-5 5',
+  NOT_SEEN: [bookIcon, 38.2245],
+  NOT_REMEMBERED: [notepadIcon, 28.34],
+  REMEMBERED_BUT_WRONG: [checklistIcon, 28.9565],
 };
 
 function QuestionBody({ question, personaCount }) {
@@ -74,18 +77,13 @@ function QuestionBody({ question, personaCount }) {
                 key={key}
                 className={`grid gap-[calc(4*var(--r))] rounded-[calc(12*var(--r))] border p-[calc(12*var(--r))] ${key === top ? 'border-(--color-primary) bg-(--color-selected)' : 'border-(--color-border) bg-(--color-background)'}`}
               >
-                <span className="grid size-[calc(28*var(--r))] place-items-center rounded-[calc(8*var(--r))] bg-(--color-selected) text-(color:--color-link)">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    className="size-[calc(16*var(--r))]"
-                  >
-                    <path d={causeIcons[key]} />
-                  </svg>
-                </span>
+                <FigmaImage
+                  src={causeIcons[key][0]}
+                  alt=""
+                  width={causeIcons[key][1]}
+                  height={27.67}
+                  className="h-[calc(27.67*var(--r))] w-auto object-contain"
+                />
                 <strong className="text-[length:calc(22*var(--r))] tabular-nums">
                   {causeCount(question, key)}
                   <small className={`text-[length:calc(13*var(--r))] font-medium ${muted}`}>

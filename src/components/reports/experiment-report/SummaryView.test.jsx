@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import SummaryView from './SummaryView';
 
-function summaryMarkup(overrides) {
+function summaryMarkup(overrides, reportOverrides) {
   const question = {
     questionId: 42,
     number: 1,
@@ -26,6 +26,7 @@ function summaryMarkup(overrides) {
     questions: [question],
     personas: [],
     summary: { personaCount: 12, questionCount: 1, averageScore: 40 },
+    ...reportOverrides,
   };
   const paths = { view: (view) => '/' + view, question: (id) => '/questions/' + id };
   return renderToStaticMarkup(
@@ -36,6 +37,17 @@ function summaryMarkup(overrides) {
 }
 
 describe('report question summary', () => {
+  it('shows rerun counts from the report including undetermined responses', () => {
+    const markup = summaryMarkup({}, { roundNumber: 2 });
+    expect(markup).toContain('승인 문항');
+    expect(markup).toContain('전체 응답');
+    expect(markup).toContain('참여 페르소나');
+    expect(markup).toMatch(/>10<small/);
+    expect(markup).toMatch(/>12<small/);
+    expect(markup).toContain('href="/questions"');
+    expect(markup).toContain('href="/personas"');
+  });
+
   it('uses per-question counts and reports the most selected critical option', () => {
     const markup = summaryMarkup();
     expect(markup).toContain('6/10명</b>이 틀림 · 정답 120일 · ');
