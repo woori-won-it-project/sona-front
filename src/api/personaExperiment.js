@@ -73,9 +73,18 @@ export const personaExperimentApi = {
     const { data } = await client.get('/experiments/' + encodeURIComponent(experimentId), {
       signal,
     });
-    const { status, completedResponses, totalResponses } = data.data;
+    const { status, completedResponses, totalResponses, personaIds, completedPersonaIds } =
+      data.data;
     // The current read contract does not confirm that the report is ready.
-    return { status, completedResponses, totalResponses, resultsSaved: null };
+    return {
+      status,
+      completedResponses,
+      totalResponses,
+      // 진행 표 (이슈 #149): 이 실험의 페르소나와 풀이를 마친 페르소나 (sona-server #151)
+      personaIds: Array.isArray(personaIds) ? personaIds : [],
+      completedPersonaIds: Array.isArray(completedPersonaIds) ? completedPersonaIds : [],
+      resultsSaved: null,
+    };
   },
   /** 07 첫 실험 상태: COMPLETED 면 리포트 조회로 결과 저장을 확인한다 (11 재실험과 같은 방식) */
   async getInitialExperiment({ reviewId, experimentId, signal }) {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ReviewProgressBar, ReviewProgressCopy } from '@/components/progress/ReviewProgress';
+import PersonaProgressBoard from './PersonaProgressBoard';
 import {
   experimentActivity,
   experimentProgress,
@@ -160,6 +161,13 @@ export default function PersonaExperimentStatus({
           label={rerun ? '페르소나 재실험 진행률' : '페르소나 실험 진행률'}
           smooth={!failed}
           timeline={timeline}
+        />
+      )}
+      {/* 기다리는 동안 누가 읽고 있는지 보여 준다 (이슈 #149). 서버가 페르소나 목록을 줄 때만 */}
+      {!mock && !completed && !hasError && (
+        <PersonaProgressBoard
+          personaIds={result?.personaIds}
+          completedPersonaIds={result?.completedPersonaIds}
         />
       )}
       {onRetry && (

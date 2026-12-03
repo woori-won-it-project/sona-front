@@ -1,0 +1,173 @@
+/* 07·11 실험 진행 표 (이슈 #149): 나이대 × 금융지식 칸에 페르소나 동그라미, 누르면 카드 */
+.persona-board {
+  margin-top: calc(24 * var(--review-pixel));
+  display: grid;
+  gap: calc(12 * var(--review-pixel));
+  font-size: calc(14 * var(--review-pixel));
+}
+
+.persona-board-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.persona-board-grid {
+  display: grid;
+  grid-template-columns: calc(72 * var(--review-pixel)) repeat(3, minmax(0, 1fr));
+  gap: calc(8 * var(--review-pixel));
+  align-items: center;
+}
+
+.persona-board-axis {
+  font-size: calc(13 * var(--review-pixel));
+  color: var(--color-sub-text);
+}
+
+.persona-board-cell {
+  display: grid;
+  grid-template-columns: repeat(3, calc(16 * var(--review-pixel)));
+  gap: calc(7 * var(--review-pixel));
+  justify-content: center;
+  align-content: center;
+  min-height: calc(76 * var(--review-pixel));
+  padding: calc(10 * var(--review-pixel)) 0;
+  border-radius: calc(10 * var(--review-pixel));
+  background: var(--color-selected);
+}
+
+.persona-board-cell[data-empty] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(12 * var(--review-pixel));
+}
+
+.persona-board-dot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: calc(16 * var(--review-pixel));
+  height: calc(16 * var(--review-pixel));
+  padding: 0;
+  border: 1.5px solid var(--color-processing);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  vertical-align: -2px;
+}
+
+button.persona-board-dot:not([data-done]) {
+  animation: persona-board-waiting 1.6s ease-in-out infinite;
+}
+
+.persona-board-dot[data-done] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+button.persona-board-dot[aria-pressed='true'],
+button.persona-board-dot:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@keyframes persona-board-waiting {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.persona-board-dot:not([data-done]) {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+.persona-board-legend {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  font-size: calc(12 * var(--review-pixel));
+  color: var(--color-sub-text);
+}
+
+.persona-board-legend .persona-board-dot {
+  width: 10px;
+  height: 10px;
+  cursor: default;
+}
+
+.persona-board-hint {
+  font-size: calc(13 * var(--review-pixel));
+  color: var(--color-sub-text);
+}
+
+.persona-board-card {
+  border: 1px solid var(--color-border);
+  border-radius: calc(12 * var(--review-pixel));
+  background: var(--color-surface);
+  padding: calc(16 * var(--review-pixel)) calc(18 * var(--review-pixel));
+}
+
+.persona-board-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.persona-board-avatar {
+  display: grid;
+  place-items: center;
+  width: calc(40 * var(--review-pixel));
+  height: calc(40 * var(--review-pixel));
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-processing-bg);
+  color: var(--color-processing-text);
+  font-weight: 600;
+}
+
+.persona-board-badge {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: calc(12 * var(--review-pixel));
+  background: var(--color-processing-bg);
+  color: var(--color-processing-text);
+}
+
+.persona-board-badge[data-done] {
+  background: var(--color-correct-bg);
+  color: var(--color-correct-text);
+}
+
+.persona-board-details {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  gap: 6px;
+  font-size: calc(13 * var(--review-pixel));
+}
+
+.persona-board-details div {
+  display: grid;
+  grid-template-columns: calc(80 * var(--review-pixel)) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.persona-board-details dt {
+  color: var(--color-sub-text);
+}
+
+.persona-board-description {
+  margin-top: 12px;
+  line-height: 1.7;
+  font-size: calc(14 * var(--review-pixel));
+}
