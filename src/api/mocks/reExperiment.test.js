@@ -105,9 +105,9 @@ describe('11 rerun handoff and recovery', () => {
 it('starts an upload-created mock rerun only after preflight and preserves its parent', async () => {
   const source = { reviewId: '999', experimentId: '2', scenario: 'versions' };
   await expect(
-    startMockRevisedDocument({ ...source, file: new File(['invalid'], 'guide.pdf') }),
+    startMockRevisedDocument({ ...source, file: new File(['invalid'], '상품설명서.pdf') }),
   ).rejects.toMatchObject({ state: 'invalid' });
-  const file = new File(['%PDF-1.7\n%%EOF'], 'guide.pdf', { type: 'application/pdf' });
+  const file = new File(['%PDF-1.7\n%%EOF'], '상품설명서.pdf', { type: 'application/pdf' });
   const run = await startMockRevisedDocument({ ...source, file });
   expect(run).toMatchObject({ reviewId: '999', parentExperimentId: '2', documentVersion: '3' });
   expect(run.experimentId).not.toBe(source.experimentId);

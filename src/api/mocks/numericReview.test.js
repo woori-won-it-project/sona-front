@@ -46,7 +46,7 @@ describe('numeric review scenario', () => {
     ]);
     const before = settleNumericRun('test-81', 1, 3200);
     expect(before.result.counts).toEqual({ CORRECT: 288, INCORRECT: 36, CRITICAL_INCORRECT: 81 });
-    updateNumericReview('test-81', { revised: { filename: 'v2.pdf', questionIds } });
+    updateNumericReview('test-81', { revised: { filename: '상품설명서_v2.pdf', questionIds } });
     startNumericRun('test-81', 2, undefined, 4000);
     const after = settleNumericRun('test-81', 2, 7200);
     expect(after.result.counts).toEqual({ CORRECT: 362, INCORRECT: 23, CRITICAL_INCORRECT: 20 });
@@ -112,7 +112,9 @@ describe('numeric review scenario', () => {
       baseline.questions[1].original,
     );
 
-    const file = new File(['%PDF-1.7\n%%EOF'], 'numeric-updated.pdf', { type: 'application/pdf' });
+    const file = new File(['%PDF-1.7\n%%EOF'], '상품설명서_numeric-updated.pdf', {
+      type: 'application/pdf',
+    });
     const handoff = await startMockRevisedDocument({ ...scope, scenario: 'numeric', file });
     expect(handoff).toMatchObject({ experimentId: '2', documentVersion: '2' });
     expect(numericReExperiment.getExperiment(handoff)).toMatchObject({

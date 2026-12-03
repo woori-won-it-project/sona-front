@@ -19,7 +19,7 @@ function fixture(scenario, context = {}) {
   };
   const options = { scenario, storage, now: () => time, ...context };
   const source = { reviewId: '458', experimentId: '1' };
-  const file = new File(['%PDF-1.7\n%%EOF'], 'updated.pdf', { type: 'application/pdf' });
+  const file = new File(['%PDF-1.7\n%%EOF'], '상품설명서_updated.pdf', { type: 'application/pdf' });
   return {
     source,
     start: (parent = source) => startMockRevisedDocument({ ...parent, ...options, file }),
