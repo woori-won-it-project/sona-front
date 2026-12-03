@@ -39,7 +39,7 @@ export function ComparisonSummary({ baseline, target }) {
               </p>
               <p className="mt-1 font-bold">
                 {count(numeric ? criticalCount : incorrectCount) ? (
-                  <span className="text-[length:calc(44*var(--review-pixel))] leading-tight wrap-anywhere">
+                  <span className="text-[length:calc(44*var(--review-pixel))] leading-tight wrap-anywhere tabular-nums">
                     {count(numeric ? criticalCount : incorrectCount)}
                   </span>
                 ) : (
@@ -143,7 +143,7 @@ function RowResult({ result }) {
       )}
       <p
         aria-label={result.metric ?? '오답·판단 불가 비율'}
-        className="font-semibold text-(color:--color-text)"
+        className={`font-semibold tabular-nums ${label === '오해 해소' ? 'text-(color:--color-correct-text)' : 'text-(color:--color-text)'}`}
       >
         {Number.isFinite(before) && Number.isFinite(after)
           ? `${before}% → ${after}%`
@@ -155,7 +155,7 @@ function RowResult({ result }) {
 
 export function ClauseComparison({ baseline, target, rows }) {
   const headingCell =
-    'comparison-heading-cell sticky top-0 bg-(--color-selected) px-[calc(16*var(--review-pixel))] py-[calc(9*var(--review-pixel))] text-left font-semibold text-(color:--color-text)';
+    'comparison-heading-cell sticky top-0 z-10 bg-(--color-selected) px-[calc(16*var(--review-pixel))] py-[calc(9*var(--review-pixel))] text-left font-semibold text-(color:--color-text)';
   const cell =
     'px-[calc(16*var(--review-pixel))] py-[calc(18*var(--review-pixel))] align-top wrap-anywhere whitespace-pre-line';
   return (
@@ -172,7 +172,7 @@ export function ClauseComparison({ baseline, target, rows }) {
         tabIndex={0}
         role="region"
         aria-labelledby="clause-comparison"
-        className="h-[calc(262*var(--review-pixel))] overflow-auto overscroll-contain rounded-[calc(6*var(--review-pixel))] focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+        className="sona-scrollbar h-[calc(262*var(--review-pixel))] overflow-auto overscroll-contain rounded-[calc(6*var(--review-pixel))] focus-visible:outline-2 focus-visible:outline-(--color-primary)"
       >
         <table
           aria-labelledby="clause-comparison"
