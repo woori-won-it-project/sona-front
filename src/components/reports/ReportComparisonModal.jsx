@@ -1,5 +1,4 @@
 import FigmaImage from '@/components/FigmaImage';
-import rightArrow from '@/assets/figma-icons/arrow-right.png';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import chevronIcon from '@/assets/review-home/chevron.svg';
