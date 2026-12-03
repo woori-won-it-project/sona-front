@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import documentIcon from '@/assets/question-selection/clay-source.png';
 import disputeIcon from '@/assets/question-selection/clay-dispute.png';
 import { canManageQuestion, questionTypes } from '@/pages/questionSelectionState';
@@ -191,7 +191,72 @@ export default function QuestionList({
   );
 }
 
+function ReferenceUrl({ url }) {
+  const urlId = useId();
+  const [copying, setCopying] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timeout = setTimeout(() => setFeedback(null), 2000);
+    return () => clearTimeout(timeout);
+  }, [feedback]);
+
+  async function copyUrl() {
+    setCopying(true);
+    setFeedback(null);
+    try {
+      await navigator.clipboard.writeText(url);
+      setFeedback({ message: '복사 완료' });
+    } catch {
+      setFeedback({ message: '복사하지 못했어요.' });
+    } finally {
+      setCopying(false);
+    }
+  }
+
+  return (
+    <li className="min-w-0 border-b border-(--color-border) pb-[calc(8*var(--q))] last:border-0 last:pb-0">
+      <p
+        id={urlId}
+        className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] wrap-anywhere text-(color:--question-ink)"
+      >
+        {url}
+      </p>
+      <div className="mt-[calc(6*var(--q))] flex flex-wrap items-center justify-end gap-[calc(8*var(--q))]">
+        <span role="status" className="text-[length:calc(12*var(--q))] text-(color:--question-ink)">
+          {feedback?.message}
+        </span>
+        <button
+          type="button"
+          aria-describedby={urlId}
+          disabled={copying}
+          onClick={() => void copyUrl()}
+          data-tone="mist"
+          className={action + ' inline-flex items-center justify-center gap-[calc(6*var(--q))]'}
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="size-[calc(16*var(--q))] shrink-0"
+          >
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+            <path d="M10.5 3a1 1 0 0 0-1-1h-6A1.5 1.5 0 0 0 2 3.5v6a1 1 0 0 0 1 1" />
+          </svg>
+          URL 복사
+        </button>
+      </div>
+    </li>
+  );
+}
+
 function EvidenceDetails({ details }) {
+  const referencesTitleId = useId();
   return (
     <div className="workflow-swap text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
       {details.sections.map(({ label, entries }) => (
@@ -239,13 +304,19 @@ function EvidenceDetails({ details }) {
         </section>
       ))}
       {details.references.length > 0 && (
-        <ul aria-label="참고" className="mt-[calc(28*var(--q))] space-y-[calc(4*var(--q))]">
-          {details.references.map((reference) => (
-            <li key={reference} className="break-all">
-              참고 · {reference}
-            </li>
-          ))}
-        </ul>
+        <section
+          aria-labelledby={referencesTitleId}
+          className="question-card question-references min-w-0 border border-(--color-border) p-[calc(12*var(--q))] not-first:mt-[calc(15*var(--q))]"
+        >
+          <h3 id={referencesTitleId} className={evidenceCardTitle + ' text-(color:--question-ink)'}>
+            참고 자료
+          </h3>
+          <ul className="mt-[calc(4*var(--q))] min-w-0 space-y-[calc(8*var(--q))]">
+            {details.references.map((url) => (
+              <ReferenceUrl key={url} url={url} />
+            ))}
+          </ul>
+        </section>
       )}
       {details.reason && (
         <div className={evidenceCard + ' not-first:mt-[calc(15*var(--q))]'}>

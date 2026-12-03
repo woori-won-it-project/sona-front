@@ -35,7 +35,8 @@ const runningCopy = {
 };
 const mockStages = ['reading', 'reading', 'cases', 'wording', 'finishing'];
 const longWaitNote = '문서 분량에 따라 분석 시간이 길어질 수 있어요.';
-const timeoutNote = '서버 응답 시간이 초과됐어요. 분석 상태를 다시 확인해 주세요.';
+const timeoutNote = '서버 응답 시간이 초과됐어요.';
+const recoveryNote = timeoutNote + ' 분석 상태를 자동으로 확인하고 있어요.';
 const waitHintDelay = 7000;
 const mockProgressBeforeFinishing = 80;
 
@@ -61,7 +62,6 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
       progress: determinate ? (review?.progress ?? 0) : undefined,
       startedAt: determinate ? review?.displayStartedAt : undefined,
       finishingAt: determinate ? review?.displayFinishingAt : undefined,
-      action: pending || message ? undefined : 'check',
     };
   }
   if (review?.currentStep === 'QUESTION_SELECT' && completion.isSuccess) {
@@ -135,7 +135,6 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
       badge: '상태 확인',
       title: '검수 상태를 확인해 주세요.',
       description: '검수 홈에서 현재 작업 단계를 확인할 수 있어요.',
-      action: 'check',
     };
   }
   return {
@@ -147,7 +146,7 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
 }
 
 const actionLabels = {
-  check: '상태 다시 확인',
+  check: '다시 시도',
   results: '결과 다시 확인',
   start: '분석 시작',
   retry: '다시 시도',
@@ -190,7 +189,7 @@ function RunningCopy({ message, timedOut }) {
   }, []);
 
   const [activeTitle, stageDescription] = runningCopy[message];
-  const activeDescription = timedOut ? timeoutNote : longWait ? longWaitNote : stageDescription;
+  const activeDescription = timedOut ? recoveryNote : longWait ? longWaitNote : stageDescription;
   return (
     <>
       <ReviewProgressCopy
@@ -200,7 +199,7 @@ function RunningCopy({ message, timedOut }) {
         descriptions={[
           ...Object.values(runningCopy).map(([, description]) => description),
           longWaitNote,
-          timeoutNote,
+          recoveryNote,
         ]}
       />
     </>
@@ -270,12 +269,14 @@ function AnalysisCard({ card, refreshing, onAction }) {
               >
                 {title}
               </h2>
-              <p
-                key={description}
-                className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-(color:--color-sub-text)"
-              >
-                {description}
-              </p>
+              {description && (
+                <p
+                  key={description}
+                  className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-(color:--color-sub-text)"
+                >
+                  {description}
+                </p>
+              )}
             </>
           )}
         </div>
@@ -292,11 +293,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
             onClick={() => onAction(action)}
             data-tone="primary"
             disabled={refreshing}
-            className={
-              actionClass +
-              ' self-start ' +
-              (kind === 'running' ? 'mt-0' : 'mt-[calc(15*var(--review-pixel))]')
-            }
+            className={actionClass + ' mt-[calc(15*var(--review-pixel))] self-start'}
           >
             {refreshing ? '확인 중…' : actionLabels[action]}
           </button>

@@ -56,7 +56,8 @@ function DocumentRevision({
       homePath={homePath}
       reportPath={reportPath}
       activeSection="report"
-      scrollContent
+      contentClassName={questionId ? 'revision-detail-content' : undefined}
+      scrollContent={!questionId}
     >
       <div className="lg:-mt-[calc(3*var(--review-pixel))]">
         <h1

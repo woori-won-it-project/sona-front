@@ -59,14 +59,31 @@ describe('persona configuration', () => {
     ]);
     expect(
       filterPersonas(personas, {
-        ageGroup: ['20대', '30대', '60대 이상'],
+        ageGroup: ['TWENTIES_THIRTIES', 'SIXTIES_PLUS'],
         financialLiteracy: ['LOW', 'MEDIUM'],
         household: ['WITH_CHILDREN', 'FAMILY'],
       }),
     ).toEqual([personas[1], personas[2]]);
-    expect(filterPersonas(personas, { ageGroup: ['40대'], household: ['FAMILY'] })).toEqual([]);
-    expect(filterPersonas(personas, { ageGroup: ['60대 이상'] })).toEqual([personas[2]]);
-    expect(filterPersonas(personas, { ageGroup: ['40대'], household: [] })).toEqual([personas[3]]);
+    expect(
+      filterPersonas(personas, { ageGroup: ['FORTIES_FIFTIES'], household: ['FAMILY'] }),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['TWENTIES_THIRTIES', [20, 29, 30, 39], 'TWENTIES'],
+    ['FORTIES_FIFTIES', [40, 49, 50, 59], 'FORTIES'],
+    ['SIXTIES_PLUS', [60, 69, 70, 89], 'SIXTIES'],
+  ])('groups ages and server fallback values for %s', (group, ages, ageGroup) => {
+    const matching = [...ages.map((age) => ({ age })), { ageGroup }];
+    const candidates = [
+      ...matching,
+      ...[19, 20, 39, 40, 59, 60]
+        .filter((age) => !ages.includes(age))
+        .map((age) => ({ age, ageGroup })),
+      {},
+    ];
+    expect(filterPersonas(candidates, { ageGroup: [group] })).toEqual(matching);
+    expect(filterPersonas(candidates, { ageGroup: [] })).toEqual(candidates);
   });
 
   it('toggles one ID without dropping other selections', () => {

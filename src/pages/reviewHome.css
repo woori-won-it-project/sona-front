@@ -71,7 +71,7 @@
   line-height: calc(20 * var(--u));
 }
 
-.review-home-list {
+:is(.review-home-list, .review-history-scroll) {
   scrollbar-color: var(--color-primary) var(--color-selected);
   scrollbar-width: thin;
 }
@@ -81,24 +81,32 @@
   outline-offset: 2px;
 }
 
+.review-history-scroll:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
 @media (width >= 40rem) {
   .review-home-list[data-scrollable='true'] {
     margin-inline-end: calc(-14 * var(--u));
     padding-inline-end: calc(8 * var(--u));
+  }
+
+  :is(.review-home-list[data-scrollable='true'], .review-history-scroll) {
     scrollbar-color: auto;
     scrollbar-width: auto;
   }
 
-  .review-home-list[data-scrollable='true']::-webkit-scrollbar {
+  :is(.review-home-list[data-scrollable='true'], .review-history-scroll)::-webkit-scrollbar {
     width: calc(6 * var(--u));
   }
 
-  .review-home-list[data-scrollable='true']::-webkit-scrollbar-track {
+  :is(.review-home-list[data-scrollable='true'], .review-history-scroll)::-webkit-scrollbar-track {
     border-radius: calc(3 * var(--u));
     background: var(--color-selected);
   }
 
-  .review-home-list[data-scrollable='true']::-webkit-scrollbar-thumb {
+  :is(.review-home-list[data-scrollable='true'], .review-history-scroll)::-webkit-scrollbar-thumb {
     border-radius: calc(3 * var(--u));
     background: var(--color-primary);
   }
@@ -107,6 +115,9 @@
     .review-home-list[data-scrollable='true'] {
       margin-inline-end: 0;
       padding-inline-end: 0;
+    }
+
+    :is(.review-home-list[data-scrollable='true'], .review-history-scroll) {
       scrollbar-color: var(--color-primary) var(--color-selected);
       scrollbar-width: thin;
     }
@@ -126,7 +137,8 @@
 
 .history-grid {
   display: grid;
-  grid-template-columns: minmax(0, 415fr) minmax(0, 246fr) minmax(0, 238fr);
+  /* The sticky header and body rows resolve these tracks inside the same scrollport. */
+  grid-template-columns: minmax(0, 415fr) minmax(0, 246fr) minmax(calc(111 * var(--u)), 238fr);
   padding-inline: calc(17 * var(--u)) calc(24 * var(--u));
 }
 
@@ -141,7 +153,7 @@
   }
 
   .history-grid {
-    grid-template-columns: minmax(0, 1fr) 5.5rem 5.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 5.5rem) 5.5rem;
     padding-inline: 6px;
   }
 }
