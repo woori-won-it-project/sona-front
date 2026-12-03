@@ -19,6 +19,7 @@ import {
   confirmQuestionSelection,
   getSelectedQuestions,
   maxSelectedQuestions,
+  selectAllQuestions,
   selectionAttempt,
   storedQuestionIds,
   toEvidence,
@@ -140,6 +141,14 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
       return true;
     const next = toggleQuestionSelection(selectedIds, id);
     if (next === selectedIds) return false;
+    setLocalIds(next);
+    return true;
+  }
+
+  function selectAll() {
+    if (activeRequest.current || pendingManual || locked || !ready) return true;
+    const next = selectAllQuestions(questions);
+    if (!next) return false;
     setLocalIds(next);
     return true;
   }
@@ -334,6 +343,7 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     saving: mutation.isPending && operation === 'confirm',
     verifying: mutation.isPending && operation === 'verify',
     toggle,
+    selectAll,
     submitCustom,
     confirm,
     remove,

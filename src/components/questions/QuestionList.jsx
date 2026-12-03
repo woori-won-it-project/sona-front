@@ -125,6 +125,7 @@ export default function QuestionList({
   evidenceId,
   disabled,
   onAdd,
+  onSelectAll,
   ...actions
 }) {
   return (
@@ -133,9 +134,25 @@ export default function QuestionList({
       className="question-panel flex min-w-0 flex-col px-[calc(12*var(--q))] pt-[calc(12*var(--q))] pb-[calc(16*var(--q))] lg:h-[calc(432*var(--q))]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pr-[calc(4*var(--q))] pl-[calc(5*var(--q))]">
-        <h2 id="question-list-title" className={heading}>
-          검증 질문
-        </h2>
+        <div className="flex flex-wrap items-center gap-[calc(12*var(--q))]">
+          <h2 id="question-list-title" className={heading}>
+            검증 질문
+          </h2>
+          <button
+            type="button"
+            disabled={
+              disabled ||
+              !ready ||
+              questions.length === 0 ||
+              questions.every(({ id }) => selectedIds.has(id))
+            }
+            onClick={onSelectAll}
+            data-question-action="select-all"
+            className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] rounded-[calc(8*var(--q))] px-[calc(12*var(--q))] text-[length:calc(15*var(--q))] font-semibold whitespace-nowrap"
+          >
+            질문 전체 선택
+          </button>
+        </div>
         <button
           type="button"
           disabled={disabled || !ready}

@@ -27,12 +27,9 @@ vi.mock('@/hooks/useQuestionSelection', () => ({
   }),
 }));
 vi.mock('@/components/layout/ReviewWorkspaceLayout', () => ({
-  default: ({ headerStart }) => headerStart ?? null,
-}));
-vi.mock('@/components/layout/ReviewPreviousStep', () => ({
-  default: (props) => {
-    state.previous = props;
-    return <span>{props.destination}</span>;
+  default: ({ headerStart }) => {
+    state.previous = headerStart ?? null;
+    return headerStart ?? null;
   },
 }));
 
@@ -42,13 +39,13 @@ describe('resumed question selection navigation', () => {
     state.previous = null;
   });
 
-  it('preserves the document step and browser navigation for a new review', () => {
+  it('hides the document step and preserves browser navigation for a new review', () => {
     renderToStaticMarkup(<QuestionSelectionPage />);
-    expect(state.previous.destination).toBe('문서 등록');
+    expect(state.previous).toBeNull();
     expect(state.guard({ historyAction: 'POP' })).toBe(false);
   });
 
-  it('hides the document step only for the resumed review', () => {
+  it('hides the document step and guards browser back for the resumed review', () => {
     state.locationState = { resumedReviewId: '201' };
     renderToStaticMarkup(<QuestionSelectionPage />);
     expect(state.previous).toBeNull();
@@ -60,7 +57,7 @@ describe('resumed question selection navigation', () => {
   it('does not apply another review’s resume marker', () => {
     state.locationState = { resumedReviewId: '202' };
     renderToStaticMarkup(<QuestionSelectionPage />);
-    expect(state.previous.destination).toBe('문서 등록');
+    expect(state.previous).toBeNull();
     expect(state.guard({ historyAction: 'POP' })).toBe(false);
   });
 
