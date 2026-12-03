@@ -784,9 +784,6 @@
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
-  background: #e2e8f0;
-  padding: 5px;
-  border-radius: 25px;
   width: fit-content;
   margin-bottom: 25px;
 }

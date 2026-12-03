@@ -49,13 +49,9 @@ export const router = createBrowserRouter([
     : []),
   {
     path: '/',
-    hydrateFallbackElement: <p role="status">로그인 화면을 불러오고 있어요.</p>,
-    loader: ({ request }) =>
-      replace(
-        import.meta.env.DEV && new URL(request.url).searchParams.get('mock') === '1'
-          ? '/login?mock=1'
-          : '/login',
-      ),
+    lazy: async () => ({
+      Component: (await import('@/pages/design-preview/ux-crunch/UxCrunchPage')).default,
+    }),
   },
   {
     path: '/login',

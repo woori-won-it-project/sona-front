@@ -1,0 +1,543 @@
+﻿.crunch-page {
+  --ink: #172b4d;
+  --blue: #0067ac;
+  --paper: #f7f9fc;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: Pretendard, Arial, sans-serif;
+  overflow-x: clip;
+  overflow-y: visible;
+  scroll-behavior: smooth;
+}
+.crunch-page * {
+  box-sizing: border-box;
+}
+.crunch-page a {
+  text-decoration: none;
+  color: inherit;
+}
+.crunch-page button {
+  cursor: pointer;
+  font: inherit;
+}
+.crunch-page :is(a, button):focus-visible {
+  outline: 3px solid #20c4f4;
+  outline-offset: 5px;
+}
+.crunch-page section[id] {
+  scroll-margin-top: 110px;
+}
+.crunch-header {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(820px, 94%);
+}
+.crunch-brand {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border: 3px solid var(--ink);
+  background: var(--blue);
+  color: white !important;
+  border-radius: 50%;
+  font-size: 28px;
+  font-weight: 900;
+  position: relative;
+}
+.crunch-brand span {
+  font-size: 18px;
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  color: #20c4f4;
+}
+.crunch-header nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex: 1;
+  background: var(--ink);
+  color: white;
+  border-radius: 40px;
+  min-height: 52px;
+  padding: 0 16px;
+  gap: 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.crunch-header nav a {
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+.crunch-header nav a:hover {
+  opacity: 1;
+}
+.crunch-start {
+  padding: 16px 22px;
+  background: var(--blue);
+  border-radius: 40px;
+  color: white !important;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.crunch-start:hover,
+.crunch-hero-cta:hover {
+  background: #004c80;
+}
+.crunch-hero {
+  position: relative;
+  min-height: 780px;
+  height: 100svh;
+  max-height: 1200px;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 45%, #fff 0%, #eaf5fc 70%, #dcebf5 100%);
+}
+.crunch-hero-copy {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 120px 32px 32px;
+  pointer-events: none;
+}
+.crunch-hero-copy a {
+  pointer-events: auto;
+}
+.crunch-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin: 0 0 22px;
+}
+.crunch-hero h1 {
+  font-size: clamp(48px, 5.4vw, 100px);
+  letter-spacing: -0.065em;
+  line-height: 1.3;
+  padding-block: 0.08em;
+  max-width: 100%;
+  overflow: visible;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-weight: 850;
+  margin: 0 0 28px;
+}
+.crunch-page em {
+  font-style: normal;
+  color: var(--blue);
+}
+.crunch-intro {
+  font-size: clamp(17px, 1.5vw, 24px);
+  line-height: 1.5;
+  color: #64748b;
+  letter-spacing: -0.04em;
+  margin: 0;
+  padding-block: 4px;
+  max-width: 100%;
+  word-break: keep-all;
+}
+.crunch-page .crunch-hero-cta {
+  position: relative;
+  z-index: 4;
+  flex-shrink: 0;
+  margin-top: 30px;
+  display: inline-flex;
+  justify-content: center;
+  gap: 28px;
+  align-items: center;
+  min-width: 264px;
+  min-height: 66px;
+  border: 1px solid #0083ca;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #0083ca, #0067ac 75%);
+  color: white;
+  padding: 18px 32px;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    0 5px 0 #004c80,
+    0 16px 32px #0067ac30,
+    0 0 0 9px #ffffffa6;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.crunch-page .crunch-hero-cta:hover {
+  background: linear-gradient(145deg, #0067ac, #004c80);
+  box-shadow:
+    inset 0 1px 0 #ffffff45,
+    0 5px 0 #004c80,
+    0 20px 40px #0067ac45,
+    0 0 0 11px #ffffffb3;
+}
+.crunch-hero-cta span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff20;
+  color: white;
+  font-size: 20px;
+}
+.crunch-scene {
+  position: absolute;
+  inset: 45% 0 0;
+  perspective: 850px;
+  overflow: hidden;
+}
+.crunch-crowd {
+  width: 100%;
+  height: 100%;
+  display: block;
+  mask-image: linear-gradient(transparent, #000 12%);
+}
+.crunch-scene-logo {
+  position: absolute;
+  left: 50%;
+  top: 65%;
+  display: flex;
+  width: clamp(270px, 28vw, 440px);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(12px 20px 5px #172b4d30);
+  pointer-events: none;
+}
+.crunch-scene-logo span {
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+}
+.crunch-scene-logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.crunch-scene-logo span {
+  animation: crunch-bob 5s ease-in-out infinite;
+}
+.crunch-scene-caption {
+  position: absolute;
+  bottom: 25px;
+  width: 100%;
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.crunch-motion {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  z-index: 3;
+  border: 1px solid #172b4d22;
+  border-radius: 30px;
+  padding: 8px 14px;
+  font-size: 12px !important;
+  background: #ffffffb0;
+}
+.crunch-idea {
+  text-align: center;
+  padding: 140px 24px;
+  background: white;
+}
+.crunch-page h2 {
+  font-size: clamp(36px, 4.5vw, 72px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.055em;
+  margin: 0 0 30px;
+}
+.crunch-idea > p:last-child,
+.crunch-section-heading > p:last-child {
+  font-size: 20px;
+  line-height: 1.7;
+  color: #64748b;
+}
+.crunch-process {
+  padding: 100px max(32px, calc((100% - 1280px) / 2));
+  background: #eaf5fc;
+}
+.crunch-section-heading {
+  margin-bottom: 50px;
+}
+.crunch-section-heading h2 {
+  font-size: clamp(32px, 3.5vw, 52px);
+}
+.crunch-step {
+  background: white;
+  border-radius: 24px;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.crunch-step:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 35px #0067ac12;
+}
+.crunch-step-icon {
+  font-size: 65px;
+  line-height: 1.2;
+  color: #0083ca;
+  margin-bottom: 50px;
+}
+.crunch-step h3 {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  margin-bottom: 16px;
+}
+.crunch-step p {
+  font-size: 16px;
+  color: #64748b;
+  line-height: 1.7;
+  flex: 1;
+}
+.crunch-step-link {
+  margin-top: 36px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 20px;
+  font-size: 14px;
+  color: #0067ac;
+}
+.crunch-people {
+  padding: 120px max(32px, calc((100% - 1280px) / 2));
+  background: white;
+}
+.crunch-persona-strip {
+  display: flex;
+  overflow: auto;
+  gap: 16px;
+  padding: 8px 4px 24px;
+  scroll-snap-type: x mandatory;
+}
+.crunch-persona {
+  min-width: 185px;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  background: #f7f9fc;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  scroll-snap-align: start;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.crunch-persona:hover {
+  transform: translateY(-5px);
+}
+.crunch-persona[aria-pressed='true'] {
+  border-color: #0067ac;
+  background: #eaf5fc;
+}
+.crunch-persona strong {
+  margin: 16px 0 8px;
+  font-size: 17px;
+}
+.crunch-persona > span {
+  font-size: 14px;
+  color: #64748b;
+}
+.crunch-persona-selected {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 24px;
+  padding: 24px;
+  background: #eaf5fc;
+  border-radius: 22px;
+}
+.crunch-persona-selected h3 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.crunch-persona-selected p {
+  font-size: 16px;
+  color: #64748b;
+}
+.crunch-persona-selected > a {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 14px;
+  color: #0067ac;
+}
+.crunch-report {
+  text-align: center;
+  background: #172b4d;
+  color: white;
+  padding: 120px 24px;
+}
+.crunch-report em {
+  color: #20c4f4;
+}
+.crunch-report > p:not(.crunch-eyebrow) {
+  font-size: 20px;
+  color: #c3d1e3;
+  line-height: 1.7;
+}
+.crunch-report > a {
+  display: inline-block;
+  background: #20c4f4;
+  color: #172b4d;
+  border-radius: 40px;
+  padding: 18px 35px;
+  margin: 35px 0 20px;
+  font-weight: 700;
+}
+.crunch-report > span {
+  display: block;
+  color: #c3d1e3;
+  font-size: 12px;
+}
+.crunch-footer {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 45px max(32px, calc((100% - 1280px) / 2));
+  flex-wrap: wrap;
+}
+.crunch-footer > a {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+.crunch-footer > a span {
+  color: #0067ac;
+}
+.crunch-footer p {
+  color: #64748b;
+  font-size: 14px;
+}
+.crunch-footer small {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 12px;
+}
+.crunch-skip {
+  position: fixed;
+  top: 0;
+  left: 12px;
+  z-index: 10;
+  background: white;
+  padding: 12px;
+  transform: translateY(-120%);
+}
+.crunch-skip:focus {
+  transform: none;
+}
+.crunch-paused .crunch-scene-logo span {
+  animation-play-state: paused;
+}
+@keyframes crunch-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1deg);
+  }
+}
+@media (min-width: 1600px) {
+  .crunch-hero-copy {
+    padding-top: 150px;
+  }
+  .crunch-scene {
+    top: 43%;
+  }
+}
+@media (max-width: 700px) {
+  .crunch-header {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .crunch-brand {
+    width: 42px;
+    height: 42px;
+  }
+  .crunch-header nav {
+    order: 3;
+    flex-basis: 100%;
+    min-height: 44px;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .crunch-start {
+    margin-left: auto;
+    padding: 12px 20px;
+  }
+  .crunch-hero-copy {
+    padding-top: 175px;
+  }
+  .crunch-hero h1 {
+    font-size: 44px;
+  }
+  .crunch-hero {
+    min-height: 800px;
+  }
+  .crunch-page .crunch-hero-cta {
+    min-width: 244px;
+    min-height: 62px;
+    font-size: 18px;
+  }
+  .crunch-scene-logo {
+    top: 72%;
+    width: min(76vw, 340px);
+  }
+  .crunch-scene {
+    top: 48%;
+  }
+  .crunch-idea {
+    padding: 90px 24px;
+  }
+  .crunch-process,
+  .crunch-people {
+    padding: 75px 24px;
+  }
+  .crunch-persona-selected {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .crunch-persona-selected > a {
+    margin-left: 0;
+  }
+  .crunch-persona-selected h3 {
+    font-size: 17px;
+  }
+  .crunch-motion {
+    bottom: 50px;
+    right: 12px;
+  }
+  .crunch-footer {
+    gap: 16px;
+  }
+  .crunch-footer small {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crunch-page * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

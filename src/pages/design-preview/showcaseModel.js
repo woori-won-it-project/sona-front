@@ -1,9 +1,8 @@
-import { mockQuestionValidationIssue } from '@/api/mocks/questionValidation';
 import {
-  checkQuestionText,
-  isDuplicateQuestion,
   validationErrors,
-} from '@/pages/questionSelectionState';
+  validateQuestion as validateNumericQuestion,
+} from '@/utils/questionValidation';
+import { duplicateQuestionIssue } from '@/utils/questionText';
 
 export const personaOptions = {
   ages: ['20대', '30대', '40대', '50대', '60대 이상'],
@@ -96,20 +95,27 @@ export function createExperiment(questions, people, approved, revised = false, t
     revised,
   };
 }
+// The isolated showcase still uses YES/NO answers; production keeps numeric validation.
+function validateShowcaseQuestion(value, questions, questionId) {
+  const result = validateNumericQuestion(value, questions, questionId);
+  if (result.status !== 'BLOCK') return { status: 'BLOCK', reason: 'format' };
+  if (result.reason === 'binary') return { status: 'PASS' };
+  if (
+    result.reason === 'format' &&
+    /(?:입니까|인가요|나요|니까|죠|돼요)[?？.!\s]*$/u.test(value) &&
+    !/(?:어떻게|무엇|왜|언제|어디|어느|누구|얼마|며칠|몇)/u.test(value)
+  )
+    return { status: 'PASS' };
+  return result;
+}
+
 export function validateQuestion(text, questions, editingId) {
   const value = text.trim();
-  const reason = checkQuestionText(value);
-  if (reason) return validationErrors[reason];
-  if (
-    isDuplicateQuestion(
-      questions.map((q) => ({ id: q.id, text: q.title })),
-      value,
-      editingId,
-    )
-  )
-    return validationErrors.duplicate;
-  const issue = mockQuestionValidationIssue(value, true);
-  return issue ? validationErrors[issue.reason] || validationErrors.input : '';
+  const rows = questions.map((q) => ({ id: q.id, text: q.title }));
+  const duplicate = duplicateQuestionIssue(rows, value, editingId);
+  if (duplicate?.reason === 'duplicate') return validationErrors.duplicate;
+  const result = validateShowcaseQuestion(value, rows, editingId);
+  return result.status === 'BLOCK' ? validationErrors[result.reason] || validationErrors.input : '';
 }
 export function validatePdf(files, existing) {
   if (!files.length) return '';

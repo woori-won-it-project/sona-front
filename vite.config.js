@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    // Local release checkouts are build artifacts, not another application test suite.
+    test: { exclude: ['**/node_modules/**', '**/.git/**', 'output/**'] },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

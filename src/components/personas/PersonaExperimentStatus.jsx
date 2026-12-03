@@ -151,13 +151,27 @@ export default function PersonaExperimentStatus({
           waiting={!hasError && !completed}
         />
       </div>
-      {showProgress && (
-        <ReviewProgressBar
-          value={progress}
-          label={rerun ? '페르소나 재실험 진행률' : '페르소나 실험 진행률'}
-          smooth={!failed}
-          timeline={timeline}
+      {rerun && disconnected && (
+        <div
+          aria-hidden="true"
+          className="mt-[calc(24*var(--review-pixel))] h-[calc(6*var(--review-pixel))] max-w-[calc(544*var(--review-pixel))] rounded-full bg-[#dc2626]"
         />
+      )}
+      {showProgress && (
+        <div
+          className={
+            rerun && failed
+              ? '[&_.analysis-progress-fill]:bg-[#dc2626] [&_span]:text-[#dc2626]'
+              : undefined
+          }
+        >
+          <ReviewProgressBar
+            value={progress}
+            label={rerun ? '페르소나 재실험 진행률' : '페르소나 실험 진행률'}
+            smooth={!failed}
+            timeline={timeline}
+          />
+        </div>
       )}
       {onRetry && (
         <button
