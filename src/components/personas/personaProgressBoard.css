@@ -1,173 +1,232 @@
-/* 07·11 실험 진행 표 (이슈 #149): 나이대 × 금융지식 칸에 페르소나 동그라미, 누르면 카드 */
-.persona-board {
-  margin-top: calc(24 * var(--review-pixel));
+/* 07·11 실험 진행 중 페르소나 카드 (이슈 #149): 5초마다 한 명씩, 누르면 카드가 왼쪽으로 가고 오른쪽에 프로필 */
+.persona-spotlight {
+  margin-top: calc(16 * var(--review-pixel));
   display: grid;
-  gap: calc(12 * var(--review-pixel));
+  gap: calc(10 * var(--review-pixel));
   font-size: calc(14 * var(--review-pixel));
 }
 
-.persona-board-top {
+.persona-spotlight-top {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
 }
 
-.persona-board-grid {
-  display: grid;
-  grid-template-columns: calc(72 * var(--review-pixel)) repeat(3, minmax(0, 1fr));
-  gap: calc(8 * var(--review-pixel));
-  align-items: center;
-}
-
-.persona-board-axis {
-  font-size: calc(13 * var(--review-pixel));
-  color: var(--color-sub-text);
-}
-
-.persona-board-cell {
-  display: grid;
-  grid-template-columns: repeat(3, calc(16 * var(--review-pixel)));
-  gap: calc(7 * var(--review-pixel));
-  justify-content: center;
-  align-content: center;
-  min-height: calc(76 * var(--review-pixel));
-  padding: calc(10 * var(--review-pixel)) 0;
-  border-radius: calc(10 * var(--review-pixel));
-  background: var(--color-selected);
-}
-
-.persona-board-cell[data-empty] {
+/* 카드와 프로필을 한 줄에 놓고 가운데 맞춤. 프로필 폭이 0 → 넓어지면 카드가 자연스럽게 왼쪽으로 밀린다 */
+.persona-spotlight-stage {
   display: flex;
-  align-items: center;
   justify-content: center;
-  font-size: calc(12 * var(--review-pixel));
+  align-items: stretch;
+  gap: 0;
+  transition: gap 0.45s ease;
 }
 
-.persona-board-dot {
-  display: inline-block;
-  box-sizing: border-box;
-  width: calc(16 * var(--review-pixel));
-  height: calc(16 * var(--review-pixel));
-  padding: 0;
-  border: 1.5px solid var(--color-processing);
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  vertical-align: -2px;
+.persona-spotlight-stage[data-open] {
+  gap: calc(20 * var(--review-pixel));
 }
 
-button.persona-board-dot:not([data-done]) {
-  animation: persona-board-waiting 1.6s ease-in-out infinite;
-}
-
-.persona-board-dot[data-done] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-}
-
-button.persona-board-dot[aria-pressed='true'],
-button.persona-board-dot:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-@keyframes persona-board-waiting {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  button.persona-board-dot:not([data-done]) {
-    animation: none;
-    opacity: 0.7;
-  }
-}
-
-.persona-board-legend {
+.persona-spotlight-card {
+  flex: 0 0 calc(220 * var(--review-pixel));
   display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  font-size: calc(12 * var(--review-pixel));
-  color: var(--color-sub-text);
-}
-
-.persona-board-legend .persona-board-dot {
-  width: 10px;
-  height: 10px;
-  cursor: default;
-}
-
-.persona-board-hint {
-  font-size: calc(13 * var(--review-pixel));
-  color: var(--color-sub-text);
-}
-
-.persona-board-card {
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--review-pixel));
+  padding: calc(20 * var(--review-pixel)) calc(16 * var(--review-pixel));
   border: 1px solid var(--color-border);
-  border-radius: calc(12 * var(--review-pixel));
+  border-radius: calc(16 * var(--review-pixel));
   background: var(--color-surface);
-  padding: calc(16 * var(--review-pixel)) calc(18 * var(--review-pixel));
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  animation: persona-spotlight-in 0.5s ease both;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.persona-board-card-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.persona-spotlight-card:hover {
+  border-color: var(--color-primary);
 }
 
-.persona-board-avatar {
-  display: grid;
-  place-items: center;
-  width: calc(40 * var(--review-pixel));
-  height: calc(40 * var(--review-pixel));
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--color-processing-bg);
-  color: var(--color-processing-text);
+.persona-spotlight-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.persona-spotlight-stage[data-open] .persona-spotlight-card {
+  animation: none;
+}
+
+.persona-spotlight-portrait {
+  width: calc(112 * var(--review-pixel));
+  height: calc(112 * var(--review-pixel));
+  margin-bottom: calc(6 * var(--review-pixel));
+  background: var(--color-cream);
+}
+
+.persona-spotlight-name {
+  font-size: calc(17 * var(--review-pixel));
   font-weight: 600;
 }
 
-.persona-board-badge {
-  flex-shrink: 0;
-  padding: 2px 10px;
+.persona-spotlight-meta {
+  font-size: calc(13 * var(--review-pixel));
+  color: var(--color-sub-text);
+}
+
+.persona-spotlight-badge {
+  margin-top: calc(6 * var(--review-pixel));
+  padding: 2px 12px;
   border-radius: 999px;
   font-size: calc(12 * var(--review-pixel));
   background: var(--color-processing-bg);
   color: var(--color-processing-text);
 }
 
-.persona-board-badge[data-done] {
+.persona-spotlight-badge[data-done] {
   background: var(--color-correct-bg);
   color: var(--color-correct-text);
 }
 
-.persona-board-details {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-border);
+/* 프로필 칸: 닫혀 있으면 폭 0, 열리면 넓어지며 나타남 */
+.persona-spotlight-detail {
+  flex: 1 1 0;
+  max-width: 0;
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.45s ease,
+    opacity 0.3s ease 0.1s;
+}
+
+.persona-spotlight-stage[data-open] .persona-spotlight-detail {
+  max-width: calc(760 * var(--review-pixel));
+  opacity: 1;
+}
+
+.persona-spotlight-detail-inner {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: calc(14 * var(--review-pixel)) calc(18 * var(--review-pixel));
+  border: 1px solid var(--color-border);
+  border-radius: calc(16 * var(--review-pixel));
+  background: var(--color-surface);
+}
+
+.persona-spotlight-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.persona-spotlight-detail-head .persona-spotlight-source {
+  margin-left: auto;
+}
+
+.persona-spotlight-close {
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-sub-text);
+  font: inherit;
+  font-size: calc(12 * var(--review-pixel));
+  cursor: pointer;
+}
+
+.persona-spotlight-facts {
+  margin-top: 10px;
   display: grid;
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 14px;
   font-size: calc(13 * var(--review-pixel));
 }
 
-.persona-board-details div {
-  display: grid;
-  grid-template-columns: calc(80 * var(--review-pixel)) minmax(0, 1fr);
-  gap: 12px;
+.persona-spotlight-facts div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
 }
 
-.persona-board-details dt {
+.persona-spotlight-facts dt {
+  flex: none;
+  font-size: calc(11.5 * var(--review-pixel));
+}
+
+/* 한 줄로 두고 넘치면 말줄임 (전체 값은 title 로) */
+.persona-spotlight-facts dd {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.persona-spotlight-facts dt {
   color: var(--color-sub-text);
 }
 
-.persona-board-description {
-  margin-top: 12px;
-  line-height: 1.7;
-  font-size: calc(14 * var(--review-pixel));
+.persona-spotlight-stories {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+}
+
+.persona-spotlight-stories h3 {
+  font-size: calc(12 * var(--review-pixel));
+  font-weight: 600;
+  color: var(--color-sub-text);
+}
+
+.persona-spotlight-stories p {
+  font-size: calc(12.5 * var(--review-pixel));
+  line-height: 1.45;
+}
+
+.persona-spotlight-source,
+.persona-spotlight-hint {
+  font-size: calc(12 * var(--review-pixel));
+  color: var(--color-sub-text);
+}
+
+.persona-spotlight-hint {
+  text-align: center;
+}
+
+@keyframes persona-spotlight-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .persona-spotlight-stage,
+  .persona-spotlight-detail {
+    transition: none;
+  }
+  .persona-spotlight-card {
+    animation: none;
+  }
+}
+
+/* 좁은 화면: 프로필을 카드 아래에 */
+@media (max-width: 720px) {
+  .persona-spotlight-stage {
+    flex-direction: column;
+    align-items: center;
+  }
+  .persona-spotlight-stage[data-open] .persona-spotlight-detail {
+    max-width: 100%;
+  }
 }

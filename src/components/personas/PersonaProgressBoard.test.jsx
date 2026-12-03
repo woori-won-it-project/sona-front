@@ -19,14 +19,17 @@ function render(props) {
   );
 }
 
-describe('07 실험 진행 표 화면 (이슈 #149)', () => {
-  it('선택한 사람을 칸에 동그라미로 놓고 풀이를 마친 사람은 채운다', () => {
-    const markup = render({ personaIds: [1, 2, 3], completedPersonaIds: [2] });
+describe('07 실험 진행 중 페르소나 카드 (이슈 #149)', () => {
+  it('한 번에 한 명만 카드로 보여 주고 프로필은 닫혀 있다', () => {
+    const markup = render({ personaIds: [3, 1, 2], completedPersonaIds: [2] });
     expect(markup).toContain('1 / 3명 풀이 완료');
-    expect(markup.match(/class="persona-board-dot"/g)).toHaveLength(5); // 동그라미 3 + 범례 2
-    expect(markup).toContain('aria-label="김소례 풀이 완료 · 카드 열기"');
-    expect(markup).toContain('aria-label="석주연 아직 · 카드 열기"');
-    expect(markup).toContain('선택 안 함');
+    expect(markup.match(/class="persona-spotlight-card"/g)).toHaveLength(1);
+    expect(markup).toContain('석주연'); // ID 순 첫 번째
+    expect(markup).not.toContain('김명일');
+    expect(markup).toContain('곧 풀어요');
+    expect(markup).toContain('aria-expanded="false"');
+    expect(markup).toContain('1 / 3');
+    expect(markup).not.toContain('persona-spotlight-facts');
   });
 
   it('서버가 페르소나 목록을 주지 않으면 아무것도 그리지 않는다', () => {
