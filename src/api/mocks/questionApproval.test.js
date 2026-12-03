@@ -3,6 +3,26 @@ import { createMockQuestionApprovalApi } from './questionApproval';
 import { canCompleteApproval, nextApprovalAction } from '@/pages/questionApprovalState';
 
 describe('mock question approval workflow', () => {
+  it.each([null, 'many'])(
+    'approves every question in display order through the final question (%s)',
+    async (scenario) => {
+      const api = createMockQuestionApprovalApi({ source: 'preview', scenario });
+      const reviewId = scenario ? 62012 : 62011;
+      const questions = await api.list({ reviewId });
+      const visited = [];
+      let currentId = questions[0].questionId;
+      while (currentId != null) {
+        visited.push(currentId);
+        await expect(
+          api.approve({ reviewId, questionId: currentId, referenceAnswer: 'YES' }),
+        ).resolves.toMatchObject({ status: 'APPROVED' });
+        currentId = nextApprovalAction(questions, currentId);
+      }
+      expect(visited).toEqual(questions.map(({ questionId }) => questionId));
+      expect(canCompleteApproval(await api.list({ reviewId }))).toBe(true);
+    },
+  );
+
   it('shows the same saved questions when returning from a direct 07 fixture', async () => {
     const api = createMockQuestionApprovalApi({ source: 'persona', scenario: 'many-questions' });
     const input = { reviewId: 61004, questionId: 18 };

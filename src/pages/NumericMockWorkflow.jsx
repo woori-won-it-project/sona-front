@@ -229,8 +229,17 @@ function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
               disabled={current.approved || active || Boolean(current.approvalIssue)}
               onClick={() => {
                 const saved = approveNumericQuestion(reviewId, current.questionId);
-                if (numericQuestionsFor(saved).every((question) => question.approved))
-                  setSelected(null);
+                const savedQuestions = numericQuestionsFor(saved);
+                if (
+                  !savedQuestions.find((question) => question.questionId === current.questionId)
+                    ?.approved
+                ) {
+                  refresh();
+                  return;
+                }
+                const nextId = nextApprovalAction(list, current.questionId);
+                if (nextId != null) setSelected(nextId);
+                else if (savedQuestions.every((question) => question.approved)) setSelected(null);
                 setChangedApprovals((previous) => {
                   const next = new Set(previous);
                   next.delete(current.questionId);
