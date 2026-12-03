@@ -281,3 +281,28 @@
     padding-inline-start: calc(48 * var(--review-pixel));
   }
 }
+
+/* Keep every sidebar logout consistent despite page-specific action styles. */
+.review-workspace[data-surface='clay'] .review-sidebar-clay .document-sidebar-logout {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-inline: calc(16 * var(--review-pixel));
+  font-family: 'Pretendard', sans-serif;
+  font-size: calc(16 * var(--review-pixel));
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-text);
+  --clay-base: #e9e2d7;
+}
+.review-workspace
+  .review-sidebar-clay
+  .document-sidebar-logout
+  > :is(img, span[aria-hidden='true']) {
+  position: absolute;
+  inset-inline-start: calc(16 * var(--review-pixel));
+  top: 50%;
+  transform: translateY(-50%);
+}

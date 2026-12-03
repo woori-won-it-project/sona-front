@@ -94,9 +94,7 @@ function QuestionBody({ question, personaCount }) {
                   {CAUSES[key].title}
                 </span>
                 <span className={`text-[length:calc(13*var(--r))] ${muted}`}>
-                  {question.number === 3
-                    ? CAUSES[key].detail.replace('읽는 중에 ', '')
-                    : CAUSES[key].detail}
+                  {CAUSES[key].detail}
                 </span>
               </div>
             ))}
