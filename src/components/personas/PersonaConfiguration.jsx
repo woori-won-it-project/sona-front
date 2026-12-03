@@ -251,6 +251,12 @@ function PersonaFilterDropdown({ label, options, values, groupName, onChange }) 
   const summary = useRef(null);
   const caption = values.length ? values.map((value) => options[value]).join(', ') : '전체';
 
+  function selectValues(nextValues) {
+    onChange(nextValues);
+    dropdown.current.open = false;
+    summary.current.focus();
+  }
+
   useEffect(() => {
     function dismiss(event) {
       const element = dropdown.current;
@@ -304,7 +310,7 @@ function PersonaFilterDropdown({ label, options, values, groupName, onChange }) 
           <button
             type="button"
             aria-pressed={!values.length}
-            onClick={() => onChange([])}
+            onClick={() => selectValues([])}
             className="block w-full rounded-md px-2 py-1.5 text-left hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-(--color-primary) aria-pressed:bg-(--color-selected) aria-pressed:text-(color:--color-link)"
           >
             전체
@@ -319,7 +325,7 @@ function PersonaFilterDropdown({ label, options, values, groupName, onChange }) 
                 className="size-4 accent-(--color-primary)"
                 checked={values.includes(value)}
                 onChange={(event) =>
-                  onChange(
+                  selectValues(
                     event.target.checked
                       ? [...values, value]
                       : values.filter((item) => item !== value),
