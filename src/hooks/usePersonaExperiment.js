@@ -108,14 +108,20 @@ export function usePersonaExperiment({
       return read({ reviewId, experimentId: currentExperimentId, signal });
     },
     enabled: currentExperimentId != null,
-    refetchInterval: ({ state }) =>
-      state.status === 'success' &&
-      (state.data?.status === 'RUNNING' ||
-        (state.data?.status === 'COMPLETED' && state.data.resultsSaved === false))
-        ? mock
-          ? 450
-          : 2000
-        : false,
+    refetchInterval: ({ state }) => {
+      const errorStatus = state.error?.status;
+      const transientError =
+        state.status === 'error' &&
+        state.error?.code !== 'EXPERIMENT_CONTEXT_MISMATCH' &&
+        (errorStatus == null || errorStatus === 408 || errorStatus === 429 || errorStatus >= 500);
+      const awaitingResults =
+        state.data?.status === 'COMPLETED' && state.data.resultsSaved !== true;
+      const shouldPoll =
+        state.status === 'error'
+          ? transientError
+          : state.data?.status === 'RUNNING' || awaitingResults;
+      return shouldPoll ? (mock ? 450 : 2000) : false;
+    },
   });
   const execution = useMutation({
     mutationFn: async ({ conditions, retryId }) => {

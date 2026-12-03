@@ -1,6 +1,6 @@
 import client from './client';
 
-/** PDF 2개(각 최대 20MB)를 올리고 서버가 검사·저장할 때까지 기다린다 */
+/** 두 PDF를 올리고 서버가 검사·저장할 때까지 기다린다 */
 const UPLOAD_TIMEOUT = 120_000;
 
 export const documentRegistrationApi = {

@@ -26,6 +26,7 @@ const respondingTitle = '페르소나가 질문에 응답하고 있어요.';
 const steps = '문항별 응답 생성 → 기준답안 대조 → 조항별 결과 정리';
 const waitNote = '문항과 페르소나 수에 따라 실험 시간이 길어질 수 있어요.';
 const completedNote = '문항별 응답과 기준답안 대조가 끝났습니다. 리포트에서 결과를 확인하세요.';
+const homeNote = '검수 홈에서 검수 진행 상태를 확인해 주세요.';
 
 function ExperimentCopy({ copy, title, description, waiting }) {
   const [longWait, setLongWait] = useState(false);
@@ -107,7 +108,7 @@ export default function PersonaExperimentStatus({
       uncertain === 'retry'
         ? '실험 재시도 여부를 확인하지 못했어요.'
         : '실험 시작 여부를 확인하지 못했어요.';
-    description = '기존 실험 상태를 확인해 주세요.';
+    description = onCheck ? '기존 실험 상태를 확인해 주세요.' : homeNote;
   } else if (failed) {
     label = '페르소나 실험 중단';
     title = rerun
@@ -115,11 +116,13 @@ export default function PersonaExperimentStatus({
       : '페르소나 실험을 완료하지 못했어요.';
     description = onRetry
       ? '기존 실험 조건으로 다시 시도할 수 있어요.'
-      : '기존 실험 상태를 확인해 주세요.';
+      : onCheck
+        ? '기존 실험 상태를 확인해 주세요.'
+        : homeNote;
   } else if (disconnected) {
     label = '실험 상태 조회 실패';
     title = '실험 상태를 확인하지 못했어요.';
-    description = '실험 상태를 다시 확인해 주세요.';
+    description = onCheck ? '실험 상태를 다시 확인해 주세요.' : '잠시 후 다시 확인해 주세요.';
   } else if (activity !== 'loading') {
     label = rerun ? '재실험 진행 중' : '실험 진행 중';
     title = activity === 'responding' ? respondingTitle : copy[activity];
@@ -127,7 +130,7 @@ export default function PersonaExperimentStatus({
 
   return (
     <section
-      className="persona-status-card mt-[calc(20*var(--review-pixel))] min-h-[calc(278*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(27*var(--review-pixel))] pt-[calc(26*var(--review-pixel))] pb-[calc(36*var(--review-pixel))]"
+      className={`persona-status-card mt-[calc(20*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(27*var(--review-pixel))] pt-[calc(26*var(--review-pixel))] pb-[calc(36*var(--review-pixel))] ${rerun ? 'min-h-[calc(278*var(--review-pixel))]' : ''}`}
       data-state={completed ? 'completed' : failed ? 'failed' : undefined}
       aria-busy={checking || retrying || starting}
     >

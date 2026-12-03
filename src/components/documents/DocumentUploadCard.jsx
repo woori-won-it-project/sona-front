@@ -2,7 +2,7 @@ import FigmaImage from '@/components/FigmaImage';
 import { useId, useRef } from 'react';
 import clayPolicy from '@/assets/figma-icons/registration-policy.png';
 import claySummary from '@/assets/figma-icons/registration-summary.png';
-import { documentSize } from '@/pages/documentRegistrationState';
+import { documentSize, maxDocumentMegabytes } from '@/pages/documentRegistrationState';
 
 import useDocumentDropZone from './useDocumentDropZone';
 
@@ -75,7 +75,9 @@ export default function DocumentUploadCard({
               <p className="text-[length:calc(14*var(--review-pixel))] leading-normal text-(color:--color-sub-text)">
                 {description}
               </p>
-              <p className="mt-2 text-(color:--color-sub-text)">PDF · 최대 20MB</p>
+              <p className="mt-2 text-(color:--color-sub-text)">
+                PDF · 최대 {maxDocumentMegabytes}MB
+              </p>
             </>
           )}
         </div>
