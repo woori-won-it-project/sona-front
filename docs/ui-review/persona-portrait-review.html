@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>07 페르소나 초상 검수</title>
+    <style>
+      @font-face {
+        font-family: Pretendard;
+        src: url('../../src/assets/PretendardVariable.woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f7f7;
+        color: #293f56;
+        font:
+          15px/1.5 Pretendard,
+          sans-serif;
+      }
+      main {
+        max-width: 1312px;
+        margin: auto;
+        padding: 24px;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 4px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: #496b8d;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 8px;
+      }
+      li {
+        display: grid;
+        justify-items: center;
+        background: #faf8f3;
+        border-radius: 12px;
+        padding: 8px;
+        text-align: center;
+      }
+      img,
+      .placeholder {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        margin-bottom: 4px;
+      }
+      .placeholder {
+        display: grid;
+        place-items: center;
+        background: #ebe5da;
+        color: #64748b;
+      }
+      strong {
+        font-weight: 600;
+      }
+      .asset,
+      .unassigned {
+        font-size: 12px;
+        color: #536780;
+      }
+      .unassigned {
+        color: #754a16;
+      }
+      @media (max-width: 880px) {
+        ol {
+          grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+        }
+      }
+      @media print {
+        main {
+          padding: 0;
+        }
+        li {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>07 페르소나 초상 검수</h1>
+      <p>백엔드 dev 고정 패널 81명 · 개별 배정 81명 · 이미지 미배정 0명</p>
+      <ol>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-12.png" /><strong
+            >석주연</strong
+          ><span>여성 · 27세</span><span class="asset">kr-4-12</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-32.png" /><strong
+            >박채미</strong
+          ><span>여성 · 29세</span><span class="asset">kr-4-32</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-22.png" /><strong
+            >이현종</strong
+          ><span>남성 · 23세</span><span class="asset">kr-1-22</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-52.png" /><strong
+            >안승희</strong
+          ><span>여성 · 22세</span><span class="asset">kr-1-52</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-24.png" /><strong
+            >이을</strong
+          ><span>남성 · 23세</span><span class="asset">kr-1-24</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-21.png" /><strong
+            >손수현</strong
+          ><span>여성 · 22세</span><span class="asset">kr-3-21</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-42.png" /><strong
+            >김진수</strong
+          ><span>남성 · 25세</span><span class="asset">kr-4-42</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-34.png" /><strong
+            >송지은</strong
+          ><span>여성 · 27세</span><span class="asset">kr-1-34</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-54.png" /><strong
+            >임승규</strong
+          ><span>남성 · 28세</span><span class="asset">kr-2-54</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-21.png" /><strong
+            >주혜경</strong
+          ><span>여성 · 21세</span><span class="asset">kr-2-21</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-52.png" /><strong
+            >이동규</strong
+          ><span>남성 · 27세</span><span class="asset">kr-3-52</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-55.png" /><strong
+            >한의현</strong
+          ><span>남성 · 28세</span><span class="asset">kr-4-55</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-32.png" /><strong
+            >최은비</strong
+          ><span>여성 · 28세</span><span class="asset">kr-2-32</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-45.png" /><strong
+            >김민지</strong
+          ><span>여성 · 25세</span><span class="asset">kr-2-45</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-51.png" /><strong
+            >안성희</strong
+          ><span>여성 · 29세</span><span class="asset">kr-2-51</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-41.png" /><strong
+            >전건우</strong
+          ><span>남성 · 21세</span><span class="asset">kr-3-41</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-21.png" /><strong
+            >송다윤</strong
+          ><span>여성 · 25세</span><span class="asset">kr-4-21</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-35.png" /><strong
+            >김연수</strong
+          ><span>남성 · 27세</span><span class="asset">kr-1-35</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-32.png" /><strong
+            >박설</strong
+          ><span>여성 · 29세</span><span class="asset">kr-1-32</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-12.png" /><strong
+            >김다영</strong
+          ><span>여성 · 26세</span><span class="asset">kr-2-12</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-32.png" /><strong
+            >윤승아</strong
+          ><span>여성 · 22세</span><span class="asset">kr-3-32</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-52.png" /><strong
+            >김상엽</strong
+          ><span>남성 · 24세</span><span class="asset">kr-4-52</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-12.png" /><strong
+            >노예원</strong
+          ><span>여성 · 29세</span><span class="asset">kr-3-12</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-53.png" /><strong
+            >문다경</strong
+          ><span>여성 · 27세</span><span class="asset">kr-3-53</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-25.png" /><strong
+            >양소현</strong
+          ><span>여성 · 28세</span><span class="asset">kr-3-25</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-35.png" /><strong
+            >장주원</strong
+          ><span>남성 · 28세</span><span class="asset">kr-2-35</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-25.png" /><strong
+            >김지민</strong
+          ><span>여성 · 21세</span><span class="asset">kr-4-25</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-34.png" /><strong
+            >박자영</strong
+          ><span>여성 · 47세</span><span class="asset">kr-3-34</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-35.png" /><strong
+            >홍도영</strong
+          ><span>남성 · 42세</span><span class="asset">kr-3-35</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-15.png" /><strong
+            >정성헌</strong
+          ><span>남성 · 43세</span><span class="asset">kr-3-15</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-5-11.png" /><strong
+            >조현웅</strong
+          ><span>남성 · 44세</span><span class="asset">kr-5-11</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-41.png" /><strong
+            >최은희</strong
+          ><span>여성 · 47세</span><span class="asset">kr-1-41</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-15.png" /><strong
+            >이성훈</strong
+          ><span>남성 · 49세</span><span class="asset">kr-4-15</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-34.png" /><strong
+            >윤한진</strong
+          ><span>여성 · 45세</span><span class="asset">kr-2-34</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-35.png" /><strong
+            >한지용</strong
+          ><span>남성 · 40세</span><span class="asset">kr-4-35</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-15.png" /><strong
+            >유지영</strong
+          ><span>남성 · 43세</span><span class="asset">kr-2-15</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-41.png" /><strong
+            >이현정</strong
+          ><span>여성 · 44세</span><span class="asset">kr-4-41</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-15.png" /><strong
+            >정경수</strong
+          ><span>남성 · 47세</span><span class="asset">kr-1-15</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-33.png" /><strong
+            >장태경</strong
+          ><span>남성 · 44세</span><span class="asset">kr-2-33</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-14.png" /><strong
+            >이지윤</strong
+          ><span>여성 · 42세</span><span class="asset">kr-4-14</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-43.png" /><strong
+            >유은기</strong
+          ><span>여성 · 40세</span><span class="asset">kr-1-43</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-33.png" /><strong
+            >송희도</strong
+          ><span>남성 · 48세</span><span class="asset">kr-1-33</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-5-12.png" /><strong
+            >진상희</strong
+          ><span>남성 · 46세</span><span class="asset">kr-5-12</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-14.png" /><strong
+            >김채연</strong
+          ><span>여성 · 41세</span><span class="asset">kr-3-14</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-54.png" /><strong
+            >이혜경</strong
+          ><span>여성 · 44세</span><span class="asset">kr-1-54</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-5-14.png" /><strong
+            >이홍일</strong
+          ><span>남성 · 44세</span><span class="asset">kr-5-14</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-51.png" /><strong
+            >박은정</strong
+          ><span>여성 · 49세</span><span class="asset">kr-3-51</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-14.png" /><strong
+            >윤유진</strong
+          ><span>여성 · 41세</span><span class="asset">kr-2-14</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-43.png" /><strong
+            >최민희</strong
+          ><span>여성 · 40세</span><span class="asset">kr-4-43</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-42.png" /><strong
+            >최이진</strong
+          ><span>여성 · 44세</span><span class="asset">kr-2-42</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-5-21.png" /><strong
+            >이채원</strong
+          ><span>여성 · 45세</span><span class="asset">kr-5-21</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-34.png" /><strong
+            >신민아</strong
+          ><span>여성 · 48세</span><span class="asset">kr-4-34</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-5-13.png" /><strong
+            >장창덕</strong
+          ><span>남성 · 45세</span><span class="asset">kr-5-13</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-14.png" /><strong
+            >류영란</strong
+          ><span>여성 · 47세</span><span class="asset">kr-1-14</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-54.png" /><strong
+            >조금숙</strong
+          ><span>여성 · 60세</span><span class="asset">kr-4-54</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-53.png" /><strong
+            >안을환</strong
+          ><span>여성 · 61세</span><span class="asset">kr-2-53</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-53.png" /><strong
+            >유인화</strong
+          ><span>남성 · 69세</span><span class="asset">kr-4-53</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-31.png" /><strong
+            >이성규</strong
+          ><span>남성 · 67세</span><span class="asset">kr-1-31</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-23.png" /><strong
+            >김인숙</strong
+          ><span>여성 · 63세</span><span class="asset">kr-1-23</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-33.png" /><strong
+            >변동일</strong
+          ><span>남성 · 61세</span><span class="asset">kr-3-33</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-23.png" /><strong
+            >이미경</strong
+          ><span>여성 · 63세</span><span class="asset">kr-4-23</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-45.png" /><strong
+            >오인숙</strong
+          ><span>여성 · 69세</span><span class="asset">kr-4-45</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-31.png" /><strong
+            >송종갑</strong
+          ><span>남성 · 62세</span><span class="asset">kr-2-31</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-31.png" /><strong
+            >한재영</strong
+          ><span>남성 · 69세</span><span class="asset">kr-4-31</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-45.png" /><strong
+            >김영자</strong
+          ><span>여성 · 68세</span><span class="asset">kr-1-45</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-43.png" /><strong
+            >장승춘</strong
+          ><span>남성 · 67세</span><span class="asset">kr-2-43</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-54.png" /><strong
+            >송원식</strong
+          ><span>남성 · 65세</span><span class="asset">kr-3-54</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-44.png" /><strong
+            >박호선</strong
+          ><span>남성 · 69세</span><span class="asset">kr-1-44</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-43.png" /><strong
+            >변순옥</strong
+          ><span>여성 · 65세</span><span class="asset">kr-3-43</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-23.png" /><strong
+            >정채봉</strong
+          ><span>여성 · 65세</span><span class="asset">kr-2-23</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-44.png" /><strong
+            >이기천</strong
+          ><span>남성 · 67세</span><span class="asset">kr-4-44</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-31.png" /><strong
+            >정일</strong
+          ><span>남성 · 66세</span><span class="asset">kr-3-31</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-5-22.png" /><strong
+            >김갑순</strong
+          ><span>여성 · 60세</span><span class="asset">kr-5-22</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-23.png" /><strong
+            >장태숙</strong
+          ><span>여성 · 62세</span><span class="asset">kr-3-23</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-1-53.png" /><strong
+            >박우연</strong
+          ><span>남성 · 67세</span><span class="asset">kr-1-53</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-52.png" /><strong
+            >김호철</strong
+          ><span>남성 · 60세</span><span class="asset">kr-2-52</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-4-33.png" /><strong
+            >유재경</strong
+          ><span>남성 · 60세</span><span class="asset">kr-4-33</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-2-44.png" /><strong
+            >김미자</strong
+          ><span>여성 · 67세</span><span class="asset">kr-2-44</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-5-23.png" /><strong
+            >홍병옥</strong
+          ><span>여성 · 60세</span><span class="asset">kr-5-23</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-3-55.png" /><strong
+            >배소현</strong
+          ><span>여성 · 64세</span><span class="asset">kr-3-55</span>
+        </li>
+        <li>
+          <img alt="" src="../../src/assets/persona-portraits/korean-3d/kr-5-24.png" /><strong
+            >이영심</strong
+          ><span>여성 · 63세</span><span class="asset">kr-5-24</span>
+        </li>
+      </ol>
+      <p>
+        페르소나 출처는
+        <a href="https://huggingface.co/datasets/nvidia/Nemotron-Personas-Korea"
+          >NVIDIA Nemotron-Personas-Korea</a
+        >의 합성 인물입니다. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </p>
+    </main>
+  </body>
+</html>
