@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import FigmaImage from '@/components/FigmaImage';
+import documentIcon from '@/assets/figma-icons/home-document.png';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
@@ -452,11 +454,22 @@ function ReportList() {
               key={review.reviewId}
               className="flex flex-wrap items-center justify-between gap-3 rounded-[calc(12*var(--review-pixel))] bg-(--color-surface) px-5 py-4"
             >
-              <span className="grid min-w-0">
-                <span className="truncate font-medium" title={review.filename ?? undefined}>
-                  {review.filename ?? '파일명 없음'}
+              <span className="flex min-w-0 items-center gap-[calc(12*var(--review-pixel))]">
+                <FigmaImage
+                  src={documentIcon}
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="size-[calc(20*var(--review-pixel))] shrink-0 object-contain"
+                />
+                <span className="grid min-w-0">
+                  <span className="truncate font-medium" title={review.filename ?? undefined}>
+                    {review.filename ?? '파일명 없음'}
+                  </span>
+                  <span className="text-sm text-(color:--color-sub-text)">
+                    {reviewMeta(review)}
+                  </span>
                 </span>
-                <span className="text-sm text-(color:--color-sub-text)">{reviewMeta(review)}</span>
               </span>
               <Link
                 to={`/reviews/${encodeURIComponent(review.reviewId)}/report`}
