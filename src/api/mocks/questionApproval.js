@@ -124,7 +124,12 @@ export function createMockQuestionApprovalApi({ source, questionScenario, scenar
         }))
       : null;
   function get(reviewId) {
-    if (personaQuestions) return { currentStep: 'PERSONA_SELECT', questions: personaQuestions };
+    if (personaQuestions) {
+      const key = previewKey(reviewId, 'persona:' + scenario);
+      if (!preview.has(key))
+        preview.set(key, { currentStep: 'PERSONA_SELECT', questions: personaQuestions });
+      return preview.get(key);
+    }
     if (!shared) return previewReview(reviewId, scenario);
     const review = getMockQuestionReview(reviewId, questionScenario);
     if (!review) throw { status: 404, code: 'NOT_FOUND' };
@@ -141,6 +146,10 @@ export function createMockQuestionApprovalApi({ source, questionScenario, scenar
   }
 
   function store(reviewId, review) {
+    if (personaQuestions) {
+      preview.set(previewKey(reviewId, 'persona:' + scenario), review);
+      return;
+    }
     if (!shared) persistPreview(reviewId, scenario, review);
   }
 
@@ -156,7 +165,7 @@ export function createMockQuestionApprovalApi({ source, questionScenario, scenar
     await wait('approve');
     const review = get(reviewId);
     const question = selectedQuestion(review, questionId);
-    if (review.currentStep !== 'ANSWER_APPROVE') {
+    if (!['ANSWER_APPROVE', 'PERSONA_SELECT'].includes(review.currentStep)) {
       throw { status: 409, code: 'INVALID_REVIEW_STATUS' };
     }
     if (!isReferenceAnswer(referenceAnswer)) {

@@ -531,7 +531,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
   if (homeScenario) personaParams.set('homeScenario', homeScenario);
   const personaPath = '/personas/' + reviewId + (mock ? '?' + personaParams : '');
 
-  const readOnly = review.data?.currentStep === 'PERSONA_SELECT';
+  const personaStep = review.data?.currentStep === 'PERSONA_SELECT';
   const questionId = selected?.questionId;
   const item = detail.data;
   const reviewQuestions = questions.map((question) =>
@@ -545,7 +545,6 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
   const hasDraft = Object.hasOwn(answers, questionId);
   const answer = answers[questionId] ?? item?.referenceAnswer;
   const canApprove =
-    !readOnly &&
     item != null &&
     !detail.isFetching &&
     !detail.isError &&
@@ -606,7 +605,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
       navigate(questionPath);
       return;
     }
-    if (action === 'complete' && readOnly) {
+    if (action === 'complete' && personaStep) {
       navigate(personaPath);
       return;
     }
@@ -644,8 +643,8 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         complete: '전체 승인을 확인하지 못했어요. 다시 시도해 주세요.',
       };
       setFeedback(
-        action === 'approve' && savedApproval && error.code === 'INVALID_QUESTION_STATUS'
-          ? '서버에서 승인된 문항의 재승인을 허용하지 않아요.'
+        action === 'approve' && error.code === 'REVIEW_LOCKED'
+          ? '실험이 시작된 검수는 기준답안을 변경할 수 없어요.'
           : messages[action],
       );
     }
@@ -775,7 +774,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
               reviewDocuments={review.data?.documents}
               options={approvalAnswerOptions(item)}
               answer={answer}
-              disabled={unavailable || readOnly || detail.isFetching}
+              disabled={unavailable || detail.isFetching}
               onAnswer={changeAnswer}
             />
           ) : (

@@ -117,6 +117,11 @@ export function useQuestionApproval({ reviewId, mockContext, selectedId }) {
         queryClient.setQueryData(targetKey, (current) =>
           current ? { ...current, ...result } : current,
         );
+        for (const queryKey of [
+          ['persona-experiment', reviewId],
+          ['question-selection', reviewId],
+        ])
+          void queryClient.invalidateQueries({ queryKey, refetchType: 'none' });
         return;
       }
       queryClient.setQueryData(reviewKey, (current) => ({ ...current, ...result }));
