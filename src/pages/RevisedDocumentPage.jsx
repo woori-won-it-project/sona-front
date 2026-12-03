@@ -8,9 +8,12 @@ import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
 import { fileErrors } from './documentRegistrationState';
 import './documentRegistration.css';
+import './revisedDocument.css';
+import documentIcon from '@/assets/question-selection/clay-source.png';
+import backArrow from '@/assets/experiment-comparison/clay-back-arrow.png';
 
 const card =
-  'rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) p-[calc(21*var(--review-pixel))]';
+  'revised-document-panel rounded-[calc(20*var(--review-pixel))] p-[calc(21*var(--review-pixel))]';
 const heading = 'text-[length:calc(18*var(--review-pixel))] font-semibold';
 const buttonBase =
   'workflow-control workflow-press sona-clay inline-flex min-h-[calc(40*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(16*var(--review-pixel))] text-center text-[length:calc(14*var(--review-pixel))] font-semibold disabled:cursor-not-allowed';
@@ -19,10 +22,13 @@ function FileRow({ name, size, version }) {
   const format = fileFormat(name);
   return (
     <div className="mt-[calc(12*var(--review-pixel))] grid min-h-[calc(52*var(--review-pixel))] grid-cols-[auto_minmax(0,1fr)] items-center gap-[calc(10*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] bg-(--color-selected) px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto]">
-      <span
-        className={`justify-self-start rounded bg-(--color-background) px-[calc(7*var(--review-pixel))] py-[calc(5*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] font-medium ${format === 'PDF' ? 'text-[#dc2626]' : 'text-(color:--color-link)'}`}
-      >
-        {format}
+      <span className="flex items-center gap-[calc(6*var(--review-pixel))]">
+        <img
+          src={documentIcon}
+          alt=""
+          className="size-[calc(30*var(--review-pixel))] object-contain"
+        />
+        <span className="sr-only">{format}</span>
       </span>
       <span className="min-w-0 font-medium wrap-anywhere">{name}</span>
       <span>상품설명서</span>
@@ -131,6 +137,7 @@ function Upload({ reviewId, experimentId, search }) {
       homePath={reviewHomeRoute(mock, search)}
       reportPath={reportPath}
       activeSection="report"
+      workflowStep="10"
       scrollContent
       contentClassName="workflow-swap"
     >
@@ -241,7 +248,7 @@ function Upload({ reviewId, experimentId, search }) {
           <div
             data-dragging={dropZone['data-dragging']}
             data-editable={!pending}
-            className="workflow-control workflow-swap document-upload-card mt-[calc(12*var(--review-pixel))] flex min-h-[calc(137*var(--review-pixel))] flex-col items-center justify-center gap-[calc(8*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] border border-(--color-border) bg-(--color-surface) p-[calc(16*var(--review-pixel))] text-center"
+            className="revised-document-drop workflow-control workflow-swap document-upload-card mt-[calc(12*var(--review-pixel))] flex min-h-[calc(137*var(--review-pixel))] flex-col items-center justify-center gap-[calc(8*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] border border-(--color-border) p-[calc(16*var(--review-pixel))] text-center"
           >
             <svg
               className="size-[calc(24*var(--review-pixel))] text-(color:--color-link)"
@@ -279,8 +286,17 @@ function Upload({ reviewId, experimentId, search }) {
         )}
       </section>
       <footer className="mt-[calc(22*var(--review-pixel))] flex justify-between gap-[calc(12*var(--review-pixel))]">
-        <Link to={reportPath} data-tone="mist" className={buttonBase}>
-          ← 분석 리포트로
+        <Link
+          to={reportPath}
+          data-tone="primary"
+          className={`${buttonBase} min-w-[calc(166*var(--review-pixel))] gap-[calc(8*var(--review-pixel))]`}
+        >
+          <img
+            src={backArrow}
+            alt=""
+            className="h-[calc(18*var(--review-pixel))] w-[calc(24*var(--review-pixel))] object-contain"
+          />
+          분석 리포트로
         </Link>
         <button
           type="button"
