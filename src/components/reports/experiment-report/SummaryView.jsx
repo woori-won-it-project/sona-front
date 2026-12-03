@@ -12,7 +12,7 @@ import {
   wrongTotal,
 } from '@/pages/experimentReportState';
 import { Bar, Pill, ResultLegend, ResultStack } from './ui';
-import { COLORS, cardTitle, linkText, muted, panel } from './styles';
+import { cardTitle, linkText, muted, panel } from './styles';
 
 function directionParticle(text) {
   const last = text.at(-1);
@@ -162,7 +162,7 @@ export default function SummaryView({ report, paths }) {
             <span>
               {ageLabel(cell.age)} · 금융지식 {literacyLabel(cell.literacy)}
             </span>
-            <Bar value={cell.value} color={COLORS.critical} label={`${cell.value}점`} />
+            <Bar value={cell.value} color="var(--color-accent)" label={`${cell.value}점`} />
             <span className="text-right tabular-nums">{cell.value}점</span>
           </div>
         ))}
