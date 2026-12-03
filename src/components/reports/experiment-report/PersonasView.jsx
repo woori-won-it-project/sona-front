@@ -5,8 +5,9 @@ import {
   filterPersonas,
   readPersonaFilters,
 } from '@/pages/experimentReportState';
-import { ResultLegend } from './ui';
-import { muted, panel, select } from './styles';
+import filterChevron from '@/assets/analysis-report/filter-chevron.svg';
+import { PersonaResultLegend } from './ui';
+import { muted, panel } from './styles';
 import PersonaCard from './PersonaCard';
 
 export default function PersonasView({ report, search, setSearch, paths }) {
@@ -19,33 +20,27 @@ export default function PersonasView({ report, search, setSearch, paths }) {
     setSearch(next, { replace: true, preventScrollReset: true });
   };
   const choose = (id, label, key, value, options) => (
-    <>
-      <label htmlFor={id} className={`text-[length:calc(13*var(--r))] ${muted}`}>
-        {label}
-      </label>
-      <select
-        id={id}
-        className={select}
-        value={value ?? ''}
-        onChange={(e) => update(key, e.target.value)}
-      >
-        <option value="">전체</option>
-        {options.map(([k, l]) => (
-          <option key={k} value={k}>
-            {l}
-          </option>
-        ))}
-      </select>
-    </>
+    <label className="report-persona-field" htmlFor={id}>
+      {label}
+      <span className="report-persona-select">
+        <select id={id} value={value ?? ''} onChange={(e) => update(key, e.target.value)}>
+          <option value="">전체</option>
+          {options.map(([k, l]) => (
+            <option key={k} value={k}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <img src={filterChevron} width={13} height={13} alt="" />
+      </span>
+    </label>
   );
   return (
-    <div className="mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))]">
-      <section
-        className={`${panel} flex flex-wrap items-center gap-[calc(8*var(--r))] p-[calc(14*var(--r))]`}
-      >
+    <div className="report-personas">
+      <section className="report-persona-filters" aria-label="페르소나 필터">
         {choose('persona-age', '나이', 'age', filters.ageGroup, AGE_GROUPS)}
         {choose('persona-literacy', '금융지식', 'lit', filters.literacy, LITERACY)}
-        {choose('persona-house', '가구', 'house', filters.household, HOUSEHOLDS)}
+        {choose('persona-house', '가구 형태', 'house', filters.household, HOUSEHOLDS)}
         {choose(
           'persona-wrong',
           '틀린 문항',
@@ -53,48 +48,47 @@ export default function PersonasView({ report, search, setSearch, paths }) {
           filters.wrongQuestionId,
           report.questions.map((q) => [String(q.questionId), `Q${q.number} ${q.title ?? ''}`]),
         )}
-        <label className="flex items-center gap-[calc(6*var(--r))] text-[length:calc(13*var(--r))]">
+        <label className="report-persona-critical">
           <input
             type="checkbox"
             checked={filters.criticalOnly}
             onChange={(e) => update('crit', e.target.checked ? '1' : '')}
           />
-          치명적 오답만
+          치명적 오답만 보기
         </label>
-        <label htmlFor="persona-search" className="sr-only">
-          이름·직업 검색
+        <label htmlFor="persona-search" className="report-persona-field report-persona-search">
+          검색
+          <input
+            id="persona-search"
+            type="search"
+            aria-label="이름·직업 검색"
+            placeholder="이름·직업 검색"
+            defaultValue={filters.text}
+            onChange={(e) => update('q', e.target.value.trim())}
+          />
         </label>
-        <input
-          id="persona-search"
-          type="search"
-          placeholder="이름·직업 검색"
-          defaultValue={filters.text}
-          onChange={(e) => update('q', e.target.value.trim())}
-          className={`${select} min-w-0 flex-1 basis-[calc(160*var(--r))]`}
-        />
-        <span
-          className={`text-[length:calc(13*var(--r))] tabular-nums ${muted}`}
-          aria-live="polite"
-        >
-          {people.length} / {report.personas.length}명
-        </span>
       </section>
-      <p
-        className={`flex flex-wrap items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}
-      >
-        숫자 네모 1~{report.questions.length}은 Q1~Q{report.questions.length} 결과예요.
-        <ResultLegend />
-      </p>
+      <div className="report-persona-results">
+        <p className="report-persona-count" aria-live="polite">
+          <span>검색 결과</span>
+          <strong>{people.length}명</strong>
+          <small>/ 전체 {report.personas.length}명</small>
+        </p>
+        <PersonaResultLegend />
+      </div>
       {people.length ? (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(250*var(--r)),1fr))] gap-[calc(10*var(--r))]">
-          {people.map((p) => (
-            <PersonaCard
-              key={p.reviewPersonaId}
-              persona={p}
-              questions={report.questions}
-              to={paths.persona(p.reviewPersonaId)}
-            />
-          ))}
+        <div className="report-persona-list" role="region" aria-label="페르소나 목록" tabIndex={0}>
+          <div className="report-persona-grid">
+            {people.map((p) => (
+              <PersonaCard
+                key={p.reviewPersonaId}
+                persona={p}
+                questions={report.questions}
+                to={paths.persona(p.reviewPersonaId)}
+                showProfileAction
+              />
+            ))}
+          </div>
         </div>
       ) : (
         <p className={`${panel} p-[calc(18*var(--r))] ${muted}`} role="status">
