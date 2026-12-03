@@ -22,15 +22,9 @@ import { reportRoute, revisedDocumentRoute } from './analysisReportState';
 import { PERSONA_FILTER_KEYS } from './experimentReportState';
 import { hasReport, reviewHomeRoute, reviewMeta } from './reviewHomeState';
 import './analysisReport.css';
-import { kstDate } from '@/utils/serverTime';
+import ReportHeader, { ReportTabs } from '@/components/reports/experiment-report/ReportHeader';
 
 const title = 'text-[length:calc(28*var(--r))] leading-[calc(33*var(--r))] font-bold break-words';
-const TABS = [
-  ['', '요약'],
-  ['questions', '문항별'],
-  ['segments', '고객 유형별'],
-  ['personas', '페르소나'],
-];
 const VIEWS = ['questions', 'segments', 'personas', 'responses'];
 
 function ReportNotice({ children, retry, pending }) {
@@ -196,7 +190,6 @@ export default function AnalysisReportPage() {
       homePath={reviewHomeRoute(mock, search)}
       reportPath={!invalid ? paths.view('') : undefined}
       activeSection="report"
-      workflowStep={version > 1 ? '12' : '08'}
       scrollContent
       waveSrc={wave}
       contentClassName={`report-workspace report-workspace-shell${version > 1 ? ' report-workspace-rerun' : ' report-workspace-initial'}`}
@@ -205,87 +198,21 @@ export default function AnalysisReportPage() {
         className="report-page text-[length:calc(15*var(--r))]"
         style={{ '--r': 'var(--review-pixel)' }}
       >
-        <div className="report-heading flex flex-wrap items-end justify-between gap-x-[calc(20*var(--r))] gap-y-[calc(10*var(--r))]">
-          <div className="report-context grid min-w-0 flex-1 basis-[calc(320*var(--r))] gap-[calc(6*var(--r))]">
-            <div className="flex flex-wrap items-center gap-[calc(10*var(--r))]">
-              <h1 className={title}>{version ? `V${version} ` : ''}분석 리포트</h1>
-              <VersionSelect
-                versions={versionList.data?.versions}
-                reviewId={reviewId}
-                experimentId={experimentId}
-                onSelect={(id) =>
-                  navigate(reportRoute({ reviewId, experimentId: id, view: tab, search }))
-                }
-              />
-            </div>
-            {report && (
-              <div className="flex flex-wrap gap-[calc(6*var(--r))] text-[length:calc(12*var(--r))]">
-                {[
-                  `가상 고객 ${report.summary.personaCount}명`,
-                  `${report.summary.questionCount}문항 · 3지선다`,
-                  kstDate(report.createdAt) && `${kstDate(report.createdAt)} 실험`,
-                ]
-                  .filter(Boolean)
-                  .map((chip) => (
-                    <span
-                      key={chip}
-                      className="rounded-[calc(7*var(--r))] bg-(--color-selected) px-[calc(10*var(--r))] py-[calc(3*var(--r))] text-(color:--color-link)"
-                    >
-                      {chip}
-                    </span>
-                  ))}
-              </div>
-            )}
-          </div>
-          {report && (
-            <div className="flex flex-wrap items-center gap-[calc(8*var(--r))] lg:basis-full lg:justify-end">
-              <button type="button" className={button} onClick={() => setHowToOpen(true)}>
-                이 리포트 읽는 법
-              </button>
-              <button type="button" className={button} onClick={() => setComparisonOpen(true)}>
-                실험 결과 비교
-              </button>
-              <Link
-                className={button}
-                to={revisedDocumentRoute({ reviewId, experimentId, search })}
-              >
-                수정 문서 등록
-              </Link>
-              {revisionPath ? (
-                <Link className={primary} to={revisionPath}>
-                  수정 제안 보기
-                </Link>
-              ) : (
-                <button type="button" className={primary} disabled title="오답 응답이 없어요.">
-                  수정 제안 보기
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-        {!invalid && (
-          <nav
-            aria-label="리포트 탭"
-            className="mt-[calc(12*var(--r))] flex gap-[calc(4*var(--r))] overflow-x-auto border-b border-(--color-border) pb-[calc(4*var(--r))]"
-          >
-            {TABS.map(([key, label]) => (
-              <Link
-                key={label}
-                to={paths.view(key)}
-                aria-current={tab === key ? 'page' : undefined}
-                data-tone="mist"
-                className={`sona-clay report-tab relative grid min-h-[calc(45*var(--r))] auto-cols-max grid-flow-col items-center rounded-[calc(12*var(--r))] px-[calc(16*var(--r))] text-[length:calc(14*var(--r))] whitespace-nowrap ${tab === key ? 'font-semibold' : ''}`}
-              >
-                {key === 'personas' ? '전체 페르소나' : label}
-                {key === 'personas' && report && (
-                  <span className={`ml-[calc(4*var(--r))] font-normal tabular-nums ${muted}`}>
-                    {report.personas.length}명
-                  </span>
-                )}
-              </Link>
-            ))}
-          </nav>
-        )}
+        <ReportHeader
+          report={report}
+          versionSelection={{
+            versions: versionList.data?.versions,
+            reviewId,
+            experimentId,
+            onSelect: (id) =>
+              navigate(reportRoute({ reviewId, experimentId: id, view: tab, search })),
+          }}
+          uploadPath={revisedDocumentRoute({ reviewId, experimentId, search })}
+          revisionPath={revisionPath}
+          onHowTo={() => setHowToOpen(true)}
+          onCompare={() => setComparisonOpen(true)}
+        />
+        {!invalid && <ReportTabs current={tab} to={paths.view} />}
         <section
           key={`${experimentId}:${tab}:${questionId ?? reviewPersonaId ?? ''}`}
           className="report-body-scroll"
@@ -364,30 +291,6 @@ export function AnalysisReportEntryPage() {
       />
     );
   return reviewId ? <LatestReportRedirect reviewId={reviewId} /> : <ReportList />;
-}
-
-/** 리포트 버전 선택: 같은 검수의 완료된 실험이 둘 이상일 때만 보인다 */
-function VersionSelect({ versions, reviewId, experimentId, onSelect }) {
-  const options = (versions ?? [])
-    .filter((v) => String(v.reviewId) === String(reviewId) && v.status === 'COMPLETED')
-    .sort((a, b) => a.roundNumber - b.roundNumber);
-  if (options.length < 2) return null;
-  return (
-    <label className="flex items-center gap-[calc(6*var(--r))] text-[length:calc(14*var(--r))]">
-      <span className="sr-only">리포트 버전</span>
-      <select
-        className="rounded-[calc(8*var(--r))] border border-(--color-border) bg-(--color-surface) px-[calc(10*var(--r))] py-[calc(5*var(--r))] font-semibold"
-        value={String(experimentId)}
-        onChange={(event) => onSelect(event.target.value)}
-      >
-        {options.map((v) => (
-          <option key={v.experimentId} value={String(v.experimentId)}>
-            V{v.roundNumber} {v.roundNumber === 1 ? '원본' : '수정'}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
 }
 
 /** /reviews/:id/report → 이 검수의 가장 최근 완료 실험 리포트 (V1, V2 … 중 마지막) */

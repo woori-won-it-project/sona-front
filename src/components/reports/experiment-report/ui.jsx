@@ -85,10 +85,27 @@ export function ResultLegend({ compact = false }) {
   );
 }
 
-/** Q1~Qn 결과 네모 (페르소나 카드·상세) */
-export function ResultDots({ answers, questions }) {
+const resultSymbol = { correct: '✓', wrong: '−', critical: '!', missing: '–' };
+
+export function PersonaResultLegend() {
   return (
-    <span className="flex gap-[calc(4*var(--r))]">
+    <ul className="report-persona-legend" aria-label="문항별 결과 범례">
+      {Object.entries(resultLabel).map(([result, label]) => (
+        <li key={result}>
+          <span className="report-persona-result" data-result={result} aria-hidden="true">
+            {resultSymbol[result]}
+          </span>
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Q1~Qn 결과 네모 (페르소나 카드·상세) */
+export function ResultDots({ answers, questions, withSymbols = false }) {
+  return (
+    <span className={withSymbols ? 'report-persona-dots' : 'flex flex-wrap gap-[calc(4*var(--r))]'}>
       {questions.map((q) => {
         const a = answers.find((x) => String(x.questionId) === String(q.questionId));
         const result = !a
@@ -98,10 +115,26 @@ export function ResultDots({ answers, questions }) {
             : a.critical
               ? 'critical'
               : 'wrong';
+        const description = `Q${q.number} ${q.title ?? ''}: ${result ? resultLabel[result] : '응답 없음'}`;
+        if (withSymbols) {
+          return (
+            <span
+              key={q.questionId}
+              className="report-persona-result"
+              data-result={result ?? 'missing'}
+              title={description}
+            >
+              <span className="sr-only">{description}</span>
+              <span aria-hidden="true">
+                {q.number} {resultSymbol[result ?? 'missing']}
+              </span>
+            </span>
+          );
+        }
         return (
           <span
             key={q.questionId}
-            title={`Q${q.number} ${q.title ?? ''}: ${result ? resultLabel[result] : '응답 없음'}`}
+            title={description}
             className="grid size-[calc(20*var(--r))] place-items-center rounded-[calc(6*var(--r))] text-[length:calc(11*var(--r))] font-bold text-white"
             style={{
               background: result ? COLORS[result] : '#cbd5e1',
