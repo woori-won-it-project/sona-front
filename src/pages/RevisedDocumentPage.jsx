@@ -12,7 +12,7 @@ import { fileErrors, serverMismatchMessage } from './documentRegistrationState';
 import './documentRegistration.css';
 import './revisedDocument.css';
 import documentIcon from '@/assets/figma-icons/approval-document.png';
-import backArrow from '@/assets/figma-icons/arrow-back-dark.png';
+import backArrow from '@/assets/figma-icons/arrow-right.png';
 
 const card =
   'revised-document-panel rounded-[calc(20*var(--review-pixel))] p-[calc(21*var(--review-pixel))]';
