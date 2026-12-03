@@ -70,8 +70,15 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
 
   const list = useQuery({
     queryKey: listKey,
-    queryFn: async ({ signal }) =>
-      (await (await getApi()).list({ reviewId, signal })).map(toQuestion),
+    queryFn: async ({ signal }) => {
+      const api = await getApi();
+      if (api.prepareSelection && (await api.prepareSelection({ reviewId, signal }))) {
+        signal.throwIfAborted();
+        selectionAttempt(attemptScope, reviewId).clear();
+        setConfirmation(null);
+      }
+      return (await api.list({ reviewId, signal })).map(toQuestion);
+    },
     refetchOnMount: 'always',
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,

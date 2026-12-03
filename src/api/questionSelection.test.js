@@ -12,6 +12,48 @@ const question = { questionId: 9, sourceType: 'MANUAL', questionText: 'Example?'
 
 afterEach(() => vi.resetAllMocks());
 
+it.each(['ANSWER_APPROVE', 'PERSONA_SELECT'])(
+  'returns %s to question selection before edits and preserves stored questions',
+  async (currentStep) => {
+    client.get.mockResolvedValueOnce({ data: { data: { reviewId: 7, currentStep } } });
+    client.post.mockResolvedValueOnce({
+      data: { data: { reviewId: 7, currentStep: 'QUESTION_SELECT' } },
+    });
+    await expect(api.prepareSelection(request)).resolves.toBe(true);
+    expect(client.post).toHaveBeenCalledExactlyOnceWith('/reviews/7/questions/back', undefined, {
+      signal,
+    });
+    expect(client.put).not.toHaveBeenCalled();
+  },
+);
+
+it('does not replay back when already at question selection', async () => {
+  client.get.mockResolvedValueOnce({
+    data: { data: { reviewId: 7, currentStep: 'QUESTION_SELECT' } },
+  });
+  await expect(api.prepareSelection(request)).resolves.toBe(false);
+  expect(client.post).not.toHaveBeenCalled();
+});
+
+it('recovers a lost back response by reading the server step', async () => {
+  client.get
+    .mockResolvedValueOnce({ data: { data: { reviewId: 7, currentStep: 'PERSONA_SELECT' } } })
+    .mockResolvedValueOnce({ data: { data: { reviewId: 7, currentStep: 'QUESTION_SELECT' } } });
+  client.post.mockRejectedValueOnce({ code: 'ERR_NETWORK' });
+  await expect(api.prepareSelection(request)).resolves.toBe(true);
+  expect(client.post).toHaveBeenCalledTimes(1);
+});
+
+it('preserves the experiment lock and does not treat it as successful recovery', async () => {
+  client.get.mockResolvedValueOnce({
+    data: { data: { reviewId: 7, currentStep: 'PERSONA_SELECT' } },
+  });
+  const error = { status: 409, code: 'REVIEW_LOCKED' };
+  client.post.mockRejectedValueOnce(error);
+  await expect(api.prepareSelection(request)).rejects.toEqual(error);
+  expect(client.get).toHaveBeenCalledTimes(1);
+});
+
 it('loads the raw list, question detail and review state from their documented endpoints', async () => {
   client.get
     .mockResolvedValueOnce({ data: { data: [question] } })

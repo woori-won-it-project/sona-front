@@ -12,6 +12,26 @@ const reviewQuestions = (id) => '/reviews/' + encodeURIComponent(id) + '/questio
 const questionPath = (id) => '/questions/' + encodeURIComponent(id);
 
 export const questionSelectionApi = {
+  async prepareSelection({ reviewId, signal }) {
+    const review = await documentRegistrationApi.getReview({ reviewId, signal });
+    if (review?.reviewId !== Number(reviewId)) throw { code: 'INVALID_REVIEW_STATUS' };
+    if (review.currentStep === 'QUESTION_SELECT') return false;
+    if (!['ANSWER_APPROVE', 'PERSONA_SELECT'].includes(review.currentStep))
+      throw { code: 'INVALID_REVIEW_STATUS' };
+    try {
+      const { data } = await client.post(reviewQuestions(reviewId) + '/back', undefined, {
+        signal,
+      });
+      if (data?.data?.reviewId !== Number(reviewId) || data.data.currentStep !== 'QUESTION_SELECT')
+        throw { code: 'SELECTION_RETURN_UNCONFIRMED' };
+    } catch (error) {
+      if (error.status && error.code !== 'REVIEW_PROCESSING') throw error;
+      const latest = await documentRegistrationApi.getReview({ reviewId, signal });
+      if (latest?.reviewId !== Number(reviewId) || latest.currentStep !== 'QUESTION_SELECT')
+        throw error;
+    }
+    return true;
+  },
   async list({ reviewId, signal }) {
     const { data } = await client.get(reviewQuestions(reviewId), { signal });
     return data.data;

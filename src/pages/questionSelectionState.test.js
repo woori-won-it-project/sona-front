@@ -158,6 +158,23 @@ it('allows a retry with the same selected IDs after a confirmed AI failure', asy
   expect(api.getReview).not.toHaveBeenCalled();
 });
 
+it.each(['INVALID_REVIEW_STATUS', 'REVIEW_LOCKED', 'INVALID_QUESTION_STATUS'])(
+  'clears the pending write after a definitive %s rejection',
+  async (code) => {
+    const api = {
+      confirm: vi.fn().mockRejectedValue({ status: 409, code }),
+      getReview: vi.fn(),
+    };
+    const scope = 'definitive-' + code;
+    await expect(confirmQuestionSelection({ api, ...selection, scope })).resolves.toEqual({
+      status: 'retry',
+    });
+    expect(api.getReview).not.toHaveBeenCalled();
+    await confirmQuestionSelection({ api, ...selection, scope });
+    expect(api.confirm).toHaveBeenCalledTimes(2);
+  },
+);
+
 it('keeps a processing conflict locked after reload and unlocks only after approval is confirmed', async () => {
   const storage = new Map();
   vi.stubGlobal('sessionStorage', {

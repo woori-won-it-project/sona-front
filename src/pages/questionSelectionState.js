@@ -127,6 +127,9 @@ export async function confirmQuestionSelection({
       UNAUTHORIZED: 401,
       INVALID_CSRF_TOKEN: 403,
       NOT_FOUND: 404,
+      INVALID_REVIEW_STATUS: 409,
+      REVIEW_LOCKED: 409,
+      INVALID_QUESTION_STATUS: 409,
     };
     if (Object.hasOwn(rejected, error?.code) && rejected[error.code] === error.status) {
       attempt.clear();
