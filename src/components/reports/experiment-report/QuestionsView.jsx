@@ -39,7 +39,11 @@ function QuestionBody({ question, personaCount }) {
       <section className="grid gap-[calc(8*var(--r))]">
         <h3 className="text-[length:calc(14*var(--r))] font-bold">보기별로 고른 사람</h3>
         {question.options.map((o) => {
-          const tone = o.correct ? 'ok' : o.critical ? 'crit' : 'wrong';
+          const tone = o.correct
+            ? 'result-correct'
+            : o.critical
+              ? 'result-critical'
+              : 'result-wrong';
           const color = o.correct ? COLORS.correct : o.critical ? COLORS.critical : COLORS.wrong;
           return (
             <div
@@ -116,7 +120,7 @@ function QuestionBody({ question, personaCount }) {
               className="grid grid-cols-[calc(90*var(--r))_minmax(0,1fr)_calc(50*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r))]"
             >
               <span>금융지식 {label}</span>
-              <Bar value={value} label={`금융지식 ${label} ${value}%`} />
+              <Bar value={value} color={COLORS.correct} label={`금융지식 ${label} ${value}%`} />
               <span className="tabular-nums">{value}%</span>
             </div>
           );
@@ -195,7 +199,7 @@ export default function QuestionsView({ report, openId, paths }) {
                   <span className={`text-[length:calc(12.5*var(--r))] tabular-nums ${muted}`}>
                     정답 {q.correctCount} · 일반 오답 {q.wrongCount}
                     {q.undeterminedCount > 0 ? ` · 판단 불가 ${q.undeterminedCount}` : ''} ·{' '}
-                    <span className="text-(color:--color-critical-text)">
+                    <span className="text-(color:--report-result-critical-text)">
                       치명 {q.criticalCount}
                     </span>
                   </span>

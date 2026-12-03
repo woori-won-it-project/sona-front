@@ -54,13 +54,13 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                 <span className={muted}> / {questions.length}문항 정답</span>
                 {p.criticalCount > 0 && (
                   <div>
-                    <Pill tone="crit">치명적 오답 {p.criticalCount}개</Pill>
+                    <Pill tone="result-critical">치명적 오답 {p.criticalCount}개</Pill>
                   </div>
                 )}
               </div>
             </div>
             <div className="mt-[calc(10*var(--r))] grid grid-cols-2 gap-x-[calc(16*var(--r))] gap-y-[calc(8*var(--r))] lg:grid-cols-4">
-              <Fact label="나이대">{ageLabel(p.ageGroup)}</Fact>
+              <Fact label="연령대">{ageLabel(p.ageGroup)}</Fact>
               <Fact label="가구 형태">{householdLabel(p.household)}</Fact>
               <Fact label="금융지식">
                 {literacyLabel(p.financialLiteracy)}
@@ -129,7 +129,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                 ))}
               </div>
               <p className={`mt-[calc(8*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}>
-                금융지식이 낮을수록 어려운 용어가 뜻을 모르는 말(□□)로 보여요.
+                금융지식 수준에 따라 이해하기 어려운 용어는 마스킹(□□) 처리돼요.
               </p>
             </>
           ) : (

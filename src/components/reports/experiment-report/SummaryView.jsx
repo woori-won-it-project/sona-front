@@ -12,7 +12,7 @@ import {
   wrongTotal,
 } from '@/pages/experimentReportState';
 import { Bar, Pill, ResultLegend, ResultStack } from './ui';
-import { cardTitle, linkText, muted, panel } from './styles';
+import { COLORS, cardTitle, linkText, muted, panel } from './styles';
 
 function directionParticle(text) {
   const last = text.at(-1);
@@ -56,7 +56,7 @@ function QuestionSummary({ question }) {
       {misconceptionText && (
         <>
           {(hasCounts || answer) && ' · '}
-          <b className="text-(color:--color-critical-text)">
+          <b className="text-(color:--report-result-critical-text)">
             {misconception.count}명이 {misconceptionText}
             {directionParticle(misconceptionText)} 이해
           </b>
@@ -162,13 +162,17 @@ export default function SummaryView({ report, paths }) {
             <span>
               {ageLabel(cell.age)} · 금융지식 {literacyLabel(cell.literacy)}
             </span>
-            <Bar value={cell.value} color="var(--color-accent)" label={`${cell.value}점`} />
+            <Bar value={cell.value} color={COLORS.correct} label={`${cell.value}점`} />
             <span className="text-right tabular-nums">{cell.value}점</span>
           </div>
         ))}
         <div className="grid grid-cols-[calc(116*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]">
           <span className={muted}>전체 평균</span>
-          <Bar value={summary.averageScore} label={`전체 평균 ${summary.averageScore}점`} />
+          <Bar
+            value={summary.averageScore}
+            color={COLORS.correct}
+            label={`전체 평균 ${summary.averageScore}점`}
+          />
           <span className="text-right tabular-nums">{summary.averageScore}점</span>
         </div>
       </section>

@@ -9,23 +9,16 @@ import {
   segmentGrid,
 } from '@/pages/experimentReportState';
 import { Bar } from './ui';
-import { cardTitle, muted, panel, select } from './styles';
+import { COLORS, cardTitle, muted, panel, select } from './styles';
 import PersonaCard from './PersonaCard';
 
-// 값이 높을수록 Mist Blue(#E8EFF6)의 같은 색조의 농도를 높인다.
-function heat(value, low, high) {
+// 값이 높을수록 이 지표의 응답 결과 색을 진하게 표시한다.
+function heat(value, low, high, color) {
   if (value == null) return { background: '#e8eff6', color: 'var(--color-sub-text)' };
   const t = high > low ? Math.max(0, Math.min(1, (value - low) / (high - low))) : 0.5;
   return {
-    background: [
-      '#e8eff6',
-      'hsl(210 44% 86%)',
-      'hsl(210 44% 78%)',
-      'hsl(210 44% 70%)',
-      'hsl(210 44% 60%)',
-      'hsl(210 44% 44%)',
-    ][Math.round(t * 5)],
-    color: t >= 0.9 ? '#ffffff' : '#102438',
+    background: `color-mix(in srgb, ${color} ${((Math.round(t * 5) + 1) * 100) / 6}%, white)`,
+    color: 'var(--report-result-ink)',
   };
 }
 
@@ -115,7 +108,12 @@ export default function SegmentsView({ report, paths }) {
                       setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })
                     }
                     className={`report-segment-cell grid justify-items-center gap-[calc(2*var(--r))] rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(14*var(--r))] focus-visible:outline-2 focus-visible:outline-(--color-primary) ${pressed ? 'outline-3 outline-offset-1 outline-(--color-text)' : ''}`}
-                    style={heat(cell.value, low, high)}
+                    style={heat(
+                      cell.value,
+                      low,
+                      high,
+                      metric === 'critical' ? COLORS.critical : COLORS.correct,
+                    )}
                   >
                     <span className="text-[length:calc(22*var(--r))] font-bold tabular-nums">
                       {cell.value ?? '–'}
@@ -176,7 +174,11 @@ export default function SegmentsView({ report, paths }) {
                 className="grid grid-cols-[calc(120*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r))]"
               >
                 <span>{row.label}</span>
-                <Bar value={row.value} label={`${row.label} ${row.value ?? '값 없음'}`} />
+                <Bar
+                  value={row.value}
+                  color={COLORS.correct}
+                  label={`${row.label} ${row.value ?? '값 없음'}`}
+                />
                 <span className="tabular-nums">{row.value ?? '–'}</span>
               </div>
             ))}

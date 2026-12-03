@@ -1,12 +1,13 @@
 import FigmaImage from '@/components/FigmaImage';
 import clayArrow from '@/assets/figma-icons/comparison-arrow.png';
 import './experimentComparison.css';
+import './reportResultColors.css';
 
 const card = 'comparison-panel min-w-0';
 const heading = 'text-[length:calc(18*var(--review-pixel))] font-semibold';
 const responseTypes = [
-  { key: 'correctCount', label: '정답', dot: 'bg-(--color-correct)' },
-  { key: 'incorrectCount', label: '오답', dot: 'bg-(--color-incorrect)' },
+  { key: 'correctCount', label: '정답', dot: 'bg-(--report-result-correct)' },
+  { key: 'incorrectCount', label: '오답', dot: 'bg-(--report-result-wrong)' },
   { key: 'undeterminedCount', label: '판단 불가', dot: 'bg-amber-600' },
 ];
 
@@ -23,9 +24,9 @@ export function ComparisonSummary({ baseline, target }) {
   const metric = numeric ? '치명적 오답' : '오답 응답';
   const types = numeric
     ? [
-        { key: 'correctCount', label: '정답', dot: 'bg-(--color-correct)' },
-        { key: 'incorrectCount', label: '일반 오답', dot: 'bg-(--color-incorrect)' },
-        { key: 'criticalCount', label: '치명적 오답', dot: 'bg-(--color-critical)' },
+        { key: 'correctCount', label: '정답', dot: 'bg-(--report-result-correct)' },
+        { key: 'incorrectCount', label: '일반 오답', dot: 'bg-(--report-result-wrong)' },
+        { key: 'criticalCount', label: '치명적 오답', dot: 'bg-(--report-result-critical)' },
       ]
     : responseTypes;
   return (

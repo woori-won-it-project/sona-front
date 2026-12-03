@@ -4,13 +4,22 @@ import { COLORS, resultLabel } from './styles';
 
 const tones = {
   ok: 'bg-(--color-correct-bg) text-(color:--color-correct-text)',
-  wrong: 'bg-(--color-incorrect-bg) text-(color:--color-incorrect-text)',
   crit: 'bg-(--color-critical-bg) text-(color:--color-critical-text)',
+  'result-correct':
+    'bg-[color-mix(in_srgb,var(--report-result-correct)_16%,white)] text-(color:--report-result-correct-text)',
+  'result-wrong':
+    'bg-[color-mix(in_srgb,var(--report-result-wrong)_16%,white)] text-(color:--report-result-wrong-text)',
+  'result-critical':
+    'bg-[color-mix(in_srgb,var(--report-result-critical)_16%,white)] text-(color:--report-result-critical-text)',
   warn: 'bg-[#fdf1df] text-[#d97706]',
   blue: 'bg-(--color-selected) text-(color:--color-link)',
   gray: 'bg-(--color-disabled-bg) text-(color:--color-sub-text)',
 };
-const resultTone = { correct: 'ok', wrong: 'wrong', critical: 'crit' };
+const resultTone = {
+  correct: 'result-correct',
+  wrong: 'result-wrong',
+  critical: 'result-critical',
+};
 
 export function Pill({ tone = 'gray', children }) {
   return (
@@ -135,10 +144,9 @@ export function ResultDots({ answers, questions, withSymbols = false }) {
           <span
             key={q.questionId}
             title={description}
-            className="grid size-[calc(20*var(--r))] place-items-center rounded-[calc(6*var(--r))] text-[length:calc(11*var(--r))] font-bold text-white"
+            className="grid size-[calc(20*var(--r))] place-items-center rounded-[calc(6*var(--r))] text-[length:calc(11*var(--r))] font-bold text-(color:--report-result-ink)"
             style={{
               background: result ? COLORS[result] : '#cbd5e1',
-              color: result === 'wrong' ? 'var(--color-text)' : undefined,
             }}
           >
             {q.number}

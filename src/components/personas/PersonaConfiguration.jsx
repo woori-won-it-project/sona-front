@@ -370,7 +370,7 @@ export function PersonaOptionsPanel({
           {personaFilters.map(({ key, label, options }) => (
             <PersonaFilterDropdown
               key={key}
-              label={label}
+              label={key === 'ageGroup' ? '연령대' : label}
               options={options}
               groupName={filterGroup}
               values={filters[key] ?? []}
