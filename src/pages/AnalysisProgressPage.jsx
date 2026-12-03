@@ -1,4 +1,4 @@
-import { ReviewProgressBar, ReviewProgressCopy } from '@/components/progress/ReviewProgress';
+import { ReviewProgressCard } from '@/components/progress/ReviewProgress';
 import { useEffect, useState } from 'react';
 import {
   Navigate,
@@ -20,48 +20,50 @@ import {
   analysisLookupError,
   consumeAnalysisIntent,
   canOpenQuestions,
+  hasAnalysisIntent,
 } from './analysisProgressState';
 import { resumePath } from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
 import './analysisProgress.css';
 
 const steps = ['03 문서 등록', '04 분석 진행', '05 검증 질문 선택'];
-const runningCopy = {
-  reading: ['주요 조항을 확인하고 있어요.', '첨부한 문서에서 근거 문구를 찾아요.'],
-  cases: ['관련 분쟁사례를 찾고 있어요.', '보장 조건이 비슷한 사례를 살펴봐요.'],
-  wording: ['오해하기 쉬운 문구를 살펴보고 있어요.', '지급 조건과 예외를 확인해요.'],
-  finishing: ['분석 마무리 중', '검증 질문을 정리하고 있어요.'],
-  analyzing: ['문서를 분석하고 있어요.', '분석이 끝나면 검증 질문을 확인할 수 있어요.'],
-};
-const mockStages = ['reading', 'reading', 'cases', 'wording', 'finishing'];
+const checkingDocuments = '상품요약서와 약관을 확인하고 있어요.';
+const analyzingDocuments = '검증에 필요한 문서 내용을 분석하고 있어요.';
+const generatingQuestions = '검증 질문을 생성하고 있어요.';
+const mockStages = [
+  checkingDocuments,
+  checkingDocuments,
+  analyzingDocuments,
+  analyzingDocuments,
+  generatingQuestions,
+];
 const longWaitNote = '문서 분량에 따라 분석 시간이 길어질 수 있어요.';
 const timeoutNote = '서버 응답 시간이 초과됐어요.';
 const recoveryNote = timeoutNote + ' 분석 상태를 자동으로 확인하고 있어요.';
 const waitHintDelay = 7000;
-const mockProgressBeforeFinishing = 80;
 
 const advanceDelay = 2000;
 const actionClass =
   'workflow-control workflow-press inline-flex h-[calc(38*var(--review-pixel))] min-w-[calc(117*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] sona-clay px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white shadow-sm';
 
-function getCard({ detail, write, completion, review, pending, failed, recoverable }, mock) {
+function getCard(
+  { detail, write, completion, review, pending, failed, recoverable },
+  startingFromUpload,
+) {
   const timeoutCodes = ['ECONNABORTED', 'ETIMEDOUT'];
   const timedOut = timeoutCodes.includes(write.data?.code);
   if (pending || (review?.currentStep === 'ANALYZING' && !detail.isError)) {
-    const displayStage = mock
-      ? (review?.displayStage ??
-        (pending ? (review?.currentStep === 'QUESTION_SELECT' ? 4 : 0) : undefined))
-      : undefined;
-    const message = mockStages[displayStage];
-    const determinate = message != null && message !== 'finishing';
+    const title =
+      mockStages[review?.displayStage] ??
+      (review?.currentStep === 'QUESTION_SELECT'
+        ? generatingQuestions
+        : review?.currentStep === 'ANALYZING'
+          ? analyzingDocuments
+          : checkingDocuments);
     return {
       kind: 'running',
-      badge: '분석 중',
-      message: message ?? 'analyzing',
+      title,
       timedOut: timedOut && !pending,
-      progress: determinate ? (review?.progress ?? 0) : undefined,
-      startedAt: determinate ? review?.displayStartedAt : undefined,
-      finishingAt: determinate ? review?.displayFinishingAt : undefined,
     };
   }
   if (review?.currentStep === 'QUESTION_SELECT' && completion.isSuccess) {
@@ -104,6 +106,9 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
     };
   }
   if (review?.currentStep === 'DOC_UPLOAD' && review.status === 'IN_PROGRESS') {
+    if (startingFromUpload && !recoverable) {
+      return { kind: 'loading', title: checkingDocuments };
+    }
     return {
       kind: 'ready',
       badge: recoverable ? '분석 미완료' : '분석 대기',
@@ -119,7 +124,7 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
     };
   }
   if (review?.currentStep === 'QUESTION_SELECT') {
-    return { kind: 'running', badge: '분석 중', message: mock ? 'finishing' : 'analyzing' };
+    return { kind: 'running', title: generatingQuestions };
   }
   if (canOpenQuestions(review) && review.currentStep !== 'QUESTION_SELECT') {
     return {
@@ -139,9 +144,7 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
   }
   return {
     kind: 'loading',
-    badge: '상태 확인',
-    title: '검수 상태를 확인하고 있어요.',
-    description: '잠시만 기다려 주세요.',
+    title: startingFromUpload ? checkingDocuments : '검수 상태를 확인하고 있어요.',
   };
 }
 
@@ -152,35 +155,7 @@ const actionLabels = {
   retry: '다시 시도',
 };
 
-function AnalysisProgressBar({ progress, startedAt, finishingAt }) {
-  const [animatedValue, setAnimatedValue] = useState(0);
-
-  useEffect(() => {
-    if (startedAt == null) return;
-
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = requestAnimationFrame(function animate() {
-      const fraction = Math.max(
-        0,
-        Math.min(1, (Date.now() - startedAt) / (finishingAt - startedAt)),
-      );
-      const value = fraction * mockProgressBeforeFinishing;
-      setAnimatedValue(motion.matches ? Math.floor(value) : value);
-      if (fraction < 1) frame = requestAnimationFrame(animate);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [startedAt, finishingAt]);
-
-  const value = startedAt == null ? progress : animatedValue;
-  return (
-    <ReviewProgressBar
-      value={value}
-      label={startedAt == null && progress == null ? '문서 분석 진행' : '목업 문서 분석 진행'}
-    />
-  );
-}
-
-function RunningCopy({ message, timedOut }) {
+function AnalysisProgressStatus({ title, timedOut }) {
   const [longWait, setLongWait] = useState(false);
 
   useEffect(() => {
@@ -188,37 +163,17 @@ function RunningCopy({ message, timedOut }) {
     return () => clearTimeout(timer);
   }, []);
 
-  const [activeTitle, stageDescription] = runningCopy[message];
-  const activeDescription = timedOut ? recoveryNote : longWait ? longWaitNote : stageDescription;
   return (
-    <>
-      <ReviewProgressCopy
-        activeTitle={activeTitle}
-        activeDescription={activeDescription}
-        titles={Object.values(runningCopy).map(([title]) => title)}
-        descriptions={[
-          ...Object.values(runningCopy).map(([, description]) => description),
-          longWaitNote,
-          recoveryNote,
-        ]}
-      />
-    </>
+    <ReviewProgressCard
+      title={title}
+      description={timedOut ? recoveryNote : longWait ? longWaitNote : undefined}
+      label="문서 분석 진행"
+    />
   );
 }
 
 function AnalysisCard({ card, refreshing, onAction }) {
-  const {
-    kind,
-    badge,
-    title,
-    description,
-    progress,
-    startedAt,
-    finishingAt,
-    message,
-    timedOut,
-    action,
-  } = card;
+  const { kind, badge, title, description, progress, action } = card;
   const tone =
     kind === 'complete'
       ? 'text-(color:--color-correct-text)'
@@ -259,34 +214,21 @@ function AnalysisCard({ card, refreshing, onAction }) {
               {badge}
             </span>
           </p>
-          {kind === 'running' ? (
-            <RunningCopy message={message} timedOut={timedOut} />
-          ) : (
-            <>
-              <h2
-                key={title}
-                className="workflow-enter mt-[calc(18*var(--review-pixel))] flex min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel))] leading-[1.22] font-semibold break-keep text-(color:--color-processing-text)"
-              >
-                {title}
-              </h2>
-              {description && (
-                <p
-                  key={description}
-                  className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-(color:--color-sub-text)"
-                >
-                  {description}
-                </p>
-              )}
-            </>
+          <h2
+            key={title}
+            className="workflow-enter mt-[calc(18*var(--review-pixel))] flex min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel))] leading-[1.22] font-semibold break-keep text-(color:--color-processing-text)"
+          >
+            {title}
+          </h2>
+          {description && (
+            <p
+              key={description}
+              className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-(color:--color-sub-text)"
+            >
+              {description}
+            </p>
           )}
         </div>
-        {kind === 'running' && (
-          <AnalysisProgressBar
-            progress={progress}
-            startedAt={startedAt}
-            finishingAt={finishingAt}
-          />
-        )}
         {action && (
           <button
             type="button"
@@ -301,12 +243,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
       </div>
       <div className="analysis-art" aria-hidden="true">
         <img src={clayDocument} alt="" className="analysis-document" />
-        <img
-          src={clayMagnifier}
-          alt=""
-          className="analysis-magnifier"
-          data-scanning={kind === 'running'}
-        />
+        <img src={clayMagnifier} alt="" className="analysis-magnifier" />
       </div>
     </section>
   );
@@ -316,7 +253,7 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
   const navigate = useNavigate();
   const state = useAnalysisProgress(reviewId, mock, scenario);
   const { detail, completion, pending, review, start, write } = state;
-  const card = getCard(state, mock);
+  const card = getCard(state, hasAnalysisIntent(reviewId, intent));
   const homeQuery = new URLSearchParams(mock ? { mock: '1' } : {});
   if (mock && homeScenario) homeQuery.set('scenario', homeScenario);
   const homePath = '/reviews' + (mock ? '?' + homeQuery : '');
@@ -414,11 +351,15 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent }) {
           <ReviewSteps clay steps={steps} current="04 분석 진행" />
         </div>
       </div>
-      <AnalysisCard
-        card={card}
-        refreshing={detail.isFetching || completion.isFetching || pending}
-        onAction={handleAction}
-      />
+      {card.kind === 'loading' || card.kind === 'running' ? (
+        <AnalysisProgressStatus title={card.title} timedOut={card.timedOut} />
+      ) : (
+        <AnalysisCard
+          card={card}
+          refreshing={detail.isFetching || completion.isFetching || pending}
+          onAction={handleAction}
+        />
+      )}
     </ReviewWorkspaceLayout>
   );
 }

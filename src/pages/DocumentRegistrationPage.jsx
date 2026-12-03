@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import alertIcon from '@/assets/document-registration/alert.svg';
 import DocumentUploadCard from '@/components/documents/DocumentUploadCard';
 import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
+import { ReviewProgressCard } from '@/components/progress/ReviewProgress';
 import { useDocumentRegistration } from '@/hooks/useDocumentRegistration';
 import { createAnalysisIntent } from './analysisProgressState';
 import { documentReviewPath, fileErrors, hasRequiredDocuments } from './documentRegistrationState';
@@ -31,92 +32,44 @@ const analysisHints = {
   summary: '약관을 추가하면 분석을 시작할 수 있어요.',
   policy: '상품설명서를 추가하면 분석을 시작할 수 있어요.',
   ready: '분석 시작을 누르면 첨부 파일을 저장해요.',
-  uploading: '파일을 업로드하고 있어요.',
 };
 
-function analysisHint(documents, uploading) {
-  if (uploading) return analysisHints.uploading;
+function analysisHint(documents) {
   if (documents.summary && documents.policy) return analysisHints.ready;
   if (documents.summary) return analysisHints.summary;
   if (documents.policy) return analysisHints.policy;
   return analysisHints.empty;
 }
 
-function useConfirmLeaving(isBusy, hasPendingWork) {
+function useConfirmLeaving(isBusy, hasPendingWork, hasSavedChanges) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      hasPendingWork() &&
+      (hasPendingWork() || hasSavedChanges) &&
       (currentLocation.pathname !== nextLocation.pathname ||
         currentLocation.search !== nextLocation.search),
   );
 
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
-    if (window.confirm('파일 작업이 진행 중이에요. 이 화면에서 나가시겠어요?')) {
+    const message = hasSavedChanges
+      ? '저장하지 않은 문서 변경이 있어요. 변경 사항을 버리고 나가시겠어요?'
+      : '파일 작업이 진행 중이에요. 이 화면에서 나가시겠어요?';
+    if (window.confirm(message)) {
       blocker.proceed();
     } else {
       blocker.reset();
     }
-  }, [blocker]);
+  }, [blocker, hasSavedChanges]);
 
   useEffect(() => {
-    if (!isBusy) return;
+    if (!isBusy && !hasSavedChanges) return;
     function beforeUnload(event) {
       event.preventDefault();
       event.returnValue = true;
     }
     window.addEventListener('beforeunload', beforeUnload);
     return () => window.removeEventListener('beforeunload', beforeUnload);
-  }, [isBusy]);
-}
-
-function UploadProgressDialog({ progress }) {
-  const dialog = useRef(null);
-  const titleId = useId();
-  const waitingForSave = progress === 100;
-
-  useEffect(() => {
-    const element = dialog.current;
-    element.showModal();
-    return () => element.close();
-  }, []);
-
-  return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      onCancel={(event) => event.preventDefault()}
-      className="workflow-dialog m-auto min-h-[calc(150*var(--review-pixel))] w-[calc(400*var(--review-pixel))] max-w-[calc(100%-2rem)] rounded-[calc(18*var(--review-pixel))] bg-(--color-surface) p-[calc(24*var(--review-pixel))] text-(color:--color-text) shadow-[0_2px_8px_#172b4d14] backdrop:bg-(--color-text)/15"
-    >
-      <h2
-        id={titleId}
-        aria-live="polite"
-        className="text-[length:calc(20*var(--review-pixel))] leading-[calc(28*var(--review-pixel))] font-medium"
-      >
-        {waitingForSave ? '서버의 등록 완료를 기다리고 있어요.' : '첨부 파일을 업로드하고 있어요.'}
-      </h2>
-      {progress === null ? (
-        <div
-          role="progressbar"
-          aria-label="첨부 파일 등록 중"
-          className="border-t-(var(--color-primary)) mt-5 size-5 rounded-full border-2 border-(--color-border) motion-safe:animate-spin"
-        />
-      ) : (
-        <div
-          role="progressbar"
-          aria-label="첨부 파일 전송률"
-          aria-valuenow={progress}
-          className="mt-[calc(29*var(--review-pixel))] h-[calc(4*var(--review-pixel))] overflow-hidden rounded-full bg-(--color-progress-track)"
-        >
-          <div
-            className="workflow-progress sona-clay h-full rounded-full"
-            data-tone="primary"
-            style={{ transform: `scaleX(${progress / 100})` }}
-          />
-        </div>
-      )}
-    </dialog>
-  );
+  }, [isBusy, hasSavedChanges]);
 }
 
 function UploadAlert({ id, error, onRetry, disabled, title }) {
@@ -161,13 +114,15 @@ function DocumentRegistration({
   fromQuestionSelection,
 }) {
   const navigate = useNavigate();
-  const registration = useDocumentRegistration({ reviewId, mock, scenario });
-  const { detail, documents, errors, failure, uploading, locked, canRegister } = registration;
-  useConfirmLeaving(uploading, registration.hasPendingWork);
+  const registration = useDocumentRegistration({ reviewId, mock, scenario, fromQuestionSelection });
+  const { detail, documents, errors, failure, uploading, locked, canRegister, hasSavedChanges } =
+    registration;
+  useConfirmLeaving(uploading, registration.hasPendingWork, hasSavedChanges);
   const restored = Boolean(reviewId);
   const hasSavedDocuments = restored && detail.isSuccess && hasRequiredDocuments(documents);
   const questionsPath =
     fromQuestionSelection &&
+    !hasSavedChanges &&
     hasSavedDocuments &&
     !detail.isFetching &&
     (mock || detail.data.currentStep === 'QUESTION_SELECT')
@@ -205,15 +160,17 @@ function DocumentRegistration({
   }
 
   const hasErrors = fields.some(({ kind }) => errors[kind]);
-  const statusText = restored
-    ? detail.data
-      ? '등록된 검수의 문서 정보를 표시하고 있어요.'
-      : detail.isPending
-        ? '등록된 문서를 불러오고 있어요.'
-        : ''
-    : failure?.uncertain
-      ? ''
-      : analysisHint(documents, uploading);
+  let statusText = '';
+  if (hasSavedChanges) {
+    statusText = hasRequiredDocuments(documents)
+      ? '현재 서버에서는 등록된 문서를 변경하고 다시 분석할 수 없어요.'
+      : analysisHint(documents);
+  } else if (restored) {
+    if (detail.data) statusText = '등록된 검수의 문서 정보를 표시하고 있어요.';
+    else if (detail.isPending) statusText = '등록된 문서를 불러오고 있어요.';
+  } else if (!failure?.uncertain) {
+    statusText = analysisHint(documents);
+  }
 
   return (
     <ReviewWorkspaceLayout
@@ -274,8 +231,8 @@ function DocumentRegistration({
               kind={kind}
               {...field}
               document={documents[kind]}
-              uploading={uploading}
-              saved={restored}
+              saved={registration.isSavedDocument(kind)}
+              readOnly={restored && !fromQuestionSelection}
               disabled={uploading || locked}
               errorId={errors[kind] ? `${kind}-upload-error` : undefined}
               onAttach={(files) => registration.attach(kind, files)}
@@ -284,32 +241,40 @@ function DocumentRegistration({
           ))}
         </div>
 
-        <footer className="mt-[calc(27*var(--review-pixel))] flex flex-wrap items-center justify-between gap-4 border-t border-(--color-border) pt-[calc(17*var(--review-pixel))]">
-          <p
-            className={`workflow-control text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-(color:--color-link)' : 'text-(color:--color-sub-text)'}`}
-            aria-live="polite"
-          >
-            <span key={statusText} className="workflow-feedback inline-block">
-              {statusText}
-            </span>
-          </p>
-          <button
-            type="button"
-            disabled={!canProceed}
-            aria-busy={uploading}
-            onClick={beginAnalysis}
-            className="workflow-control workflow-press sona-action sona-clay document-primary-action"
-            data-tone="primary"
-          >
-            {fromQuestionSelection
-              ? '검증 질문 선택으로'
-              : restored && detail.data && !analysisPath && hasRequiredDocuments(documents)
-                ? '등록 완료'
-                : '분석 시작'}
-          </button>
-        </footer>
+        {uploading ? (
+          <ReviewProgressCard
+            title="첨부 파일을 업로드하고 있어요."
+            value={registration.progress}
+            label="첨부 파일 전송 진행"
+          />
+        ) : (
+          <footer className="mt-[calc(27*var(--review-pixel))] flex flex-wrap items-center justify-between gap-4 border-t border-(--color-border) pt-[calc(17*var(--review-pixel))]">
+            <p
+              className={`workflow-control text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-(color:--color-link)' : 'text-(color:--color-sub-text)'}`}
+              aria-live="polite"
+            >
+              <span key={statusText} className="workflow-feedback inline-block">
+                {statusText}
+              </span>
+            </p>
+            <button
+              type="button"
+              disabled={!canProceed}
+              onClick={beginAnalysis}
+              className="workflow-control workflow-press sona-action sona-clay document-primary-action"
+              data-tone="primary"
+            >
+              {fromQuestionSelection
+                ? hasSavedChanges
+                  ? '분석 시작하기'
+                  : '검증 질문 선택으로'
+                : restored && detail.data && !analysisPath && hasRequiredDocuments(documents)
+                  ? '등록 완료'
+                  : '분석 시작'}
+            </button>
+          </footer>
+        )}
       </div>
-      {uploading && <UploadProgressDialog progress={registration.progress} />}
     </ReviewWorkspaceLayout>
   );
 }

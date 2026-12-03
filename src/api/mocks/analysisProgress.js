@@ -45,9 +45,6 @@ export function getMockAnalysis(reviewId, scenario, now = Date.now()) {
           ...review,
           currentStep: 'ANALYZING',
           displayStage: stage,
-          progress: Math.min(99, (stage + 1) * 20),
-          displayStartedAt: run.startedAt,
-          displayFinishingAt: run.startedAt + stageEnds.at(-2),
         };
   }
   const displayStage = getStage(scenario, 'stage');
@@ -57,7 +54,6 @@ export function getMockAnalysis(reviewId, scenario, now = Date.now()) {
       ...review,
       currentStep: 'ANALYZING',
       displayStage,
-      progress: Math.min(99, (displayStage + 1) * 20),
     };
   }
   if (failedStage != null || scenario === 'retry-error') {

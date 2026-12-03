@@ -131,8 +131,11 @@ function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
           onSelect={setSelected}
         />
         <section
+          key={showCompletion ? 'completed' : current.questionId}
+          tabIndex={0}
           className={
-            showCompletion || !current.options ? approvalPanel + ' min-h-0 p-6' : 'min-h-0 min-w-0'
+            'approval-content-scroll' +
+            (showCompletion || !current.options ? ' ' + approvalPanel + ' p-6' : '')
           }
           aria-label="숫자 선택지 및 기준 정답"
         >
@@ -153,7 +156,10 @@ function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
             <ApprovalDetail
               key={current.questionId}
               item={item}
-              options={current.options.map(({ id, label }) => ({ value: id, label }))}
+              options={current.options.map(({ id, label }, index) => ({
+                value: id,
+                label: ['A', 'B', 'C'][index] + '. ' + label,
+              }))}
               answer={current.correctOptionId}
               disabled={active}
               onAnswer={(id) => {
@@ -513,10 +519,7 @@ export default function NumericMockWorkflow({ section }) {
         )}
       </header>
       <div
-        className={
-          'flex min-w-0 flex-col ' +
-          (section === 'approval' ? 'gap-[calc(26*var(--review-pixel))]' : '')
-        }
+        className={'flex min-w-0 flex-col ' + (section === 'approval' ? 'approval-workarea' : '')}
       >
         {content}
       </div>
