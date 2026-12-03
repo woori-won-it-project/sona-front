@@ -33,11 +33,6 @@
   --clay-light: #ffffff5c;
 }
 
-.report-workspace-initial {
-  --color-incorrect: #f87171;
-  --color-critical: #dc2626;
-}
-
 .report-workspace-initial .report-clay-mist {
   --clay-ink: var(--color-link);
   box-shadow:
@@ -352,10 +347,6 @@
 
 /* The persona filters and the legend belong to the persona list view only. */
 .report-personas {
-  --persona-result-correct: rgb(88 185 120 / 75%);
-  --persona-result-wrong: rgb(247 160 160 / 75%);
-  --persona-result-critical: rgb(233 107 107 / 75%);
-
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -516,7 +507,7 @@
   border-radius: calc(6 * var(--r));
   background: #e8eff6;
   padding-inline: calc(3 * var(--r));
-  color: #182735;
+  color: var(--report-result-ink);
   font-size: calc(11 * var(--r));
   font-weight: 600;
   line-height: 1.32;
@@ -524,15 +515,15 @@
 }
 
 .report-persona-result[data-result='correct'] {
-  background: var(--persona-result-correct);
+  background: var(--report-result-correct);
 }
 
 .report-persona-result[data-result='wrong'] {
-  background: var(--persona-result-wrong);
+  background: var(--report-result-wrong);
 }
 
 .report-persona-result[data-result='critical'] {
-  background: var(--persona-result-critical);
+  background: var(--report-result-critical);
 }
 
 .report-persona-legend .report-persona-result {

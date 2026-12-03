@@ -1,4 +1,5 @@
 // 08 개편 리포트 공통 클래스·색 (이슈 #43). 컴포넌트 파일은 컴포넌트만 내보내야 해서 따로 둔다
+import '../reportResultColors.css';
 
 export const panelBase = 'report-panel rounded-[calc(16*var(--r))]';
 export const panel = `${panelBase} bg-(--color-surface)`;
@@ -15,9 +16,9 @@ export const select =
 
 // 응답 분포와 범례에 쓰는 공통 색이다.
 export const COLORS = {
-  correct: 'var(--color-correct)',
-  wrong: 'var(--color-incorrect)',
-  critical: 'var(--color-critical)',
+  correct: 'var(--report-result-correct)',
+  wrong: 'var(--report-result-wrong)',
+  critical: 'var(--report-result-critical)',
   blue: 'var(--color-data-blue)',
 };
 export const resultLabel = { correct: '정답', wrong: '일반 오답', critical: '치명적 오답' };

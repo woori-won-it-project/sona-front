@@ -1,4 +1,5 @@
 import NavigationArrow from '@/components/NavigationArrow';
+import '@/components/reports/reportResultColors.css';
 import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
 import documentIcon from '@/assets/figma-icons/approval-document.png';
@@ -145,7 +146,11 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
                       {LEVEL_TONES[level][0]}
                     </span>
                   )}
-                  {accuracy != null && <span>정답률 {Math.round(accuracy)}%</span>}
+                  {accuracy != null && (
+                    <span className="text-(color:--report-result-correct-text)">
+                      정답률 {Math.round(accuracy)}%
+                    </span>
+                  )}
                   {suggested && (
                     <span className="rounded bg-(--color-selected) px-1.5 py-0.5 text-(color:--color-link)">
                       제안 있음 · {changeLabel(changeType)}
