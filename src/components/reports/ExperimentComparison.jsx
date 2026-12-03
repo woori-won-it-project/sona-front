@@ -107,11 +107,9 @@ export function ComparisonSummary({ baseline, target }) {
                 </th>
                 <td className="text-center text-[length:calc(16*var(--review-pixel))] font-semibold">
                   {count(baseline[key]) ?? '집계 없음'}
-                  {numeric && <small className="block">({baseline.rates[key].toFixed(1)}%)</small>}
                 </td>
                 <td className="text-center text-[length:calc(16*var(--review-pixel))] font-semibold text-(color:--color-link)">
                   {count(target[key]) ?? '집계 없음'}
-                  {numeric && <small className="block">({target.rates[key].toFixed(1)}%)</small>}
                 </td>
                 {numeric && (
                   <td className="text-center font-semibold tabular-nums">

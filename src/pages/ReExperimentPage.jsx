@@ -34,7 +34,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
   const suffix = `?${search}`;
   const demoHome = `${path}/home${suffix}`;
   const demoRun = `${path}${suffix}`;
-  const { experiment, pending, submit, check, uncertain, actionError } = useReExperiment({
+  const { experiment, pending, submit, uncertain, actionError } = useReExperiment({
     scope,
     handoff,
     mock,
@@ -150,7 +150,6 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
                 uncertain={uncertain ? 'retry' : null}
                 checking={experiment.isFetching}
                 retrying={pending}
-                onCheck={check}
                 onRetry={canRetry ? () => void retry() : undefined}
               />
             )}

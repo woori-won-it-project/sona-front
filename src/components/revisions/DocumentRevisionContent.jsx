@@ -295,20 +295,10 @@ function SuggestionView({ original, suggestion, personaCount }) {
   );
 }
 
-export function RevisionComparison({ revision, questionId, getUploadPath, listPath }) {
+export function RevisionComparison({ revision, questionId, listPath }) {
   const { detail, generating, uncertain, ready, generate, check, failed, errorCode } =
     useRevisionQuestion(revision, questionId);
   const { original, suggestion, nextVersion, personaCount } = detail.data ?? {};
-  const uploadPath =
-    suggestion &&
-    original &&
-    getUploadPath?.({
-      ...revision.scope,
-      questionId,
-      suggestionId: suggestion.suggestionId,
-      documentId: original.documentId,
-      documentVersion: original.version,
-    });
   const panel = `${card} ${comparisonSize} flex flex-col gap-[calc(16*var(--review-pixel))] p-[calc(22*var(--review-pixel))]`;
   const failure =
     failed && !generating ? (
@@ -345,19 +335,7 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
         <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-relaxed text-(color:--color-link)">
           AI 수정 제안은 정확하지 않을 수 있어요. 적용 전에 내용을 반드시 검토해 주세요.
         </p>
-        <div className="mt-[calc(14*var(--review-pixel))] flex flex-wrap items-center gap-3">
-          {uploadPath && (
-            <RevisionLink
-              to={uploadPath}
-              tone="mist"
-              className="workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] items-center justify-center gap-[calc(6*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-[calc(16*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
-            >
-              수정 문서 등록으로
-              <NavigationArrow direction="right" />
-            </RevisionLink>
-          )}
-          {failure}
-        </div>
+        {failure && <div className="mt-[calc(14*var(--review-pixel))]">{failure}</div>}
         <RevisionBackLink to={listPath} className="mt-[calc(22*var(--review-pixel))]">
           ← 검증 문항 목록으로
         </RevisionBackLink>

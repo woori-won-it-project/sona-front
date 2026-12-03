@@ -1,4 +1,5 @@
 .experiment-progress-motion .persona-status-card {
+  min-height: 0;
   border-radius: calc(20 * var(--review-pixel));
   background: var(--color-background);
   box-shadow:

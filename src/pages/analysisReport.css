@@ -141,12 +141,10 @@
   display: grid;
   min-width: 0;
   align-content: start;
-  gap: calc(6 * var(--r));
 }
 
 .report-title-row,
-.report-title,
-.report-experiment-info {
+.report-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -249,18 +247,6 @@
   .report-version-select option::checkmark {
     display: none;
   }
-}
-
-.report-experiment-info {
-  gap: calc(4 * var(--r)) calc(6 * var(--r));
-  color: #48647d;
-  font-size: calc(12 * var(--r));
-}
-
-.report-experiment-info li {
-  border-radius: calc(7 * var(--r));
-  background: #e8eff6;
-  padding: calc(3 * var(--r)) calc(10 * var(--r));
 }
 
 .report-header-tools {
