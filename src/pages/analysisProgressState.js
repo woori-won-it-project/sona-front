@@ -33,13 +33,10 @@ export function createAnalysisIntent(reviewId) {
   return token;
 }
 
-export function hasAnalysisIntent(reviewId, token) {
-  return Boolean(token) && intents.get(String(reviewId)) === token;
-}
-
 export function consumeAnalysisIntent(reviewId, token) {
-  if (!hasAnalysisIntent(reviewId, token)) return false;
-  intents.delete(String(reviewId));
+  const id = String(reviewId);
+  if (!token || intents.get(id) !== token) return false;
+  intents.delete(id);
   return true;
 }
 

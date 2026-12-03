@@ -12,6 +12,7 @@ export default function DocumentUploadCard({
   title,
   description,
   document,
+  uploading,
   saved,
   readOnly,
   disabled,
@@ -21,14 +22,21 @@ export default function DocumentUploadCard({
 }) {
   const headingId = useId();
   const picker = useRef(null);
-  const locked = disabled || readOnly;
+  const locked = disabled || readOnly || uploading;
   const dropZone = useDocumentDropZone({ locked, onDrop: onAttach });
-  const status = document ? (saved ? '등록 완료' : '첨부 완료') : '등록 필요';
+  const status = uploading
+    ? '업로드 중'
+    : document
+      ? saved
+        ? '등록 완료'
+        : '첨부 완료'
+      : '등록 필요';
 
   return (
     <section
       aria-labelledby={headingId}
       aria-describedby={errorId}
+      aria-busy={uploading}
       {...dropZone}
       data-editable={!locked}
       className="workflow-control document-upload-card flex min-w-0 flex-col rounded-[calc(16*var(--review-pixel))] bg-(--color-surface)"
@@ -42,7 +50,7 @@ export default function DocumentUploadCard({
         </h2>
         <span
           className="document-status sona-clay grid h-[calc(34*var(--review-pixel))] w-[calc(94*var(--review-pixel))] shrink-0 place-items-center rounded-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
-          data-tone={document ? 'success' : undefined}
+          data-tone={uploading ? 'uploading' : document ? 'success' : undefined}
           role="status"
         >
           <span key={status} className="workflow-feedback">

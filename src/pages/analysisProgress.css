@@ -1,3 +1,50 @@
+@media (prefers-reduced-motion: no-preference) {
+  .analysis-motion .analysis-copy-layer,
+  .analysis-motion .analysis-progress-fill {
+    transition-duration: var(--workflow-transition-duration);
+    transition-timing-function: var(--workflow-ease);
+  }
+
+  .analysis-magnifier[data-scanning='true'] {
+    left: 13.71%;
+    top: 3.98%;
+    animation: analysis-scan 14s ease-in-out infinite;
+  }
+}
+
+@keyframes analysis-scan {
+  0%,
+  5%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  19.286%,
+  24.286% {
+    transform: translate(33.333%, 0);
+  }
+
+  32.857%,
+  37.857% {
+    transform: translate(33.333%, 34.375%);
+  }
+
+  52.143%,
+  57.143% {
+    transform: translate(0, 34.375%);
+  }
+
+  65.714%,
+  70.714% {
+    transform: translate(0, 65.625%);
+  }
+
+  82.857%,
+  87.857% {
+    transform: translate(33.333%, 65.625%);
+  }
+}
+
 .analysis-art {
   position: relative;
   align-self: center;
@@ -45,6 +92,10 @@
   padding-inline: calc(12 * var(--review-pixel));
   border-radius: calc(8 * var(--review-pixel));
   font-weight: 600;
+}
+
+[data-state='running'] .analysis-status {
+  --clay-base: var(--color-processing-bg);
 }
 
 [data-state='complete'] .analysis-status {
