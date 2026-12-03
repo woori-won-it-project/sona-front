@@ -4,7 +4,7 @@ import './reviewProgress.css';
 const easeInOut = (fraction) => fraction ** 2 * (3 - 2 * fraction);
 const progressTransitionMs = 400;
 
-export function ReviewProgressBar({ value, label, smooth = false, timeline }) {
+export function ReviewProgressBar({ value, label, smooth = false, timeline, compact = false }) {
   const { startedAt: timelineStart, duration, stoppedAt } = timeline ?? {};
   const [animated, setAnimated] = useState(value);
   const latest = useRef(value);
@@ -54,7 +54,13 @@ export function ReviewProgressBar({ value, label, smooth = false, timeline }) {
           : value;
   const percent = display == null ? undefined : Math.floor(display);
   return (
-    <div className="mt-[calc(8*var(--review-pixel))] flex min-h-[calc(18*var(--review-pixel))] w-full max-w-[calc(544*var(--review-pixel))] items-center gap-[calc(10*var(--review-pixel))] lg:mt-[calc(24*var(--review-pixel))]">
+    <div
+      className={
+        compact
+          ? 'flex w-full'
+          : 'mt-[calc(8*var(--review-pixel))] flex min-h-[calc(18*var(--review-pixel))] w-full max-w-[calc(544*var(--review-pixel))] items-center gap-[calc(10*var(--review-pixel))] lg:mt-[calc(24*var(--review-pixel))]'
+      }
+    >
       <div
         role="progressbar"
         aria-label={label}
@@ -71,13 +77,33 @@ export function ReviewProgressBar({ value, label, smooth = false, timeline }) {
           data-active={percent == null}
         />
       </div>
-      <span
-        aria-hidden="true"
-        className="min-w-[4ch] text-right text-[length:calc(13*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] font-medium text-(color:--color-processing-text) tabular-nums"
-      >
-        {percent == null ? null : `${percent}%`}
-      </span>
+      {!compact && (
+        <span
+          aria-hidden="true"
+          className="min-w-[4ch] text-right text-[length:calc(13*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] font-medium text-(color:--color-processing-text) tabular-nums"
+        >
+          {percent == null ? null : `${percent}%`}
+        </span>
+      )}
     </div>
+  );
+}
+
+export function ReviewProgressCard({ title, description, value, label }) {
+  return (
+    <section className="mt-[calc(20*var(--review-pixel))] flex flex-col gap-[calc(16*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] border border-(--color-border) bg-(--color-background) p-[calc(24*var(--review-pixel))]">
+      <div role="status" aria-atomic="true">
+        <h2 className="text-[length:calc(20*var(--review-pixel))] leading-[1.4] font-medium break-keep text-(color:--color-text)">
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[1.5] break-keep text-(color:--color-sub-text)">
+            {description}
+          </p>
+        )}
+      </div>
+      <ReviewProgressBar value={value} label={label} compact />
+    </section>
   );
 }
 
