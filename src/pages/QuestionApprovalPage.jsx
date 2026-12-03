@@ -602,6 +602,10 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
       approvedExit.current = true;
     }
     setFeedback('');
+    if (action === 'back') {
+      navigate(questionPath);
+      return;
+    }
     if (action === 'complete' && readOnly) {
       navigate(personaPath);
       return;
@@ -609,7 +613,6 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
     try {
       const result = await perform({ action, targetId: questionId, referenceAnswer: answer });
       if (!result || !mounted.current) return;
-      if (action === 'back') navigate(questionPath);
       if (action === 'complete') navigate(personaPath);
       if (action === 'approve') {
         setAnswers((current) => {
