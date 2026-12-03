@@ -66,6 +66,17 @@ export function isAcceptedAnalysis(status, result, reviewId) {
   );
 }
 
+const requestTimeoutCodes = ['ECONNABORTED', 'ETIMEDOUT'];
+
+/**
+ * 분석 요청이 정말 시간 초과인지. 요청 응답(202)이 늦게 와 브라우저가 시간 초과로 끊어도, 검수가 분석 중(ANALYZING) 이후로 보이면 서버가
+ * 접수한 것이라 시간 초과로 보지 않는다 (sona-front #113). 검수를 아직 못 읽었거나 DOC_UPLOAD 그대로일 때만 시간 초과다.
+ */
+export function analysisRequestTimedOut(writeResult, review) {
+  if (!requestTimeoutCodes.includes(writeResult?.code)) return false;
+  return !review || review.currentStep === 'DOC_UPLOAD';
+}
+
 /** 폴링 간격: 실서버에서 분석 중일 때만 3초 */
 export function analysisPollInterval(review, mock) {
   return !mock && review?.currentStep === 'ANALYZING' ? ANALYSIS_POLL_MS : false;

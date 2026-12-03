@@ -66,6 +66,13 @@ describe('검수 목록 구분 정보', () => {
     expect(reviewMeta({ reviewId: 12, latestVersion: 1, updatedAt: '2026-12-02T09:20:00' })).toBe(
       '검수 #12 · V1 · 12월 2일 09:20',
     );
+    // 운영 서버(UTC)가 시간대를 붙여 보내면 한국 시간으로 바꾼다 (#113)
+    expect(reviewMeta({ reviewId: 7, latestVersion: 1, updatedAt: '2026-12-02T18:05:00Z' })).toBe(
+      '검수 #7 · V1 · 12월 3일 03:05',
+    );
+    expect(
+      reviewMeta({ reviewId: 7, latestVersion: 1, updatedAt: '2026-12-03T03:05:00+09:00' }),
+    ).toBe('검수 #7 · V1 · 12월 3일 03:05');
   });
 
   it('버전·시간이 없으면 검수 번호만 보여준다', () => {

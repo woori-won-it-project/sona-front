@@ -20,6 +20,7 @@ import { reportRoute, revisedDocumentRoute } from './analysisReportState';
 import { PERSONA_FILTER_KEYS } from './experimentReportState';
 import { hasReport, reviewHomeRoute, reviewMeta } from './reviewHomeState';
 import './analysisReport.css';
+import { kstDate } from '@/utils/serverTime';
 
 const title = 'text-[length:calc(28*var(--r))] leading-[calc(33*var(--r))] font-bold break-words';
 const TABS = [
@@ -220,7 +221,7 @@ export default function AnalysisReportPage() {
                 {[
                   `가상 고객 ${report.summary.personaCount}명`,
                   `${report.summary.questionCount}문항 · 3지선다`,
-                  report.createdAt && `${report.createdAt.slice(0, 10)} 실험`,
+                  kstDate(report.createdAt) && `${kstDate(report.createdAt)} 실험`,
                 ]
                   .filter(Boolean)
                   .map((chip) => (
