@@ -11,6 +11,23 @@
   background: var(--color-selected);
 }
 
+.report-workspace .report-panel.report-question-insights {
+  background: #f1ebe2;
+  box-shadow:
+    0 calc(10 * var(--r)) calc(22 * var(--r)) #29405729,
+    inset 0 calc(3 * var(--r)) calc(5 * var(--r)) #ffffffed,
+    inset 0 calc(-5 * var(--r)) calc(9 * var(--r)) #89755c24;
+}
+
+.report-workspace .report-question-item > a {
+  transition: background-color 150ms ease-out;
+}
+
+.report-workspace .report-question-item[data-open='true'] > a {
+  background: var(--color-selected);
+  margin-bottom: calc(16 * var(--r));
+}
+
 .report-workspace,
 .report-workspace * {
   scrollbar-width: thin;
@@ -340,10 +357,18 @@
   line-height: 1.32;
 }
 
-.report-tab:hover,
-.report-tab[aria-current='page'] {
+.report-tab:not([aria-current='page']):hover {
   background: #e8eff6;
   color: #293f56;
+}
+
+.report-tab[aria-current='page'] {
+  background: var(--color-primary-button);
+  color: #ffffff;
+  box-shadow:
+    0 calc(3 * var(--r)) calc(6 * var(--r)) #293f5630,
+    inset 0 calc(2 * var(--r)) calc(3 * var(--r)) #ffffff5c,
+    inset 0 calc(-3 * var(--r)) calc(4 * var(--r)) #293f5647;
 }
 
 .report-tab:focus-visible,
