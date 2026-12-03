@@ -261,24 +261,31 @@ function EvidenceDetails({ details }) {
   const [reference] = details.references;
   return (
     <div className="workflow-swap text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
-      {details.reason && (
-        <div className="question-card p-[18px]">
-          <h3 className={evidenceCardTitle + ' text-[#004c80]'}>추천 이유</h3>
-          <p className="mt-[11px] text-[length:calc(13*var(--q))] leading-[1.65] whitespace-pre-line text-[#48647d]">
-            {details.reason}
-          </p>
+      {(details.reason || reference) && (
+        <div className="question-evidence-priority flex flex-col gap-[calc(18*var(--q))]">
+          {details.reason && (
+            <div className="question-card p-[18px]">
+              <h3 className={evidenceCardTitle + ' text-[#004c80]'}>추천 이유</h3>
+              <p className="mt-[11px] text-[length:calc(13*var(--q))] leading-[1.65] whitespace-pre-line text-[#48647d]">
+                {details.reason}
+              </p>
+            </div>
+          )}
+          {reference && (
+            <section
+              aria-labelledby={referencesTitleId}
+              className="question-card question-references min-w-0 border border-(--color-border) p-[calc(12*var(--q))]"
+            >
+              <h3
+                id={referencesTitleId}
+                className={evidenceCardTitle + ' text-(color:--question-ink)'}
+              >
+                참고 자료
+              </h3>
+              <ReferenceUrl key={reference} url={reference} />
+            </section>
+          )}
         </div>
-      )}
-      {reference && (
-        <section
-          aria-labelledby={referencesTitleId}
-          className="question-card question-references min-w-0 border border-(--color-border) p-[calc(12*var(--q))] not-first:mt-[18px]"
-        >
-          <h3 id={referencesTitleId} className={evidenceCardTitle + ' text-(color:--question-ink)'}>
-            참고 자료
-          </h3>
-          <ReferenceUrl key={reference} url={reference} />
-        </section>
       )}
       {details.sections.length > 0 && (
         <div className="not-first:mt-[calc(15*var(--q))]">
