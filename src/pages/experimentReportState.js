@@ -105,6 +105,14 @@ export function causeSentence(question, personaCount) {
 export const wrongTotal = (question) =>
   question.wrongCount + question.criticalCount + question.undeterminedCount;
 
+// 실제 나이가 있으면 이를 우선해 60세 이상을 40·50대에 잘못 집계하지 않는다.
+function personaAgeGroup(persona) {
+  const age = Number(persona.age);
+  if (persona.age != null && persona.age !== '' && Number.isFinite(age) && age >= 20)
+    return age >= 60 ? 'SIXTIES' : age >= 40 ? 'FORTIES' : 'TWENTIES';
+  return persona.ageGroup;
+}
+
 /** 나이 × 금융지식 칸마다의 사람 (가구 필터 적용) */
 function cells(personas, household) {
   const pool = household ? personas.filter((p) => p.household === household) : personas;
@@ -113,7 +121,7 @@ function cells(personas, household) {
     cells: LITERACY.map(([literacy]) => ({
       age,
       literacy,
-      people: pool.filter((p) => p.ageGroup === age && p.financialLiteracy === literacy),
+      people: pool.filter((p) => personaAgeGroup(p) === age && p.financialLiteracy === literacy),
     })),
   }));
 }
@@ -155,7 +163,11 @@ export function axisAverages(personas, field, pairs) {
   return pairs.map(([key, label]) => ({
     key,
     label,
-    value: average(personas.filter((p) => p[field] === key).map((p) => p.score)),
+    value: average(
+      personas
+        .filter((p) => (field === 'ageGroup' ? personaAgeGroup(p) : p[field]) === key)
+        .map((p) => p.score),
+    ),
   }));
 }
 
@@ -165,7 +177,7 @@ export function filterPersonas(personas, filters = {}) {
   const query = text?.trim();
   return personas.filter(
     (p) =>
-      (!ageGroup || p.ageGroup === ageGroup) &&
+      (!ageGroup || personaAgeGroup(p) === ageGroup) &&
       (!literacy || p.financialLiteracy === literacy) &&
       (!household || p.household === household) &&
       (!criticalOnly || p.criticalCount > 0) &&

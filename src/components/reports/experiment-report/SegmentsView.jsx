@@ -12,19 +12,15 @@ import { Bar } from './ui';
 import { cardTitle, muted, panel, select } from './styles';
 import PersonaCard from './PersonaCard';
 
-// 낮은 값은 빨강, 높은 값은 파랑으로 진하게 (치명적 오답 수는 반대)
-function heat(value, low, high, invert) {
-  if (value == null) return { background: '#f1f5f9', color: '#64748b' };
-  let t = high > low ? (value - low) / (high - low) : 0.5;
-  if (invert) t = 1 - t;
-  if (t < 0.5)
-    return {
-      background: `color-mix(in srgb, #e5252a ${Math.round((0.5 - t) * 190)}%, var(--color-surface))`,
-      color: t < 0.22 ? '#ffffff' : '#172b4d',
-    };
+// 값이 높을수록 같은 블루 계열의 농도를 높인다.
+function heat(value, low, high) {
+  if (value == null) return { background: 'var(--color-selected)', color: 'var(--color-sub-text)' };
+  const t = high > low ? Math.max(0, Math.min(1, (value - low) / (high - low))) : 0.5;
   return {
-    background: `color-mix(in srgb, var(--color-data-blue) ${Math.round((t - 0.5) * 190)}%, var(--color-surface))`,
-    color: t > 0.78 ? '#ffffff' : '#172b4d',
+    background: ['#edf3f8', '#d7e3ee', '#b8ccde', '#95afc7', '#718fac', '#496b8d'][
+      Math.round(t * 5)
+    ],
+    color: t >= 0.9 ? '#ffffff' : '#102438',
   };
 }
 
@@ -113,8 +109,8 @@ export default function SegmentsView({ report, paths }) {
                     onClick={() =>
                       setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })
                     }
-                    className={`grid justify-items-center gap-[calc(2*var(--r))] rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(14*var(--r))] focus-visible:outline-2 focus-visible:outline-(--color-primary) ${pressed ? 'outline-3 outline-offset-1 outline-(--color-text)' : ''}`}
-                    style={heat(cell.value, low, high, metric === 'critical')}
+                    className={`report-segment-cell grid justify-items-center gap-[calc(2*var(--r))] rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(14*var(--r))] focus-visible:outline-2 focus-visible:outline-(--color-primary) ${pressed ? 'outline-3 outline-offset-1 outline-(--color-text)' : ''}`}
+                    style={heat(cell.value, low, high)}
                   >
                     <span className="text-[length:calc(22*var(--r))] font-bold tabular-nums">
                       {cell.value ?? '–'}
