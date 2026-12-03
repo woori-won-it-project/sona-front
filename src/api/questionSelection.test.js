@@ -48,12 +48,12 @@ it('uses the server ID and exact questionText and questionIds request bodies', a
   expect(client.post).toHaveBeenCalledExactlyOnceWith(
     '/reviews/7/questions',
     { questionText: 'Example?' },
-    { signal, timeout: 120_000 },
+    { signal, timeout: 120_000, headers: { Prefer: 'respond-async' } },
   );
   expect(client.patch).toHaveBeenCalledExactlyOnceWith(
     '/questions/9',
     { questionText: 'Example?' },
-    { signal, timeout: 120_000 },
+    { signal, timeout: 120_000, headers: { Prefer: 'respond-async' } },
   );
   expect(client.delete).toHaveBeenCalledExactlyOnceWith('/questions/9', { signal });
   expect(client.put).toHaveBeenCalledExactlyOnceWith(
@@ -61,4 +61,17 @@ it('uses the server ID and exact questionText and questionIds request bodies', a
     { questionIds: [2, 9] },
     { signal },
   );
+});
+
+it('uses the job ID from 202 and reads status through the configured client', async () => {
+  const jobId = 'f41936dd-18b2-45a2-9e03-4cabdf141f18';
+  client.post.mockResolvedValue({ status: 202, data: { data: { jobId, status: 'PENDING' } } });
+  client.patch.mockResolvedValue({ status: 202, data: { data: { jobId, status: 'QUEUED' } } });
+  const completed = { jobId, status: 'SUCCEEDED', questionId: 9 };
+  client.get.mockResolvedValue({ status: 200, data: { data: completed } });
+
+  await expect(api.create(request)).resolves.toEqual({ jobId });
+  await expect(api.update(request)).resolves.toEqual({ jobId });
+  await expect(api.getJob({ jobId, signal })).resolves.toEqual(completed);
+  expect(client.get).toHaveBeenCalledExactlyOnceWith('/questions/jobs/' + jobId, { signal });
 });
