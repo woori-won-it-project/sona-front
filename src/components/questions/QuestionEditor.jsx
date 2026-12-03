@@ -18,6 +18,8 @@ export default function QuestionEditor({
   validating,
   onClose,
   onSubmit,
+  pendingManual,
+  onCheck,
   mock,
 }) {
   const [value, setValue] = useState(question?.text ?? '');
@@ -33,7 +35,7 @@ export default function QuestionEditor({
   const serverError = serverFailure?.message;
   const inputError = validation.status === 'BLOCK' ? validation.reason : null;
   const errorMessage =
-    (showInputError || inputError === 'length') && inputError
+    !pendingManual && (showInputError || inputError === 'length') && inputError
       ? validationErrors[inputError]
       : serverError;
   const warningMessage = advisory || (warning && validationErrors[warning.reason]);
@@ -58,21 +60,27 @@ export default function QuestionEditor({
     event.preventDefault();
     setShowInputError(true);
     if (validating) return;
-    if (inputError) {
+    if (!pendingManual && inputError) {
       field.current.focus();
       return;
     }
     setServerFailure(null);
     const confirmedWarning = warning ? validationWarningKey(warning) : undefined;
-    if (validation.status === 'WARNING' && confirmedWarning !== validationWarningKey(validation)) {
+    if (
+      !pendingManual &&
+      validation.status === 'WARNING' &&
+      confirmedWarning !== validationWarningKey(validation)
+    ) {
       setWarning(validation);
       field.current.focus();
       return;
     }
-    const result = await onSubmit(value.trim(), question?.id, {
-      confirmedWarning,
-      acceptAdvisory: Boolean(advisory),
-    });
+    const result = pendingManual
+      ? await onCheck()
+      : await onSubmit(value.trim(), question?.id, {
+          confirmedWarning,
+          acceptAdvisory: Boolean(advisory),
+        });
     if (result.status === 'success') dismiss();
     if (result.status === 'warning') {
       setWarning(result);
@@ -87,6 +95,9 @@ export default function QuestionEditor({
       });
     }
     if (result.status === 'limit') setServerFailure({ message: selectionLimitMessage });
+    if (result.status === 'check' || result.status === 'unconfirmed') {
+      setServerFailure({ message: result.message });
+    }
   }
 
   return (
@@ -117,7 +128,7 @@ export default function QuestionEditor({
           ref={field}
           rows={3}
           value={value}
-          disabled={validating}
+          disabled={validating || Boolean(pendingManual)}
           aria-invalid={Boolean(errorMessage)}
           aria-describedby={[
             !errorMessage && !validating && fieldId + '-guide',
@@ -195,21 +206,28 @@ export default function QuestionEditor({
           <button
             type="submit"
             disabled={
-              inputError === 'empty' ||
-              inputError === 'length' ||
-              Boolean(showInputError && inputError) ||
-              validating
+              validating ||
+              (!pendingManual &&
+                (inputError === 'empty' ||
+                  inputError === 'length' ||
+                  Boolean(showInputError && inputError)))
             }
             data-question-action="editor-save"
             className={editorButton + ' min-w-[calc(124*var(--q))]'}
           >
             {validating
-              ? '질문 확인 중…'
-              : warningMessage
-                ? '확인하고 저장'
-                : question
-                  ? '수정 저장'
-                  : '추가하고 선택'}
+              ? pendingManual?.jobId
+                ? '질문 처리 중…'
+                : '질문 확인 중…'
+              : pendingManual
+                ? pendingManual.jobId
+                  ? '처리 상태 확인'
+                  : '질문 목록 확인'
+                : warningMessage
+                  ? '확인하고 저장'
+                  : question
+                    ? '수정 저장'
+                    : '추가하고 선택'}
           </button>
         </div>
       </form>
