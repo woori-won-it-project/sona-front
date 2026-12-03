@@ -244,10 +244,10 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[calc(720*var(--r))] table-fixed border-collapse text-left text-[length:calc(14*var(--r))]">
             <colgroup>
-              <col className="w-[22%]" />
-              <col className="w-[17%]" />
-              <col className="w-[17%]" />
-              <col className="w-[calc(112*var(--r))]" />
+              <col className="w-[9%]" />
+              <col className="w-[13%]" />
+              <col className="w-[13%]" />
+              <col className="w-[15%]" />
               <col />
             </colgroup>
             <thead className={`bg-(--color-background) text-[length:calc(13*var(--r))] ${muted}`}>
@@ -273,7 +273,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                   >
                     <th
                       scope="row"
-                      className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] font-normal"
+                      className="py-[calc(10*var(--r))] pr-[calc(6*var(--r))] pl-[calc(12*var(--r))] font-normal"
                     >
                       <Link
                         className="text-(color:--color-link) hover:underline"

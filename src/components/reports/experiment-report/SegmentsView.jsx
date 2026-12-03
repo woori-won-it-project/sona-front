@@ -80,8 +80,8 @@ export default function SegmentsView({ report, paths }) {
             ))}
           </div>
         </div>
-        <div className="overflow-x-auto">
-          <div className="grid min-w-[calc(420*var(--r))] grid-cols-[calc(70*var(--r))_repeat(3,minmax(0,1fr))] gap-x-[calc(6*var(--r))] gap-y-[calc(5*var(--r))] p-[calc(3*var(--r))]">
+        <div className="-mx-[calc(6*var(--r))] overflow-x-auto">
+          <div className="grid min-w-[calc(420*var(--r))] grid-cols-[calc(58*var(--r))_repeat(3,minmax(0,1fr))] gap-x-[calc(6*var(--r))] gap-y-[calc(5*var(--r))] p-[calc(3*var(--r))]">
             <span />
             {LITERACY.map(([, label]) => (
               <span
@@ -109,7 +109,7 @@ export default function SegmentsView({ report, paths }) {
                     onClick={() =>
                       setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })
                     }
-                    className="report-segment-cell grid content-center justify-items-center gap-px rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(8*var(--r))] leading-tight focus-visible:outline-2 focus-visible:-outline-offset-5 focus-visible:outline-(--color-text)"
+                    className="report-segment-cell grid content-center justify-items-center gap-px rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(13*var(--r))] leading-tight focus-visible:outline-2 focus-visible:-outline-offset-5 focus-visible:outline-(--color-text)"
                     style={heat(
                       cell.value,
                       low,
