@@ -1,6 +1,6 @@
 import FigmaImage from '@/components/FigmaImage';
 import { Link, useParams, useSearchParams } from 'react-router';
-import clayBackArrow from '@/assets/figma-icons/arrow-back-dark.png';
+import clayBackArrow from '@/assets/figma-icons/arrow-right.png';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { ClauseComparison, ComparisonSummary } from '@/components/reports/ExperimentComparison';
 import { RevisionLink } from '@/components/revisions/DocumentRevisionContent';

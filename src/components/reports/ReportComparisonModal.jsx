@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import chevronIcon from '@/assets/review-home/chevron.svg';
 import clayArrow from '@/assets/figma-icons/arrow-back-dark.png';
+import beigeArrow from '@/assets/figma-icons/arrow-right.png';
 import { useReportVersions } from '@/hooks/useReportVersions';
 import { comparisonReportVersions, reportComparisonRoute } from '@/pages/analysisReportState';
 import { closeWorkflowDialog } from '@/pages/workflowMotion';
@@ -165,7 +166,7 @@ export default function ReportComparisonModal({
           >
             비교 결과 보기{' '}
             <FigmaImage
-              src={clayArrow}
+              src={versions.length && !list.isFetching && !list.isError ? beigeArrow : clayArrow}
               width={22}
               height={18}
               alt=""
