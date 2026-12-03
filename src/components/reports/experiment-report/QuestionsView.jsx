@@ -60,7 +60,7 @@ function QuestionBody({ question, personaCount }) {
           );
         })}
       </section>
-      <div className="report-panel grid gap-[calc(20*var(--r))] p-[calc(20*var(--r))]">
+      <div className="report-panel report-question-insights grid gap-[calc(20*var(--r))] p-[calc(20*var(--r))]">
         {wrong > 0 && (
           <section className="grid gap-[calc(8*var(--r))]">
             <h3 className="text-[length:calc(14*var(--r))] font-bold">
@@ -124,9 +124,7 @@ function QuestionBody({ question, personaCount }) {
       {evidence && (
         <section className="grid gap-[calc(8*var(--r))]">
           <h3 className="text-[length:calc(14*var(--r))] font-bold">정답 근거 문장</h3>
-          <div
-            className={`grid gap-[calc(4*var(--r))] border-l-[3px] py-[calc(6*var(--r))] pl-[calc(12*var(--r))] text-[length:calc(14*var(--r))] ${evidence.aside ? 'border-[#ff1a1a]' : 'border-(--color-border)'}`}
-          >
+          <div className="grid gap-[calc(4*var(--r))] border-l-[3px] border-(--color-border) py-[calc(6*var(--r))] pl-[calc(12*var(--r))] text-[length:calc(14*var(--r))]">
             <p className="break-words">{evidence.text}</p>
             <p
               className={`flex flex-wrap items-center gap-[calc(6*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}
@@ -178,15 +176,19 @@ export default function QuestionsView({ report, openId, paths }) {
   return (
     <div className="mt-[calc(14*var(--r))] grid gap-[calc(10*var(--r))]">
       <ResultLegend />
-      <section className={`${panel} overflow-hidden`}>
-        {report.questions.map((q, i) => {
+      <section
+        aria-label="문항별 상세 목록"
+        className="grid gap-[calc(16*var(--r))] pb-[calc(20*var(--r))]"
+      >
+        {report.questions.map((q) => {
           const open = String(openId) === String(q.questionId);
           return (
             <div
               key={q.questionId}
               id={`question-${q.questionId}`}
               ref={open ? openedQuestion : undefined}
-              className={i ? 'border-t border-(--color-border)' : ''}
+              data-open={open}
+              className={`${panel} report-question-item overflow-hidden`}
             >
               <Link
                 to={open ? paths.view('questions') : paths.question(q.questionId)}

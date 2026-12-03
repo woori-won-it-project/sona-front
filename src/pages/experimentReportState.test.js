@@ -38,6 +38,18 @@ const person = (over = {}) => ({
 });
 
 describe('08 개편 리포트 계산 (이슈 #43)', () => {
+  it('선택한 정답·오답·치명적 오답 기준으로 상위 세 문항을 정렬한다', () => {
+    const qs = [
+      question({ number: 1, accuracy: 80, wrongCount: 2, criticalCount: 0 }),
+      question({ number: 2, accuracy: 20, wrongCount: 6, criticalCount: 2 }),
+      question({ number: 3, accuracy: 30, wrongCount: 1, criticalCount: 6 }),
+      question({ number: 4, accuracy: 90, wrongCount: 1, criticalCount: 0 }),
+    ];
+    expect(topProblems(qs, 10, 3, 'correct').map((q) => q.number)).toEqual([4, 1, 3]);
+    expect(topProblems(qs, 10, 3, 'wrong').map((q) => q.number)).toEqual([2, 1, 3]);
+    expect(topProblems(qs, 10, 3, 'critical').map((q) => q.number)).toEqual([3, 2, 1]);
+    expect(qs.map((q) => q.number)).toEqual([1, 2, 3, 4]);
+  });
   it('문제점 TOP 은 치명적 오답률, 전체 오답률, 문항 번호 순으로 고른다', () => {
     const qs = [
       question({ questionId: 1, number: 1, accuracy: 40, criticalCount: 0 }),

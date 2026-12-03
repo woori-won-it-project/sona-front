@@ -1,5 +1,6 @@
 import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
+import { useState } from 'react';
 import approvedIcon from '@/assets/figma-icons/rerun-checklist.png';
 import responsesIcon from '@/assets/figma-icons/rerun-responses.png';
 import personasIcon from '@/assets/figma-icons/rerun-personas.png';
@@ -69,7 +70,9 @@ function QuestionSummary({ question }) {
 /** 요약: 담당자가 첫 화면에서 '이 설명서의 문제'를 한 번에 보도록 한 화면에 담는다 */
 export default function SummaryView({ report, paths }) {
   const { summary, questions, personas } = report;
-  const top = topProblems(questions, summary.personaCount);
+  const [sort, setSort] = useState('critical');
+  const top = topProblems(questions, summary.personaCount, 3, sort);
+  const rankingTitle = `가장 높은 ${{ correct: '정답률', wrong: '오답률', critical: '치명적 오답률' }[sort]} TOP3`;
   const weak = weakestCells(personas);
   return (
     <div className="report-summary mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
@@ -173,12 +176,26 @@ export default function SummaryView({ report, paths }) {
         </div>
       </section>
       <section
-        aria-label="가장 높은 오답률 TOP3"
+        aria-label={rankingTitle}
         className={`${panel} report-problems px-[calc(18*var(--r))] py-[calc(14*var(--r))] lg:col-span-2`}
       >
         <div className="mb-[calc(14*var(--r))] flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className={cardTitle}>가장 높은 오답률 TOP3</h2>
-          <ResultLegend compact />
+          <h2 className={cardTitle} aria-live="polite">
+            {rankingTitle}
+          </h2>
+          <div className="flex flex-wrap items-center gap-[calc(14*var(--r))]">
+            <select
+              aria-label="문항 순위 정렬 기준"
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+              className="sona-clay report-clay-mist h-[calc(34*var(--r))] rounded-[calc(10*var(--r))] px-[calc(12*var(--r))] text-[length:calc(13*var(--r))] font-medium text-(color:--color-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+            >
+              <option value="correct">정답</option>
+              <option value="wrong">오답</option>
+              <option value="critical">치명적 오답</option>
+            </select>
+            <ResultLegend compact wrongLabel="오답" />
+          </div>
         </div>
         <ol>
           {top.map((q, i) => (

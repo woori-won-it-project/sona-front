@@ -65,12 +65,18 @@ const average = (values) =>
   values.length ? round1(values.reduce((a, b) => a + b, 0) / values.length) : null;
 
 /** 치명적 오답률 우선, 같으면 전체 오답률과 문항 번호 순으로 TOP n을 고른다. */
-export function topProblems(questions, personaCount, n = 3) {
+export function topProblems(questions, personaCount, n = 3, sort = 'critical') {
   const criticalRate = (question) => question.criticalCount / (personaCount > 0 ? personaCount : 1);
+  const score = (question) => {
+    if (sort === 'correct') return question.accuracy;
+    if (sort === 'wrong')
+      return (
+        (question.wrongCount + question.undeterminedCount) / (personaCount > 0 ? personaCount : 1)
+      );
+    return criticalRate(question);
+  };
   return [...questions]
-    .sort(
-      (a, b) => criticalRate(b) - criticalRate(a) || a.accuracy - b.accuracy || a.number - b.number,
-    )
+    .sort((a, b) => score(b) - score(a) || a.accuracy - b.accuracy || a.number - b.number)
     .slice(0, n);
 }
 
