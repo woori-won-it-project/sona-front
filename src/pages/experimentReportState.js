@@ -2,9 +2,9 @@
 // 화면과 분리해 단위 테스트한다. 서버가 계산한 값(정답률·상태·원인)은 다시 계산하지 않는다.
 
 export const AGE_GROUPS = [
-  ['TWENTIES', '20대'],
-  ['FORTIES', '40대'],
-  ['SIXTIES', '60대'],
+  ['TWENTIES', '20·30대'],
+  ['FORTIES', '40·50대'],
+  ['SIXTIES', '60대 이상'],
 ];
 export const LITERACY = [
   ['HIGH', '상'],
@@ -13,8 +13,8 @@ export const LITERACY = [
 ];
 export const HOUSEHOLDS = [
   ['SINGLE', '1인 가구'],
-  ['FAMILY', '그 외 가족 동거'],
   ['WITH_CHILDREN', '자녀 있는 가구'],
+  ['FAMILY', '기타 가구'],
 ];
 
 const labelOf = (pairs) => (key) => pairs.find(([k]) => k === key)?.[1] ?? '알 수 없음';

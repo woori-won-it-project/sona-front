@@ -1,4 +1,4 @@
-.report-workspace-rerun .report-panel {
+.report-workspace .report-panel {
   border-radius: calc(20 * var(--r));
   background: var(--color-background);
   box-shadow:
@@ -7,8 +7,20 @@
     inset 0 calc(-4 * var(--r)) calc(8 * var(--r)) #29405713;
 }
 
-.report-workspace-rerun .report-panel.report-metric {
+.report-workspace .report-panel.report-metric {
   background: var(--color-selected);
+}
+
+.report-workspace,
+.report-workspace * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) var(--color-selected);
+}
+
+@media (width >= 64rem) {
+  .report-workspace .report-context {
+    max-width: calc(500 * var(--r));
+  }
 }
 
 .report-clay-mist.sona-clay {
