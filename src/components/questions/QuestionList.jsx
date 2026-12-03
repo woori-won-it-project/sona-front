@@ -1,6 +1,7 @@
+import FigmaImage from '@/components/FigmaImage';
 import { useEffect, useId, useState } from 'react';
-import documentIcon from '@/assets/question-selection/clay-source.png';
-import disputeIcon from '@/assets/question-selection/clay-dispute.png';
+import documentIcon from '@/assets/figma-icons/approval-document.png';
+import disputeIcon from '@/assets/figma-icons/approval-scales.png';
 import { canManageQuestion, questionTypes } from '@/pages/questionSelectionState';
 
 const action =
@@ -266,7 +267,7 @@ function EvidenceDetails({ details }) {
           className="question-evidence-section"
         >
           <h3 className="question-evidence-heading text-[length:calc(16*var(--q))] font-semibold text-(color:--question-ink)">
-            <img
+            <FigmaImage
               src={label === '관련 문서' ? documentIcon : disputeIcon}
               alt=""
               className="size-[calc(28*var(--q))] shrink-0 object-contain"

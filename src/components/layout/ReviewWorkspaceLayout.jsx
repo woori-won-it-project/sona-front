@@ -1,10 +1,11 @@
+import FigmaImage from '@/components/FigmaImage';
 import { Link, useSearchParams } from 'react-router';
 import homeWhite from '@/assets/document-registration/home-white.svg';
 import reportIcon from '@/assets/document-registration/report.svg';
 import wave from '@/assets/document-registration/wave.svg';
-import clayHome from '@/assets/document-registration/clay-home.png';
-import clayHomeReturn from '@/assets/document-registration/clay-home-return.png';
-import clayReport from '@/assets/document-registration/clay-report.png';
+import clayHome from '@/assets/figma-icons/home.png';
+import clayHomeReturn from '@/assets/figma-icons/home-return.png';
+import clayReport from '@/assets/figma-icons/report.png';
 import clayCharacters from '@/assets/document-registration/clay-characters.png';
 import ApprovalLogout from './ApprovalLogout';
 import './reviewWorkspace.css';
@@ -85,7 +86,7 @@ export default function ReviewWorkspaceLayout({
               viewTransition={viewTransition}
               className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${clay ? (activeSection === 'home' ? 'review-sidebar-selected' : 'review-sidebar-resting') : activeSection === 'home' ? 'bg-white/12 font-bold' : 'font-medium text-(color:--color-border)'}`}
             >
-              <img
+              <FigmaImage
                 src={clay ? clayHome : homeWhite}
                 alt=""
                 width={20}
@@ -100,7 +101,7 @@ export default function ReviewWorkspaceLayout({
               viewTransition={viewTransition}
               className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${clay ? (activeSection === 'report' ? 'review-sidebar-selected' : 'review-sidebar-resting') : activeSection === 'report' ? 'bg-white/12 font-bold' : 'font-medium text-(color:--color-border)'}`}
             >
-              <img
+              <FigmaImage
                 src={clay ? clayReport : reportIcon}
                 alt=""
                 width={20}
@@ -110,14 +111,14 @@ export default function ReviewWorkspaceLayout({
               분석 리포트
             </Destination>
           </nav>
-          <img
+          <FigmaImage
             src={waveSrc}
             alt=""
             width={292}
             className={`pointer-events-none absolute left-1/2 hidden w-[calc(292*var(--review-pixel))] max-w-none -translate-x-1/2 lg:block ${clay ? 'review-sidebar-wave bottom-[calc(69*var(--review-pixel))] opacity-[.26]' : 'bottom-[calc(20*var(--review-pixel))]'}`}
           />
           {clay && (
-            <img
+            <FigmaImage
               src={clayCharacters}
               alt=""
               className="pointer-events-none absolute bottom-[calc(94*var(--review-pixel))] left-1/2 hidden w-[calc(208*var(--review-pixel))] -translate-x-1/2 lg:block"
@@ -127,16 +128,16 @@ export default function ReviewWorkspaceLayout({
         </aside>
         <div className="review-workspace-body min-w-0">
           <header
-            className={`flex h-[calc(57*var(--review-pixel))] items-start justify-end border-b border-(--color-border) px-4 pt-[calc(4*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${clay ? 'lg:pr-[calc(27*var(--review-pixel))]' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
+            className={`flex h-[calc(65*var(--review-pixel))] items-start justify-end border-b border-(--color-border) px-4 pt-[calc(4*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${clay ? 'lg:pr-[calc(27*var(--review-pixel))]' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
           >
             {headerStart}
             {headerAction ?? (
               <Destination
                 to={homePath}
                 viewTransition={viewTransition}
-                className="review-return-home sona-clay"
+                className="review-return-home sona-clay relative top-[calc(16*var(--review-pixel))]"
               >
-                <img src={clayHomeReturn} alt="" width={28} height={28} />
+                <FigmaImage src={clayHomeReturn} alt="" width={28} height={28} />
                 홈으로 돌아가기
               </Destination>
             )}

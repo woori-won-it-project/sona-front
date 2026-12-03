@@ -1,6 +1,7 @@
+import FigmaImage from '@/components/FigmaImage';
 import { useId, useRef } from 'react';
-import clayPolicy from '@/assets/document-registration/clay-policy.png';
-import claySummary from '@/assets/document-registration/clay-summary.png';
+import clayPolicy from '@/assets/figma-icons/registration-policy.png';
+import claySummary from '@/assets/figma-icons/registration-summary.png';
 import { documentSize } from '@/pages/documentRegistrationState';
 
 import useDocumentDropZone from './useDocumentDropZone';
@@ -78,9 +79,9 @@ export default function DocumentUploadCard({
             </>
           )}
         </div>
-        <img
+        <FigmaImage
           className="document-clay-icon"
-          src={kind === 'summary' ? clayPolicy : claySummary}
+          src={kind === 'summary' ? claySummary : clayPolicy}
           data-document-kind={kind}
           alt=""
         />

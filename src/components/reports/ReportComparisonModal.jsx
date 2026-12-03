@@ -1,7 +1,8 @@
+import FigmaImage from '@/components/FigmaImage';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import chevronIcon from '@/assets/review-home/chevron.svg';
-import clayArrow from '@/assets/experiment-comparison/clay-arrow.png';
+import clayArrow from '@/assets/figma-icons/comparison-arrow.png';
 import { useReportVersions } from '@/hooks/useReportVersions';
 import { comparisonReportVersions, reportComparisonRoute } from '@/pages/analysisReportState';
 import { closeWorkflowDialog } from '@/pages/workflowMotion';
@@ -122,7 +123,7 @@ export default function ReportComparisonModal({
                   </option>
                 ))}
               </select>
-              <img
+              <FigmaImage
                 src={chevronIcon}
                 alt=""
                 className="pointer-events-none absolute top-1/2 right-[calc(12*var(--r))] size-[calc(16*var(--r))] -translate-y-1/2 rotate-90"
@@ -163,7 +164,7 @@ export default function ReportComparisonModal({
             disabled={!versions.length || list.isFetching || list.isError}
           >
             비교 결과 보기{' '}
-            <img
+            <FigmaImage
               src={clayArrow}
               alt=""
               className="h-[calc(20*var(--r))] w-[calc(24*var(--r))] object-contain"

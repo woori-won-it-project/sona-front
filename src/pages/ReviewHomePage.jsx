@@ -1,12 +1,13 @@
-﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import FigmaImage from '@/components/FigmaImage';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { reviewHomeApi } from '@/api/reviewHome';
 import { createMockReviewHomeApi } from '@/api/mocks/reviewHome';
 import { useReviewHome } from '@/hooks/useReviewHome';
 import { isAnalysisWriteActive } from '@/hooks/useAnalysisProgress';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
-import documentIcon from '@/assets/review-home/clay-document.png';
-import clayLogout from '@/assets/document-registration/clay-logout.png';
+import documentIcon from '@/assets/figma-icons/home-document.png';
+import clayLogout from '@/assets/figma-icons/logout.png';
 import clayLounge from '@/assets/review-home/clay-lounge.png';
 import { analysisWriteMarkers } from './analysisProgressState';
 import {
@@ -207,7 +208,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
                   role="cell"
                   className="flex min-w-0 items-center gap-[calc(12*var(--u))] text-[length:calc(14*var(--u))] text-[#173657]"
                 >
-                  <img
+                  <FigmaImage
                     src={documentIcon}
                     alt=""
                     width={20}
@@ -446,7 +447,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       className={action + ' document-sidebar-logout'}
     >
       <span aria-hidden="true" className="document-logout-icon">
-        <img src={clayLogout} alt="" />
+        <FigmaImage src={clayLogout} alt="" />
       </span>
       <span>{signOut.isPending ? '로그아웃 중…' : '로그아웃'}</span>
     </button>
@@ -507,7 +508,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
               </Link>
             )}
           </div>
-          <img src={clayLounge} alt="" width={296} height={167} />
+          <FigmaImage src={clayLounge} alt="" width={296} height={167} />
         </div>
 
         {feedback && !deleteOpen && (

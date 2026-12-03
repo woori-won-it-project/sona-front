@@ -1,7 +1,8 @@
+import FigmaImage from '@/components/FigmaImage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { logout } from '@/api/auth';
-import clayLogout from '@/assets/document-registration/clay-logout.png';
+import clayLogout from '@/assets/figma-icons/logout.png';
 
 export default function ApprovalLogout({ mock, disabled, onBeforeLogout, onLogoutError }) {
   const navigate = useNavigate();
@@ -38,10 +39,10 @@ export default function ApprovalLogout({ mock, disabled, onBeforeLogout, onLogou
           if (!onBeforeLogout || onBeforeLogout()) signOut.mutate();
         }}
       >
-        <img
+        <FigmaImage
           src={clayLogout}
           alt=""
-          className="absolute left-[calc(10*var(--review-pixel))] size-[calc(35*var(--review-pixel))] object-contain"
+          className="absolute left-[calc(10*var(--review-pixel))] size-[calc(23*var(--review-pixel))] object-contain"
         />
         {signOut.isPending ? '로그아웃 중…' : '로그아웃'}
       </button>

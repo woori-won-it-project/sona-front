@@ -1,3 +1,7 @@
+import FigmaImage from '@/components/FigmaImage';
+import editIcon from '@/assets/figma-icons/rerun-edit.png';
+import compareIcon from '@/assets/figma-icons/rerun-compare.png';
+import uploadIcon from '@/assets/figma-icons/rerun-upload.png';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
@@ -196,10 +200,10 @@ export default function AnalysisReportPage() {
       workflowStep={version > 1 ? '12' : '08'}
       scrollContent
       waveSrc={wave}
-      contentClassName={`report-workspace${version > 1 ? ' report-workspace-rerun' : ''}`}
+      contentClassName={`report-workspace${version > 1 ? ' report-workspace-rerun' : ' report-workspace-initial'}`}
     >
       <div className="text-[length:calc(15*var(--r))]" style={{ '--r': 'var(--review-pixel)' }}>
-        <div className="flex flex-wrap items-end justify-between gap-x-[calc(20*var(--r))] gap-y-[calc(10*var(--r))]">
+        <div className="report-heading flex flex-wrap items-end justify-between gap-x-[calc(20*var(--r))] gap-y-[calc(10*var(--r))]">
           <div className="report-context grid min-w-0 flex-1 basis-[calc(320*var(--r))] gap-[calc(6*var(--r))]">
             <div className="flex flex-wrap items-center gap-[calc(10*var(--r))]">
               <h1 className={title}>{version ? `V${version} ` : ''}분석 리포트</h1>
@@ -237,20 +241,56 @@ export default function AnalysisReportPage() {
                 이 리포트 읽는 법
               </button>
               <button type="button" className={button} onClick={() => setComparisonOpen(true)}>
+                {version > 1 && (
+                  <FigmaImage
+                    src={compareIcon}
+                    alt=""
+                    width={32}
+                    height={32}
+                    className="size-[calc(32*var(--r))] shrink-0"
+                  />
+                )}
                 실험 결과 비교
               </button>
               <Link
                 className={button}
                 to={revisedDocumentRoute({ reviewId, experimentId, search })}
               >
+                {version > 1 && (
+                  <FigmaImage
+                    src={uploadIcon}
+                    alt=""
+                    width={32}
+                    height={32}
+                    className="size-[calc(32*var(--r))] shrink-0"
+                  />
+                )}
                 수정 문서 등록
               </Link>
               {revisionPath ? (
                 <Link className={primary} to={revisionPath}>
+                  {version > 1 && (
+                    <FigmaImage
+                      src={editIcon}
+                      alt=""
+                      width={32}
+                      height={32}
+                      className="size-[calc(32*var(--r))] shrink-0"
+                    />
+                  )}
                   수정 제안 보기
                 </Link>
               ) : (
                 <button type="button" className={primary} disabled title="오답 응답이 없어요.">
+                  {version > 1 && (
+                    <FigmaImage
+                      src={editIcon}
+                      alt=""
+                      width={32}
+                      height={32}
+                      className="size-[calc(32*var(--r))] shrink-0"
+                    />
+                  )}
                   수정 제안 보기
                 </button>
               )}
@@ -270,10 +310,10 @@ export default function AnalysisReportPage() {
                 data-tone="mist"
                 className={`sona-clay report-tab relative grid min-h-[calc(45*var(--r))] auto-cols-max grid-flow-col items-center rounded-[calc(12*var(--r))] px-[calc(16*var(--r))] text-[length:calc(14*var(--r))] whitespace-nowrap ${tab === key ? 'font-semibold' : ''}`}
               >
-                {label}
+                {key === 'personas' ? '전체 페르소나' : label}
                 {key === 'personas' && report && (
                   <span className={`ml-[calc(4*var(--r))] font-normal tabular-nums ${muted}`}>
-                    {report.personas.length}
+                    {report.personas.length}명
                   </span>
                 )}
               </Link>

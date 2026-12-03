@@ -1,5 +1,6 @@
+import FigmaImage from '@/components/FigmaImage';
 import { Link, useParams, useSearchParams } from 'react-router';
-import clayBackArrow from '@/assets/experiment-comparison/clay-back-arrow.png';
+import clayBackArrow from '@/assets/figma-icons/arrow-back.png';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { ClauseComparison, ComparisonSummary } from '@/components/reports/ExperimentComparison';
 import { RevisionLink } from '@/components/revisions/DocumentRevisionContent';
@@ -121,7 +122,7 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
               tone="primary"
               className={reportButton + ' gap-[calc(6*var(--review-pixel))]'}
             >
-              <img
+              <FigmaImage
                 src={clayBackArrow}
                 alt=""
                 width={20}

@@ -1,4 +1,8 @@
+import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
+import approvedIcon from '@/assets/figma-icons/rerun-checklist.png';
+import responsesIcon from '@/assets/figma-icons/rerun-responses.png';
+import personasIcon from '@/assets/figma-icons/rerun-personas.png';
 import {
   LEVELS,
   ageLabel,
@@ -68,7 +72,46 @@ export default function SummaryView({ report, paths }) {
   const top = topProblems(questions, summary.personaCount);
   const weak = weakestCells(personas);
   return (
-    <div className="mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+    <div className="report-summary mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      {report.roundNumber > 1 && (
+        <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-3 lg:col-span-2">
+          {[
+            ['승인 문항', questions.length, '개', approvedIcon, 'questions'],
+            [
+              '전체 응답',
+              questions.reduce(
+                (total, question) => total + question.correctCount + wrongTotal(question),
+                0,
+              ),
+              '개',
+              responsesIcon,
+              'personas',
+            ],
+            ['참여 페르소나', summary.personaCount, '명', personasIcon, 'personas'],
+          ].map(([label, count, unit, icon, view]) => (
+            <Link
+              key={label}
+              to={paths.view(view)}
+              className={`${panel} flex items-center gap-[calc(16*var(--r))] px-[calc(28*var(--r))] py-[calc(20*var(--r))] hover:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary)`}
+            >
+              <FigmaImage
+                src={icon}
+                alt=""
+                width={40}
+                height={40}
+                className="size-[calc(40*var(--r))] shrink-0 object-contain"
+              />
+              <span className="grid gap-[calc(4*var(--r))]">
+                <span className="text-[length:calc(14*var(--r))] font-medium">{label}</span>
+                <strong className="text-[length:calc(24*var(--r))] tabular-nums">
+                  {count}
+                  <small className="ml-1 text-[length:calc(14*var(--r))] font-normal">{unit}</small>
+                </strong>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
       <section
         aria-label="핵심 지표"
         className="report-panel report-metric grid content-center gap-[calc(10*var(--r))] rounded-[calc(22*var(--r))] bg-(--color-selected) px-[calc(22*var(--r))] py-[calc(16*var(--r))] lg:min-h-[calc(186*var(--r))]"
@@ -103,7 +146,7 @@ export default function SummaryView({ report, paths }) {
       </section>
       <section
         aria-label="가장 이해가 낮은 고객"
-        className={`${panel} grid content-start gap-[calc(8*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))]`}
+        className={`${panel} report-weakest grid content-start gap-[calc(8*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))]`}
       >
         <div className="flex items-baseline justify-between gap-2">
           <h2 className={cardTitle}>가장 이해가 낮은 고객</h2>
@@ -114,7 +157,7 @@ export default function SummaryView({ report, paths }) {
         {weak.map((cell) => (
           <div
             key={`${cell.age}-${cell.literacy}`}
-            className="grid grid-cols-[calc(140*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]"
+            className="grid grid-cols-[calc(116*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]"
           >
             <span>
               {ageLabel(cell.age)} · 금융지식 {literacyLabel(cell.literacy)}
@@ -123,7 +166,7 @@ export default function SummaryView({ report, paths }) {
             <span className="text-right tabular-nums">{cell.value}점</span>
           </div>
         ))}
-        <div className="grid grid-cols-[calc(140*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]">
+        <div className="grid grid-cols-[calc(116*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]">
           <span className={muted}>전체 평균</span>
           <Bar value={summary.averageScore} label={`전체 평균 ${summary.averageScore}점`} />
           <span className="text-right tabular-nums">{summary.averageScore}점</span>
@@ -131,7 +174,7 @@ export default function SummaryView({ report, paths }) {
       </section>
       <section
         aria-label="이 설명서의 문제점"
-        className={`${panel} px-[calc(18*var(--r))] py-[calc(14*var(--r))] lg:col-span-2`}
+        className={`${panel} report-problems px-[calc(18*var(--r))] py-[calc(14*var(--r))] lg:col-span-2`}
       >
         <div className="mb-[calc(14*var(--r))] flex flex-wrap items-baseline justify-between gap-2">
           <h2 className={cardTitle}>이 설명서의 문제점 TOP {top.length}</h2>

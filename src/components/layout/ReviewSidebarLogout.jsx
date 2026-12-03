@@ -1,6 +1,7 @@
+import FigmaImage from '@/components/FigmaImage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import clayLogout from '@/assets/document-registration/clay-logout.png';
+import clayLogout from '@/assets/figma-icons/logout.png';
 import { logout } from '@/api/auth';
 import { workflowMotionAllowed } from '@/pages/workflowMotion';
 
@@ -43,7 +44,7 @@ export default function ReviewSidebarLogout({ mock, disabled, onBeforeLogout, on
         }}
       >
         <span aria-hidden="true" className="document-logout-icon">
-          <img src={clayLogout} alt="" />
+          <FigmaImage src={clayLogout} alt="" />
         </span>
         {signOut.isPending ? '로그아웃 중…' : '로그아웃'}
       </button>
