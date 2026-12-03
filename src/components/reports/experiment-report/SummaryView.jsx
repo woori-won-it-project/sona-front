@@ -43,7 +43,7 @@ function QuestionSummary({ question }) {
       {hasCounts && (
         <>
           <b className="tabular-nums">
-            {wrong}/{total}명
+            {total}명 중 {wrong}명
           </b>
           이 틀림
         </>
@@ -116,10 +116,9 @@ export default function SummaryView({ report, paths }) {
         aria-label="핵심 지표"
         className="report-panel report-metric grid content-center gap-[calc(10*var(--r))] rounded-[calc(22*var(--r))] bg-(--color-selected) px-[calc(22*var(--r))] py-[calc(16*var(--r))] lg:min-h-[calc(186*var(--r))]"
       >
-        <h2 className="text-[length:calc(17*var(--r))] font-semibold">핵심 지표</h2>
-        <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-3">
+        <h2 className="text-[length:calc(20*var(--r))] font-semibold">핵심 지표</h2>
+        <div className="grid gap-[calc(16*var(--r))] sm:grid-cols-2">
           {[
-            [summary.riskyQuestionCount, `/ ${summary.questionCount}문항`, '절반 이상이 틀린 문항'],
             [
               summary.overconfidentPersonaCount,
               `/ ${summary.personaCount}명`,
@@ -131,13 +130,13 @@ export default function SummaryView({ report, paths }) {
               key={label}
               className={`grid min-w-0 content-start gap-[calc(6*var(--r))] ${i ? 'sm:border-l sm:border-white/35 sm:pl-[calc(14*var(--r))]' : ''}`}
             >
-              <strong className="text-[length:calc(34*var(--r))] leading-tight font-bold whitespace-nowrap tabular-nums">
+              <strong className="text-[length:calc(40*var(--r))] leading-tight font-bold whitespace-nowrap tabular-nums">
                 {value}
-                <small className="ml-[calc(3*var(--r))] text-[length:calc(15*var(--r))] font-medium text-(color:--color-link)">
+                <small className="ml-[calc(3*var(--r))] text-[length:calc(17*var(--r))] font-medium text-(color:--color-link)">
                   {unit}
                 </small>
               </strong>
-              <span className="text-[length:calc(13*var(--r))] text-(color:--color-body)">
+              <span className="text-[length:calc(15*var(--r))] text-(color:--color-body)">
                 {label}
               </span>
             </div>
@@ -193,7 +192,7 @@ export default function SummaryView({ report, paths }) {
             >
               <Link
                 to={paths.question(q.questionId)}
-                className={`group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,calc(50%_-_38*var(--r)))_minmax(0,1fr)] ${i === 0 ? 'bg-(--color-selected)' : ''}`}
+                className="group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,calc(50%_-_38*var(--r)))_minmax(0,1fr)]"
               >
                 <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">
                   {i + 1}

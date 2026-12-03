@@ -64,18 +64,12 @@ const round1 = (value) => Math.round(value * 10) / 10;
 const average = (values) =>
   values.length ? round1(values.reduce((a, b) => a + b, 0) / values.length) : null;
 
-/** 문제 점수 = 오답률 + 치명적 오답 비율. 치명적 오답을 한 번 더 센다 */
-export function problemScore(question, personaCount) {
-  const total = personaCount > 0 ? personaCount : 1;
-  return 100 - question.accuracy + (question.criticalCount / total) * 100;
-}
-
-/** 이 설명서의 문제점 TOP n (요약). 나머지 화면은 Q1부터 번호 순서 */
+/** 치명적 오답률 우선, 같으면 전체 오답률과 문항 번호 순으로 TOP n을 고른다. */
 export function topProblems(questions, personaCount, n = 3) {
+  const criticalRate = (question) => question.criticalCount / (personaCount > 0 ? personaCount : 1);
   return [...questions]
     .sort(
-      (a, b) =>
-        problemScore(b, personaCount) - problemScore(a, personaCount) || a.number - b.number,
+      (a, b) => criticalRate(b) - criticalRate(a) || a.accuracy - b.accuracy || a.number - b.number,
     )
     .slice(0, n);
 }

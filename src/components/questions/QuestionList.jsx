@@ -134,8 +134,8 @@ export default function QuestionList({
       className="question-panel flex min-w-0 flex-col px-[calc(12*var(--q))] pt-[calc(12*var(--q))] pb-[calc(16*var(--q))] lg:h-[calc(432*var(--q))]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pr-[calc(4*var(--q))] pl-[calc(5*var(--q))]">
-        <div className="flex flex-wrap items-center gap-[calc(12*var(--q))]">
-          <h2 id="question-list-title" className={heading}>
+        <div className="flex shrink-0 items-center gap-[calc(12*var(--q))]">
+          <h2 id="question-list-title" className={heading + ' whitespace-nowrap'}>
             검증 질문
           </h2>
           <button

@@ -1,4 +1,5 @@
 import FigmaImage from '@/components/FigmaImage';
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import bookIcon from '@/assets/figma-icons/report-book.png';
 import notepadIcon from '@/assets/figma-icons/report-notepad.png';
@@ -28,14 +29,6 @@ function QuestionBody({ question, personaCount }) {
   const evidence = question.evidence;
   return (
     <div className="grid gap-[calc(18*var(--r))] px-[calc(18*var(--r))] pt-[calc(4*var(--r))] pb-[calc(22*var(--r))] lg:pl-[calc(76*var(--r))]">
-      <section className="grid gap-[calc(6*var(--r))]">
-        <h3 className="text-[length:calc(14*var(--r))] font-bold">질문</h3>
-        <p>{question.questionText}</p>
-        <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-          정답 <b className="text-(color:--color-text)">{question.correctAnswer ?? '확인 불가'}</b>
-          {question.referenceReason && ` · ${question.referenceReason}`}
-        </p>
-      </section>
       <section className="grid gap-[calc(8*var(--r))]">
         <h3 className="text-[length:calc(14*var(--r))] font-bold">보기별로 고른 사람</h3>
         {question.options.map((o) => {
@@ -67,65 +60,67 @@ function QuestionBody({ question, personaCount }) {
           );
         })}
       </section>
-      {wrong > 0 && (
+      <div className="report-panel grid gap-[calc(20*var(--r))] p-[calc(20*var(--r))]">
+        {wrong > 0 && (
+          <section className="grid gap-[calc(8*var(--r))]">
+            <h3 className="text-[length:calc(14*var(--r))] font-bold">
+              왜 틀렸을까?{' '}
+              <span className={`text-[length:calc(13*var(--r))] font-normal ${muted}`}>
+                틀린 {wrong}명을 원인별로 나눴어요
+              </span>
+            </h3>
+            <div className="grid gap-[calc(10*var(--r))] sm:grid-cols-3">
+              {WRONG_CAUSES.map((key) => (
+                <div
+                  key={key}
+                  className={`grid gap-[calc(4*var(--r))] rounded-[calc(12*var(--r))] border p-[calc(12*var(--r))] ${key === top ? 'border-(--color-primary) bg-(--color-selected)' : 'border-(--color-border) bg-(--color-background)'}`}
+                >
+                  <FigmaImage
+                    src={causeIcons[key][0]}
+                    alt=""
+                    width={causeIcons[key][1]}
+                    height={27.67}
+                    className="h-[calc(27.67*var(--r))] w-auto object-contain"
+                  />
+                  <strong className="text-[length:calc(22*var(--r))] tabular-nums">
+                    {causeCount(question, key)}
+                    <small className={`text-[length:calc(13*var(--r))] font-medium ${muted}`}>
+                      명
+                    </small>
+                  </strong>
+                  <span className="text-[length:calc(14*var(--r))] font-semibold">
+                    {CAUSES[key].title}
+                  </span>
+                  <span className={`text-[length:calc(13*var(--r))] ${muted}`}>
+                    {CAUSES[key].detail}
+                  </span>
+                </div>
+              ))}
+            </div>
+            {question.causes?.unknown > 0 && (
+              <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
+                {question.causes.unknown}명은 읽기 기록이 없어 원인을 나누지 못했어요.
+              </p>
+            )}
+          </section>
+        )}
         <section className="grid gap-[calc(8*var(--r))]">
-          <h3 className="text-[length:calc(14*var(--r))] font-bold">
-            왜 틀렸을까?{' '}
-            <span className={`text-[length:calc(13*var(--r))] font-normal ${muted}`}>
-              틀린 {wrong}명을 원인별로 나눴어요
-            </span>
-          </h3>
-          <div className="grid gap-[calc(10*var(--r))] sm:grid-cols-3">
-            {WRONG_CAUSES.map((key) => (
+          <h3 className="text-[length:calc(14*var(--r))] font-bold">금융지식별 정답률</h3>
+          {LITERACY.map(([key, label]) => {
+            const value = question.accuracyByLiteracy?.[key];
+            return value == null ? null : (
               <div
                 key={key}
-                className={`grid gap-[calc(4*var(--r))] rounded-[calc(12*var(--r))] border p-[calc(12*var(--r))] ${key === top ? 'border-(--color-primary) bg-(--color-selected)' : 'border-(--color-border) bg-(--color-background)'}`}
+                className="grid grid-cols-[calc(90*var(--r))_minmax(0,1fr)_calc(50*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r))]"
               >
-                <FigmaImage
-                  src={causeIcons[key][0]}
-                  alt=""
-                  width={causeIcons[key][1]}
-                  height={27.67}
-                  className="h-[calc(27.67*var(--r))] w-auto object-contain"
-                />
-                <strong className="text-[length:calc(22*var(--r))] tabular-nums">
-                  {causeCount(question, key)}
-                  <small className={`text-[length:calc(13*var(--r))] font-medium ${muted}`}>
-                    명
-                  </small>
-                </strong>
-                <span className="text-[length:calc(14*var(--r))] font-semibold">
-                  {CAUSES[key].title}
-                </span>
-                <span className={`text-[length:calc(13*var(--r))] ${muted}`}>
-                  {CAUSES[key].detail}
-                </span>
+                <span>금융지식 {label}</span>
+                <Bar value={value} label={`금융지식 ${label} ${value}%`} />
+                <span className="tabular-nums">{value}%</span>
               </div>
-            ))}
-          </div>
-          {question.causes?.unknown > 0 && (
-            <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-              {question.causes.unknown}명은 읽기 기록이 없어 원인을 나누지 못했어요.
-            </p>
-          )}
+            );
+          })}
         </section>
-      )}
-      <section className="grid gap-[calc(8*var(--r))]">
-        <h3 className="text-[length:calc(14*var(--r))] font-bold">금융지식별 정답률</h3>
-        {LITERACY.map(([key, label]) => {
-          const value = question.accuracyByLiteracy?.[key];
-          return value == null ? null : (
-            <div
-              key={key}
-              className="grid grid-cols-[calc(90*var(--r))_minmax(0,1fr)_calc(50*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r))]"
-            >
-              <span>금융지식 {label}</span>
-              <Bar value={value} color={COLORS.correct} label={`금융지식 ${label} ${value}%`} />
-              <span className="tabular-nums">{value}%</span>
-            </div>
-          );
-        })}
-      </section>
+      </div>
       {evidence && (
         <section className="grid gap-[calc(8*var(--r))]">
           <h3 className="text-[length:calc(14*var(--r))] font-bold">정답 근거 문장</h3>
@@ -156,6 +151,30 @@ function QuestionBody({ question, personaCount }) {
 
 /** 문항별: Q1부터 순서대로, 누르면 펼친다 (주소: report/questions/:questionId) */
 export default function QuestionsView({ report, openId, paths }) {
+  const openedQuestion = useRef(null);
+
+  useLayoutEffect(() => {
+    const question = openedQuestion.current;
+    if (!question) return;
+    const viewport = question.closest('.report-body-scroll');
+    if (viewport && ['auto', 'scroll'].includes(getComputedStyle(viewport).overflowY)) {
+      // 마지막 문항도 본문 상단까지 올릴 수 있도록 펼친 영역의 최소 높이를 확보한다.
+      question.style.minHeight = `${viewport.clientHeight}px`;
+      viewport.scrollTo({
+        top:
+          viewport.scrollTop +
+          question.getBoundingClientRect().top -
+          viewport.getBoundingClientRect().top -
+          viewport.clientTop,
+        behavior: 'instant',
+      });
+      return () => {
+        question.style.minHeight = '';
+      };
+    }
+    question.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [openId, report]);
+
   return (
     <div className="mt-[calc(14*var(--r))] grid gap-[calc(10*var(--r))]">
       <ResultLegend />
@@ -166,6 +185,7 @@ export default function QuestionsView({ report, openId, paths }) {
             <div
               key={q.questionId}
               id={`question-${q.questionId}`}
+              ref={open ? openedQuestion : undefined}
               className={i ? 'border-t border-(--color-border)' : ''}
             >
               <Link

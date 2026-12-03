@@ -38,7 +38,7 @@ const person = (over = {}) => ({
 });
 
 describe('08 개편 리포트 계산 (이슈 #43)', () => {
-  it('문제점 TOP 은 오답률에 치명적 오답을 한 번 더 세서 고르고, 같으면 번호 순', () => {
+  it('문제점 TOP 은 치명적 오답률, 전체 오답률, 문항 번호 순으로 고른다', () => {
     const qs = [
       question({ questionId: 1, number: 1, accuracy: 40, criticalCount: 0 }),
       question({ questionId: 2, number: 2, accuracy: 60, criticalCount: 30 }),
@@ -46,6 +46,18 @@ describe('08 개편 리포트 계산 (이슈 #43)', () => {
       question({ questionId: 4, number: 4, accuracy: 40, criticalCount: 0 }),
     ];
     expect(topProblems(qs, 81, 3).map((q) => q.number)).toEqual([2, 1, 4]);
+  });
+
+  it('전체 오답률이 낮아도 치명적 오답이 많은 문항을 먼저 표시하고 원본 순서를 유지한다', () => {
+    const qs = [
+      question({ questionId: 1, number: 1, accuracy: 0, criticalCount: 0 }),
+      question({ questionId: 2, number: 2, accuracy: 90, criticalCount: 1 }),
+      question({ questionId: 3, number: 3, accuracy: 50, criticalCount: 1 }),
+      question({ questionId: 4, number: 4, accuracy: 50, criticalCount: 1 }),
+    ];
+    expect(topProblems(qs, 10).map((q) => q.number)).toEqual([3, 4, 2]);
+    expect(topProblems(qs, 0).map((q) => q.number)).toEqual([3, 4, 2]);
+    expect(qs.map((q) => q.number)).toEqual([1, 2, 3, 4]);
   });
 
   it('주된 원인은 가장 많은 틀린 원인, 틀린 사람이 없으면 없음', () => {

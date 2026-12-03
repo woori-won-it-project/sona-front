@@ -50,7 +50,7 @@ describe('report question summary', () => {
 
   it('uses per-question counts and reports the most selected critical option', () => {
     const markup = summaryMarkup();
-    expect(markup).toContain('6/10명</b>이 틀림 · 정답 120일 · ');
+    expect(markup).toContain('10명 중 6명</b>이 틀림 · 정답 120일 · ');
     expect(markup).toContain('3명이 가입 즉시 보장으로 이해');
     expect(markup).toContain('정답 4명, 일반 오답 2명, 치명적 오답 4명');
     expect(markup).not.toContain('원인 ·');
@@ -69,7 +69,7 @@ describe('report question summary', () => {
 
   it('omits unprovided answer and misunderstanding text', () => {
     const markup = summaryMarkup({ correctAnswer: null, options: [{ count: 4, critical: true }] });
-    expect(markup).toContain('6/10명</b>이 틀림</span>');
+    expect(markup).toContain('10명 중 6명</b>이 틀림</span>');
     expect(markup).not.toContain(' · 정답 ');
     expect(markup).not.toContain('명이 undefined');
   });
