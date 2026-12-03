@@ -5,8 +5,35 @@
 }
 
 @media (width >= 64rem) {
-  .review-workspace .review-home-content {
+  .review-workspace.review-workspace-scroll > .review-workspace-body > .review-home-content {
+    overflow: hidden;
     padding-bottom: calc(4 * var(--review-pixel));
+  }
+
+  .review-home {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .review-home-lounge,
+  .review-home-active,
+  .review-home-history > h2 {
+    flex-shrink: 0;
+  }
+
+  .review-home-sections,
+  .review-home-history,
+  .review-home-history .review-history-panel {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .review-home-history .review-history-scroll {
+    min-height: 0;
   }
 
   .review-workspace:has(.review-home-content) .review-sidebar-clay {
