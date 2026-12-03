@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import documentIcon from '@/assets/question-selection/clay-source.png';
 import { useRevisionQuestion } from '@/hooks/useDocumentRevision';
 import { changeLabel, diffText, evidenceLine } from '@/pages/documentRevisionState';
 
@@ -20,8 +21,7 @@ const ERROR_MESSAGES = {
   INTERNAL_ERROR: '수정 제안을 만드는 중 오류가 났어요. 다시 시도해 주세요.',
 };
 
-const card =
-  'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-(--color-border) bg-(--color-surface) shadow-[0_2px_8px_#172b4d14]';
+const card = 'revision-panel min-w-0 rounded-[calc(20*var(--review-pixel))]';
 const primary =
   'inline-flex items-center justify-center rounded-[calc(10*var(--review-pixel))] sona-primary px-[calc(18*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)';
 const secondary =
@@ -181,9 +181,11 @@ function Source({ original }) {
   if (!original.filename && original.page == null) return null;
   return (
     <div className="flex min-h-[calc(58*var(--review-pixel))] items-center gap-3 rounded-[calc(10*var(--review-pixel))] border border-(--color-border) px-[calc(11*var(--review-pixel))] py-2 text-[length:calc(13*var(--review-pixel))]">
-      <span className="rounded bg-(--color-background) px-2 py-1 text-red-700" aria-hidden="true">
-        PDF
-      </span>
+      <img
+        src={documentIcon}
+        alt=""
+        className="size-[calc(40*var(--review-pixel))] shrink-0 object-contain"
+      />
       <div className="min-w-0 flex-1">
         <p className="text-(color:--color-sub-text)">출처 문서</p>
         {original.filename && (
@@ -204,7 +206,9 @@ function RevisionNote({ title, children }) {
     <section
       className={`${card} workflow-swap flex h-[calc(120*var(--review-pixel))] flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] text-(color:--color-sub-text)`}
     >
-      <h2 className="shrink-0 font-medium text-[#334155]">{title}</h2>
+      <h2 className="shrink-0 border-b border-(--color-control-border) pb-[calc(6*var(--review-pixel))] font-medium text-(color:--color-text)">
+        {title}
+      </h2>
       <div
         className={`${scroll} flex-1 text-[length:calc(13*var(--review-pixel))] leading-normal wrap-anywhere whitespace-pre-line`}
         tabIndex={0}
@@ -215,7 +219,7 @@ function RevisionNote({ title, children }) {
   );
 }
 
-function DiffBox({ label, segments, tone }) {
+function DiffBox({ label, segments, tone, original }) {
   const marked =
     tone === 'after'
       ? 'rounded-[calc(4*var(--review-pixel))] bg-[#cdeed6] px-[calc(2*var(--review-pixel))] font-semibold text-[#146c2e]'
@@ -223,12 +227,14 @@ function DiffBox({ label, segments, tone }) {
   return (
     <section
       aria-label={label}
-      className={`${comparisonSize} rounded-[calc(14*var(--review-pixel))] px-[calc(22*var(--review-pixel))] py-[calc(16*var(--review-pixel))] ${tone === 'after' ? 'bg-(--color-selected)' : 'bg-(--color-background)'}`}
+      className={`revision-panel ${comparisonSize} flex flex-col gap-[calc(16*var(--review-pixel))] rounded-[calc(20*var(--review-pixel))] p-[calc(22*var(--review-pixel))]`}
     >
-      <h2 className="text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text)">
+      <h2 className={`${badge} sona-clay text-(color:--color-sub-text)`} data-tone="mist">
         {label}
       </h2>
-      <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-(color:--color-text)">
+      <p
+        className={`grow text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-(color:--color-text) ${tone === 'after' ? 'revision-suggestion-inset rounded-[calc(12*var(--review-pixel))] p-[calc(16*var(--review-pixel))]' : ''}`}
+      >
         {segments.map((segment, index) =>
           segment.type === 'same' ? (
             <span key={index}>{segment.text}</span>
@@ -243,6 +249,7 @@ function DiffBox({ label, segments, tone }) {
           ),
         )}
       </p>
+      {original && <Source original={original} />}
     </section>
   );
 }
@@ -273,7 +280,7 @@ function SuggestionView({ original, suggestion, personaCount }) {
         )}
       </div>
       <div className={comparisonGrid}>
-        <DiffBox label="바꾸기 전" segments={removed} tone="before" />
+        <DiffBox label="바꾸기 전" segments={removed} tone="before" original={original} />
         <DiffBox label="바꾼 후" segments={added} tone="after" />
       </div>
       {evidence && (
