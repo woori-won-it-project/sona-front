@@ -8,6 +8,7 @@ import {
   maxDocumentBytes,
   registrationFailure,
   reviewDocuments,
+  serverMismatchMessage,
   validateDocumentFiles,
 } from './documentRegistrationState';
 
@@ -166,5 +167,22 @@ describe('약관·상품설명서 칸 바꿔 넣기 막기', () => {
       uncertain: false,
       message: '보험약관 칸에는 약관을, 상품설명서 칸에는 상품설명서·상품요약서를 첨부해 주세요.',
     });
+  });
+
+  it('다른 상품이라는 서버 거절은 상품명이 든 서버 문구를 그대로 보여준다', () => {
+    const message =
+      '보험약관과 상품설명서가 같은 상품인지 확인해 주세요. 약관: 무배당엔젤 New독특한암치료보험(갱신형) / 설명서: 무배당우리WON하는암보험';
+    expect(registrationFailure({ code: 'DOCUMENT_PRODUCT_MISMATCH', message })).toEqual({
+      uncertain: false,
+      message,
+    });
+    expect(serverMismatchMessage({ code: 'DOCUMENT_PRODUCT_MISMATCH', message })).toBe(message);
+    expect(serverMismatchMessage({ code: 'DOCUMENT_PRODUCT_MISMATCH', message: ' ' })).toBe(
+      '보험약관과 상품설명서가 같은 상품인지 확인해 주세요.',
+    );
+    expect(serverMismatchMessage({ code: 'DOCUMENT_SLOT_MISMATCH', message: '서버 문구' })).toBe(
+      '보험약관 칸에는 약관을, 상품설명서 칸에는 상품설명서·상품요약서를 첨부해 주세요.',
+    );
+    expect(serverMismatchMessage({ code: 'INVALID_INPUT' })).toBeNull();
   });
 });
