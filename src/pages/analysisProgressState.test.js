@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  analysisRequestTimedOut,
   canOpenQuestions,
   consumeAnalysisIntent,
   createAnalysisIntent,
@@ -28,5 +29,28 @@ describe('analysis access and start intent', () => {
     for (const code of ['REVIEW_PROCESSING', 'ERR_NETWORK', 'ECONNABORTED']) {
       expect(isDefiniteAnalysisFailure({ code })).toBe(false);
     }
+  });
+});
+
+describe('analysis request timeout (#113)', () => {
+  it('does not report a timeout once the server shows the analysis was accepted', () => {
+    const timedOut = { kind: 'unconfirmed', code: 'ECONNABORTED' };
+    expect(analysisRequestTimedOut(timedOut, { currentStep: 'ANALYZING' })).toBe(false);
+    expect(analysisRequestTimedOut(timedOut, { currentStep: 'QUESTION_SELECT' })).toBe(false);
+    expect(
+      analysisRequestTimedOut({ kind: 'state', review: { currentStep: 'ANALYZING' } }, null),
+    ).toBe(false);
+  });
+
+  it('reports a real timeout while the review is not accepted yet', () => {
+    expect(analysisRequestTimedOut({ code: 'ETIMEDOUT' }, { currentStep: 'DOC_UPLOAD' })).toBe(
+      true,
+    );
+    expect(analysisRequestTimedOut({ kind: 'lookup-error', code: 'ECONNABORTED' }, null)).toBe(
+      true,
+    );
+    expect(
+      analysisRequestTimedOut({ code: 'REVIEW_PROCESSING' }, { currentStep: 'DOC_UPLOAD' }),
+    ).toBe(false);
   });
 });

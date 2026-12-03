@@ -15,6 +15,8 @@ import AnalysisReportPage, { AnalysisReportEntryPage } from '@/pages/AnalysisRep
 import { analysisPath } from '@/pages/analysisProgressState';
 import { approvalRoute } from '@/pages/questionApprovalState';
 import { workflowMotionAllowed } from '@/pages/workflowMotion';
+import { loginLoader } from '@/pages/loginRoute';
+import client from '@/api/client';
 
 const getAnalysisPath = ({ reviewId, search }) => analysisPath(reviewId, search);
 const getApprovalPath = ({ reviewId, search }) => approvalRoute(reviewId, search);
@@ -31,18 +33,18 @@ export const router = createBrowserRouter([
   },
   {
     path: '/login',
-    ...(import.meta.env.DEV
-      ? {
-          hydrateFallbackElement: <p role="status">로그인 화면을 불러오고 있어요.</p>,
-          async loader({ request }) {
-            if (new URL(request.url).searchParams.get('mock') === '1') {
-              const { hasMockSession } = await import('@/api/mocks/auth');
-              if (hasMockSession()) return replace('/reviews?mock=1');
-            }
-            return null;
-          },
-        }
-      : {}),
+    hydrateFallbackElement: <p role="status">로그인 화면을 불러오고 있어요.</p>,
+    // 이미 로그인했으면 검수 목록으로 (sona-front #113). `/` 는 이 화면으로 오므로 함께 처리된다
+    loader: ({ request }) =>
+      loginLoader({
+        request,
+        dev: import.meta.env.DEV,
+        client,
+        mockSession: async () => {
+          const { hasMockSession } = await import('@/api/mocks/auth');
+          return hasMockSession();
+        },
+      }),
     element: (
       <LoginPage
         onLoginSuccess={(mock) =>

@@ -19,6 +19,7 @@ import ReviewSteps from '@/components/layout/ReviewSteps';
 import { useAnalysisProgress } from '@/hooks/useAnalysisProgress';
 import {
   analysisLookupError,
+  analysisRequestTimedOut,
   consumeAnalysisIntent,
   canOpenQuestions,
 } from './analysisProgressState';
@@ -47,7 +48,7 @@ const actionClass =
 
 function getCard({ detail, write, completion, review, pending, failed, recoverable }, mock) {
   const timeoutCodes = ['ECONNABORTED', 'ETIMEDOUT'];
-  const timedOut = timeoutCodes.includes(write.data?.code);
+  const timedOut = analysisRequestTimedOut(write.data, review);
   if (pending || (review?.currentStep === 'ANALYZING' && !detail.isError)) {
     const displayStage = mock
       ? (review?.displayStage ??

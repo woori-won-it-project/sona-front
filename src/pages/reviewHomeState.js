@@ -1,3 +1,5 @@
+import { kstParts } from '@/utils/serverTime';
+
 const stages = {
   DOC_UPLOAD: '문서 등록',
   ANALYZING: '분석 진행',
@@ -74,8 +76,8 @@ export function reviewMeta({ reviewId, latestVersion, updatedAt }) {
   const parts = [`검수 #${reviewId}`];
   if (latestVersion > 1) parts.push(`V${latestVersion}까지`);
   else if (latestVersion === 1) parts.push('V1');
-  // 서버 시각(시간대 없음)을 그대로 읽는다
-  const time = /^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(updatedAt ?? '');
-  if (time) parts.push(`${Number(time[1])}월 ${Number(time[2])}일 ${time[3]}:${time[4]}`);
+  // 서버 시각은 한국 시간으로 보여 준다 (시간대가 없으면 적힌 그대로)
+  const time = kstParts(updatedAt);
+  if (time) parts.push(`${Number(time.month)}월 ${Number(time.day)}일 ${time.hour}:${time.minute}`);
   return parts.join(' · ');
 }
