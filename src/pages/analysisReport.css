@@ -50,10 +50,6 @@
   white-space: nowrap;
 }
 
-.report-workspace-initial .report-problems ol > li:first-child > a {
-  background: #eaf3fa;
-}
-
 @media (width >= 64rem) {
   .report-workspace-initial .report-weakest > div:first-child {
     margin-bottom: calc(8 * var(--r));
