@@ -67,7 +67,9 @@ export function toEvidence({ generationReason, evidences, mock }) {
   if (!generationReason && !sections.size && !references.size) return null;
   return {
     reason: generationReason,
-    sections: Array.from(sections, ([label, entries]) => ({ label, entries })),
+    sections: ['관련 문서', '관련 분쟁사례']
+      .filter((label) => sections.has(label))
+      .map((label) => ({ label, entries: sections.get(label) })),
     references: [...references],
     mock,
   };
