@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { canDeleteReview, hasReport, resumePath, stepProgress } from './reviewHomeState';
+import {
+  canDeleteReview,
+  hasReport,
+  resumePath,
+  reviewMeta,
+  stepProgress,
+} from './reviewHomeState';
 
 describe('검수 홈 진행률과 리포트 대상', () => {
   it('지금 단계로 첫 리포트까지의 진행률을 계산한다', () => {
@@ -49,5 +55,20 @@ describe('review home actions', () => {
     for (const currentStep of ['ANALYZING', 'EXPERIMENT', 'unknown']) {
       expect(canDeleteReview({ ...review, currentStep })).toBe(false);
     }
+  });
+});
+
+describe('검수 목록 구분 정보', () => {
+  it('검수 번호, 최신 버전, 마지막 진행 시간을 보여준다', () => {
+    expect(reviewMeta({ reviewId: 15, latestVersion: 2, updatedAt: '2026-12-02T18:05:00' })).toBe(
+      '검수 #15 · V2까지 · 12월 2일 18:05',
+    );
+    expect(reviewMeta({ reviewId: 12, latestVersion: 1, updatedAt: '2026-12-02T09:20:00' })).toBe(
+      '검수 #12 · V1 · 12월 2일 09:20',
+    );
+  });
+
+  it('버전·시간이 없으면 검수 번호만 보여준다', () => {
+    expect(reviewMeta({ reviewId: 3, latestVersion: null, updatedAt: null })).toBe('검수 #3');
   });
 });

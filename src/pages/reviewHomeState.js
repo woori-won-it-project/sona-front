@@ -68,3 +68,14 @@ export function resumePath({ status, currentStep, reviewId }) {
     return '/reviews/' + reviewId + '/report';
   return null;
 }
+
+/** 같은 상품을 여러 번 검수해도 구분되게: "검수 #12 · V2까지 · 12월 2일 18:05" */
+export function reviewMeta({ reviewId, latestVersion, updatedAt }) {
+  const parts = [`검수 #${reviewId}`];
+  if (latestVersion > 1) parts.push(`V${latestVersion}까지`);
+  else if (latestVersion === 1) parts.push('V1');
+  // 서버 시각(시간대 없음)을 그대로 읽는다
+  const time = /^\d{4}-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(updatedAt ?? '');
+  if (time) parts.push(`${Number(time[1])}월 ${Number(time[2])}일 ${time[3]}:${time[4]}`);
+  return parts.join(' · ');
+}
