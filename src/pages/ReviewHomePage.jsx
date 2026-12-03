@@ -170,7 +170,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
   return (
     <section
       data-review-position="history"
-      className="mt-[calc(33*var(--u))]"
+      className="review-home-history mt-[calc(33*var(--u))]"
       aria-labelledby="history-title"
     >
       <h2 id="history-title" className={sectionTitle}>
@@ -540,8 +540,11 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
           </div>
         )}
         {list.data && (
-          <div ref={layout} className="workflow-enter">
-            <section className="mt-[calc(27*var(--u))]" aria-labelledby="active-reviews-title">
+          <div ref={layout} className="review-home-sections workflow-enter">
+            <section
+              className="review-home-active mt-[calc(27*var(--u))]"
+              aria-labelledby="active-reviews-title"
+            >
               <div className="flex items-center justify-between gap-3">
                 <h2 id="active-reviews-title" tabIndex={-1} className={sectionTitle}>
                   진행 중인 검수 <span aria-live="polite">{active.length}건</span>
