@@ -619,11 +619,14 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
           delete copy[questionId];
           return copy;
         });
-        setShowApprovedDetail(
-          reviewQuestions.some(
-            (question) => question.questionId !== questionId && question.status !== 'APPROVED',
-          ),
-        );
+        const nextId = nextApprovalAction(reviewQuestions, questionId);
+        if (nextId != null) select(nextId);
+        else
+          setShowApprovedDetail(
+            reviewQuestions.some(
+              (question) => question.questionId !== questionId && question.status !== 'APPROVED',
+            ),
+          );
       }
     } catch (error) {
       approvedExit.current = false;
