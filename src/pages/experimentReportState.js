@@ -33,7 +33,7 @@ export const WRONG_CAUSES = ['NOT_SEEN', 'NOT_REMEMBERED', 'REMEMBERED_BUT_WRONG
 export const CAUSES = {
   NOT_SEEN: {
     title: '설명서에서 그 문장을 못 봤어요',
-    detail: '읽는 중에 그 부분을 건너뛰었거나 눈에 띄지 않았어요',
+    detail: '그 부분을 건너뛰었거나 눈에 띄지 않았어요',
   },
   NOT_REMEMBERED: {
     title: '봤지만 기억에 남지 않았어요',
