@@ -1,4 +1,3 @@
-import NavigationArrow from '@/components/NavigationArrow';
 import { Link } from 'react-router';
 
 const previousStepClass =
@@ -7,7 +6,7 @@ const previousStepClass =
 export default function ReviewPreviousStep({ destination, to, state, disabled, onClick }) {
   const label = (
     <>
-      <NavigationArrow />
+      <span aria-hidden="true" className="before:content-['<']" />
       <span className="sr-only">{'〈 '}</span>
       이전 단계 · {destination}
     </>
