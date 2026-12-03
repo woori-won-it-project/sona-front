@@ -13,8 +13,16 @@ describe('mock question approval workflow', () => {
       status: 'APPROVED',
       referenceAnswer: 'YES',
     });
-    await expect(api.approve({ ...input, referenceAnswer: 'NO' })).rejects.toMatchObject({
-      code: 'INVALID_REVIEW_STATUS',
+    await expect(api.approve({ ...input, referenceAnswer: 'NO' })).resolves.toMatchObject({
+      status: 'APPROVED',
+      referenceAnswer: 'NO',
+    });
+    await expect(
+      createMockQuestionApprovalApi({ source: 'persona', scenario: 'many-questions' }).detail(
+        input,
+      ),
+    ).resolves.toMatchObject({
+      referenceAnswer: 'NO',
     });
   });
 
