@@ -101,9 +101,11 @@ function HowToRead({ onClose, personaCount, hasReadingTrace }) {
             : 'AI 응답 예시라 실제 소비자 오해율과는 차이가 있어요.'}
         </li>
       </ul>
-      <button type="button" className={button} onClick={onClose}>
-        닫기
-      </button>
+      <div className="text-right">
+        <button type="button" className={button} onClick={onClose}>
+          닫기
+        </button>
+      </div>
     </dialog>
   );
 }
