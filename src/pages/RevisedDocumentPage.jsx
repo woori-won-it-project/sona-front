@@ -12,7 +12,7 @@ import { fileErrors, serverMismatchMessage } from './documentRegistrationState';
 import './documentRegistration.css';
 import './revisedDocument.css';
 import documentIcon from '@/assets/figma-icons/approval-document.png';
-import backArrow from '@/assets/figma-icons/arrow-back.png';
+import backArrow from '@/assets/figma-icons/arrow-back-dark.png';
 
 const card =
   'revised-document-panel rounded-[calc(20*var(--review-pixel))] p-[calc(21*var(--review-pixel))]';
@@ -290,8 +290,10 @@ function Upload({ reviewId, experimentId, search }) {
         >
           <FigmaImage
             src={backArrow}
+            width={22}
+            height={18}
             alt=""
-            className="h-[calc(18*var(--review-pixel))] w-[calc(24*var(--review-pixel))] object-contain"
+            className="relative -top-[calc(1*var(--review-pixel))] h-[calc(18*var(--review-pixel))] w-[calc(22*var(--review-pixel))] shrink-0 object-contain"
           />
           분석 리포트로
         </Link>
