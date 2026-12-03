@@ -56,6 +56,7 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
       reportPath={backPath}
       activeSection="report"
       scrollContent
+      workflowStep="13"
       contentClassName="comparison-workspace"
       headerStart={
         <RevisionLink
