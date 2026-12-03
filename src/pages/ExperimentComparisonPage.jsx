@@ -1,6 +1,6 @@
 import FigmaImage from '@/components/FigmaImage';
 import { Link, useParams, useSearchParams } from 'react-router';
-import clayBackArrow from '@/assets/figma-icons/arrow-back.png';
+import clayBackArrow from '@/assets/figma-icons/arrow-back-dark.png';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { ClauseComparison, ComparisonSummary } from '@/components/reports/ExperimentComparison';
 import { RevisionLink } from '@/components/revisions/DocumentRevisionContent';
@@ -125,9 +125,9 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
               <FigmaImage
                 src={clayBackArrow}
                 alt=""
-                width={20}
-                height={15}
-                className="h-[calc(15*var(--review-pixel))] w-[calc(20*var(--review-pixel))] shrink-0 object-contain"
+                width={22}
+                height={18}
+                className="relative -top-[calc(1*var(--review-pixel))] h-[calc(18*var(--review-pixel))] w-[calc(22*var(--review-pixel))] shrink-0 object-contain"
               />
               분석 리포트로
             </RevisionLink>

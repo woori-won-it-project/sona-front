@@ -192,13 +192,13 @@ export default function SummaryView({ report, paths }) {
             >
               <Link
                 to={paths.question(q.questionId)}
-                className={`group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,5fr)_minmax(0,4fr)] ${i === 0 ? 'bg-(--color-selected)' : ''}`}
+                className={`group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,calc(50%_-_38*var(--r)))_minmax(0,1fr)] ${i === 0 ? 'bg-(--color-selected)' : ''}`}
               >
                 <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">
                   {i + 1}
                 </span>
-                <span className="grid gap-[calc(3*var(--r))]">
-                  <span className="flex flex-wrap items-center gap-[calc(6*var(--r))] text-[length:calc(15*var(--r))] font-bold group-hover:text-(color:--color-link)">
+                <span className="grid min-w-0 gap-[calc(3*var(--r))] [overflow-wrap:anywhere]">
+                  <span className="block min-w-0 text-[length:calc(15*var(--r))] font-bold [overflow-wrap:anywhere] whitespace-normal group-hover:text-(color:--color-link)">
                     Q{q.number} · {q.title ?? q.questionText}
                     <Pill tone={LEVELS[q.level]?.tone}>{LEVELS[q.level]?.label}</Pill>
                   </span>
