@@ -1,6 +1,7 @@
-import { validateDocumentFiles, fileErrors } from './documentRegistrationState';
+import { validateDocumentFiles, fileErrors, fileSizeError } from './documentRegistrationState';
 
 export const unreadablePdf = '파일을 읽을 수 없어요. 다른 PDF 파일을 첨부해 주세요.';
+const maxRevisedDocumentMegabytes = 20;
 
 // Own the asynchronous selection lifecycle so removed/replaced files cannot return later.
 export function createRevisedFileSelection(onChange, inspect = inspectRevisedFile) {
@@ -37,8 +38,19 @@ export function megabytes(bytes) {
 // These checks reject obvious invalid files. They do not replace a PDF parser.
 export async function inspectRevisedFile(file) {
   // 수정본은 상품설명서만 받는다
-  const error = validateDocumentFiles([file], undefined, 'summary');
-  if (error) return { state: 'invalid', message: fileErrors[error], error };
+  const error = validateDocumentFiles(
+    [file],
+    undefined,
+    'summary',
+    maxRevisedDocumentMegabytes * 1024 ** 2,
+  );
+  if (error) {
+    return {
+      state: 'invalid',
+      message: error === 'size' ? fileSizeError(maxRevisedDocumentMegabytes) : fileErrors[error],
+      error,
+    };
+  }
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const text = new TextDecoder('latin1').decode(bytes);

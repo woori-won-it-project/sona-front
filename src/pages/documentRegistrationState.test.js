@@ -5,7 +5,6 @@ import {
   documentReviewPath,
   documentSize,
   hasRequiredDocuments,
-  maxDocumentBytes,
   registrationFailure,
   reviewDocuments,
   serverMismatchMessage,
@@ -18,12 +17,9 @@ const files = { policy: makePdf('terms.pdf'), summary: makePdf('guide.pdf') };
 afterEach(() => vi.unstubAllGlobals());
 
 describe('document registration state', () => {
-  it('requires both documents, one nonempty PDF per field, and at most 20 MB per file', () => {
+  it('requires both documents and one nonempty PDF per field', () => {
     expect(hasRequiredDocuments({ policy: files.policy })).toBe(false);
     expect(hasRequiredDocuments(files)).toBe(true);
-    const atLimit = { name: 'sample.PDF', type: 'application/pdf', size: maxDocumentBytes };
-    expect(validateDocumentFiles([atLimit])).toBeNull();
-    expect(validateDocumentFiles([{ ...atLimit, size: maxDocumentBytes + 1 }])).toBe('size');
     expect(validateDocumentFiles([new File(['x'], 'sample.txt')])).toBe('type');
     expect(validateDocumentFiles([new File(['x'], 'sample.pdf', { type: 'text/plain' })])).toBe(
       'type',
@@ -32,6 +28,14 @@ describe('document registration state', () => {
     expect(validateDocumentFiles([files.policy, files.summary])).toBe('count');
     expect(validateDocumentFiles([files.policy], files.policy)).toBe('duplicate');
     expect(validateDocumentFiles([files.summary], files.policy)).toBeNull();
+  });
+
+  it.each(['policy', 'summary'])('accepts up to 50 MB in the %s field', (kind) => {
+    const atLimit = { name: 'sample.PDF', type: 'application/pdf', size: 50 * 1024 ** 2 };
+    expect(validateDocumentFiles([atLimit], undefined, kind)).toBeNull();
+    expect(validateDocumentFiles([{ ...atLimit, size: atLimit.size + 1 }], undefined, kind)).toBe(
+      'size',
+    );
   });
 
   it('restores file names and byte sizes from the review and scopes the cache and route by ID', () => {
@@ -124,6 +128,15 @@ describe('document registration state', () => {
         message: expect.any(String),
       }),
   );
+
+  it('keeps the upload limit reported by the server and classifies HTTP 413 as a rejection', () => {
+    const message = '파일은 20MB 이하만 올릴 수 있습니다.';
+    expect(registrationFailure({ status: 413, code: 'FILE_TOO_LARGE', message })).toEqual({
+      uncertain: false,
+      message,
+    });
+    expect(registrationFailure({ status: 413 })).toMatchObject({ uncertain: false });
+  });
 
   it('aborts pending work on exit and ignores a late success', async () => {
     const submission = createRegistrationSubmission('aborted-registration');

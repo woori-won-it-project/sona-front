@@ -362,26 +362,24 @@
 }
 
 .persona-selection-total {
+  display: flex;
+  align-items: center;
   color: var(--persona-ink);
   font-weight: 600;
 }
 
 .persona-selection-total > strong {
+  margin-inline-start: 14px;
   color: var(--color-text);
   font-size: calc(23 * var(--p));
   line-height: calc(30 * var(--p));
 }
 
 .persona-selection-denominator {
+  margin-inline-start: 7px;
   color: var(--persona-muted);
   font-size: calc(13 * var(--p));
   font-weight: 400;
-}
-
-@media (width >= 64rem) {
-  .persona-selection-total > :first-child {
-    width: calc(111 * var(--p));
-  }
 }
 
 .persona-selection-dialog {
@@ -498,7 +496,6 @@
 }
 
 .persona-workspace .persona-status-card {
-  min-height: calc(278 * var(--p));
   margin-top: calc(14 * var(--p));
   border: 0;
   background: var(--persona-ivory);
@@ -563,10 +560,6 @@
 
 .persona-workspace .persona-status-action.sona-clay:enabled:hover {
   background-color: var(--color-hover);
-}
-
-.persona-workspace .persona-status-action[data-tone='mist'] {
-  min-width: calc(145 * var(--p));
 }
 
 .persona-workspace .persona-status-card[data-state='completed'] {

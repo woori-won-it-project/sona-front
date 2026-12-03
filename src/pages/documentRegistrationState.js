@@ -1,9 +1,14 @@
 export const requiredDocumentKinds = ['summary', 'policy'];
-export const maxDocumentBytes = 20 * 1024 * 1024;
+export const maxDocumentMegabytes = 50;
+export const maxDocumentBytes = maxDocumentMegabytes * 1024 ** 2;
+
+export function fileSizeError(maxMegabytes) {
+  return `파일은 ${maxMegabytes}MB 이하만 첨부할 수 있어요. 용량을 줄인 PDF를 다시 선택해 주세요.`;
+}
 
 export const fileErrors = {
   type: 'PDF 형식의 파일만 첨부할 수 있어요. PDF로 저장한 뒤 다시 선택해 주세요.',
-  size: '파일은 20MB 이하만 첨부할 수 있어요. 용량을 줄인 PDF를 다시 선택해 주세요.',
+  size: fileSizeError(maxDocumentMegabytes),
   count: '한 번에 첨부할 수 있는 파일 수를 초과했어요. 파일을 나누어 첨부해 주세요.',
   duplicate: '이미 등록된 파일이에요.',
   empty: '내용이 있는 PDF 파일을 첨부해 주세요.',
@@ -40,11 +45,11 @@ export function looksLikeGuide(filename) {
 const allowedPdfTypes = new Set(['', 'application/pdf', 'application/octet-stream']);
 
 /** kind: 'policy'(약관 칸) · 'summary'(상품설명서 칸). 주면 반대 종류 파일을 막는다 */
-export function validateDocumentFiles(files, attached, kind) {
+export function validateDocumentFiles(files, attached, kind, maxBytes = maxDocumentBytes) {
   if (files.length !== 1) return 'count';
   const [file] = files;
   if (!/\.pdf$/i.test(file.name) || !allowedPdfTypes.has(file.type)) return 'type';
-  if (file.size > maxDocumentBytes) return 'size';
+  if (file.size > maxBytes) return 'size';
   if (!file.size) return 'empty';
   if (kind === 'policy' && looksLikeGuide(file.name)) return 'mismatch';
   if (kind === 'summary' && looksLikeTerms(file.name)) return 'mismatch';
@@ -82,7 +87,6 @@ export function hasRequiredDocuments(documents) {
 }
 
 const registrationErrors = {
-  FILE_TOO_LARGE: fileErrors.size,
   INVALID_FILE_TYPE: fileErrors.type,
   REQUIRED_DOCUMENT_MISSING: '보험약관과 상품설명서를 모두 첨부해 주세요.',
   DOCUMENT_SLOT_MISMATCH: fileErrors.mismatch,
@@ -100,6 +104,14 @@ export function registrationFailure(error) {
   }
   const mismatch = serverMismatchMessage(error);
   if (mismatch) return { uncertain: false, message: mismatch };
+  if (error?.code === 'FILE_TOO_LARGE' || error?.status === 413) {
+    return {
+      uncertain: false,
+      message:
+        (error.code === 'FILE_TOO_LARGE' && error.message?.trim()) ||
+        '서버의 업로드 용량 제한을 초과했어요. 용량을 줄인 PDF를 다시 선택해 주세요.',
+    };
+  }
   if (Object.hasOwn(registrationErrors, error?.code)) {
     return { uncertain: false, message: registrationErrors[error.code] };
   }

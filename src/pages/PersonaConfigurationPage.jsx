@@ -191,24 +191,17 @@ function PersonaConfiguration({
       if (error?.code === 'MOCK_START_REJECTED' || rejectedByServer) {
         setStartState('rejected');
       } else {
+        const restored = mock ? await recovery.refetch({ cancelRefetch: false }) : null;
         setStartState(null);
         setConfirmOpen(false);
-        setUncertain(retryId == null ? 'start' : 'retry');
+        if (restored?.isSuccess && restored.data?.experimentId != null) {
+          setExperimentId(restored.data.experimentId);
+        } else {
+          setUncertain(retryId == null ? 'start' : 'retry');
+        }
       }
     } finally {
       executionInFlight.current = false;
-    }
-  }
-
-  async function checkExperiment() {
-    if (!uncertain) {
-      await experiment.refetch({ cancelRefetch: false });
-      return;
-    }
-    const result = await recovery.refetch({ cancelRefetch: false });
-    if (result.data?.experimentId != null) {
-      setExperimentId(result.data.experimentId);
-      setUncertain(null);
     }
   }
 
@@ -246,7 +239,6 @@ function PersonaConfiguration({
               mock={mock}
               uncertain={uncertain}
               checking={experiment.isFetching || recovery.isFetching}
-              onCheck={checkExperiment}
               starting={starting}
               retrying={executing && !starting}
               onRetry={canRetry ? () => void runExperiment(currentExperimentId) : undefined}
