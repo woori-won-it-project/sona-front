@@ -296,17 +296,8 @@ function SuggestionView({ original, suggestion, personaCount }) {
 }
 
 export function RevisionComparison({ revision, questionId, getUploadPath, listPath }) {
-  const {
-    detail,
-    generating,
-    uncertain,
-    ready,
-    canRegenerate,
-    generate,
-    check,
-    failed,
-    errorCode,
-  } = useRevisionQuestion(revision, questionId);
+  const { detail, generating, uncertain, ready, generate, check, failed, errorCode } =
+    useRevisionQuestion(revision, questionId);
   const { original, suggestion, nextVersion, personaCount } = detail.data ?? {};
   const uploadPath =
     suggestion &&
@@ -351,19 +342,16 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
           등록하면 같은 조건으로 재실험할 수 있어요
           {nextVersion != null ? ` (등록 예정 V${nextVersion})` : ''}.
         </p>
+        <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-relaxed text-(color:--color-link)">
+          AI 수정 제안은 정확하지 않을 수 있어요. 적용 전에 내용을 반드시 검토해 주세요.
+        </p>
         <div className="mt-[calc(14*var(--review-pixel))] flex flex-wrap items-center gap-3">
-          {canRegenerate || generating ? (
-            <button
-              type="button"
-              className={'workflow-control workflow-press ' + secondary}
-              disabled={!canRegenerate}
-              onClick={() => void generate()}
-            >
-              {generating ? '다시 만드는 중...' : 'AI 수정 제안 다시 만들기'}
-            </button>
-          ) : null}
           {uploadPath && (
-            <RevisionLink to={uploadPath}>
+            <RevisionLink
+              to={uploadPath}
+              tone="mist"
+              className="workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] items-center justify-center gap-[calc(6*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-[calc(16*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
+            >
               수정 문서 등록으로
               <NavigationArrow direction="right" />
             </RevisionLink>
