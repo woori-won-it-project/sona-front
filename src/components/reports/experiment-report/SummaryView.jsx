@@ -191,7 +191,7 @@ export default function SummaryView({ report, paths }) {
               }
             >
               <Link
-                to={paths.question(q.questionId)}
+                to={paths.view('questions')}
                 className={`group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,calc(50%_-_38*var(--r)))_minmax(0,1fr)] ${i === 0 ? 'bg-(--color-selected)' : ''}`}
               >
                 <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">

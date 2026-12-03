@@ -54,7 +54,8 @@ describe('report question summary', () => {
     expect(markup).toContain('3명이 가입 즉시 보장으로 이해');
     expect(markup).toContain('정답 4명, 일반 오답 2명, 치명적 오답 4명');
     expect(markup).not.toContain('원인 ·');
-    expect(markup).toContain('href="/questions/42"');
+    expect(markup).toContain('href="/questions"');
+    expect(markup).not.toContain('href="/questions/42"');
   });
 
   it('omits unprovided answer and misunderstanding text', () => {
