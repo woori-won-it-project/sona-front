@@ -41,11 +41,13 @@ function QuestionBody({ question, personaCount }) {
           return (
             <div
               key={o.key}
-              className="grid grid-cols-[calc(24*var(--r))_minmax(0,calc(240*var(--r)))_minmax(0,1fr)_calc(54*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(14*var(--r))]"
+              className="grid grid-cols-[calc(60*var(--r))_minmax(0,calc(204*var(--r)))_minmax(0,1fr)_calc(54*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(14*var(--r))] font-medium"
             >
-              <span className={`font-semibold ${muted}`}>{o.key}</span>
+              <span className="rounded-[calc(6*var(--r))] bg-(--color-selected) px-[calc(7*var(--r))] py-[calc(4*var(--r))] text-center font-semibold whitespace-nowrap text-(color:--color-link)">
+                보기 {o.key}
+              </span>
               <span className="flex flex-wrap items-center gap-[calc(6*var(--r))]">
-                {o.text}
+                <span className="font-semibold">{o.text}</span>
                 <Pill tone={tone}>
                   {o.correct ? '정답' : o.critical ? resultLabel.critical : resultLabel.wrong}
                 </Pill>

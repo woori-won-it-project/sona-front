@@ -188,7 +188,7 @@ export default function SummaryView({ report, paths }) {
               aria-label="문항 순위 정렬 기준"
               value={sort}
               onChange={(event) => setSort(event.target.value)}
-              className="sona-clay report-clay-mist h-[calc(34*var(--r))] rounded-[calc(10*var(--r))] px-[calc(12*var(--r))] text-[length:calc(13*var(--r))] font-medium text-(color:--color-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+              className="sona-clay report-clay-mist h-[calc(34*var(--r))] rounded-[calc(10*var(--r))] border-0 px-[calc(12*var(--r))] text-[length:calc(13*var(--r))] font-semibold text-(color:--color-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
             >
               <option value="correct">정답</option>
               <option value="wrong">오답</option>
