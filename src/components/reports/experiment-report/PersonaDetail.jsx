@@ -13,11 +13,21 @@ import {
 import { Avatar, Bar, Pill, ResultDots, ResultPill } from './ui';
 import { button, cardTitle, muted, panel } from './styles';
 
-function Fact({ label, children }) {
+function Fact({ label, children, emphasized = false }) {
   return (
-    <div className="grid gap-[calc(1*var(--r))]">
-      <span className={`text-[length:calc(12*var(--r))] ${muted}`}>{label}</span>
-      <span className="text-[length:calc(14*var(--r))] font-semibold">{children}</span>
+    <div
+      className={`grid min-w-0 content-start gap-[calc(2*var(--r))] ${emphasized ? 'rounded-[calc(10*var(--r))] bg-(--color-selected) px-[calc(10*var(--r))] py-[calc(9*var(--r))]' : ''}`}
+    >
+      <span
+        className={`text-[length:max(11px,calc(12*var(--r)))] ${emphasized ? 'text-(color:--color-link)' : muted}`}
+      >
+        {label}
+      </span>
+      <span
+        className={`wrap-anywhere break-keep ${emphasized ? 'text-[length:max(14px,calc(17*var(--r)))] leading-snug font-bold tabular-nums' : 'text-[length:max(12px,calc(14*var(--r)))] font-semibold'}`}
+      >
+        {children}
+      </span>
     </div>
   );
 }
@@ -36,48 +46,56 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
       <Link to={backTo} className={`${button} justify-self-start`}>
         <NavigationArrow /> 가상 고객 목록
       </Link>
-      <section className={`${panel} p-[calc(18*var(--r))]`}>
-        <div className="grid grid-cols-[calc(96*var(--r))_minmax(0,1fr)] items-center gap-[calc(20*var(--r))]">
-          <Avatar persona={p} size={95} />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-[calc(12*var(--r))]">
-              <div>
-                <h2 className="text-[length:calc(22*var(--r))] font-bold">{p.name}</h2>
-                <p className={muted}>
-                  {[p.age != null && `${p.age}세`, p.sex].filter(Boolean).join(' · ')}
-                </p>
-              </div>
-              <div className="text-right">
-                <strong className="text-[length:calc(34*var(--r))] text-(color:--color-link) tabular-nums">
-                  {p.correctCount}
-                </strong>
-                <span className={muted}> / {questions.length}문항 정답</span>
-                {p.criticalCount > 0 && (
-                  <div>
-                    <Pill tone="result-critical">치명적 오답 {p.criticalCount}개</Pill>
-                  </div>
-                )}
-              </div>
+      <section className={`${panel} grid gap-[calc(10*var(--r))] p-[calc(15*var(--r))]`}>
+        <div className="flex flex-wrap items-center gap-x-[calc(24*var(--r))] gap-y-[calc(10*var(--r))]">
+          <div className="grid min-w-0 flex-[1_1_14rem] grid-cols-[auto_minmax(0,1fr)] items-center gap-[calc(12*var(--r))]">
+            <Avatar persona={p} size={68} />
+            <div>
+              <h2 className="text-[length:max(18px,calc(22*var(--r)))] leading-tight font-bold wrap-anywhere break-keep">
+                {p.name}
+              </h2>
+              <p className={muted}>
+                {[p.age != null && `${p.age}세`, p.sex].filter(Boolean).join(' · ')}
+              </p>
             </div>
-            <div className="mt-[calc(10*var(--r))] grid grid-cols-2 gap-x-[calc(16*var(--r))] gap-y-[calc(8*var(--r))] lg:grid-cols-4">
-              <Fact label="연령대">{ageLabel(p.ageGroup)}</Fact>
-              <Fact label="가구 형태">{householdLabel(p.household)}</Fact>
-              <Fact label="금융지식">
-                {literacyLabel(p.financialLiteracy)}
-                {p.finScore != null && ` (점수 ${p.finScore})`}
-              </Fact>
-              <Fact label="꼼꼼함">
-                {p.diligence != null ? Number(p.diligence).toFixed(2) : '—'}
-              </Fact>
-              <Fact label="학력">{p.education ?? '—'}</Fact>
-              <Fact label="직업">{p.occupation ?? '—'}</Fact>
-              <Fact label="메모 한도">
-                {budget != null ? `${budget.toLocaleString()}자` : '기록 없음'}
-              </Fact>
+          </div>
+          <div className="flex min-w-0 flex-[1_1_14rem] items-center justify-between gap-[calc(12*var(--r))]">
+            <div className="min-w-0">
               <Fact label={`Q1~Q${questions.length} 결과`}>
                 <ResultDots answers={p.answers} questions={questions} />
               </Fact>
             </div>
+            <div className="min-w-max shrink-0 text-right">
+              <strong className="text-[length:max(22px,calc(30*var(--r)))] leading-tight text-(color:--color-link) tabular-nums">
+                {p.correctCount}
+              </strong>
+              <span className={muted}> / {questions.length}문항 정답</span>
+              {p.criticalCount > 0 && (
+                <div>
+                  <Pill tone="result-critical">치명적 오답 {p.criticalCount}개</Pill>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] items-center gap-x-[calc(24*var(--r))] gap-y-[calc(10*var(--r))] border-t border-(--color-border) pt-[calc(8*var(--r))]">
+          <div className="grid grid-cols-2 gap-x-[calc(12*var(--r))] gap-y-[calc(5*var(--r))]">
+            <Fact label="연령대">{ageLabel(p.ageGroup)}</Fact>
+            <Fact label="가구 형태">{householdLabel(p.household)}</Fact>
+            <Fact label="학력">{p.education ?? '—'}</Fact>
+            <Fact label="직업">{p.occupation ?? '—'}</Fact>
+          </div>
+          <div className="grid grid-cols-3 gap-[calc(6*var(--r))]">
+            <Fact label="금융지식" emphasized>
+              {literacyLabel(p.financialLiteracy)}
+              {p.finScore != null && ` (점수 ${p.finScore})`}
+            </Fact>
+            <Fact label="메모 한도" emphasized>
+              {budget != null ? `${budget.toLocaleString()}자` : '기록 없음'}
+            </Fact>
+            <Fact label="꼼꼼함" emphasized>
+              {p.diligence != null ? Number(p.diligence).toFixed(2) : '—'}
+            </Fact>
           </div>
         </div>
       </section>
@@ -221,10 +239,17 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
           </p>
         )}
       </section>
-      <section className={`${panel} p-[calc(18*var(--r))]`}>
+      <section className={`${panel} min-w-0 p-[calc(18*var(--r))]`}>
         <h2 className={`${cardTitle} mb-[calc(8*var(--r))]`}>문항별 답</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[calc(720*var(--r))] border-collapse text-left text-[length:calc(14*var(--r))]">
+          <table className="w-full min-w-[calc(720*var(--r))] table-fixed border-collapse text-left text-[length:calc(14*var(--r))]">
+            <colgroup>
+              <col className="w-[22%]" />
+              <col className="w-[17%]" />
+              <col className="w-[17%]" />
+              <col className="w-[calc(112*var(--r))]" />
+              <col />
+            </colgroup>
             <thead className={`bg-(--color-background) text-[length:calc(13*var(--r))] ${muted}`}>
               <tr>
                 {['문항', '고른 답', '정답', '결과', '이유'].map((h) => (
@@ -242,7 +267,10 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
               {questions.map((q) => {
                 const a = p.answers.find((x) => String(x.questionId) === String(q.questionId));
                 return (
-                  <tr key={q.questionId} className="border-b border-(--color-border) align-top">
+                  <tr
+                    key={q.questionId}
+                    className="border-b border-(--color-border) align-top wrap-anywhere break-keep"
+                  >
                     <th
                       scope="row"
                       className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] font-normal"
@@ -251,7 +279,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                         className="text-(color:--color-link) hover:underline"
                         to={paths.question(q.questionId)}
                       >
-                        Q{q.number} {q.title ?? ''}
+                        <span className="whitespace-nowrap">Q{q.number}</span> {q.title ?? ''}
                       </Link>
                     </th>
                     <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))]">
@@ -260,10 +288,10 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                     <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))]">
                       {q.correctAnswer ?? '—'}
                     </td>
-                    <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))]">
+                    <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] whitespace-nowrap">
                       {a ? <ResultPill result={answerResult(a)} /> : '—'}
                     </td>
-                    <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] text-[length:calc(13*var(--r))]">
+                    <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] text-[length:calc(13*var(--r))] leading-relaxed">
                       {a?.cause ? CAUSES[a.cause]?.title : '—'}
                       {a?.reason && <span className={`block ${muted}`}>“{a.reason}”</span>}
                     </td>

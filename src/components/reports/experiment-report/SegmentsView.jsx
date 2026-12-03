@@ -37,8 +37,10 @@ export default function SegmentsView({ report, paths }) {
   // 칸 인원은 패널 구성에 따라 다르다 (81명 패널이면 9명, 가구로 거르면 3명)
   const perCell = Math.max(0, ...grid.flatMap((row) => row.cells.map((c) => c.people.length)));
   return (
-    <div className="mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))]">
-      <section className={`${panel} grid gap-[calc(12*var(--r))] p-[calc(18*var(--r))]`}>
+    <div className="mt-[calc(10*var(--r))] grid gap-[calc(10*var(--r))]">
+      <section
+        className={`${panel} grid gap-[calc(8*var(--r))] px-[calc(18*var(--r))] py-[calc(12*var(--r))]`}
+      >
         <div className="flex flex-wrap items-center gap-[calc(8*var(--r))]">
           <label className={`text-[length:calc(13*var(--r))] ${muted}`} htmlFor="segment-metric">
             보는 값
@@ -79,7 +81,7 @@ export default function SegmentsView({ report, paths }) {
           </div>
         </div>
         <div className="overflow-x-auto">
-          <div className="grid min-w-[calc(420*var(--r))] grid-cols-[calc(70*var(--r))_repeat(3,minmax(0,1fr))] gap-[calc(6*var(--r))]">
+          <div className="grid min-w-[calc(420*var(--r))] grid-cols-[calc(70*var(--r))_repeat(3,minmax(0,1fr))] gap-x-[calc(6*var(--r))] gap-y-[calc(5*var(--r))] p-[calc(3*var(--r))]">
             <span />
             {LITERACY.map(([, label]) => (
               <span
@@ -107,7 +109,7 @@ export default function SegmentsView({ report, paths }) {
                     onClick={() =>
                       setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })
                     }
-                    className={`report-segment-cell grid justify-items-center gap-[calc(2*var(--r))] rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(14*var(--r))] focus-visible:outline-2 focus-visible:outline-(--color-primary) ${pressed ? 'outline-3 outline-offset-1 outline-(--color-text)' : ''}`}
+                    className="report-segment-cell grid content-center justify-items-center gap-px rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(8*var(--r))] leading-tight focus-visible:outline-2 focus-visible:-outline-offset-5 focus-visible:outline-(--color-text)"
                     style={heat(
                       cell.value,
                       low,
@@ -115,13 +117,15 @@ export default function SegmentsView({ report, paths }) {
                       metric === 'critical' ? COLORS.critical : COLORS.correct,
                     )}
                   >
-                    <span className="text-[length:calc(22*var(--r))] font-bold tabular-nums">
+                    <span className="text-[length:max(16px,calc(20*var(--r)))] font-bold tabular-nums">
                       {cell.value ?? '–'}
-                      <small className="text-[length:calc(13*var(--r))] font-medium">
+                      <small className="text-[length:max(11px,calc(13*var(--r)))] font-medium">
                         {cell.value != null ? unit : ''}
                       </small>
                     </span>
-                    <span className="text-[length:calc(12*var(--r))]">{cell.people.length}명</span>
+                    <span className="text-[length:max(11px,calc(12*var(--r)))]">
+                      {cell.people.length}명
+                    </span>
                   </button>
                 );
               }),
@@ -153,7 +157,7 @@ export default function SegmentsView({ report, paths }) {
           </div>
         </section>
       )}
-      <div className="grid gap-[calc(12*var(--r))] lg:grid-cols-3">
+      <div className="grid gap-[calc(10*var(--r))] lg:grid-cols-3">
         {[
           ['나이대별 평균 정답률', 'ageGroup', AGE_GROUPS],
           [
@@ -165,7 +169,7 @@ export default function SegmentsView({ report, paths }) {
         ].map(([label, field, pairs]) => (
           <section
             key={field}
-            className={`${panel} grid gap-[calc(8*var(--r))] p-[calc(18*var(--r))]`}
+            className={`${panel} grid gap-[calc(5*var(--r))] px-[calc(18*var(--r))] py-[calc(12*var(--r))]`}
           >
             <h2 className="text-[length:calc(15*var(--r))] font-semibold">{label}</h2>
             {axisAverages(report.personas, field, pairs).map((row) => (
