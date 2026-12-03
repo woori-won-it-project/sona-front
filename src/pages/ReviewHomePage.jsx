@@ -1,4 +1,3 @@
-import NavigationArrow from '@/components/NavigationArrow';
 import FigmaImage from '@/components/FigmaImage';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -241,7 +240,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
                     className={action + ' review-history-action w-full'}
                     data-tone="mist"
                   >
-                    리포트 보기 <NavigationArrow direction="right" />
+                    리포트 보기 <span aria-hidden="true">›</span>
                   </button>
                 </span>
               </div>
