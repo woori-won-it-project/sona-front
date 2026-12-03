@@ -33,7 +33,7 @@ export default function ApprovalLogout({ mock, disabled, onBeforeLogout, onLogou
       )}
       <button
         type="button"
-        className="approval-sidebar-logout workflow-control workflow-press sona-clay relative flex min-h-[calc(44*var(--review-pixel))] w-full items-center justify-center rounded-[calc(12*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
+        className="approval-sidebar-logout document-sidebar-logout workflow-control workflow-press sona-clay font-['Pretendard',sans-serif] text-[length:calc(16*var(--review-pixel))]"
         disabled={disabled || signOut.isPending}
         onClick={() => {
           if (!onBeforeLogout || onBeforeLogout()) signOut.mutate();
@@ -42,7 +42,7 @@ export default function ApprovalLogout({ mock, disabled, onBeforeLogout, onLogou
         <FigmaImage
           src={clayLogout}
           alt=""
-          className="absolute left-[calc(10*var(--review-pixel))] size-[calc(23*var(--review-pixel))] object-contain"
+          className="size-[calc(23*var(--review-pixel))] shrink-0 object-contain"
         />
         {signOut.isPending ? '로그아웃 중…' : '로그아웃'}
       </button>
