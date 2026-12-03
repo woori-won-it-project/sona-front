@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import chevronIcon from '@/assets/review-home/chevron.svg';
+import clayArrow from '@/assets/experiment-comparison/clay-arrow.png';
 import { useReportVersions } from '@/hooks/useReportVersions';
 import { comparisonReportVersions, reportComparisonRoute } from '@/pages/analysisReportState';
 import { closeWorkflowDialog } from '@/pages/workflowMotion';
@@ -89,26 +90,30 @@ export default function ReportComparisonModal({
         dismiss();
       }}
       aria-labelledby="report-comparison-title"
-      className={`${motion ? 'workflow-dialog' : ''} ${panel} m-auto w-[calc(100%-32px)] max-w-[440px] p-5 text-(color:--color-text) backdrop:bg-(--color-text)/40 sm:p-6`}
+      className={`${motion ? 'workflow-dialog' : ''} ${panel} m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[calc(440*var(--r))] overflow-y-auto p-[calc(22*var(--r))] text-(color:--color-text) backdrop:bg-(--color-text)/40`}
     >
-      <form onSubmit={compare}>
-        <h2 id="report-comparison-title" className="text-xl font-semibold">
+      <form onSubmit={compare} className="flex min-h-[calc(210*var(--r))] flex-col">
+        <h2 id="report-comparison-title" className="text-[length:calc(20*var(--r))] font-semibold">
           실험 비교할 버전 선택
         </h2>
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-3 text-sm">
+        <div className="mt-[calc(22*var(--r))] grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-[calc(12*var(--r))] text-[length:calc(14*var(--r))]">
           <div>
             <p className={`${muted} font-medium`}>현재 버전</p>
-            <p className="mt-2 flex h-11 items-center rounded-lg border border-(--color-border) bg-(--color-background) px-3.5 font-semibold tabular-nums">
+            <p
+              data-tone="mist"
+              className="sona-clay mt-[calc(8*var(--r))] flex min-h-[calc(38*var(--r))] items-center rounded-[calc(12*var(--r))] px-[calc(12*var(--r))] font-semibold tabular-nums"
+            >
               V{report.roundNumber}
             </p>
           </div>
           <label className={`${muted} min-w-0 font-medium`}>
             비교할 버전
-            <span className="relative mt-2 block">
+            <span className="relative mt-[calc(8*var(--r))] block">
               <select
                 name="comparisonExperimentId"
+                data-tone="mist"
                 disabled={!versions.length || list.isFetching || list.isError}
-                className="block h-11 w-full cursor-pointer appearance-none rounded-lg border border-(--color-control-border) bg-(--color-surface) pr-10 pl-3.5 font-semibold text-(color:--color-text) tabular-nums hover:bg-(--color-background) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-primary)"
+                className="sona-clay block min-h-[calc(38*var(--r))] w-full cursor-pointer appearance-none rounded-[calc(12*var(--r))] pr-[calc(36*var(--r))] pl-[calc(12*var(--r))] font-semibold text-(color:--color-text) tabular-nums focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-primary) disabled:cursor-not-allowed disabled:text-(color:--color-sub-text)"
               >
                 {!versions.length && <option value="">선택 가능한 버전 없음</option>}
                 {versions.map((version) => (
@@ -120,12 +125,15 @@ export default function ReportComparisonModal({
               <img
                 src={chevronIcon}
                 alt=""
-                className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 rotate-90"
+                className="pointer-events-none absolute top-1/2 right-[calc(12*var(--r))] size-[calc(16*var(--r))] -translate-y-1/2 rotate-90"
               />
             </span>
           </label>
         </div>
-        <p className={`${muted} mt-3 text-sm`} role={list.isError ? 'alert' : 'status'}>
+        <p
+          className={`${muted} my-[calc(12*var(--r))] text-[length:calc(14*var(--r))]`}
+          role={list.isError ? 'alert' : 'status'}
+        >
           {list.isPending
             ? '비교 가능한 버전을 불러오고 있어요.'
             : list.isError
@@ -145,7 +153,7 @@ export default function ReportComparisonModal({
             </button>
           )}
         </p>
-        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-(--color-border) pt-4">
+        <div className="mt-auto flex flex-wrap justify-end gap-[calc(10*var(--r))] pt-[calc(12*var(--r))]">
           <button type="button" className={button} onClick={dismiss}>
             닫기
           </button>
@@ -154,7 +162,12 @@ export default function ReportComparisonModal({
             className={primary}
             disabled={!versions.length || list.isFetching || list.isError}
           >
-            비교 결과 보기 <span aria-hidden="true">→</span>
+            비교 결과 보기{' '}
+            <img
+              src={clayArrow}
+              alt=""
+              className="h-[calc(20*var(--r))] w-[calc(24*var(--r))] object-contain"
+            />
           </button>
         </div>
       </form>
