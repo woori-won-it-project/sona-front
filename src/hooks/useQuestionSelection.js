@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { questionSelectionApi } from '@/api/questionSelection';
-import { validateQuestionForMode, validationWarningKey } from '@/utils/questionValidation';
+import { validateQuestion, validationWarningKey } from '@/utils/questionValidation';
 import {
   canManageQuestion,
   confirmQuestionSelection,
@@ -119,7 +119,7 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
       return { status: 'invalid', reason: 'status' };
     }
     if (!editing && selectedIds.length >= maxSelectedQuestions) return { status: 'limit' };
-    const validation = validateQuestionForMode(text, questions, questionId, mock);
+    const validation = validateQuestion(text, questions, questionId);
     if (validation.status === 'BLOCK') {
       return { status: 'invalid', reason: validation.reason, match: validation.match };
     }
@@ -127,9 +127,10 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
       return { status: 'warning', reason: validation.reason, match: validation.match };
     }
 
+    const questionText = text.trim();
     const { data, error, aborted } = await execute(editing ? 'update' : 'create', {
       questionId,
-      questionText: text.trim(),
+      questionText,
       ...(import.meta.env.DEV && mock ? { acceptAdvisory } : {}),
     });
     if (aborted) return { status: 'ignored' };
@@ -150,7 +151,10 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
       const serverMessage = serverQuestionIssues.includes(error?.code) ? error.message : undefined;
       return { status: 'invalid', reason, message: mockIssue?.message ?? serverMessage };
     }
-    const question = toQuestion(data);
+    // POST may return only the ID of the newly created draft.
+    const question = editing
+      ? toQuestion(data)
+      : toQuestion({ sourceType: 'MANUAL', questionText, status: 'DRAFT', ...data });
     queryClient.setQueryData(listKey, (current) =>
       editing
         ? current.map((item) => (item.id === questionId ? question : item))

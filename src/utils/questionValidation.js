@@ -34,8 +34,6 @@ export const validationErrors = {
   compound:
     '하나의 문항에는 하나의 숫자 답변만 포함해 주세요. 여러 검증 내용은 별도의 질문으로 작성해 주세요.',
   instruction: '검증 질문에 적합하지 않은 입력입니다.',
-  unsupported:
-    '현재 서버는 숫자형 문항을 지원하지 않아요. 숫자형 질문은 개발용 목업에서 작성할 수 있어요.',
   input: '질문 내용을 확인해 주세요.',
   spelling: '질문에 오타 또는 맞춤법 오류가 있는 것 같아요. 입력 내용을 확인해 주세요.',
   spellingAdvisory: '질문에 오타 또는 맞춤법 오류가 있는 것 같아요. 입력 내용을 확인해 주세요.',
@@ -131,18 +129,4 @@ export function validateQuestion(value, questions = [], questionId) {
 
 export function validationWarningKey({ reason, match }) {
   return JSON.stringify([reason, match?.id, match?.text]);
-}
-
-export function validateQuestionForMode(value, questions, questionId, mock) {
-  const result = validateQuestion(value, questions, questionId);
-  if (mock) return result;
-  if (result.status !== 'BLOCK') return block('unsupported');
-  if (result.reason === 'binary') return { status: 'PASS' };
-  if (
-    result.reason === 'format' &&
-    /(?:입니까|인가요|나요|니까|죠|돼요)[?？.!\s]*$/u.test(value) &&
-    !/(?:어떻게|무엇|왜|언제|어디|어느|누구|얼마|며칠|몇)/u.test(value)
-  )
-    return { status: 'PASS' };
-  return result;
 }
