@@ -1,6 +1,6 @@
 import NavigationArrow from '@/components/NavigationArrow';
 import FigmaImage from '@/components/FigmaImage';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
@@ -70,7 +70,7 @@ export function ApprovalQuestionList({ questions, currentId, disabled, onSelect 
               >
                 <span className="approval-body-text w-full">{titleOf(question)}</span>
                 <span
-                  className="approval-status approval-meta-text self-start rounded-[calc(6*var(--review-pixel))] px-[calc(8*var(--review-pixel))] py-[calc(3*var(--review-pixel))]"
+                  className="approval-status sona-clay grid min-h-[calc(24*var(--review-pixel))] w-[calc(68*var(--review-pixel))] place-items-center self-start rounded-[calc(8*var(--review-pixel))] px-[calc(6*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] leading-none font-semibold whitespace-nowrap"
                   data-tone={approved ? 'success' : undefined}
                 >
                   <span key={String(approved)} className="workflow-feedback">
@@ -291,9 +291,55 @@ export function ApprovalDetail({
   options = answerOptions,
   children,
 }) {
+  const answerTray = useRef(null);
   const hasLongOption = options.some(
     ({ label }) => label.length > 120 || label.split('\n').length > 4,
   );
+
+  useLayoutEffect(() => {
+    const tray = answerTray.current;
+    const cards = [...tray.querySelectorAll('[data-numbered]')].map((card) => ({
+      card,
+      heading: card.querySelector('.approval-option-heading'),
+      measure: card.querySelector('.approval-option-measure'),
+    }));
+
+    if (cards.length === 0 || cards.length !== options.length) return;
+
+    function updateLayout() {
+      // Measure the answer by itself. CSS wraps the recommendation independently.
+      const fits = cards.every(({ card, heading, measure }) => {
+        const { paddingLeft, paddingRight, borderLeftWidth, borderRightWidth, columnGap } =
+          getComputedStyle(card);
+        const innerWidth =
+          card.getBoundingClientRect().width -
+          parseFloat(paddingLeft) -
+          parseFloat(paddingRight) -
+          parseFloat(borderLeftWidth) -
+          parseFloat(borderRightWidth);
+        const inlineWidth =
+          heading.getBoundingClientRect().width +
+          parseFloat(columnGap) +
+          measure.getBoundingClientRect().width;
+
+        return !/[\r\n]/.test(measure.textContent) && inlineWidth <= innerWidth;
+      });
+
+      tray.toggleAttribute('data-inline-options', fits);
+    }
+
+    const observer = new ResizeObserver(updateLayout);
+    for (const { card, heading, measure } of cards) {
+      observer.observe(card);
+      observer.observe(heading);
+      observer.observe(measure);
+    }
+    updateLayout();
+    return () => {
+      observer.disconnect();
+      tray.removeAttribute('data-inline-options');
+    };
+  }, [options]);
 
   return (
     <div className="workflow-swap @container/approval-detail grid min-w-0 gap-[calc(12*var(--review-pixel))]">
@@ -314,55 +360,74 @@ export function ApprovalDetail({
           {item.questionText}
         </h2>
         <fieldset
+          ref={answerTray}
           className="approval-answer-tray mt-[calc(12*var(--review-pixel))] grid gap-[calc(8*var(--review-pixel))] rounded-[calc(15*var(--review-pixel))] p-[calc(6*var(--review-pixel))]"
           data-long-option={hasLongOption || undefined}
           style={{ '--approval-options': options.length }}
           disabled={disabled}
         >
           <legend className="sr-only">기준답안</legend>
-          {options.map(({ value, label }) => (
-            <label
-              key={value}
-              className="approval-answer workflow-control relative grid min-w-0 grid-rows-[1fr_minmax(calc(18*var(--review-pixel)),auto)] items-start gap-x-[calc(8*var(--review-pixel))] gap-y-[calc(4*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] py-[calc(8*var(--review-pixel))] has-[:enabled]:cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-(--color-primary)"
-            >
-              <input
-                type="radio"
-                name="referenceAnswer"
-                value={value}
-                checked={answer === value}
-                onChange={() => onAnswer(value)}
-                className="sr-only"
-              />
-              <span
-                className="relative col-start-1 row-start-1 mt-[calc(3*var(--review-pixel))] grid size-[calc(16*var(--review-pixel))] place-items-center"
-                aria-hidden="true"
+          {options.map(({ value, label }) => {
+            const number = /^[ABC]\. /.test(label) ? label.slice(0, 2) : null;
+            const optionText = number ? label.slice(3) : label;
+            return (
+              <label
+                key={value}
+                data-numbered={number ? true : undefined}
+                className="approval-answer workflow-control relative grid min-w-0 items-start gap-x-[calc(8*var(--review-pixel))] gap-y-[calc(4*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] py-[calc(8*var(--review-pixel))] has-[:enabled]:cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-(--color-primary)"
               >
-                <FigmaImage src={radioIcon} alt="" className="absolute inset-0 block size-full" />
-                {answer === value && (
-                  <FigmaImage
-                    src={selectedRadioIcon}
-                    alt=""
-                    className="relative size-[calc(8*var(--review-pixel))]"
-                  />
-                )}
-              </span>
-              <span className="approval-option-text col-start-2 row-start-1 whitespace-pre-line">
-                {/^[ABC]\. /.test(label) ? (
-                  <>
-                    <span className="font-semibold">{label.slice(0, 2)}</span>
-                    {label.slice(2)}
-                  </>
-                ) : (
-                  label
-                )}
-              </span>
-              {item.aiReferenceAnswer === value && (
-                <span className="approval-meta-text col-span-full row-start-2 self-end justify-self-end rounded-[calc(6*var(--review-pixel))] bg-(--approval-ivory) px-[calc(8*var(--review-pixel))] py-[calc(2*var(--review-pixel))] text-center">
-                  AI 생성 응답
+                <input
+                  type="radio"
+                  name="referenceAnswer"
+                  value={value}
+                  checked={answer === value}
+                  onChange={() => onAnswer(value)}
+                  className="sr-only"
+                />
+                <span className="approval-option-content contents">
+                  <span className="approval-option-heading col-start-1 row-start-1 flex w-max items-center gap-[calc(8*var(--review-pixel))]">
+                    <span
+                      className="approval-option-radio relative grid size-[calc(16*var(--review-pixel))] shrink-0 place-items-center"
+                      aria-hidden="true"
+                    >
+                      <FigmaImage
+                        src={radioIcon}
+                        alt=""
+                        className="absolute inset-0 block size-full"
+                      />
+                      {answer === value && (
+                        <FigmaImage
+                          src={selectedRadioIcon}
+                          alt=""
+                          className="relative size-[calc(8*var(--review-pixel))]"
+                        />
+                      )}
+                    </span>
+                    {number && (
+                      <span className="approval-option-number text-[length:calc(16*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] font-semibold">
+                        {number}
+                      </span>
+                    )}
+                  </span>
+                  <span className="approval-option-text col-start-2 row-start-1 text-left whitespace-pre-line">
+                    {optionText}
+                  </span>
                 </span>
-              )}
-            </label>
-          ))}
+                {number && (
+                  <span aria-hidden="true" className="invisible absolute inset-0 overflow-clip">
+                    <span className="approval-option-measure absolute w-max whitespace-nowrap">
+                      {optionText}
+                    </span>
+                  </span>
+                )}
+                {item.aiReferenceAnswer === value && (
+                  <span className="approval-option-recommendation approval-meta-text col-span-full row-start-2 self-end justify-self-end rounded-[calc(6*var(--review-pixel))] bg-(--approval-ivory) px-[calc(8*var(--review-pixel))] py-[calc(2*var(--review-pixel))] text-center">
+                    AI 생성 응답
+                  </span>
+                )}
+              </label>
+            );
+          })}
         </fieldset>
       </div>
       <AnswerEvidence item={item} reviewDocuments={reviewDocuments} />

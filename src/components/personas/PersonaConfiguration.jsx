@@ -356,7 +356,7 @@ export function PersonaOptionsPanel({
   const viewport = useRef(null);
   const filtered = useMemo(() => filterPersonas(personas, filters), [personas, filters]);
   const filteredIds = filtered.map(({ personaId }) => personaId);
-  const allVisible = filteredIds.every((id) => selected.has(id));
+  const allVisible = filteredIds.length > 0 && filteredIds.every((id) => selected.has(id));
   function updateFilters(next) {
     viewport.current.scrollTop = 0;
     setFilters(next);
@@ -413,10 +413,10 @@ export function PersonaOptionsPanel({
             type="button"
             data-tone="mist"
             className={button + ' persona-button-wide'}
-            disabled={allVisible}
-            onClick={() => onSelectAll(filteredIds)}
+            disabled={!filteredIds.length}
+            onClick={() => (allVisible ? onClear() : onSelectAll(filteredIds))}
           >
-            전체 선택
+            {allVisible ? '전체 해제' : '전체 선택'}
           </button>
         </div>
         <div ref={viewport} className="persona-catalog-scroll">
@@ -454,25 +454,15 @@ export function PersonaOptionsPanel({
           </strong>
           <span className="persona-selection-denominator">/ {personas.length}명</span>
         </p>
-        <div className="persona-selection-actions">
-          <button
-            type="button"
-            className={button + ' persona-clear'}
-            disabled={!selected.size}
-            onClick={onClear}
-          >
-            전체 해제
-          </button>
-          <button
-            type="button"
-            data-tone="primary"
-            className={button + ' persona-button-wide'}
-            disabled={!selected.size}
-            onClick={onConfirm}
-          >
-            실험 진행
-          </button>
-        </div>
+        <button
+          type="button"
+          data-tone="primary"
+          className={button + ' persona-button-wide'}
+          disabled={!selected.size}
+          onClick={onConfirm}
+        >
+          실험 진행
+        </button>
       </footer>
       <PersonaDetail open={detailOpen} persona={detail} onDismiss={() => setDetailOpen(false)} />
     </section>
