@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import ReviewWorkflowSteps from '@/components/layout/ReviewWorkflowSteps';
-import { kstDate } from '@/utils/serverTime';
 
 /** 같은 검수에 완료된 실험이 둘 이상일 때 기존 버전 이동을 제공한다. */
 function VersionSelect({ versions, reviewId, experimentId, onSelect }) {
@@ -38,7 +37,6 @@ export default function ReportHeader({
   onCompare,
 }) {
   const version = report?.roundNumber;
-  const date = report && kstDate(report.createdAt);
   const action = 'report-header-action sona-clay workflow-press';
 
   return (
@@ -56,13 +54,6 @@ export default function ReportHeader({
           </h1>
           <VersionSelect {...versionSelection} />
         </div>
-        {report && (
-          <ul className="report-experiment-info" aria-label="실험 정보">
-            <li>가상 고객 {report.summary.personaCount}명</li>
-            <li>{report.summary.questionCount}문항 · 3지선다</li>
-            {date && <li>{date} 실험</li>}
-          </ul>
-        )}
       </div>
       {report && (
         <div className="report-header-tools">

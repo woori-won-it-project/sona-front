@@ -220,7 +220,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
                       {filename(review)}
                     </span>
                     <span className="truncate text-[length:calc(12*var(--u))] text-(color:--color-sub-text)">
-                      {reviewMeta(review)}
+                      {reviewMeta(review).replace(/ \d{2}:\d{2}$/, '')}
                     </span>
                   </span>
                 </span>

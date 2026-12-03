@@ -80,13 +80,6 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
             </div>
           </div>
         </div>
-        {p.description && (
-          <p
-            className={`mt-[calc(12*var(--r))] rounded-[calc(10*var(--r))] bg-(--color-background) px-[calc(12*var(--r))] py-[calc(10*var(--r))] text-[length:calc(14*var(--r))] ${muted}`}
-          >
-            {p.description}
-          </p>
-        )}
       </section>
       <div className="grid gap-[calc(12*var(--r))] lg:grid-cols-2">
         <section className={`${panel} p-[calc(18*var(--r))]`}>

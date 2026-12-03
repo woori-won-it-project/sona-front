@@ -9,7 +9,7 @@ import {
 } from '@/components/revisions/DocumentRevisionContent';
 import '@/components/revisions/revision.css';
 import { useDocumentRevision } from '@/hooks/useDocumentRevision';
-import { reportRoute, revisedDocumentRoute } from './analysisReportState';
+import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
 
 function DocumentRevision({
@@ -21,7 +21,6 @@ function DocumentRevision({
   scenario,
   homePath,
   getReportPath,
-  getUploadPath,
 }) {
   const revision = useDocumentRevision({
     reviewId,
@@ -84,12 +83,7 @@ function DocumentRevision({
             </p>
           ) : questionId ? (
             showComparison ? (
-              <RevisionComparison
-                revision={revision}
-                questionId={questionId}
-                getUploadPath={getUploadPath}
-                listPath={listPath}
-              />
+              <RevisionComparison revision={revision} questionId={questionId} listPath={listPath} />
             ) : (
               <p role="status" className="text-(color:--color-sub-text)">
                 이 실험에서 해당 문항을 찾을 수 없어요.
@@ -131,10 +125,6 @@ export default function DocumentRevisionPage(props) {
       {...{ reviewId, experimentId, questionId, search, mock, scenario }}
       homePath={reviewHomeRoute(mock, search)}
       getReportPath={(scope) => reportRoute({ ...scope, search })}
-      // 수정 제안을 보고 바로 10 수정본 등록으로 간다 (실서버 10 연결: #64)
-      getUploadPath={({ reviewId, experimentId }) =>
-        revisedDocumentRoute({ reviewId, experimentId, search })
-      }
       {...props}
     />
   );
