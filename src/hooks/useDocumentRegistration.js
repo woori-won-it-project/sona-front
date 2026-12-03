@@ -15,6 +15,7 @@ export function useDocumentRegistration({ reviewId, mock, scenario, fromQuestion
   const mockApi = useRef(null);
   const [files, setFiles] = useState({});
   const [fileErrors, setFileErrors] = useState({});
+  const [errorAttempt, setErrorAttempt] = useState(0);
   const [progress, setProgress] = useState(null);
   const [failure, setFailure] = useState(null);
   const [submission] = useState(() =>
@@ -62,7 +63,11 @@ export function useDocumentRegistration({ reviewId, mock, scenario, fromQuestion
     if (!selected.length || locked || submission.isPending()) return;
     const error = validateDocumentFiles(selected, files[kind], kind);
     setFileErrors((current) => ({ ...current, [kind]: error }));
-    if (error) return;
+    if (error) {
+      // 잘못 올릴 때마다 늘린다. 화면은 이 값으로 경고를 다시 흔든다
+      setErrorAttempt((count) => count + 1);
+      return;
+    }
     setFiles((current) => ({ ...current, [kind]: selected[0] }));
     setFailure(null);
   }
@@ -115,6 +120,7 @@ export function useDocumentRegistration({ reviewId, mock, scenario, fromQuestion
     isSavedDocument: (kind) => Boolean(savedDocuments[kind] && !Object.hasOwn(files, kind)),
     hasSavedChanges,
     errors: fileErrors,
+    errorAttempt,
     failure,
     uploading: mutation.isPending,
     progress,
