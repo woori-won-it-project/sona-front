@@ -128,14 +128,14 @@ export default function ReviewWorkspaceLayout({
         </aside>
         <div className="review-workspace-body min-w-0">
           <header
-            className={`flex h-[calc(65*var(--review-pixel))] items-start justify-end border-b border-(--color-border) px-4 pt-[calc(4*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${clay ? 'lg:pr-[calc(27*var(--review-pixel))]' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
+            className={`flex h-[calc(65*var(--review-pixel))] items-center justify-end border-b border-(--color-border) px-4 pt-[calc(10*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${clay ? 'lg:pr-[calc(27*var(--review-pixel))]' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
           >
             {headerStart}
             {headerAction ?? (
               <Destination
                 to={homePath}
                 viewTransition={viewTransition}
-                className="review-return-home sona-clay relative top-[calc(16*var(--review-pixel))]"
+                className="review-return-home sona-clay"
               >
                 <FigmaImage src={clayHomeReturn} alt="" width={28} height={28} />
                 홈으로 돌아가기

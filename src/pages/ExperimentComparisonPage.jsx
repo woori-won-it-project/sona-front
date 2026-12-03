@@ -63,7 +63,7 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
       headerStart={
         <RevisionLink
           to={demoReport ? `?${returnToComparison}` : backPath}
-          className="mr-auto inline-flex h-[calc(44*var(--review-pixel))] items-center text-left text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60"
+          className="review-header-previous mr-auto inline-flex items-center text-left text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60"
         >
           <NavigationArrow /> 이전 단계 · 재실험 분석 리포트
         </RevisionLink>

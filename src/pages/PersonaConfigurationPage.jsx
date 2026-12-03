@@ -36,7 +36,7 @@ const PersonaHandoffDemo = import.meta.env.DEV
   : null;
 const reportDelay = 2000;
 const backClass =
-  'workflow-control workflow-press mr-auto mt-[calc(14*var(--review-pixel))] text-left text-[length:calc(14*var(--review-pixel))] font-bold text-(color:--color-sub-text) hover:enabled:text-(color:--color-link) focus-visible:outline-2 focus-visible:outline-(--color-primary)';
+  'review-header-previous workflow-control workflow-press mr-auto text-left text-[length:calc(14*var(--review-pixel))] font-bold text-(color:--color-sub-text) hover:enabled:text-(color:--color-link) focus-visible:outline-2 focus-visible:outline-(--color-primary)';
 
 function QueryNotice({ query, label }) {
   if (query.isError) {

@@ -176,10 +176,16 @@
 .review-workspace-header {
   display: flex;
   height: calc(65 * var(--review-pixel));
-  align-items: flex-start;
+  align-items: center;
   justify-content: flex-end;
   border-bottom: 1px solid var(--color-border);
-  padding: calc(4 * var(--review-pixel)) 16px 0;
+  padding: calc(10 * var(--review-pixel)) 16px 0;
+}
+
+.review-header-previous {
+  display: inline-flex;
+  height: calc(34 * var(--review-pixel));
+  align-items: center;
 }
 
 .review-return-home.sona-clay {
