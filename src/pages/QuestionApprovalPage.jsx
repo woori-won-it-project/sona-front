@@ -1,3 +1,4 @@
+import NavigationArrow from '@/components/NavigationArrow';
 import FigmaImage from '@/components/FigmaImage';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Navigate, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -770,7 +771,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
               disabled={unavailable || !questions.length || list.isError || review.isError}
               onClick={next}
             >
-              다음 →
+              다음 <NavigationArrow direction="right" />
             </button>
           </>
         )}

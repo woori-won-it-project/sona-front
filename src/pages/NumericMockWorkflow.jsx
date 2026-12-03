@@ -1,3 +1,4 @@
+import NavigationArrow from '@/components/NavigationArrow';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
@@ -247,7 +248,7 @@ function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
               className={approvalAction + ' min-w-[calc(152*var(--review-pixel))]'}
               onClick={moveNext}
             >
-              다음 →
+              다음 <NavigationArrow direction="right" />
             </button>
           </>
         )}

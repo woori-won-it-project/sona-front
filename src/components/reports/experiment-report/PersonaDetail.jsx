@@ -1,3 +1,4 @@
+import NavigationArrow from '@/components/NavigationArrow';
 import { Link } from 'react-router';
 import {
   CAUSES,
@@ -33,7 +34,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
   return (
     <div className="mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))]">
       <Link to={backTo} className={`${button} justify-self-start`}>
-        ← 가상 고객 목록
+        <NavigationArrow /> 가상 고객 목록
       </Link>
       <section className={`${panel} p-[calc(18*var(--r))]`}>
         <div className="grid grid-cols-[calc(96*var(--r))_minmax(0,1fr)] items-center gap-[calc(20*var(--r))]">

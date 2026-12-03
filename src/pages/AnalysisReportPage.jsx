@@ -1,3 +1,4 @@
+import NavigationArrow from '@/components/NavigationArrow';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
@@ -462,7 +463,7 @@ function ReportList() {
                 className="workflow-control workflow-press sona-action sona-clay px-4"
                 data-tone="mist"
               >
-                리포트 보기 <span aria-hidden="true">›</span>
+                리포트 보기 <NavigationArrow direction="right" />
               </Link>
             </li>
           ))}

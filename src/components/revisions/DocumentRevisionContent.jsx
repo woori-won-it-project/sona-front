@@ -1,3 +1,4 @@
+import NavigationArrow from '@/components/NavigationArrow';
 import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
 import documentIcon from '@/assets/figma-icons/approval-document.png';
@@ -65,7 +66,8 @@ export function RevisionBackLink({
         tone="mist"
         className="workflow-control workflow-press sona-clay inline-flex h-[calc(38*var(--review-pixel))] w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
       >
-        {children}
+        <NavigationArrow />
+        {typeof children === 'string' ? children.replace(/^←\s*/, '') : children}
       </RevisionLink>
     </div>
   );
@@ -166,10 +168,7 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
               to={getQuestionPath(questionId)}
               aria-label={`Q${number} 수정 대상 보기`}
             >
-              수정 대상 보기{' '}
-              <span aria-hidden="true" className="ml-2">
-                ›
-              </span>
+              수정 대상 보기 <NavigationArrow direction="right" onDark />
             </Link>
           </li>
         ),
@@ -363,7 +362,12 @@ export function RevisionComparison({ revision, questionId, getUploadPath, listPa
               {generating ? '다시 만드는 중...' : 'AI 수정 제안 다시 만들기'}
             </button>
           ) : null}
-          {uploadPath && <RevisionLink to={uploadPath}>수정 문서 등록으로</RevisionLink>}
+          {uploadPath && (
+            <RevisionLink to={uploadPath}>
+              수정 문서 등록으로
+              <NavigationArrow direction="right" />
+            </RevisionLink>
+          )}
           {failure}
         </div>
         <RevisionBackLink to={listPath} className="mt-[calc(22*var(--review-pixel))]">
