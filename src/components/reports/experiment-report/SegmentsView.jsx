@@ -12,15 +12,20 @@ import { Bar } from './ui';
 import { cardTitle, muted, panel, select } from './styles';
 import PersonaCard from './PersonaCard';
 
-// 값이 높을수록 같은 베이지 계열의 농도를 높인다.
+// 값이 높을수록 Mist Blue(#E8EFF6)의 같은 색조의 농도를 높인다.
 function heat(value, low, high) {
-  if (value == null) return { background: '#f5f0e8', color: 'var(--color-sub-text)' };
+  if (value == null) return { background: '#e8eff6', color: 'var(--color-sub-text)' };
   const t = high > low ? Math.max(0, Math.min(1, (value - low) / (high - low))) : 0.5;
   return {
-    background: ['#f5f0e8', '#e9decd', '#d8c6ac', '#c3aa89', '#a98a65', '#806345'][
-      Math.round(t * 5)
-    ],
-    color: t >= 0.9 ? '#ffffff' : '#35291e',
+    background: [
+      '#e8eff6',
+      'hsl(210 44% 86%)',
+      'hsl(210 44% 78%)',
+      'hsl(210 44% 70%)',
+      'hsl(210 44% 60%)',
+      'hsl(210 44% 44%)',
+    ][Math.round(t * 5)],
+    color: t >= 0.9 ? '#ffffff' : '#102438',
   };
 }
 

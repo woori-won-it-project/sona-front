@@ -99,20 +99,20 @@
 
 .report-segment-cell {
   box-shadow:
-    0 calc(3 * var(--r)) calc(6 * var(--r)) #5c463026,
+    0 calc(3 * var(--r)) calc(6 * var(--r)) #29405726,
     inset calc(2 * var(--r)) calc(2 * var(--r)) calc(4 * var(--r)) #ffffff70,
-    inset calc(-2 * var(--r)) calc(-3 * var(--r)) calc(5 * var(--r)) #5c463024;
+    inset calc(-2 * var(--r)) calc(-3 * var(--r)) calc(5 * var(--r)) #29405724;
   transition: box-shadow 160ms ease-out;
 }
 .report-segment-cell:hover {
   box-shadow:
-    0 calc(4 * var(--r)) calc(8 * var(--r)) #5c463030,
+    0 calc(4 * var(--r)) calc(8 * var(--r)) #29405730,
     inset calc(2 * var(--r)) calc(2 * var(--r)) calc(4 * var(--r)) #ffffff70,
-    inset calc(-2 * var(--r)) calc(-3 * var(--r)) calc(5 * var(--r)) #5c463024;
+    inset calc(-2 * var(--r)) calc(-3 * var(--r)) calc(5 * var(--r)) #29405724;
 }
 .report-segment-cell[aria-pressed='true'] {
   box-shadow:
-    inset calc(2 * var(--r)) calc(3 * var(--r)) calc(6 * var(--r)) #5c463038,
+    inset calc(2 * var(--r)) calc(3 * var(--r)) calc(6 * var(--r)) #29405738,
     inset calc(-2 * var(--r)) calc(-2 * var(--r)) calc(4 * var(--r)) #ffffff70;
 }
 
