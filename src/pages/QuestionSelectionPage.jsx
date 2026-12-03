@@ -85,6 +85,8 @@ function QuestionSelection({
     confirmation,
     evidence,
     validating,
+    pendingManual,
+    manualFeedback,
     saving,
     verifying,
     busy,
@@ -185,6 +187,24 @@ function QuestionSelection({
         >
           <div className="min-w-0">
             <SelectedQuestions selected={selected} />
+            {!editor && (pendingManual || manualFeedback) && (
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-[length:calc(14*var(--q))]">
+                <p role="status">
+                  {validating
+                    ? '질문 처리 상태를 확인하는 중이에요.'
+                    : manualFeedback || '이전에 제출한 질문의 처리 상태를 확인해 주세요.'}
+                </p>
+                {pendingManual && !validating && (
+                  <button
+                    type="button"
+                    onClick={() => void selection.resumeManualJob()}
+                    className="font-semibold text-(color:--color-link)"
+                  >
+                    {pendingManual.jobId ? '처리 상태 확인' : '질문 목록 확인'}
+                  </button>
+                )}
+              </div>
+            )}
             {limitError && (
               <p role="alert" className="mt-1 text-[length:calc(14*var(--q))] text-red-700">
                 {limitError}
@@ -226,6 +246,8 @@ function QuestionSelection({
             question={editor.question}
             questions={questions}
             validating={validating}
+            pendingManual={pendingManual}
+            onCheck={selection.checkManualJob}
             onClose={() => setEditor(null)}
             onSubmit={selection.submitCustom}
           />

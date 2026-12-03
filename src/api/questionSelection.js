@@ -3,6 +3,11 @@ import { documentRegistrationApi } from './documentRegistration';
 
 /** 직접 작성 질문은 서버가 AI 로 검증하고 보기를 만들어 일반 요청보다 오래 걸린다 */
 const WRITE_TIMEOUT = 120_000;
+const writeOptions = (signal) => ({
+  signal,
+  timeout: WRITE_TIMEOUT,
+  headers: { Prefer: 'respond-async' },
+});
 const reviewQuestions = (id) => '/reviews/' + encodeURIComponent(id) + '/questions';
 const questionPath = (id) => '/questions/' + encodeURIComponent(id);
 
@@ -16,20 +21,24 @@ export const questionSelectionApi = {
     return data.data;
   },
   async create({ reviewId, questionText, signal }) {
-    const { data } = await client.post(
+    const { data, status } = await client.post(
       reviewQuestions(reviewId),
       { questionText },
-      { signal, timeout: WRITE_TIMEOUT },
+      writeOptions(signal),
     );
-    return data.data;
+    return status === 202 ? { jobId: data?.data?.jobId ?? null } : data?.data;
   },
   async update({ questionId, questionText, signal }) {
-    const { data } = await client.patch(
+    const { data, status } = await client.patch(
       questionPath(questionId),
       { questionText },
-      { signal, timeout: WRITE_TIMEOUT },
+      writeOptions(signal),
     );
-    return data.data;
+    return status === 202 ? { jobId: data?.data?.jobId ?? null } : data?.data;
+  },
+  async getJob({ jobId, signal }) {
+    const { data } = await client.get('/questions/jobs/' + encodeURIComponent(jobId), { signal });
+    return data?.data;
   },
   async remove({ questionId, signal }) {
     await client.delete(questionPath(questionId), { signal });
