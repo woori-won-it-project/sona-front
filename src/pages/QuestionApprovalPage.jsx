@@ -681,7 +681,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
       headerStart={
         <ReviewPreviousStep
           destination="검증 질문 선택"
-          disabled={unavailable || !available || readOnly}
+          disabled={unavailable || !available}
           onClick={() => void run('back')}
         />
       }
