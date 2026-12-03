@@ -80,6 +80,17 @@ it('uses document and case evidence with no placeholder output for absent source
   expect(toEvidence({ generationReason: null, evidences: [] })).toBeNull();
 });
 
+it('preserves distinct reference URLs in API order even when the evidence contains only URLs', () => {
+  const first = 'https://example.com/cases/' + 'long-path'.repeat(40) + '?part=1&lang=ko';
+  const second = 'https://example.org/reports/file.pdf#page=4';
+  expect(
+    toEvidence({
+      evidences: [first, null, ' ', first, second].map((sourceUrl) => ({ sourceUrl })),
+    }),
+  ).toMatchObject({ sections: [], references: [first, second] });
+  expect(toEvidence({ evidences: [{ sourceUrl: '' }, { sourceUrl: '   ' }] })).toBeNull();
+});
+
 it('confirms the selected IDs once and hands off the server review ID', async () => {
   const api = {
     confirm: vi.fn().mockResolvedValue({ reviewId: 3, currentStep: 'ANSWER_APPROVE' }),

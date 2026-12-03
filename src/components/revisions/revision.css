@@ -9,6 +9,15 @@
   scrollbar-gutter: auto;
 }
 
+@media (width >= 64rem) {
+  .review-workspace:has(> .review-workspace-body > .revision-detail-content) > aside {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(780 * var(--review-pixel));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .revision-scroll {
     scroll-behavior: smooth;

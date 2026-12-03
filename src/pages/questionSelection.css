@@ -42,7 +42,7 @@
     var(--question-inset);
 }
 
-.question-card[data-selected='true'] {
+.question-card:is([data-selected='true'], .question-references) {
   background: var(--color-selected);
 }
 
