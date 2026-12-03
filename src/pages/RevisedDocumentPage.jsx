@@ -6,7 +6,7 @@ import { useRevisedDocument } from '@/hooks/useRevisedDocument';
 import { createRevisedFileSelection, fileFormat, megabytes } from './revisedDocumentState';
 import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
-import { fileErrors } from './documentRegistrationState';
+import { fileErrors, serverMismatchMessage } from './documentRegistrationState';
 import './documentRegistration.css';
 import './revisedDocument.css';
 import documentIcon from '@/assets/question-selection/clay-source.png';
@@ -113,7 +113,7 @@ function Upload({ reviewId, experimentId, search }) {
     dropError ??
     (error
       ? ((error.state === 'invalid' ? error.message : null) ??
-        (error.code === 'DOCUMENT_SLOT_MISMATCH' ? fileErrors.mismatch : null) ??
+        serverMismatchMessage(error) ??
         '수정 문서를 등록하지 못했어요. 다시 시도해 주세요.')
       : validation?.message);
 
