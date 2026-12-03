@@ -45,7 +45,7 @@ export function toEvidence({ generationReason, evidences, mock }) {
     ]
       .filter(Boolean)
       .join(' · ');
-    if (item.sourceUrl) references.add(item.sourceUrl);
+    if (typeof item.sourceUrl === 'string' && item.sourceUrl.trim()) references.add(item.sourceUrl);
     if (!title && !item.evidenceText) continue;
     const label = isCase ? '관련 분쟁사례' : '관련 문서';
     if (!sections.has(label)) sections.set(label, []);

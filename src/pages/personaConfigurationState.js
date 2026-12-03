@@ -16,9 +16,11 @@ export const personaFilters = [
   {
     key: 'ageGroup',
     label: '나이',
-    options: Object.fromEntries(
-      ['20대', '30대', '40대', '50대', '60대 이상'].map((age) => [age, age]),
-    ),
+    options: {
+      TWENTIES_THIRTIES: '20·30대',
+      FORTIES_FIFTIES: '40·50대',
+      SIXTIES_PLUS: '60대 이상',
+    },
   },
   {
     key: 'financialLiteracy',
@@ -32,20 +34,25 @@ export const personaFilters = [
   },
 ];
 
+function personaAgeFilter({ age, ageGroup }) {
+  if (!Number.isInteger(age) || age <= 0) {
+    return {
+      TWENTIES: 'TWENTIES_THIRTIES',
+      FORTIES: 'FORTIES_FIFTIES',
+      SIXTIES: 'SIXTIES_PLUS',
+    }[ageGroup];
+  }
+  if (age >= 60) return 'SIXTIES_PLUS';
+  if (age >= 40) return 'FORTIES_FIFTIES';
+  if (age >= 20) return 'TWENTIES_THIRTIES';
+}
+
 export function filterPersonas(personas, filters) {
   return personas.filter((persona) =>
     personaFilters.every(({ key }) => {
       const selected = filters[key];
       if (!selected?.length) return true;
-      if (key !== 'ageGroup') return selected.includes(persona[key]);
-      const age = persona.age;
-      const ageGroup =
-        Number.isInteger(age) && age > 0
-          ? age >= 60
-            ? '60대 이상'
-            : `${Math.floor(age / 10) * 10}대`
-          : { TWENTIES: '20대', FORTIES: '40대', SIXTIES: '60대 이상' }[persona.ageGroup];
-      return selected.includes(ageGroup);
+      return selected.includes(key === 'ageGroup' ? personaAgeFilter(persona) : persona[key]);
     }),
   );
 }

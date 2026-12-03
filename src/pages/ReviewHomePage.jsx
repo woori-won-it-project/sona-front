@@ -175,12 +175,12 @@ function ReviewHistory({ reviews, onReport, busy }) {
       <h2 id="history-title" className={sectionTitle}>
         이전 검수 내역 <span aria-live="polite">{reviews.length}건</span>
       </h2>
-      <div className="review-history-panel mt-[calc(12*var(--u))] bg-(--color-surface)">
+      <div className="review-history-panel mt-[calc(12*var(--u))] min-w-0 bg-(--color-surface)">
         <div
           role="table"
           aria-labelledby="history-title"
           tabIndex={reviews.length > 3 ? 0 : undefined}
-          className="sona-scrollbar max-h-[calc(200*var(--u))] overflow-y-auto"
+          className="review-history-scroll box-border max-h-[calc(200*var(--u))] w-full max-w-full min-w-0 scroll-pt-[calc(32*var(--u))] overflow-y-auto overscroll-y-contain"
         >
           <div
             role="row"
@@ -196,12 +196,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
               분석 결과
             </span>
           </div>
-          <div
-            role="rowgroup"
-            data-scrollable={reviews.length > 3}
-            tabIndex={reviews.length > 3 ? 0 : undefined}
-            className="review-home-list max-h-[calc(168*var(--u))] overflow-y-auto"
-          >
+          <div role="rowgroup">
             {reviews.map((review) => (
               <div
                 key={review.reviewId}

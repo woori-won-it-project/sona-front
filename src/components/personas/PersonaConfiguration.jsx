@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import personasIcon from '@/assets/analysis-report/personas.svg';
 import chevronIcon from '@/assets/review-home/chevron.svg';
 import { filterPersonas, personaFilters } from '@/pages/personaConfigurationState';
 import PersonaPortrait from './PersonaPortrait';
@@ -10,13 +11,11 @@ const button = 'workflow-control workflow-press sona-clay persona-button';
 const missing = '미제공';
 
 function profileValues(persona) {
-  const [age, literacy, household] = personaFilters;
+  const [, literacy, household] = personaFilters;
   return [
     Number.isInteger(persona.age)
       ? persona.age + '세'
-      : (age.options[
-          { TWENTIES: '20대', FORTIES: '40대', SIXTIES: '60대 이상' }[persona.ageGroup]
-        ] ?? missing),
+      : ({ TWENTIES: '20대', FORTIES: '40대', SIXTIES: '60대 이상' }[persona.ageGroup] ?? missing),
     literacy.options[persona.financialLiteracy] ?? missing,
     household.options[persona.household] ?? missing,
   ];
@@ -380,9 +379,16 @@ export function PersonaOptionsPanel({
         >
           필터 초기화
         </button>
-        <p className="persona-filter-note">
-          다양한 고객의 잠재적 오해를 폭넓게 검증하기 위해 전체 페르소나 선택을 권장해요.
-        </p>
+        <div className="persona-filter-note">
+          <div className="persona-filter-note-heading">
+            <img src={personasIcon} alt="" width={24} height={24} />
+            <h3>전체 페르소나 선택 권장</h3>
+          </div>
+          <p>
+            다양한 고객의 잠재적 오해를 폭넓게 검증하기 위해 <strong>전체 페르소나 선택</strong>을
+            권장해요.
+          </p>
+        </div>
       </section>
 
       <section aria-label="참여 페르소나 선택" className="persona-surface persona-catalog">
