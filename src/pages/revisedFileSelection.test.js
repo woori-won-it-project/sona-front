@@ -8,7 +8,7 @@ const deferred = () => {
   });
   return { promise, resolve };
 };
-const fixture = () => new File(['%PDF-1.7\n%%EOF'], 'guide.PDF', { type: 'application/pdf' });
+const fixture = () => new File(['%PDF-1.7\n%%EOF'], '상품설명서.PDF', { type: 'application/pdf' });
 
 describe('수정 파일 선택 생명주기', () => {
   it('선택 취소는 기존 파일과 검사 결과를 유지한다', async () => {

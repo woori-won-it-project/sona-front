@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fileFormat, inspectRevisedFile, megabytes } from './revisedDocumentState';
 
-const pdf = (content, name = 'guide.PDF') => new File([content], name, { type: 'application/pdf' });
+const pdf = (content, name = '상품설명서.PDF') =>
+  new File([content], name, { type: 'application/pdf' });
 describe('수정 문서 사전 검사', () => {
   it.each(['docx', 'doc', 'hwp', 'txt', 'xlsx', 'png', 'jpg'])(
     '비 PDF 형식을 차단한다: %s',
@@ -13,7 +14,7 @@ describe('수정 문서 사전 검사', () => {
   );
   it('파일 읽기 실패를 안내하고 파일을 변경하지 않는다', async () => {
     const file = {
-      name: 'guide.pdf',
+      name: '상품설명서.pdf',
       type: 'application/pdf',
       size: 10,
       arrayBuffer: async () => {
@@ -23,7 +24,7 @@ describe('수정 문서 사전 검사', () => {
     expect((await inspectRevisedFile(file)).message).toBe(
       '파일을 읽을 수 없어요. 다른 PDF 파일을 첨부해 주세요.',
     );
-    expect(file.name).toBe('guide.pdf');
+    expect(file.name).toBe('상품설명서.pdf');
   });
   it('실제 파일 정보와 MB 단위를 표시한다', () => {
     expect(fileFormat('guide.docx')).toBe('DOCX');
@@ -36,7 +37,7 @@ describe('수정 문서 사전 검사', () => {
     expect(
       (
         await inspectRevisedFile({
-          name: 'a.pdf',
+          name: '상품설명서_a.pdf',
           type: 'application/pdf',
           size: 20 * 1024 ** 2 + 1,
         })

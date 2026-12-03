@@ -31,7 +31,11 @@ describe('document registration state', () => {
   });
 
   it.each(['policy', 'summary'])('accepts up to 50 MB in the %s field', (kind) => {
-    const atLimit = { name: 'sample.PDF', type: 'application/pdf', size: 50 * 1024 ** 2 };
+    const atLimit = {
+      name: kind === 'policy' ? '약관.PDF' : '상품설명서.PDF',
+      type: 'application/pdf',
+      size: 50 * 1024 ** 2,
+    };
     expect(validateDocumentFiles([atLimit], undefined, kind)).toBeNull();
     expect(validateDocumentFiles([{ ...atLimit, size: atLimit.size + 1 }], undefined, kind)).toBe(
       'size',
@@ -161,13 +165,22 @@ describe('약관·상품설명서 칸 바꿔 넣기 막기', () => {
     );
   });
 
-  it('맞는 칸이거나 판단할 수 없는 이름은 허용한다', () => {
+  it('칸에 맞는 단어가 이름에 있으면 허용한다', () => {
     expect(validateDocumentFiles([makePdf('통합약관.pdf')], undefined, 'policy')).toBeNull();
     expect(validateDocumentFiles([makePdf('상품설명서.pdf')], undefined, 'summary')).toBeNull();
-    expect(validateDocumentFiles([makePdf('guide.pdf')], undefined, 'policy')).toBeNull();
     expect(
       validateDocumentFiles([makePdf('설명서_약관포함.pdf')], undefined, 'summary'),
     ).toBeNull();
+  });
+
+  it('칸에 맞는 단어가 없는 파일(보험 문서가 아닌 파일 포함)은 막는다', () => {
+    expect(validateDocumentFiles([makePdf('guide.pdf')], undefined, 'policy')).toBe('mismatch');
+    expect(
+      validateDocumentFiles([makePdf('[고급인공지능] 11주차 강의 자료.pdf')], undefined, 'summary'),
+    ).toBe('mismatch');
+    expect(
+      validateDocumentFiles([makePdf('2_최종결과물_소상공인 대출.pdf')], undefined, 'policy'),
+    ).toBe('mismatch');
   });
 
   it('자모가 나뉜 맥 파일명도 같은 규칙으로 본다', () => {
@@ -178,7 +191,8 @@ describe('약관·상품설명서 칸 바꿔 넣기 막기', () => {
   it('서버 거절 코드를 같은 안내로 보여준다', () => {
     expect(registrationFailure({ code: 'DOCUMENT_SLOT_MISMATCH' })).toEqual({
       uncertain: false,
-      message: '보험약관 칸에는 약관을, 상품설명서 칸에는 상품설명서·상품요약서를 첨부해 주세요.',
+      message:
+        "보험약관 칸에는 이름에 '약관'이 들어간 파일을, 상품설명서 칸에는 '설명서'·'요약서'가 들어간 파일을 첨부해 주세요.",
     });
   });
 
@@ -194,7 +208,7 @@ describe('약관·상품설명서 칸 바꿔 넣기 막기', () => {
       '보험약관과 상품설명서가 같은 상품인지 확인해 주세요.',
     );
     expect(serverMismatchMessage({ code: 'DOCUMENT_SLOT_MISMATCH', message: '서버 문구' })).toBe(
-      '보험약관 칸에는 약관을, 상품설명서 칸에는 상품설명서·상품요약서를 첨부해 주세요.',
+      "보험약관 칸에는 이름에 '약관'이 들어간 파일을, 상품설명서 칸에는 '설명서'·'요약서'가 들어간 파일을 첨부해 주세요.",
     );
     expect(serverMismatchMessage({ code: 'INVALID_INPUT' })).toBeNull();
   });
