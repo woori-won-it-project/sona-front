@@ -136,3 +136,35 @@ describe('document registration state', () => {
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   });
 });
+
+describe('약관·상품설명서 칸 바꿔 넣기 막기', () => {
+  it('약관 칸의 상품요약서, 상품설명서 칸의 약관을 막는다', () => {
+    expect(validateDocumentFiles([makePdf('상품요약서_암보험.pdf')], undefined, 'policy')).toBe(
+      'mismatch',
+    );
+    expect(validateDocumentFiles([makePdf('통합약관_암보험.pdf')], undefined, 'summary')).toBe(
+      'mismatch',
+    );
+  });
+
+  it('맞는 칸이거나 판단할 수 없는 이름은 허용한다', () => {
+    expect(validateDocumentFiles([makePdf('통합약관.pdf')], undefined, 'policy')).toBeNull();
+    expect(validateDocumentFiles([makePdf('상품설명서.pdf')], undefined, 'summary')).toBeNull();
+    expect(validateDocumentFiles([makePdf('guide.pdf')], undefined, 'policy')).toBeNull();
+    expect(
+      validateDocumentFiles([makePdf('설명서_약관포함.pdf')], undefined, 'summary'),
+    ).toBeNull();
+  });
+
+  it('자모가 나뉜 맥 파일명도 같은 규칙으로 본다', () => {
+    const nfd = '통합약관.pdf'.normalize('NFD');
+    expect(validateDocumentFiles([makePdf(nfd)], undefined, 'summary')).toBe('mismatch');
+  });
+
+  it('서버 거절 코드를 같은 안내로 보여준다', () => {
+    expect(registrationFailure({ code: 'DOCUMENT_SLOT_MISMATCH' })).toEqual({
+      uncertain: false,
+      message: '보험약관 칸에는 약관을, 상품설명서 칸에는 상품설명서·상품요약서를 첨부해 주세요.',
+    });
+  });
+});

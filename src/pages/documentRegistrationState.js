@@ -7,16 +7,35 @@ export const fileErrors = {
   count: '한 번에 첨부할 수 있는 파일 수를 초과했어요. 파일을 나누어 첨부해 주세요.',
   duplicate: '이미 등록된 파일이에요.',
   empty: '내용이 있는 PDF 파일을 첨부해 주세요.',
+  mismatch: '보험약관 칸에는 약관을, 상품설명서 칸에는 상품설명서·상품요약서를 첨부해 주세요.',
 };
+
+// 서버와 같은 규칙: 파일명에 한쪽 말만 있을 때만 판단한다 (맥 파일명은 NFC 로 합쳐서 본다)
+function mentionsGuide(name) {
+  return name.includes('설명서') || name.includes('요약서');
+}
+
+export function looksLikeTerms(filename) {
+  const name = String(filename ?? '').normalize('NFC');
+  return name.includes('약관') && !mentionsGuide(name);
+}
+
+export function looksLikeGuide(filename) {
+  const name = String(filename ?? '').normalize('NFC');
+  return mentionsGuide(name) && !name.includes('약관');
+}
 
 const allowedPdfTypes = new Set(['', 'application/pdf', 'application/octet-stream']);
 
-export function validateDocumentFiles(files, attached) {
+/** kind: 'policy'(약관 칸) · 'summary'(상품설명서 칸). 주면 반대 종류 파일을 막는다 */
+export function validateDocumentFiles(files, attached, kind) {
   if (files.length !== 1) return 'count';
   const [file] = files;
   if (!/\.pdf$/i.test(file.name) || !allowedPdfTypes.has(file.type)) return 'type';
   if (file.size > maxDocumentBytes) return 'size';
   if (!file.size) return 'empty';
+  if (kind === 'policy' && looksLikeGuide(file.name)) return 'mismatch';
+  if (kind === 'summary' && looksLikeTerms(file.name)) return 'mismatch';
   if (
     attached?.name === file.name &&
     attached.size === file.size &&
@@ -54,6 +73,7 @@ const registrationErrors = {
   FILE_TOO_LARGE: fileErrors.size,
   INVALID_FILE_TYPE: fileErrors.type,
   REQUIRED_DOCUMENT_MISSING: '보험약관과 상품설명서를 모두 첨부해 주세요.',
+  DOCUMENT_SLOT_MISMATCH: fileErrors.mismatch,
   INVALID_INPUT: '첨부한 PDF를 확인한 뒤 다시 시도해 주세요.',
   UNAUTHORIZED: '로그인한 뒤 다시 시도해 주세요.',
   INVALID_CSRF_TOKEN: '로그인 연결을 확인한 뒤 다시 시도해 주세요.',
