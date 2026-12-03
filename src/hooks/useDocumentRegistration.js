@@ -54,7 +54,7 @@ export function useDocumentRegistration({ reviewId, mock, scenario }) {
 
   function attach(kind, selected) {
     if (!selected.length || locked || submission.isPending()) return;
-    const error = validateDocumentFiles(selected, files[kind]);
+    const error = validateDocumentFiles(selected, files[kind], kind);
     setFileErrors((current) => ({ ...current, [kind]: error }));
     if (error) return;
     setFiles((current) => ({ ...current, [kind]: selected[0] }));
