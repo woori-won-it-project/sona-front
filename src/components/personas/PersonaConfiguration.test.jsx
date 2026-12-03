@@ -24,6 +24,7 @@ describe('07 persona selection controls', () => {
       <PersonaOptionsPanel personas={personas} selected={new Set()} />,
     );
     expect(markup).toContain('검색 결과 ' + count + '명');
+    expect(markup).toMatch(count ? /persona-button-wide">전체 선택/ : /disabled="">전체 선택/);
     expect(markup.match(/data-persona-id=/g) ?? []).toHaveLength(count);
     expect(markup).not.toContain('개발 목업');
     expect(markup).toContain(count ? '한지민' : '선택한 조건에 해당하는 페르소나가 없어요.');
@@ -38,16 +39,20 @@ describe('07 persona selection controls', () => {
     expect(markup).toMatch(/disabled="">취소/);
   });
 
-  it('keeps one bulk clear button when all visible profiles are selected', () => {
+  it('switches the header action when the last visible profile is selected', () => {
     const personas = mockPersonaCatalog.slice(0, 2);
-    const markup = renderToStaticMarkup(
-      <PersonaOptionsPanel
-        personas={personas}
-        selected={new Set(personas.map(({ personaId }) => personaId))}
-      />,
-    );
-    expect(markup).toMatch(/disabled="">전체 선택/);
+    const render = (count) =>
+      renderToStaticMarkup(
+        <PersonaOptionsPanel
+          personas={personas}
+          selected={new Set(personas.slice(0, count).map(({ personaId }) => personaId))}
+        />,
+      );
+    expect(render(1)).toMatch(/persona-button-wide">전체 선택/);
+    const markup = render(2);
     expect(markup.match(/>전체 해제</g)).toHaveLength(1);
-    expect(markup).not.toContain('현재 결과 선택 해제');
+    expect(markup).toMatch(/persona-catalog-header.*persona-button-wide">전체 해제/);
+    expect(markup).not.toMatch(/persona-selection-footer.*>전체 해제</);
+    expect(markup).not.toContain('>전체 선택</');
   });
 });

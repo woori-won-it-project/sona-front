@@ -217,7 +217,7 @@ function ReferenceUrl({ url }) {
   }
 
   return (
-    <li className="min-w-0 border-b border-(--color-border) pb-[calc(8*var(--q))] last:border-0 last:pb-0">
+    <div className="mt-[calc(4*var(--q))] min-w-0">
       <p
         id={urlId}
         className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] wrap-anywhere text-(color:--question-ink)"
@@ -252,77 +252,84 @@ function ReferenceUrl({ url }) {
           URL 복사
         </button>
       </div>
-    </li>
+    </div>
   );
 }
 
 function EvidenceDetails({ details }) {
   const referencesTitleId = useId();
+  const [reference] = details.references;
   return (
     <div className="workflow-swap text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
-      {details.sections.map(({ label, entries }) => (
-        <section
-          key={label}
-          data-document={label === '관련 문서'}
-          className="question-evidence-section"
-        >
-          <h3 className="question-evidence-heading text-[length:calc(16*var(--q))] font-semibold text-(color:--question-ink)">
-            <FigmaImage
-              src={label === '관련 문서' ? documentIcon : disputeIcon}
-              alt=""
-              className="size-[calc(28*var(--q))] shrink-0 object-contain"
-            />
-            {label}
-          </h3>
-          <ul className="question-evidence-entries space-y-[calc(8*var(--q))]">
-            {entries.map(({ id, title, text, metadata }) => (
-              <li key={id}>
-                {metadata?.length > 0 && (
-                  <dl className="question-card question-evidence-metadata text-[length:calc(13*var(--q))] leading-[calc(17*var(--q))] text-(color:--question-ink)">
-                    {metadata.map(([key, value]) => (
-                      <div key={key} className="contents">
-                        <dt className="text-(color:--color-sub-text)">{key}</dt>
-                        <dd className="min-w-0">{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-                {metadata ? (
-                  text && (
-                    <p className="mt-[calc(11*var(--q))] text-(color:--color-sub-text)">{text}</p>
-                  )
-                ) : (
-                  <div className={evidenceCard}>
-                    {title && (
-                      <p className={evidenceCardTitle + ' text-(color:--question-ink)'}>{title}</p>
-                    )}
-                    {text && <p className={evidenceCardBody}>{text}</p>}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {details.references.length > 0 && (
+      {details.reason && (
+        <div className="question-card p-[18px]">
+          <h3 className={evidenceCardTitle + ' text-[#004c80]'}>추천 이유</h3>
+          <p className="mt-[11px] text-[length:calc(13*var(--q))] leading-[1.65] whitespace-pre-line text-[#48647d]">
+            {details.reason}
+          </p>
+        </div>
+      )}
+      {reference && (
         <section
           aria-labelledby={referencesTitleId}
-          className="question-card question-references min-w-0 border border-(--color-border) p-[calc(12*var(--q))] not-first:mt-[calc(15*var(--q))]"
+          className="question-card question-references min-w-0 border border-(--color-border) p-[calc(12*var(--q))] not-first:mt-[18px]"
         >
           <h3 id={referencesTitleId} className={evidenceCardTitle + ' text-(color:--question-ink)'}>
             참고 자료
           </h3>
-          <ul className="mt-[calc(4*var(--q))] min-w-0 space-y-[calc(8*var(--q))]">
-            {details.references.map((url) => (
-              <ReferenceUrl key={url} url={url} />
-            ))}
-          </ul>
+          <ReferenceUrl key={reference} url={reference} />
         </section>
       )}
-      {details.reason && (
-        <div className={evidenceCard + ' not-first:mt-[calc(15*var(--q))]'}>
-          <h3 className={evidenceCardTitle + ' text-[#004c80]'}>추천 이유</h3>
-          <p className={evidenceCardBody + ' whitespace-pre-line'}>{details.reason}</p>
+      {details.sections.length > 0 && (
+        <div className="not-first:mt-[calc(15*var(--q))]">
+          {details.sections.map(({ label, entries }) => (
+            <section
+              key={label}
+              data-document={label === '관련 문서'}
+              className="question-evidence-section"
+            >
+              <h3 className="question-evidence-heading text-[length:calc(16*var(--q))] font-semibold text-(color:--question-ink)">
+                <FigmaImage
+                  src={label === '관련 문서' ? documentIcon : disputeIcon}
+                  alt=""
+                  className="size-[calc(28*var(--q))] shrink-0 object-contain"
+                />
+                {label}
+              </h3>
+              <ul className="question-evidence-entries space-y-[calc(8*var(--q))]">
+                {entries.map(({ id, title, text, metadata }) => (
+                  <li key={id}>
+                    {metadata?.length > 0 && (
+                      <dl className="question-card question-evidence-metadata text-[length:calc(13*var(--q))] leading-[calc(17*var(--q))] text-(color:--question-ink)">
+                        {metadata.map(([key, value]) => (
+                          <div key={key} className="contents">
+                            <dt className="text-(color:--color-sub-text)">{key}</dt>
+                            <dd className="min-w-0">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    {metadata ? (
+                      text && (
+                        <p className="mt-[calc(11*var(--q))] text-(color:--color-sub-text)">
+                          {text}
+                        </p>
+                      )
+                    ) : (
+                      <div className={evidenceCard}>
+                        {title && (
+                          <p className={evidenceCardTitle + ' text-(color:--question-ink)'}>
+                            {title}
+                          </p>
+                        )}
+                        {text && <p className={evidenceCardBody}>{text}</p>}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </div>
       )}
     </div>
