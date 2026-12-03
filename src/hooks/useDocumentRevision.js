@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { documentRevisionApi } from '@/api/documentRevision';
+import { REVISION_POLL_MS, documentRevisionApi } from '@/api/documentRevision';
 
 const queryOptions = { retry: false, refetchOnWindowFocus: false };
 
@@ -9,24 +9,27 @@ export function useDocumentRevision({
   experimentId,
   mock,
   scenario,
+  reportSource,
   personaSource,
   personaScenario,
 }) {
   const mockApi = useRef(null);
-  const canGenerate = import.meta.env.DEV && mock;
+  const useMock = import.meta.env.DEV && Boolean(mock);
+  // 서버 수정 제안 API(sona-server #56)가 생겨 목업이 아니어도 만들 수 있다
+  const canGenerate = true;
   const scope = { reviewId, experimentId };
   const cacheKey = [
     'document-revision',
-    canGenerate ? ['mock', scenario, personaSource, personaScenario] : 'server',
+    useMock ? ['mock', scenario, reportSource, personaSource, personaScenario] : 'server',
     reviewId,
     experimentId,
   ];
 
   async function getApi() {
-    if (!canGenerate) return documentRevisionApi;
+    if (!useMock) return documentRevisionApi;
     mockApi.current ??= import('@/api/mocks/documentRevision').then(
       ({ createMockDocumentRevisionApi }) =>
-        createMockDocumentRevisionApi(scenario, { personaSource, personaScenario }),
+        createMockDocumentRevisionApi(scenario, { reportSource, personaSource, personaScenario }),
     );
     return mockApi.current;
   }
@@ -35,11 +38,26 @@ export function useDocumentRevision({
     ...queryOptions,
     queryKey: [...cacheKey, 'context'],
     queryFn: async ({ signal }) => (await getApi()).getContext({ ...scope, signal }),
+    // 목록의 "만드는 중" 표시 (sona-server #114 generationStatus) 가 끝날 때까지 다시 읽는다
+    refetchInterval: ({ state }) =>
+      !useMock && state.data?.questions?.some(({ generating }) => generating)
+        ? REVISION_POLL_MS
+        : false,
   });
-  return { scope, context, cacheKey, getApi, canGenerate };
+  return { scope, context, cacheKey, getApi, canGenerate, useMock };
 }
 
-export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, questionId) {
+/** 결과가 확실한 실패. 이 밖의 오류(시간 초과·연결 끊김)는 서버에 저장됐을 수 있어 다시 조회해 확인한다 */
+const DEFINITE_FAILURES = [
+  'AI_GENERATION_FAILED',
+  'AI_CALL_FAILED',
+  'REVISION_GENERATION_FAILED',
+  'REVISION_SOURCE_UNAVAILABLE',
+  'REPORT_NOT_READY',
+  'NOT_FOUND',
+];
+
+export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate, useMock }, questionId) {
   const queryClient = useQueryClient();
   const dispatching = useRef(false);
   const questionScope = { ...scope, questionId };
@@ -50,7 +68,9 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, qu
     queryFn: async ({ signal }) => (await getApi()).getDetail({ ...questionScope, signal }),
     enabled: canGenerate,
     refetchOnMount: 'always',
-    refetchInterval: ({ state }) => (state.data?.state === 'processing' ? 600 : false),
+    // 서버는 만들기를 202 로 접수하고 뒤에서 만든다 (sona-server #114). 만드는 중이면 2초마다 상세를 다시 읽는다
+    refetchInterval: ({ state }) =>
+      state.data?.state === 'processing' ? (useMock ? 600 : REVISION_POLL_MS) : false,
   });
   const mutationFilter = { mutationKey: [...queryKey, 'generate'], exact: true };
   const inFlight = useIsMutating(mutationFilter) > 0;
@@ -62,21 +82,40 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, qu
       if (!canGenerate) throw { code: 'REVISION_WRITE_BLOCKED' };
       return (await getApi()).generate(questionScope);
     },
-    onSuccess: (result) => queryClient.setQueryData(queryKey, result),
+    onSuccess: (result) => {
+      queryClient.setQueryData(queryKey, result);
+      void queryClient.invalidateQueries({ queryKey: [...cacheKey, 'context'], exact: true });
+    },
   });
-  const uncertain = generation.isError && generation.error?.code !== 'AI_GENERATION_FAILED';
+  // 작업이 끝나면(만드는 중 → 저장·실패) 목록의 제안 표시도 새로 읽는다
+  const currentState = detail.data?.state ?? null;
+  const contextKey = JSON.stringify(cacheKey);
+  const previousState = useRef(null);
+  useEffect(() => {
+    if (previousState.current === 'processing' && currentState !== 'processing') {
+      void queryClient.invalidateQueries({
+        queryKey: [...JSON.parse(contextKey), 'context'],
+        exact: true,
+      });
+    }
+    previousState.current = currentState;
+  }, [contextKey, currentState, queryClient]);
+  const uncertain = generation.isError && !DEFINITE_FAILURES.includes(generation.error?.code);
   const generating = inFlight || generation.isPending || detail.data?.state === 'processing';
-  const ready =
+  const canRun =
     canGenerate &&
     detail.isSuccess &&
     !detail.isFetching &&
     Boolean(detail.data?.original) &&
-    !detail.data?.suggestion &&
     !generating &&
     !uncertain;
+  const ready = canRun && !detail.data?.suggestion;
+  // 다시 만들기는 서버만 (서버는 같은 행을 새 제안으로 바꾼다. 개발 목업은 한 번만 만든다)
+  const canRegenerate = canRun && Boolean(detail.data?.suggestion) && !useMock;
 
   async function generate() {
-    if (!ready || dispatching.current || queryClient.isMutating(mutationFilter)) return;
+    if (!(ready || canRegenerate) || dispatching.current || queryClient.isMutating(mutationFilter))
+      return;
     dispatching.current = true;
     try {
       await generation.mutateAsync();
@@ -99,8 +138,13 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate }, qu
     generating,
     uncertain,
     ready,
+    canRegenerate,
     generate,
     check,
+    // 서버 작업 실패(generation.failureCode)가 요청 오류보다 뒤에 알게 된 결과라 먼저 본다
+    errorCode:
+      (detail.data?.state === 'failed' ? detail.data.failureCode : null) ??
+      (generation.isError ? (generation.error?.code ?? null) : null),
     failed: !uncertain && (generation.isError || detail.data?.state === 'failed'),
   };
 }

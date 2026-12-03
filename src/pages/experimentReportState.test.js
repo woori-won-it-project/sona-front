@@ -152,3 +152,24 @@ describe('08 개편 리포트 계산 (이슈 #43)', () => {
     expect(legacy.questions.every((q) => q.evidence.readCount === null)).toBe(true);
   });
 });
+
+it('groups low-literacy customers aged 60 and over consistently in the grid, summary and filter', () => {
+  const senior = person({ age: 60, ageGroup: 'FORTIES', financialLiteracy: 'LOW', score: 33.3 });
+  const middle = person({
+    reviewPersonaId: 2,
+    age: 59,
+    ageGroup: 'FORTIES',
+    financialLiteracy: 'LOW',
+    score: 70,
+  });
+  const rows = segmentGrid([senior, middle]);
+  expect(
+    rows.find((row) => row.age === 'SIXTIES').cells.find((cell) => cell.literacy === 'LOW').people,
+  ).toEqual([senior]);
+  expect(weakestCells([senior, middle])[0]).toMatchObject({
+    age: 'SIXTIES',
+    literacy: 'LOW',
+    value: 33.3,
+  });
+  expect(filterPersonas([senior, middle], { ageGroup: 'SIXTIES' })).toEqual([senior]);
+});

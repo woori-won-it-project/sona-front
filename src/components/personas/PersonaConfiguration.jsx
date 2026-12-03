@@ -1,303 +1,480 @@
-import { useId } from 'react';
-import { answerLabels, hasAllConditions, personaGroups } from '@/pages/personaConfigurationState';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import personasIcon from '@/assets/analysis-report/personas.svg';
+import chevronIcon from '@/assets/review-home/chevron.svg';
+import { filterPersonas, personaFilters } from '@/pages/personaConfigurationState';
+import PersonaPortrait from './PersonaPortrait';
+import './personaSelection.css';
 
 export const personaCard =
-  'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-[#dce5ef] shadow-[0_2px_6px_#172b4d12]';
-const primary =
-  'persona-action persona-action--primary rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white hover:bg-[#005b99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:cursor-not-allowed disabled:bg-[#e8f3fa] disabled:text-[#64748b]';
-const secondary =
-  'persona-action persona-action--secondary rounded-[calc(10*var(--review-pixel))] border border-[#dce5ef] bg-white px-4 font-semibold text-[#64748b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
-const incompleteMessage = '선택이 더 필요해요. 나이·성별·금융 이해도를 각각 선택해 주세요.';
+  'min-w-0 rounded-[calc(14*var(--review-pixel))] border border-(--color-border) shadow-[0_2px_6px_#172b4d12]';
+const button = 'workflow-control workflow-press sona-clay persona-button';
+const missing = '미제공';
 
-function PersonaOptions({ group, number, selected, onToggle }) {
-  const heading = useId();
+function profileValues(persona) {
+  const [, literacy, household] = personaFilters;
+  return [
+    Number.isInteger(persona.age)
+      ? persona.age + '세'
+      : ({ TWENTIES: '20대', FORTIES: '40대', SIXTIES: '60대 이상' }[persona.ageGroup] ?? missing),
+    literacy.options[persona.financialLiteracy] ?? missing,
+    household.options[persona.household] ?? missing,
+  ];
+}
+
+function PersonaDialog({ open, title, busy, onDismiss, children, footer, detail = false }) {
+  const dialog = useRef(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (open && !element.open) element.showModal();
+    if (!open && element.open) element.close();
+  }, [open]);
+
   return (
-    <section
-      aria-labelledby={heading}
-      className="rounded-[calc(12*var(--review-pixel))] border border-[#dce5ef] px-[calc(15*var(--review-pixel))] pt-[calc(15*var(--review-pixel))] pb-[calc(13*var(--review-pixel))]"
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      aria-busy={Boolean(busy)}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onDismiss();
+      }}
+      data-detail={detail}
+      className="workflow-dialog persona-selection-dialog m-auto overflow-hidden"
     >
-      <div className="flex items-start gap-[calc(9*var(--review-pixel))]">
-        <span
-          aria-hidden="true"
-          className="mt-[calc(4*var(--review-pixel))] grid size-[calc(31*var(--review-pixel))] shrink-0 place-items-center rounded-md bg-[#e8f3fa] text-[length:calc(13*var(--review-pixel))] font-bold text-[#0067ac]"
-        >
-          {String(number).padStart(2, '0')}
-        </span>
-        <div>
-          <h3
-            id={heading}
-            className="text-[length:calc(17*var(--review-pixel))] leading-[calc(21*var(--review-pixel))] font-semibold text-[#004c80]"
-          >
-            {group.label}
-          </h3>
-          <p className="mt-[calc(5*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] text-[#64748b]">
-            {group.description}
-          </p>
-        </div>
+      <div className="persona-dialog-layout">
+        <header>
+          <h2 id={titleId} className="persona-dialog-title">
+            {title}
+          </h2>
+        </header>
+        <div className="min-h-0 overflow-y-auto">{children}</div>
+        <footer className="persona-dialog-actions">{footer}</footer>
       </div>
-      <div
-        className="mt-[calc(19*var(--review-pixel))] grid gap-[calc(12*var(--review-pixel))]"
-        style={{ gridTemplateColumns: `repeat(${group.values.length}, minmax(0, 1fr))` }}
-      >
-        {group.values.map((value) => {
-          const checked = selected.includes(value);
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={checked}
-              onClick={() => onToggle(group, value)}
-              className="persona-option min-h-[calc(45*var(--review-pixel))] rounded-[calc(6*var(--review-pixel))] border border-[#dce5ef] px-1 text-[length:calc(15*var(--review-pixel))] break-keep text-[#004c80] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] aria-pressed:bg-[#e8f3fa] aria-pressed:font-semibold aria-pressed:text-[#0067ac]"
-            >
-              <span className="persona-option-label">
-                <span aria-hidden="true" className="persona-option-check">
-                  ✓{' '}
-                </span>
-                {value}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </section>
+    </dialog>
   );
 }
 
-export function PersonaOptionsPanel({ selection, invalid, onToggle, onToggleAll, onConfirm }) {
-  const allSelected = hasAllConditions(selection);
+export function PersonaDetail({ persona, open, onDismiss }) {
+  const details = persona
+    ? [
+        ['성별', persona.sex],
+        ['학력', persona.education],
+        ['직업', persona.occupation],
+        ['읽기 방식', persona.readingBehavior],
+        ['프로필', persona.description],
+      ].filter(([, value]) => typeof value === 'string' && value.trim())
+    : [];
   return (
-    <>
-      <section
-        className={
-          personaCard +
-          ' mt-[calc(30*var(--review-pixel))] bg-white px-[calc(23*var(--review-pixel))] pt-[calc(16*var(--review-pixel))] pb-[calc(31*var(--review-pixel))]'
-        }
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-[length:calc(18*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] font-semibold text-[#004c80]">
-              실험 대상 설정
-            </h2>
-            <p className="mt-[calc(3*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] text-[#64748b]">
-              나이, 성별, 금융 이해도는 각각 복수 선택할 수 있어요.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onToggleAll}
-            className="persona-action persona-action--secondary h-[calc(34*var(--review-pixel))] min-w-[calc(100*var(--review-pixel))] shrink-0 rounded-md border border-[#dce5ef] text-[length:calc(14*var(--review-pixel))] text-[#004c80] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]"
-          >
-            <span key={String(allSelected)} className="persona-content-fade">
-              {allSelected ? '전체 해제' : '전체 선택'}
-            </span>
-          </button>
-        </div>
-        <div className="mt-[calc(19*var(--review-pixel))] grid gap-x-[calc(20*var(--review-pixel))] gap-y-[calc(28*var(--review-pixel))] md:grid-cols-2 [&>section:first-child]:md:col-span-2">
-          {personaGroups.map((group, index) => (
-            <PersonaOptions
-              key={group.id}
-              group={group}
-              number={index + 1}
-              selected={selection[group.id]}
-              onToggle={onToggle}
-            />
-          ))}
-        </div>
-      </section>
-      <footer
-        className={
-          personaCard +
-          ' mt-[calc(42*var(--review-pixel))] flex min-h-[calc(86*var(--review-pixel))] flex-wrap items-center justify-between gap-3 bg-white px-[calc(13*var(--review-pixel))] py-2 lg:pl-[calc(76*var(--review-pixel))]'
-        }
-      >
-        <div>
-          <p className="text-[length:calc(17*var(--review-pixel))] font-semibold text-[#004c80]">
-            실험에 반영할 소비자 조건
-          </p>
-          <p className="persona-guidance mt-[calc(4*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))]">
-            <span aria-hidden={invalid} className="text-[#64748b]">
-              나이·성별·금융 이해도를 하나 이상씩 선택하세요.
-            </span>
-            <span aria-hidden={!invalid} role="alert" className="text-red-600">
-              {incompleteMessage}
-            </span>
-          </p>
-        </div>
-        <button
-          type="button"
-          className={
-            primary + ' h-[calc(52*var(--review-pixel))] w-[calc(208*var(--review-pixel))]'
-          }
-          onClick={onConfirm}
-        >
-          실험 조건 확인
+    <PersonaDialog
+      open={open}
+      detail
+      title="페르소나 상세 정보"
+      onDismiss={onDismiss}
+      footer={
+        <button type="button" data-tone="mist" className={button} onClick={onDismiss}>
+          닫기
         </button>
-      </footer>
-    </>
+      }
+    >
+      {persona && (
+        <>
+          <div className="persona-detail-profile">
+            <PersonaPortrait persona={persona} className="size-[calc(76*var(--review-pixel))]" />
+            <p className="persona-detail-name">{persona.name}</p>
+          </div>
+          <dl className="persona-detail-facts">
+            {profileValues(persona).map((value, index) => (
+              <div key={personaFilters[index].key}>
+                <dt className="text-(color:--color-sub-text)">{personaFilters[index].label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {details.length ? (
+            <dl className="persona-detail-description">
+              {details.map(([label, value]) => (
+                <div key={label}>
+                  <dt className="font-semibold">{label}</dt>
+                  <dd className="wrap-anywhere whitespace-pre-line">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="mt-3 text-(color:--color-sub-text)">제공된 추가 프로필 정보가 없어요.</p>
+          )}
+        </>
+      )}
+    </PersonaDialog>
   );
 }
 
 export function PersonaConfirmation({
-  selection,
+  open,
+  count,
+  questionCount,
   answers,
-  canStart,
-  startRejected,
+  busy,
+  ready,
+  rejected,
   live,
-  onBack,
+  onDismiss,
   onStart,
+  children,
 }) {
   return (
-    <>
-      <div className="mt-[calc(26*var(--review-pixel))] grid gap-[calc(20*var(--review-pixel))] lg:grid-cols-[minmax(0,344fr)_minmax(0,616fr)]">
-        <section
-          aria-labelledby="persona-summary-heading"
-          className={
-            personaCard +
-            ' bg-[#e8f3fa] p-[calc(13*var(--review-pixel))] lg:h-[calc(432*var(--review-pixel))]'
-          }
-        >
-          <h2
-            id="persona-summary-heading"
-            className="px-0.5 text-[length:calc(18*var(--review-pixel))] leading-[calc(27*var(--review-pixel))] font-medium"
-          >
-            선택한 소비자 특성
-          </h2>
-          <dl className="mt-[calc(26*var(--review-pixel))] grid gap-[calc(17*var(--review-pixel))]">
-            {personaGroups.map(({ id, label }) => (
-              <div
-                key={id}
-                className="min-h-[calc(98*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] border border-[#dce5ef] bg-white px-[calc(15*var(--review-pixel))] py-[calc(10*var(--review-pixel))]"
-              >
-                <dt className="text-[length:calc(17*var(--review-pixel))] font-medium text-[#004c80]">
-                  {label}
-                </dt>
-                <dd className="mt-[calc(5*var(--review-pixel))] flex flex-wrap gap-[calc(5*var(--review-pixel))]">
-                  {selection[id].map((value) => (
-                    <span
-                      key={value}
-                      className="rounded-md bg-[#e8f3fa] px-[calc(8*var(--review-pixel))] py-[calc(4*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-[#004c80]"
-                    >
-                      {value}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-        <section
-          aria-labelledby="persona-answers-heading"
-          aria-busy={answers.isFetching}
-          className={
-            personaCard +
-            ' flex flex-col bg-white p-[calc(19*var(--review-pixel))] lg:h-[calc(432*var(--review-pixel))]'
-          }
-        >
-          <h2
-            id="persona-answers-heading"
-            className="text-[length:calc(18*var(--review-pixel))] leading-[calc(24*var(--review-pixel))] font-medium"
-          >
-            검증 문항과 채점 기준
-          </h2>
-          <div
-            tabIndex={0}
-            className="persona-answer-list mt-[calc(18*var(--review-pixel))] min-h-0 overflow-y-auto rounded-md p-px focus-visible:outline-2 focus-visible:outline-[#0067ac]"
-          >
-            {answers.isPending && (
-              <p role="status" className="persona-content-fade">
-                승인한 검증 문항을 불러오고 있어요.
-              </p>
-            )}
-            {answers.isError && (
-              <div role="alert" className="persona-content-fade text-red-700">
-                승인 문항과 기준답안을 불러오지 못했어요.{' '}
-                <button
-                  type="button"
-                  className="font-semibold text-[#0067ac] underline"
-                  onClick={() => void answers.refetch({ cancelRefetch: false })}
-                  disabled={answers.isFetching}
-                >
-                  다시 시도
-                </button>
-              </div>
-            )}
-            {answers.isSuccess && !answers.data.length && <p>승인한 검증 문항이 없어요.</p>}
-            {answers.data?.length > 0 && (
-              <ol className="persona-content-fade grid gap-[calc(10*var(--review-pixel))]">
-                {answers.data.map((question, index) => (
-                  <li
-                    key={question.questionId}
-                    className="rounded-[calc(12*var(--review-pixel))] border border-[#dce5ef] px-[calc(14*var(--review-pixel))] pt-[calc(12*var(--review-pixel))] pb-[calc(15*var(--review-pixel))] text-[#004c80] shadow-[0_2px_5px_#172b4d12]"
-                  >
-                    <div className="flex items-start gap-[calc(18*var(--review-pixel))]">
-                      <span
-                        aria-hidden="true"
-                        className="pt-0.5 text-[length:calc(12*var(--review-pixel))] text-[#0067ac]"
-                      >
-                        Q{index + 1}
-                      </span>
-                      <p className="text-[length:calc(15*var(--review-pixel))] wrap-anywhere">
-                        {question.questionText}
-                      </p>
-                    </div>
-                    <p className="mt-[calc(15*var(--review-pixel))] flex justify-end">
-                      <span className="rounded-md border border-[#dce5ef] bg-[#f4f7fa] px-[calc(10*var(--review-pixel))] py-[calc(3*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-[#008a37]">
-                        <span className="mr-2 text-[length:calc(11*var(--review-pixel))]">
-                          정답
-                        </span>
-                        {answerLabels[question.referenceAnswer]}
-                      </span>
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </section>
-      </div>
-      <footer
-        className={
-          personaCard +
-          ' mt-[calc(26*var(--review-pixel))] flex min-h-[calc(94*var(--review-pixel))] flex-wrap items-center justify-between gap-3 bg-white px-[calc(19*var(--review-pixel))] py-2'
-        }
-      >
-        <div className="text-[length:calc(14*var(--review-pixel))] text-[#64748b]">
-          <p>페르소나가 기준답안과 같은 답을 하면 정답으로 채점해요.</p>
-          {live && (
-            <p id="persona-start-note" className="mt-1">
-              현재 실험을 실행할 수 없어요.
-            </p>
-          )}
-          {startRejected && (
-            <p role="alert" className="persona-content-fade mt-1 text-red-700">
-              실험을 시작하지 못했어요. 기존 조건으로 다시 시도할 수 있어요.
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-[calc(17*var(--review-pixel))]">
+    <PersonaDialog
+      open={open}
+      title="페르소나 실험을 진행할까요?"
+      busy={busy}
+      onDismiss={onDismiss}
+      footer={
+        <>
           <button
             type="button"
-            onClick={onBack}
-            className={
-              secondary +
-              ' h-[calc(46*var(--review-pixel))] w-[calc(154*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))]'
-            }
+            data-tone="mist"
+            className={button}
+            disabled={busy}
+            onClick={onDismiss}
           >
-            조건 변경
+            취소
           </button>
           <button
             type="button"
+            data-tone="primary"
+            className={button + ' persona-button-wide'}
+            aria-busy={busy}
+            disabled={!ready || busy}
             onClick={onStart}
-            disabled={!canStart}
-            aria-describedby={live ? 'persona-start-note' : undefined}
-            className={
-              primary + ' h-[calc(46*var(--review-pixel))] w-[calc(200*var(--review-pixel))]'
-            }
           >
-            실험 실행
+            {busy ? '실험 요청 중…' : '실험 진행'}
+          </button>
+        </>
+      }
+    >
+      <p className="persona-confirm-intro">
+        선택한 페르소나를 대상으로 보험상품 이해도 검증을 진행해요.
+      </p>
+      <dl className="persona-confirm-facts tabular-nums">
+        {[
+          ['선택한 페르소나', count + '명'],
+          ['승인된 검증 문항', questionCount + '개'],
+          ['전체 예상 응답', count * questionCount + '개'],
+        ].map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt>{label}</dt>
+            <dd className="font-semibold text-(color:--color-text)">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {children}
+      <p>실험이 시작되면 참여 페르소나를 변경할 수 없어요.</p>
+      {open && answers?.isFetching && (
+        <p role="status" className="mt-2 text-(color:--color-sub-text)">
+          승인 문항을 확인하고 있어요.
+        </p>
+      )}
+      {open && answers?.isError && (
+        <p role="alert" className="mt-2 text-red-700">
+          기준답안을 불러오지 못했어요.{' '}
+          <button type="button" className="underline" onClick={() => void answers.refetch()}>
+            다시 시도
+          </button>
+        </p>
+      )}
+      {open && rejected && (
+        <p role="alert" className="mt-2 text-red-700">
+          실험을 시작하지 못했어요. 다시 시도해 주세요.
+        </p>
+      )}
+      {live && (
+        <p role="status" className="mt-2 text-(color:--color-sub-text)">
+          현재 실험을 실행할 수 없어요.
+        </p>
+      )}
+    </PersonaDialog>
+  );
+}
+
+function PersonaProfileCard({ persona, selected, onToggle, onDetail }) {
+  const [age, literacy, household] = profileValues(persona);
+  return (
+    <li
+      data-selected={selected}
+      data-persona-id={persona.personaId}
+      className="persona-profile workflow-control"
+    >
+      <span className="persona-profile-check grid place-items-center">
+        <input
+          type="checkbox"
+          className="workflow-control peer appearance-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+          aria-label={persona.name + ' 선택'}
+          checked={selected}
+          onChange={() => onToggle(persona.personaId)}
+        />
+        <span
+          aria-hidden="true"
+          className="workflow-control pointer-events-none absolute text-[14px] leading-none text-white opacity-0 peer-checked:opacity-100"
+        >
+          ✓
+        </span>
+      </span>
+      <PersonaPortrait persona={persona} lazy className="persona-profile-portrait" />
+      <div className="min-w-0">
+        <p className="persona-profile-name">{persona.name}</p>
+        <div className="persona-profile-meta">
+          <span>{age}</span>
+          <span>{household}</span>
+        </div>
+        <div className="persona-profile-bottom">
+          <p>금융 이해도 {literacy}</p>
+          <button
+            type="button"
+            aria-label={persona.name + ' 상세 정보'}
+            data-tone="mist"
+            onClick={() => onDetail(persona)}
+            className={button + ' persona-profile-detail'}
+          >
+            프로필 보기 <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function PersonaFilterDropdown({ label, options, values, groupName, onChange }) {
+  const labelId = useId();
+  const summaryId = useId();
+  const dropdown = useRef(null);
+  const summary = useRef(null);
+  const caption = values.length ? values.map((value) => options[value]).join(', ') : '전체';
+
+  function selectValues(nextValues) {
+    onChange(nextValues);
+    dropdown.current.open = false;
+    summary.current.focus();
+  }
+
+  useEffect(() => {
+    function dismiss(event) {
+      const element = dropdown.current;
+      if (element?.open && !element.contains(event.target)) element.open = false;
+    }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, []);
+
+  return (
+    <div className="persona-filter-field">
+      <span id={labelId}>{label}</span>
+      <details
+        ref={dropdown}
+        name={groupName}
+        className="group relative min-w-0"
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+            event.currentTarget.open = false;
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || !event.currentTarget.open) return;
+          event.preventDefault();
+          event.currentTarget.open = false;
+          summary.current.focus();
+        }}
+      >
+        <summary
+          ref={summary}
+          aria-labelledby={labelId + ' ' + summaryId}
+          title={caption}
+          className="persona-filter-trigger workflow-control flex cursor-pointer list-none items-center justify-between gap-1 focus-visible:outline-2 focus-visible:outline-(--color-primary) [&::-webkit-details-marker]:hidden"
+        >
+          <span id={summaryId} className="truncate">
+            {caption}
+          </span>
+          <img
+            src={chevronIcon}
+            alt=""
+            width={13}
+            height={13}
+            className="persona-filter-icon shrink-0 rotate-90 group-open:-rotate-90"
+          />
+        </summary>
+        <div
+          role="group"
+          aria-labelledby={labelId}
+          className="workflow-swap absolute top-full right-0 z-20 mt-1 w-max min-w-full rounded-lg border border-(--color-border) bg-(--color-surface) p-1 shadow-md"
+        >
+          <button
+            type="button"
+            aria-pressed={!values.length}
+            onClick={() => selectValues([])}
+            className="block w-full rounded-md px-2 py-1.5 text-left hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-(--color-primary) aria-pressed:bg-(--color-selected) aria-pressed:text-(color:--color-link)"
+          >
+            전체
+          </button>
+          {Object.entries(options).map(([value, text]) => (
+            <label
+              key={value}
+              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-(--color-surface-hover)"
+            >
+              <input
+                type="checkbox"
+                className="size-4 accent-(--color-primary)"
+                checked={values.includes(value)}
+                onChange={(event) =>
+                  selectValues(
+                    event.target.checked
+                      ? [...values, value]
+                      : values.filter((item) => item !== value),
+                  )
+                }
+              />
+              {text}
+            </label>
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+export function PersonaOptionsPanel({
+  personas,
+  selected,
+  onToggle,
+  onSelectAll,
+  onClear,
+  onConfirm,
+}) {
+  const [filters, setFilters] = useState({});
+  const [detail, setDetail] = useState(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const filterGroup = useId();
+  const viewport = useRef(null);
+  const filtered = useMemo(() => filterPersonas(personas, filters), [personas, filters]);
+  const filteredIds = filtered.map(({ personaId }) => personaId);
+  const allVisible = filteredIds.every((id) => selected.has(id));
+  function updateFilters(next) {
+    viewport.current.scrollTop = 0;
+    setFilters(next);
+  }
+
+  return (
+    <section aria-label="페르소나 선택" className="persona-selection">
+      <section aria-label="페르소나 필터" className="persona-surface persona-filters">
+        <h2>페르소나 필터</h2>
+        <div className="persona-filter-fields">
+          {personaFilters.map(({ key, label, options }) => (
+            <PersonaFilterDropdown
+              key={key}
+              label={label}
+              options={options}
+              groupName={filterGroup}
+              values={filters[key] ?? []}
+              onChange={(values) => updateFilters({ ...filters, [key]: values })}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          className={button + ' persona-filter-reset'}
+          onClick={() => updateFilters({})}
+        >
+          필터 초기화
+        </button>
+        <div className="persona-filter-note">
+          <div className="persona-filter-note-heading">
+            <img src={personasIcon} alt="" width={24} height={24} />
+            <h3>전체 페르소나 선택 권장</h3>
+          </div>
+          <p>
+            다양한 고객의 잠재적 오해를 폭넓게 검증하기 위해 <strong>전체 페르소나 선택</strong>을
+            권장해요.
+          </p>
+        </div>
+      </section>
+
+      <section aria-label="참여 페르소나 선택" className="persona-surface persona-catalog">
+        <div className="persona-catalog-header">
+          <div className="min-w-0">
+            <h2>참여 페르소나 선택</h2>
+            <p aria-live="polite" className="persona-catalog-count">
+              검색 결과 {filtered.length}명 · 전체{' '}
+              <span key={selected.size} className="workflow-feedback inline-block tabular-nums">
+                {selected.size}명
+              </span>{' '}
+              선택
+            </p>
+          </div>
+          <button
+            type="button"
+            data-tone="mist"
+            className={button + ' persona-button-wide'}
+            disabled={allVisible}
+            onClick={() => onSelectAll(filteredIds)}
+          >
+            전체 선택
+          </button>
+        </div>
+        <div ref={viewport} className="persona-catalog-scroll">
+          {filtered.length ? (
+            <ul aria-label="참여 페르소나 목록" className="persona-catalog-grid">
+              {filtered.map((persona) => (
+                <PersonaProfileCard
+                  key={persona.personaId}
+                  persona={persona}
+                  selected={selected.has(persona.personaId)}
+                  onToggle={onToggle}
+                  onDetail={(item) => {
+                    setDetail(item);
+                    setDetailOpen(true);
+                  }}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p
+              role="status"
+              className="rounded-lg bg-(--color-background) px-4 py-6 text-center text-(color:--color-sub-text)"
+            >
+              선택한 조건에 해당하는 페르소나가 없어요.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <footer className="persona-surface persona-selection-footer">
+        <p aria-live="polite" className="persona-selection-total">
+          <span>선택한 페르소나</span>
+          <strong key={selected.size} className="workflow-feedback tabular-nums">
+            {selected.size}명
+          </strong>
+          <span className="persona-selection-denominator">/ {personas.length}명</span>
+        </p>
+        <div className="persona-selection-actions">
+          <button
+            type="button"
+            className={button + ' persona-clear'}
+            disabled={!selected.size}
+            onClick={onClear}
+          >
+            전체 해제
+          </button>
+          <button
+            type="button"
+            data-tone="primary"
+            className={button + ' persona-button-wide'}
+            disabled={!selected.size}
+            onClick={onConfirm}
+          >
+            실험 진행
           </button>
         </div>
       </footer>
-    </>
+      <PersonaDetail open={detailOpen} persona={detail} onDismiss={() => setDetailOpen(false)} />
+    </section>
   );
 }

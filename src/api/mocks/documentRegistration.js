@@ -1,3 +1,5 @@
+import { getNumericReview, numericReviewTitle, updateNumericReview } from './numericReview';
+
 function wait(milliseconds, signal) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -112,7 +114,19 @@ export function createMockDocumentRegistrationApi(scenario) {
     async getReview({ reviewId, signal }) {
       await wait(120, signal);
       const id = Number(reviewId);
-      const review = reviews.get(id) ?? previewDetails.get(id);
+      const saved = getNumericReview(id);
+      const review =
+        reviews.get(id) ??
+        previewDetails.get(id) ??
+        (saved.registered
+          ? {
+              reviewId: id,
+              title: numericReviewTitle,
+              status: 'IN_PROGRESS',
+              currentStep: 'DOC_UPLOAD',
+              documents: saved.documents,
+            }
+          : null);
       if (!review) throw { status: 404, code: 'NOT_FOUND' };
       return review;
     },
@@ -140,12 +154,19 @@ export function createMockDocumentRegistrationApi(scenario) {
       }));
       const review = {
         reviewId,
-        title: files.summary.name,
+        title: scenario === 'numeric' ? numericReviewTitle : files.summary.name,
         status: 'IN_PROGRESS',
         currentStep: 'DOC_UPLOAD',
         documents,
       };
       reviews.set(reviewId, review);
+      if (scenario === 'numeric') {
+        updateNumericReview(reviewId, {
+          registered: true,
+          document: files.summary.name,
+          documents,
+        });
+      }
       if (scenario === 'response-lost') throw { status: null, code: 'ERR_NETWORK' };
       return review;
     },

@@ -156,11 +156,11 @@ export function createMockQuestionApprovalApi({ source, questionScenario, scenar
     await wait('approve');
     const review = get(reviewId);
     const question = selectedQuestion(review, questionId);
-    if (review.currentStep !== 'ANSWER_APPROVE' || !isReferenceAnswer(referenceAnswer)) {
+    if (review.currentStep !== 'ANSWER_APPROVE') {
       throw { status: 409, code: 'INVALID_REVIEW_STATUS' };
     }
-    if (question.status !== 'SELECTED') {
-      throw { status: 409, code: 'INVALID_QUESTION_STATUS' };
+    if (!isReferenceAnswer(referenceAnswer)) {
+      throw { status: 400, code: 'INVALID_INPUT' };
     }
     const updated = {
       ...question,

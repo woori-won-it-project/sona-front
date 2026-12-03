@@ -1,18 +1,21 @@
+import FigmaImage from '@/components/FigmaImage';
 import { useId, useRef } from 'react';
+import clayPolicy from '@/assets/figma-icons/registration-policy.png';
+import claySummary from '@/assets/figma-icons/registration-summary.png';
 import { documentSize } from '@/pages/documentRegistrationState';
 
 import useDocumentDropZone from './useDocumentDropZone';
 
-const primaryButton =
-  'h-[calc(38*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-[#004c80] bg-[#0067ac] px-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-white shadow-[0_2px_4px_#172b4d17] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:opacity-60';
+const action = 'workflow-control workflow-press sona-action sona-clay';
 
 export default function DocumentUploadCard({
+  kind,
   title,
   description,
-  illustration,
   document,
   uploading,
   saved,
+  readOnly,
   disabled,
   errorId,
   onAttach,
@@ -20,7 +23,7 @@ export default function DocumentUploadCard({
 }) {
   const headingId = useId();
   const picker = useRef(null);
-  const locked = disabled || uploading;
+  const locked = disabled || readOnly || uploading;
   const dropZone = useDocumentDropZone({ locked, onDrop: onAttach });
   const status = uploading
     ? '업로드 중'
@@ -35,50 +38,56 @@ export default function DocumentUploadCard({
       aria-labelledby={headingId}
       aria-describedby={errorId}
       aria-busy={uploading}
-      className={`flex min-h-[calc(310*var(--review-pixel))] min-w-0 flex-col rounded-[calc(14*var(--review-pixel))] border bg-white shadow-[0_2px_8px_#172b4d14] ${dropZone['data-dragging'] ? 'border-[#0067ac]' : 'border-[#e2e8f0]'}`}
       {...dropZone}
+      data-editable={!locked}
+      className="workflow-control document-upload-card flex min-w-0 flex-col rounded-[calc(16*var(--review-pixel))] bg-(--color-surface)"
     >
-      <div className="flex items-start justify-between gap-[calc(8*var(--review-pixel))] pt-[calc(20*var(--review-pixel))] pr-[calc(24*var(--review-pixel))] pl-[calc(18*var(--review-pixel))]">
+      <div className="document-card-heading flex items-center justify-between gap-[calc(8*var(--review-pixel))]">
         <h2
           id={headingId}
-          className="text-[length:calc(22*var(--review-pixel))] leading-[calc(28*var(--review-pixel))] font-medium"
+          className="text-[length:calc(20*var(--review-pixel))] leading-[calc(28*var(--review-pixel))] font-medium"
         >
           {title}
         </h2>
         <span
-          className={`grid h-[calc(28*var(--review-pixel))] w-[calc(94*var(--review-pixel))] shrink-0 place-items-center rounded-[calc(7*var(--review-pixel))] bg-[#e2e8f0] text-[length:calc(13*var(--review-pixel))] font-medium ${document ? 'text-[#008a37]' : 'text-[#64748b]'}`}
+          className="document-status sona-clay grid h-[calc(34*var(--review-pixel))] w-[calc(94*var(--review-pixel))] shrink-0 place-items-center rounded-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
+          data-tone={uploading ? 'uploading' : document ? 'success' : undefined}
           role="status"
         >
-          {status}
+          <span key={status} className="workflow-feedback">
+            {status}
+          </span>
         </span>
       </div>
-      <div className="mt-[calc(24*var(--review-pixel))] flex min-h-[calc(142*var(--review-pixel))] items-center justify-between gap-1 px-[calc(24*var(--review-pixel))] pr-[calc(29*var(--review-pixel))]">
-        <div className="min-w-0">
+      <div className="document-drop-surface mt-[calc(12*var(--review-pixel))] flex min-h-[calc(143*var(--review-pixel))] flex-1 items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] border border-(--color-selected) bg-[#eaf3fa] px-[calc(24*var(--review-pixel))] py-[calc(8*var(--review-pixel))]">
+        <div key={document?.name ?? 'empty'} className="workflow-feedback min-w-0">
           {document ? (
             <>
               <p className="text-[length:calc(17*var(--review-pixel))] leading-[calc(24*var(--review-pixel))] font-medium break-all">
                 {document.name}
               </p>
-              <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-[#64748b]">
+              <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-(color:--color-sub-text)">
                 {documentSize(document.size)}
               </p>
             </>
           ) : (
-            <p className="text-[length:calc(15*var(--review-pixel))] text-[#64748b]">
-              {description}
-            </p>
+            <>
+              <p className="text-[length:calc(14*var(--review-pixel))] leading-normal text-(color:--color-sub-text)">
+                {description}
+              </p>
+              <p className="mt-2 text-(color:--color-sub-text)">PDF · 최대 20MB</p>
+            </>
           )}
         </div>
-        <img
-          src={illustration}
+        <FigmaImage
+          className="document-clay-icon"
+          src={kind === 'summary' ? claySummary : clayPolicy}
+          data-document-kind={kind}
           alt=""
-          width={124}
-          height={102}
-          className="h-auto w-[calc(124*var(--review-pixel))] shrink-0"
         />
       </div>
-      {!saved && (
-        <div className="mt-auto flex items-end justify-between gap-[calc(12*var(--review-pixel))] pt-[calc(8*var(--review-pixel))] pr-[calc(17*var(--review-pixel))] pb-[calc(24*var(--review-pixel))] pl-[calc(23*var(--review-pixel))]">
+      {!readOnly && (
+        <div className="document-card-actions flex items-center justify-between gap-[calc(12*var(--review-pixel))]">
           <input
             ref={picker}
             type="file"
@@ -97,7 +106,8 @@ export default function DocumentUploadCard({
             type="button"
             disabled={locked}
             onClick={() => picker.current?.click()}
-            className={primaryButton}
+            className={action + ' document-primary-action'}
+            data-tone="primary"
             aria-label={`${title} ${document ? '파일 교체' : '파일 선택'}`}
           >
             {document ? '파일 교체' : '파일 선택'}
@@ -108,7 +118,8 @@ export default function DocumentUploadCard({
               disabled={locked}
               onClick={onRemove}
               aria-label={`${title} 삭제`}
-              className="h-[calc(34*var(--review-pixel))] w-[calc(66*var(--review-pixel))] rounded-md border border-[#e2e8f0] bg-white text-[length:calc(14*var(--review-pixel))] text-[#dc2626] disabled:opacity-60"
+              className={action}
+              data-tone="danger"
             >
               삭제
             </button>

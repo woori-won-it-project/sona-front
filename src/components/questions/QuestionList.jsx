@@ -1,13 +1,22 @@
-import { useId } from 'react';
+import FigmaImage from '@/components/FigmaImage';
+import { useEffect, useId, useState } from 'react';
+import documentIcon from '@/assets/figma-icons/approval-document.png';
+import disputeIcon from '@/assets/figma-icons/approval-scales.png';
 import { canManageQuestion, questionTypes } from '@/pages/questionSelectionState';
 
-const card = 'rounded-[calc(14*var(--q))] border border-[#e2e8f0] shadow-[0_2px_8px_#172b4d14]';
 const action =
-  'h-[calc(30*var(--q))] rounded-[calc(8*var(--q))] border border-[#e2e8f0] bg-white px-[calc(16*var(--q))] text-[length:calc(14*var(--q))] font-semibold disabled:opacity-60';
-const heading = 'text-[length:calc(20*var(--q))] leading-[calc(24*var(--q))] font-medium';
+  'workflow-control workflow-press sona-clay h-[calc(32*var(--q))] min-w-[calc(60*var(--q))] rounded-[calc(8*var(--q))] px-[calc(14*var(--q))] text-[length:calc(14*var(--q))] font-semibold';
+const heading =
+  'text-[length:calc(18*var(--q))] leading-[calc(27*var(--q))] font-semibold text-(color:--question-ink)';
+const evidenceCard = 'question-card p-[calc(8*var(--q))]';
+const evidenceCardTitle =
+  'text-[length:calc(14*var(--q))] leading-[calc(23*var(--q))] font-semibold';
+const evidenceCardBody =
+  'text-[length:calc(13*var(--q))] leading-[calc(22*var(--q))] text-[#48647d] not-first:mt-[calc(4*var(--q))]';
 
 function QuestionItem({
   question,
+  number,
   selected,
   open,
   disabled,
@@ -20,11 +29,8 @@ function QuestionItem({
   const custom = question.type === 'MANUAL';
   return (
     <li
-      className={
-        card +
-        ' px-[calc(13*var(--q))] pt-[calc(15*var(--q))] pb-[calc(9*var(--q))] ' +
-        (selected ? 'bg-[#e8f3fa]' : 'bg-white')
-      }
+      data-selected={selected}
+      className="question-card workflow-control min-h-[calc(106*var(--q))] px-[calc(14*var(--q))] pt-[calc(16*var(--q))] pb-[calc(10*var(--q))]"
     >
       <div className="flex items-start gap-[calc(12*var(--q))]">
         <label className="relative grid shrink-0 place-items-center">
@@ -34,39 +40,49 @@ function QuestionItem({
             checked={selected}
             disabled={disabled}
             onChange={() => onToggle(question.id)}
-            className="peer size-[calc(26*var(--q))] appearance-none rounded-[calc(6*var(--q))] border border-[#e2e8f0] bg-white checked:border-[#0067ac] checked:bg-[#0067ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]"
+            className="workflow-control peer size-[calc(26*var(--q))] appearance-none rounded-[calc(6*var(--q))] border border-(--color-border) bg-(--color-surface) checked:border-(--color-primary) checked:bg-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute hidden text-[length:calc(17*var(--q))] text-white peer-checked:block"
+            className="workflow-control pointer-events-none absolute text-[length:calc(17*var(--q))] text-white opacity-0 peer-checked:opacity-100"
           >
             ✓
           </span>
         </label>
-        <div className="min-w-0 pt-[calc(3*var(--q))]">
-          <p className="flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(17*var(--q))]">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(22*var(--q))]">
+              <span
+                aria-hidden="true"
+                className="h-[calc(12*var(--q))] w-[calc(3*var(--q))] shrink-0 rounded-xs bg-(--color-primary)"
+              />
+              {questionTypes[question.type]}
+            </p>
             <span
               aria-hidden="true"
-              className="h-[calc(12*var(--q))] w-[calc(3*var(--q))] shrink-0 bg-[#64748b]"
-            />
-            {questionTypes[question.type]}
-          </p>
+              className="mr-[calc(2*var(--q))] text-[length:calc(12*var(--q))] text-(color:--color-sub-text) tabular-nums"
+            >
+              {String(number).padStart(2, '0')}
+            </span>
+          </div>
           <p
             id={titleId}
-            className="mt-[calc(8*var(--q))] text-[length:calc(15*var(--q))] leading-[calc(21*var(--q))] wrap-anywhere"
+            className="mt-[calc(9*var(--q))] text-[length:calc(16*var(--q))] leading-[calc(24*var(--q))] font-semibold wrap-anywhere text-(color:--question-ink) lg:pr-[calc(104*var(--q))]"
           >
             {question.text}
           </p>
         </div>
       </div>
-      <div className="flex justify-end gap-[calc(12*var(--q))]">
+      <div className="-mt-[calc(7*var(--q))] flex justify-end gap-[calc(12*var(--q))] pr-[calc(2*var(--q))] max-lg:mt-0">
         {canManageQuestion(question) && (
           <>
             <button
               type="button"
               disabled={disabled}
               onClick={() => onEdit(question)}
-              className={action + ' text-[#64748b]'}
+              data-tone="mist"
+              data-question-action="edit"
+              className={action}
             >
               수정
             </button>
@@ -74,7 +90,9 @@ function QuestionItem({
               type="button"
               disabled={disabled}
               onClick={() => onRemove(question.id)}
-              className={action + ' text-[#dc2626]'}
+              data-tone="danger-solid"
+              data-question-action="delete"
+              className={action}
             >
               삭제
             </button>
@@ -87,7 +105,9 @@ function QuestionItem({
             aria-controls="question-evidence"
             disabled={disabled}
             onClick={() => onEvidence(question.id)}
-            className={action + ' text-[#0067ac]'}
+            data-tone="mist"
+            data-question-action="evidence"
+            className={action + ' w-[calc(86*var(--q))]'}
           >
             근거 보기
           </button>
@@ -110,12 +130,9 @@ export default function QuestionList({
   return (
     <section
       aria-labelledby="question-list-title"
-      className={
-        card +
-        ' flex min-w-0 flex-col bg-white px-[calc(15*var(--q))] pt-[calc(11*var(--q))] pb-[calc(16*var(--q))] lg:h-[calc(432*var(--q))]'
-      }
+      className="question-panel flex min-w-0 flex-col px-[calc(12*var(--q))] pt-[calc(12*var(--q))] pb-[calc(16*var(--q))] lg:h-[calc(432*var(--q))]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pr-[calc(4*var(--q))] pl-[calc(5*var(--q))]">
         <h2 id="question-list-title" className={heading}>
           검증 질문
         </h2>
@@ -123,43 +140,46 @@ export default function QuestionList({
           type="button"
           disabled={disabled || !ready}
           onClick={onAdd}
-          className="h-[calc(37*var(--q))] min-w-[calc(128*var(--q))] rounded-[calc(10*var(--q))] bg-[#0067ac] px-2 text-[length:calc(14*var(--q))] font-semibold whitespace-nowrap text-white shadow-[0_2px_4px_#172b4d17] disabled:opacity-60"
+          data-tone="mist"
+          data-question-action="add"
+          className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] min-w-[calc(128*var(--q))] rounded-[calc(8*var(--q))] px-2 text-[length:calc(15*var(--q))] font-semibold whitespace-nowrap"
         >
           {questions.some(({ type }) => type === 'MANUAL') ? '+ 질문 추가' : '+ 직접 질문 작성'}
         </button>
       </div>
       <div
-        className="mt-[calc(13*var(--q))] min-h-0 overflow-y-auto p-px"
+        className="question-scroll mt-[calc(10*var(--q))] min-h-0 overflow-y-auto px-[calc(4*var(--q))] pt-[calc(2*var(--q))] pb-[calc(5*var(--q))]"
         aria-busy={list.isFetching}
       >
         {!ready && list.isFetching && (
-          <p role="status" className="text-[#64748b]">
+          <p role="status" className="text-(color:--color-sub-text)">
             검증 질문을 불러오고 있어요.
           </p>
         )}
         {list.isError && (
-          <div role="alert" className="text-[#64748b]">
+          <div role="alert" className="text-(color:--color-sub-text)">
             검증 질문을 불러오지 못했어요.{' '}
             <button
               type="button"
               onClick={() => void list.refetch()}
               disabled={list.isFetching}
-              className="text-[#0067ac] underline"
+              className="text-(color:--color-link) underline"
             >
               다시 시도
             </button>
           </div>
         )}
         {ready && questions.length === 0 && (
-          <p className="text-[length:calc(15*var(--q))] text-[#64748b]">
+          <p className="text-[length:calc(15*var(--q))] text-(color:--color-sub-text)">
             추천된 검증 질문이 없어요. 직접 질문을 작성해 주세요.
           </p>
         )}
         <ul className="grid gap-[calc(12*var(--q))]">
-          {questions.map((question) => (
+          {questions.map((question, index) => (
             <QuestionItem
               key={question.id}
               question={question}
+              number={index + 1}
               selected={selectedIds.has(question.id)}
               open={evidenceId === question.id}
               disabled={disabled}
@@ -172,46 +192,137 @@ export default function QuestionList({
   );
 }
 
-function EvidenceDetails({ details }) {
+function ReferenceUrl({ url }) {
+  const urlId = useId();
+  const [copying, setCopying] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const timeout = setTimeout(() => setFeedback(null), 2000);
+    return () => clearTimeout(timeout);
+  }, [feedback]);
+
+  async function copyUrl() {
+    setCopying(true);
+    setFeedback(null);
+    try {
+      await navigator.clipboard.writeText(url);
+      setFeedback({ message: '복사 완료' });
+    } catch {
+      setFeedback({ message: '복사하지 못했어요.' });
+    } finally {
+      setCopying(false);
+    }
+  }
+
   return (
-    <div className="text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
-      {details.mock && (
-        <p className="mb-[calc(22*var(--q))] flex flex-wrap items-baseline gap-x-[calc(8*var(--q))]">
-          <span className="text-[length:calc(12*var(--q))] text-[#64748b]">목업 예시</span>
-        </p>
-      )}
+    <li className="min-w-0 border-b border-(--color-border) pb-[calc(8*var(--q))] last:border-0 last:pb-0">
+      <p
+        id={urlId}
+        className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] wrap-anywhere text-(color:--question-ink)"
+      >
+        {url}
+      </p>
+      <div className="mt-[calc(6*var(--q))] flex flex-wrap items-center justify-end gap-[calc(8*var(--q))]">
+        <span role="status" className="text-[length:calc(12*var(--q))] text-(color:--question-ink)">
+          {feedback?.message}
+        </span>
+        <button
+          type="button"
+          aria-describedby={urlId}
+          disabled={copying}
+          onClick={() => void copyUrl()}
+          data-tone="mist"
+          className={action + ' inline-flex items-center justify-center gap-[calc(6*var(--q))]'}
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="size-[calc(16*var(--q))] shrink-0"
+          >
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+            <path d="M10.5 3a1 1 0 0 0-1-1h-6A1.5 1.5 0 0 0 2 3.5v6a1 1 0 0 0 1 1" />
+          </svg>
+          URL 복사
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function EvidenceDetails({ details }) {
+  const referencesTitleId = useId();
+  return (
+    <div className="workflow-swap text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
       {details.sections.map(({ label, entries }) => (
-        <section key={label} className="not-first:mt-[calc(20*var(--q))]">
-          <h3 className="text-[length:calc(13*var(--q))] text-[#64748b]">{label}</h3>
-          <ul className="mt-[calc(8*var(--q))] space-y-[calc(14*var(--q))]">
-            {entries.map(({ id, title, text }) => (
+        <section
+          key={label}
+          data-document={label === '관련 문서'}
+          className="question-evidence-section"
+        >
+          <h3 className="question-evidence-heading text-[length:calc(16*var(--q))] font-semibold text-(color:--question-ink)">
+            <FigmaImage
+              src={label === '관련 문서' ? documentIcon : disputeIcon}
+              alt=""
+              className="size-[calc(28*var(--q))] shrink-0 object-contain"
+            />
+            {label}
+          </h3>
+          <ul className="question-evidence-entries space-y-[calc(8*var(--q))]">
+            {entries.map(({ id, title, text, metadata }) => (
               <li key={id}>
-                {title && (
-                  <p className="text-[length:calc(17*var(--q))] leading-[calc(23*var(--q))] font-semibold">
-                    {title}
-                  </p>
+                {metadata?.length > 0 && (
+                  <dl className="question-card question-evidence-metadata text-[length:calc(13*var(--q))] leading-[calc(17*var(--q))] text-(color:--question-ink)">
+                    {metadata.map(([key, value]) => (
+                      <div key={key} className="contents">
+                        <dt className="text-(color:--color-sub-text)">{key}</dt>
+                        <dd className="min-w-0">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 )}
-                {text && <p className="mt-[calc(10*var(--q))] text-[#64748b]">{text}</p>}
+                {metadata ? (
+                  text && (
+                    <p className="mt-[calc(11*var(--q))] text-(color:--color-sub-text)">{text}</p>
+                  )
+                ) : (
+                  <div className={evidenceCard}>
+                    {title && (
+                      <p className={evidenceCardTitle + ' text-(color:--question-ink)'}>{title}</p>
+                    )}
+                    {text && <p className={evidenceCardBody}>{text}</p>}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
         </section>
       ))}
       {details.references.length > 0 && (
-        <ul aria-label="참고" className="mt-[calc(28*var(--q))] space-y-[calc(4*var(--q))]">
-          {details.references.map((reference) => (
-            <li key={reference} className="break-all">
-              참고 · {reference}
-            </li>
-          ))}
-        </ul>
+        <section
+          aria-labelledby={referencesTitleId}
+          className="question-card question-references min-w-0 border border-(--color-border) p-[calc(12*var(--q))] not-first:mt-[calc(15*var(--q))]"
+        >
+          <h3 id={referencesTitleId} className={evidenceCardTitle + ' text-(color:--question-ink)'}>
+            참고 자료
+          </h3>
+          <ul className="mt-[calc(4*var(--q))] min-w-0 space-y-[calc(8*var(--q))]">
+            {details.references.map((url) => (
+              <ReferenceUrl key={url} url={url} />
+            ))}
+          </ul>
+        </section>
       )}
       {details.reason && (
-        <div className={card + ' mt-[calc(18*var(--q))] p-[calc(14*var(--q))]'}>
-          <h3 className="text-[#0067ac]">추천 이유</h3>
-          <p className="mt-[calc(6*var(--q))] leading-[calc(26*var(--q))] whitespace-pre-line">
-            {details.reason}
-          </p>
+        <div className={evidenceCard + ' not-first:mt-[calc(15*var(--q))]'}>
+          <h3 className={evidenceCardTitle + ' text-[#004c80]'}>추천 이유</h3>
+          <p className={evidenceCardBody + ' whitespace-pre-line'}>{details.reason}</p>
         </div>
       )}
     </div>
@@ -223,46 +334,51 @@ export function QuestionEvidence({ question, evidence }) {
     <section
       id="question-evidence"
       aria-labelledby="question-evidence-title"
-      className={
-        card + ' flex min-w-0 flex-col bg-white p-[calc(19*var(--q))] lg:h-[calc(432*var(--q))]'
-      }
+      className="question-panel flex min-w-0 flex-col px-[calc(20*var(--q))] pt-[calc(21*var(--q))] pb-[calc(13*var(--q))] lg:h-[calc(432*var(--q))]"
     >
-      <h2 id="question-evidence-title" className={heading}>
-        질문 추천 근거
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="question-evidence-title" className={heading}>
+          질문 추천 근거
+        </h2>
+        {question && evidence.data?.mock && (
+          <span className="text-[length:calc(12*var(--q))] text-(color:--color-sub-text)">
+            목업 예시
+          </span>
+        )}
+      </div>
       <div
         key={question?.id}
-        className="mt-[calc(19*var(--q))] min-h-0 overflow-y-auto pb-[calc(6*var(--q))] text-[length:calc(15*var(--q))]"
+        className={`question-scroll mt-[calc(17*var(--q))] min-h-0 overflow-y-auto pb-[calc(6*var(--q))] text-[length:calc(14*var(--q))] ${question ? 'pr-[calc(15*var(--q))]' : ''}`}
         aria-live="polite"
         aria-busy={Boolean(question && evidence.isFetching)}
       >
         {!question && (
-          <p className="text-[#64748b]">
+          <p className="workflow-swap text-(color:--color-sub-text)">
             ‘근거 보기’를 누르면 질문의 추천 근거를 확인할 수 있어요.
           </p>
         )}
         {question && (
           <>
             {evidence.isPending && (
-              <p role="status" className="mt-3 text-[#64748b]">
+              <p role="status" className="mt-3 text-(color:--color-sub-text)">
                 추천 근거를 불러오고 있어요.
               </p>
             )}
             {evidence.isError && (
-              <div role="alert" className="mt-3 text-[#64748b]">
+              <div role="alert" className="mt-3 text-(color:--color-sub-text)">
                 추천 근거를 불러오지 못했어요.{' '}
                 <button
                   type="button"
                   onClick={() => void evidence.refetch()}
                   disabled={evidence.isFetching}
-                  className="text-[#0067ac] underline"
+                  className="text-(color:--color-link) underline"
                 >
                   다시 시도
                 </button>
               </div>
             )}
             {evidence.isSuccess && !evidence.data && (
-              <p className="mt-3 text-[#64748b]">표시할 추천 근거가 없어요.</p>
+              <p className="mt-3 text-(color:--color-sub-text)">표시할 추천 근거가 없어요.</p>
             )}
             {evidence.data && <EvidenceDetails details={evidence.data} />}
           </>

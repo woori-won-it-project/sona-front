@@ -1,4 +1,5 @@
 import { mockQuestionValidationIssue } from './questionValidation';
+import { getNumericReview, numericQuestions, updateNumericReview } from './numericReview';
 
 const recommendations = [
   {
@@ -84,6 +85,7 @@ export function getMockQuestionStep(reviewId) {
 
 export function removeMockQuestionReview(reviewId) {
   reviews.delete(reviewKey(reviewId, null));
+  reviews.delete(reviewKey(reviewId, 'numeric'));
 }
 
 export function createMockQuestionSelectionApi(scenario) {
@@ -92,7 +94,22 @@ export function createMockQuestionSelectionApi(scenario) {
   function getOrCreateReview(id) {
     const key = reviewKey(id, scenario);
     if (!reviews.has(key)) {
-      const questions = scenario === 'empty' ? [] : [...recommendations];
+      const numeric = scenario === 'numeric';
+      const saved = numeric ? getNumericReview(id) : null;
+      const questions = numeric
+        ? numericQuestions.map(({ questionId, questionText, sourceType }) => ({
+            questionId,
+            questionText,
+            sourceType: sourceType === 'CASE_BASED' ? sourceType : 'MISUNDERSTANDING',
+            status: saved.approvedIds.includes(questionId)
+              ? 'APPROVED'
+              : saved.selection?.includes(questionId)
+                ? 'SELECTED'
+                : 'DRAFT',
+          }))
+        : scenario === 'empty'
+          ? []
+          : [...recommendations];
       if (scenario === 'many') questions.push(...extraQuestions);
       if (scenario === 'restored') {
         questions[0] = { ...questions[0], status: 'SELECTED' };
@@ -149,6 +166,34 @@ export function createMockQuestionSelectionApi(scenario) {
       await wait(signal);
       failOnce('evidence', { status: 500, code: 'INTERNAL_ERROR' });
       const question = findQuestion(getOrCreateReview(reviewId), questionId);
+      if (scenario === 'numeric') {
+        const item = numericQuestions.find((row) => row.questionId === questionId);
+        return {
+          ...question,
+          mock: true,
+          generationReason: item
+            ? item.caseTitle
+              ? item.evidence
+              : item.misconception + ' ' + item.evidence
+            : '직접 작성한 문항의 근거는 확인이 필요해요.',
+          evidences: item
+            ? [
+                {
+                  evidenceId: questionId,
+                  filename: item.source,
+                  clauseNumber: item.clause,
+                  clauseTitle: item.clauseTitle,
+                  sourcePage: item.page,
+                  documentId: 1,
+                  evidenceText: item.original,
+                },
+                ...(item.caseTitle
+                  ? [{ caseTitle: item.caseTitle, evidenceText: item.misconception }]
+                  : []),
+              ]
+            : [],
+        };
+      }
       const evidences =
         scenario === 'long-evidence'
           ? Array.from({ length: 8 }, (_, i) => ({
@@ -203,6 +248,28 @@ export function createMockQuestionSelectionApi(scenario) {
       await wait(signal);
       failOnce('save', { status: 502, code: 'AI_CALL_FAILED' });
       const review = getOrCreateReview(reviewId);
+      if (scenario === 'numeric') {
+        if (
+          !questionIds.length ||
+          questionIds.some((id) => !review.questions.some((question) => question.questionId === id))
+        ) {
+          throw { status: 400, code: 'INVALID_INPUT' };
+        }
+        const previous = getNumericReview(reviewId);
+        if (previous.runs[1]) throw { status: 409, code: 'INVALID_REVIEW_STATUS' };
+        const approvedIds = previous.approvedIds.filter((id) => questionIds.includes(id));
+        updateNumericReview(reviewId, { selection: [...questionIds], approvedIds });
+        review.questions = review.questions.map((question) => ({
+          ...question,
+          status: approvedIds.includes(question.questionId)
+            ? 'APPROVED'
+            : questionIds.includes(question.questionId)
+              ? 'SELECTED'
+              : 'DRAFT',
+        }));
+        review.currentStep = 'ANSWER_APPROVE';
+        return { reviewId, currentStep: review.currentStep, selectedCount: questionIds.length };
+      }
       if (review.currentStep !== 'QUESTION_SELECT')
         throw { status: 409, code: 'INVALID_REVIEW_STATUS' };
       review.questions = review.questions.map((question) => ({

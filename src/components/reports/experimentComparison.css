@@ -1,0 +1,40 @@
+.comparison-panel {
+  border-radius: calc(20 * var(--review-pixel));
+  background: var(--color-background);
+  color: var(--color-text);
+  box-shadow:
+    0 calc(8 * var(--review-pixel)) calc(18 * var(--review-pixel)) #2940571a,
+    inset 0 calc(2 * var(--review-pixel)) calc(4 * var(--review-pixel)) #ffffffd9,
+    inset 0 calc(-4 * var(--review-pixel)) calc(8 * var(--review-pixel)) #29405713;
+}
+
+@media (width >= 64rem) {
+  .review-workspace .comparison-workspace {
+    padding-top: calc(26 * var(--review-pixel));
+  }
+}
+
+.comparison-panel-metric {
+  border-radius: calc(22 * var(--review-pixel));
+  background: var(--color-selected);
+}
+
+.comparison-badge-taupe.sona-clay {
+  --clay-base: var(--color-warm-taupe);
+}
+
+.comparison-heading-cell:first-child {
+  border-start-start-radius: calc(10 * var(--review-pixel));
+  border-end-start-radius: calc(10 * var(--review-pixel));
+}
+
+.comparison-heading-cell {
+  box-shadow:
+    0 calc(3 * var(--review-pixel)) calc(5 * var(--review-pixel)) #2940571a,
+    inset 0 calc(1 * var(--review-pixel)) calc(2 * var(--review-pixel)) #ffffff80;
+}
+
+.comparison-heading-cell:last-child {
+  border-start-end-radius: calc(10 * var(--review-pixel));
+  border-end-end-radius: calc(10 * var(--review-pixel));
+}

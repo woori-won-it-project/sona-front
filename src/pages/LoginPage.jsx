@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import sonaWave from '@/assets/sona-wave.svg';
+import readerPortrait from '@/assets/login/reader.webp';
+import researcherPortrait from '@/assets/login/researcher.webp';
+import seniorPortrait from '@/assets/login/senior.webp';
 import LoginField from '@/components/login/LoginField';
 import { useLogin } from '@/hooks/useLogin';
 import { normalizeEmployeeNumber } from '@/pages/loginInput';
 import './login.css';
+
+const loginPortraits = [
+  { image: readerPortrait, tone: 'reader' },
+  { image: researcherPortrait, tone: 'researcher' },
+  { image: seniorPortrait, tone: 'senior' },
+];
 
 export default function LoginPage({ onLoginSuccess }) {
   const [search] = useSearchParams();
@@ -47,53 +55,61 @@ function LoginForm({ mock, onLoginSuccess }) {
   }
 
   return (
-    <main className="@container bg-white font-['Pretendard',sans-serif] text-[#172b4d] lg:grid lg:min-h-dvh lg:place-items-center">
-      <div className="login-grid grid min-h-dvh lg:min-h-[calc(780*var(--login-pixel))] lg:w-[calc(1280*var(--login-pixel))] lg:grid-cols-[40.234375%_minmax(0,1fr)]">
-        <section className="relative min-h-[230px] overflow-hidden bg-[linear-gradient(108.67deg,#004c80_9.45%,#0067ac_88.19%)] text-white lg:min-h-0">
-          <div className="relative z-10 px-6 pt-7 lg:px-[calc(48*var(--login-pixel))] lg:pt-[calc(54*var(--login-pixel))]">
-            <p className="text-[length:calc(32*var(--login-pixel))] leading-[calc(38*var(--login-pixel))] font-bold">
-              Sona
-            </p>
-            <div className="mt-7 lg:mt-[calc(117*var(--login-pixel))]">
-              <h1 className="text-[length:clamp(24px,6.4vw,32px)] leading-[calc(38*var(--login-pixel))] font-bold lg:text-[length:calc(32*var(--login-pixel))]">
-                약관 속 숨은 오해를 찾아요
-              </h1>
-              <p className="mt-3 text-[length:calc(18*var(--login-pixel))] leading-[calc(21*var(--login-pixel))] font-medium break-keep text-[#eaf5fc] lg:mt-[calc(24*var(--login-pixel))]">
-                가상 고객의 시선으로 약관과 상품설명서를 읽고,{' '}
-                <span className="lg:mt-[calc(7*var(--login-pixel))] lg:block">
-                  다르게 해석될 수 있는 표현을 확인하세요.
-                </span>
-              </p>
+    <main className="@container bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-dvh lg:place-items-center">
+      <div className="login-grid grid min-h-dvh lg:min-h-[calc(780*var(--login-pixel))] lg:w-[calc(1280*var(--login-pixel))] lg:grid-cols-2">
+        <section className="login-intro flex flex-col items-center px-6 py-5 text-center text-(color:--color-text) lg:px-[calc(30*var(--login-pixel))] lg:pt-[calc(191*var(--login-pixel))]">
+          <h1 className="login-intro-copy text-[clamp(26px,6.4vw,36px)] leading-[1.08] font-bold tracking-[-0.075em] lg:text-[length:calc(56*var(--login-pixel))]">
+            한 문서,
+            <br />
+            81개의 시선.
+          </h1>
+          <p className="login-intro-copy mt-2 text-[13px] leading-snug break-keep text-(color:--color-link) lg:mt-[calc(17*var(--login-pixel))] lg:text-[length:calc(16*var(--login-pixel))]">
+            가상 고객과 함께 상품설명서의 오해를 발견하세요.
+          </p>
+          <div className="flex w-full flex-col items-center">
+            <div
+              aria-hidden="true"
+              className="mt-3 grid w-full max-w-[190px] grid-cols-3 gap-[6%] lg:mt-[calc(39*var(--login-pixel))] lg:w-[calc(460*var(--login-pixel))] lg:max-w-none lg:grid-cols-[repeat(3,calc(133.47*var(--login-pixel)))] lg:gap-[calc(29.53*var(--login-pixel))]"
+            >
+              {loginPortraits.map(({ image, tone }) => (
+                <div
+                  key={image}
+                  className={`login-portrait login-portrait--${tone} aspect-[133.47/196.3]`}
+                >
+                  <img
+                    src={image}
+                    alt=""
+                    width={720}
+                    height={1059}
+                    className="block h-full w-full object-contain object-bottom"
+                  />
+                </div>
+              ))}
             </div>
-          </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[48px] overflow-hidden lg:top-[calc(355*var(--login-pixel))] lg:bottom-[calc(2*var(--login-pixel))] lg:h-auto"
-          >
-            <img
-              src={sonaWave}
-              alt=""
-              width={515}
-              height={350}
-              className="absolute -bottom-[165px] left-0 block h-auto w-full lg:bottom-0"
-            />
+            <p className="login-intro-copy mt-2 text-[11px] tracking-[0.025em] text-(color:--color-link) lg:mt-[calc(20.7*var(--login-pixel))] lg:text-[length:calc(12*var(--login-pixel))] lg:leading-[calc(18*var(--login-pixel))]">
+              SONA 페르소나 패널 · 81명
+            </p>
           </div>
         </section>
 
-        <section className="flex min-w-0 justify-center px-6 py-6 lg:justify-start lg:pt-[calc(146*var(--login-pixel))] lg:pr-[calc(48*var(--login-pixel))] lg:pl-[calc(105*var(--login-pixel))]">
-          <div className="w-full max-w-[calc(523*var(--login-pixel))]">
+        <section className="login-panel flex min-w-0 justify-center bg-(--color-surface) px-6 py-6 lg:px-[calc(48*var(--login-pixel))] lg:pt-[calc(197*var(--login-pixel))]">
+          <div className="w-full max-w-[calc(411*var(--login-pixel))]">
             <h2 className="text-[length:calc(32*var(--login-pixel))] leading-[calc(38*var(--login-pixel))] font-semibold lg:-ml-[var(--login-pixel)]">
               {import.meta.env.DEV && mock ? '개발용 목업 로그인' : '사번 로그인'}
             </h2>
             <p
-              className={`mt-2 min-h-[calc(19*var(--login-pixel))] text-[length:calc(16*var(--login-pixel))] leading-[calc(19*var(--login-pixel))] lg:mt-[calc(18*var(--login-pixel))] ${error ? 'text-[#dc2626]' : 'text-[#64748b]'}`}
+              className={`mt-2 min-h-[calc(19*var(--login-pixel))] text-[length:calc(16*var(--login-pixel))] leading-[calc(19*var(--login-pixel))] lg:mt-[calc(18*var(--login-pixel))] ${error ? 'text-[#dc2626]' : 'text-(color:--color-sub-text)'}`}
             >
-              <span role={error ? 'alert' : 'status'}>{feedback}</span>
+              <span role={error ? 'alert' : 'status'}>
+                <span key={feedback} className="workflow-feedback inline-block">
+                  {feedback}
+                </span>
+              </span>
               {csrfError && !csrfPreparing && (
                 <button
                   type="button"
                   onClick={() => void login.retryCsrf()}
-                  className="ml-2 font-semibold text-[#0067ac] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac]"
+                  className="ml-[calc(4*var(--login-pixel))] text-[#0067ac] underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
                 >
                   다시 시도
                 </button>
@@ -145,7 +161,8 @@ function LoginForm({ mock, onLoginSuccess }) {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="mt-6 block h-[calc(51*var(--login-pixel))] w-full rounded-[calc(10*var(--login-pixel))] bg-[#0067ac] text-[length:calc(17*var(--login-pixel))] font-medium text-white shadow-[0_2px_4px_rgba(23,43,77,0.09)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] enabled:hover:bg-[#005b99] disabled:cursor-not-allowed disabled:text-[length:calc(18*var(--login-pixel))] lg:mt-[calc(52*var(--login-pixel))]"
+                data-tone="primary"
+                className="login-submit workflow-control workflow-press sona-clay mt-6 h-[calc(38*var(--login-pixel))] w-full rounded-[calc(12*var(--login-pixel))] text-[length:calc(14*var(--login-pixel))] font-semibold lg:mt-[calc(40*var(--login-pixel))]"
               >
                 {pending ? '로그인 중…' : complete ? '로그인 완료' : '로그인'}
               </button>

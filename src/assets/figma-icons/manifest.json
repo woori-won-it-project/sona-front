@@ -1,0 +1,446 @@
+{
+  "fileKey": "coKkohqI7eZjIqq6f45AH4",
+  "pageId": "1024:13327",
+  "description": "Figma 투명 원본 이미지와 활성 노드의 크롭 설정. 숨김/보관 시안 및 페르소나 초상 제외.",
+  "assets": [
+    {
+      "hash": "5626af98189f1f4f4a92748a0c0dff4c57f02ef1",
+      "id": "2478:622",
+      "name": "image 3",
+      "section": "04 · 분석 진행",
+      "screen": "04 · 분석 진행 · 문서 확인",
+      "width": 34,
+      "height": 32,
+      "count": 130,
+      "file": "home.png",
+      "path": "src/assets/figma-icons/home.png",
+      "mode": "FILL",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "90cdb65c39424d756178ccd9d8994eba12ef975b",
+      "id": "2478:673",
+      "name": "클레이 · 로그아웃",
+      "section": "04 · 분석 진행",
+      "screen": "04 · 분석 진행 · 문서 확인",
+      "width": 23,
+      "height": 23,
+      "count": 130,
+      "file": "logout.png",
+      "path": "src/assets/figma-icons/logout.png",
+      "mode": "CROP",
+      "transform": [
+        [0.6379585266113281, 0, 0.19537480175495148],
+        [0, 0.6379585266113281, 0.17942583560943604]
+      ]
+    },
+    {
+      "hash": "a2c95a9dc32e53126ddac8aa9bcfc73298ea27ae",
+      "id": "2478:675",
+      "name": "image 2",
+      "section": "04 · 분석 진행",
+      "screen": "04 · 분석 진행 · 문서 확인",
+      "width": 31,
+      "height": 31,
+      "count": 130,
+      "file": "report.png",
+      "path": "src/assets/figma-icons/report.png",
+      "mode": "FILL",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "1b0bd6033a7ddda3aaa11b75bfc7bf9ee80a4a55",
+      "id": "2507:480",
+      "name": "Document Layer · 클레이 문서",
+      "section": "04 · 분석 진행",
+      "screen": "04 · 분석 진행 · 분석 완료",
+      "width": 206,
+      "height": 176,
+      "count": 23,
+      "file": "analysis-document.png",
+      "path": "src/assets/figma-icons/analysis-document.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "a39f31d8ffb0f6ef888d8c7bda8187f2ce07709e",
+      "id": "2518:558",
+      "name": "Magnifier Layer · 클레이 돋보기",
+      "section": "04 · 분석 진행",
+      "screen": "04 · 분석 진행 · 분석 완료",
+      "width": 144,
+      "height": 96,
+      "count": 4,
+      "file": "analysis-magnifier.png",
+      "path": "src/assets/figma-icons/analysis-magnifier.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "ccf1812a437a8a8524ee1c0e03b1d295ea8c7d20",
+      "id": "2594:632",
+      "name": "원본 클레이 · 문서",
+      "section": "06 · 검증 문항 승인",
+      "screen": "06 · 문항 검토 · 암 주요치료비 지급 횟수",
+      "width": 32,
+      "height": 32,
+      "count": 14,
+      "file": "approval-document.png",
+      "path": "src/assets/figma-icons/approval-document.png",
+      "mode": "CROP",
+      "transform": [
+        [1, 0, -0.06213291734457016],
+        [0, 1, -0.05325678363442421]
+      ]
+    },
+    {
+      "hash": "794ff249f64746c376b63eb06191e3b527d7e337",
+      "id": "2602:569",
+      "name": "원본 클레이 · 문서",
+      "section": "06 · 검증 문항 승인",
+      "screen": "06 · 문항 검토 · 암 주요치료비 지급 횟수",
+      "width": 21,
+      "height": 21,
+      "count": 14,
+      "file": "approval-document-small.png",
+      "path": "src/assets/figma-icons/approval-document-small.png",
+      "mode": "FILL",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "86f9c72720603afdc4bd7983a4cd9524f75418eb",
+      "id": "2594:633",
+      "name": "원본 클레이 · 저울",
+      "section": "06 · 검증 문항 승인",
+      "screen": "06 · 문항 검토 · 암 주요치료비 지급 횟수",
+      "width": 32,
+      "height": 32,
+      "count": 9,
+      "file": "approval-scales.png",
+      "path": "src/assets/figma-icons/approval-scales.png",
+      "mode": "CROP",
+      "transform": [
+        [1, 0, -0.05325678363442421],
+        [0, 1, 0.004621607251465321]
+      ]
+    },
+    {
+      "hash": "66f3f2ef3d9ec125c7cdc2a18351fea6037c086b",
+      "id": "2869:4626",
+      "name": "book 1",
+      "section": "08 · 최초 실험 리포트",
+      "screen": "08 · 최초 실험 리포트 · 문항 상세 펼침",
+      "width": 38.22453689575195,
+      "height": 27.670000076293945,
+      "count": 6,
+      "file": "report-book.png",
+      "path": "src/assets/figma-icons/report-book.png",
+      "mode": "FILL",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "d4336a33b7f2c14191e059f8d5b6262d8e13a032",
+      "id": "2869:4627",
+      "name": "notepad 1",
+      "section": "08 · 최초 실험 리포트",
+      "screen": "08 · 최초 실험 리포트 · 문항 상세 펼침",
+      "width": 28.339975357055664,
+      "height": 27.670000076293945,
+      "count": 6,
+      "file": "report-notepad.png",
+      "path": "src/assets/figma-icons/report-notepad.png",
+      "mode": "FILL",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "5e5055e1b2ac18302569e2612da7bf3cc72e561d",
+      "id": "2869:4628",
+      "name": "checklist 1",
+      "section": "08 · 최초 실험 리포트",
+      "screen": "08 · 최초 실험 리포트 · 문항 상세 펼침",
+      "width": 28.956453323364258,
+      "height": 27.670000076293945,
+      "count": 6,
+      "file": "report-checklist.png",
+      "path": "src/assets/figma-icons/report-checklist.png",
+      "mode": "FILL",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "9c22791d46d6d422d9f945fed93b6cf33e07f0d3",
+      "id": "2819:4518",
+      "name": "클레이 · 오른쪽 이동 화살표",
+      "section": "08 · 최초 실험 리포트",
+      "screen": "08 · 최초 실험 리포트 · 비교 버전 선택",
+      "width": 20,
+      "height": 15,
+      "count": 38,
+      "file": "arrow-right.png",
+      "path": "src/assets/figma-icons/arrow-right.png",
+      "mode": "CROP",
+      "transform": [
+        [0.36000001430511475, 0, 0.3199999928474426],
+        [0, 0.3799999952316284, 0.3100000023841858]
+      ]
+    },
+    {
+      "hash": "4c5dc9679c7785b3bb8eb29c4343592f5cd1e45c",
+      "id": "2201:789",
+      "name": "아이콘",
+      "section": "10 · 수정 상품설명서 등록",
+      "screen": "10 · 수정 상품설명서 등록 · 파일 선택",
+      "width": 24,
+      "height": 24,
+      "count": 2,
+      "file": "upload.png",
+      "path": "src/assets/figma-icons/upload.png",
+      "mode": "CROP",
+      "transform": [
+        [0.5799999833106995, 0, 0.20999999344348907],
+        [0, 0.5799999833106995, 0.20999999344348907]
+      ]
+    },
+    {
+      "hash": "6d294a7a6eb5b2eba3ac02c7c8c7a635331779d1",
+      "id": "2794:4517",
+      "name": "승인 문항 · 입체 체크리스트",
+      "section": "12 · 재실험 리포트",
+      "screen": "12 · 재실험 리포트 · 결과 요약 · V2 · 수정 필요",
+      "width": 40,
+      "height": 40,
+      "count": 1,
+      "file": "rerun-checklist.png",
+      "path": "src/assets/figma-icons/rerun-checklist.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "3dbe1b2e463ea71fa40e7031e35a2578f2574135",
+      "id": "2794:4518",
+      "name": "전체 응답 · 입체 대화 검색",
+      "section": "12 · 재실험 리포트",
+      "screen": "12 · 재실험 리포트 · 결과 요약 · V2 · 수정 필요",
+      "width": 40,
+      "height": 40,
+      "count": 1,
+      "file": "rerun-responses.png",
+      "path": "src/assets/figma-icons/rerun-responses.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "d8205ce336ee81546f7e90a371967797f76a6644",
+      "id": "2137:2874",
+      "name": "참여 페르소나 아이콘",
+      "section": "12 · 재실험 리포트",
+      "screen": "12 · 재실험 리포트 · 결과 요약 · V2 · 수정 필요",
+      "width": 40,
+      "height": 40,
+      "count": 1,
+      "file": "rerun-personas.png",
+      "path": "src/assets/figma-icons/rerun-personas.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "18848ae41f1b6eff521a0a21776d3a616ff582b0",
+      "id": "2137:2904",
+      "name": "편집 아이콘",
+      "section": "12 · 재실험 리포트",
+      "screen": "12 · 재실험 리포트 · 결과 요약 · V2 · 수정 필요",
+      "width": 32,
+      "height": 32,
+      "count": 1,
+      "file": "rerun-edit.png",
+      "path": "src/assets/figma-icons/rerun-edit.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "ffdf69b04ace0ad50b41cf82403909566770eb38",
+      "id": "2137:2917",
+      "name": "비교 아이콘",
+      "section": "12 · 재실험 리포트",
+      "screen": "12 · 재실험 리포트 · 결과 요약 · V2 · 수정 필요",
+      "width": 32,
+      "height": 32,
+      "count": 1,
+      "file": "rerun-compare.png",
+      "path": "src/assets/figma-icons/rerun-compare.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "2963a67ef770707c3b0048cabe152cea69c93749",
+      "id": "2137:2930",
+      "name": "업로드 아이콘",
+      "section": "12 · 재실험 리포트",
+      "screen": "12 · 재실험 리포트 · 결과 요약 · V2 · 수정 필요",
+      "width": 32,
+      "height": 32,
+      "count": 1,
+      "file": "rerun-upload.png",
+      "path": "src/assets/figma-icons/rerun-upload.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "9c572d97cfe804f458575b81d5dc735d3d7e0b3f",
+      "id": "2810:4517",
+      "name": "남색 클레이 왼쪽 화살표",
+      "section": "12 · 재실험 리포트",
+      "screen": "12 · 재실험 리포트 · 문항별 분석 · 선택 실험 · 수정 필요",
+      "width": 20,
+      "height": 15,
+      "count": 3,
+      "file": "arrow-back-dark.png",
+      "path": "src/assets/figma-icons/arrow-back-dark.png",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    },
+    {
+      "hash": "a9ccb9455da4518d2ee8a98d76817f1257c9d707",
+      "id": "2903:4707",
+      "name": "클레이 · 왼쪽 이동 화살표",
+      "section": "09 · 설명문 수정",
+      "screen": "09 · 설명문 수정 · Q1 생성 완료",
+      "width": 20,
+      "height": 15,
+      "count": 6,
+      "file": "arrow-back.png",
+      "path": "src/assets/figma-icons/arrow-back.png",
+      "mode": "CROP",
+      "transform": [
+        [0.46000000834465027, 0, 0.3400000035762787],
+        [0, 0.3199999928474426, 0.3400000035762787]
+      ]
+    },
+    {
+      "hash": "665475476fca558d5d066acbfc0c1001b5aa07f9",
+      "id": "2386:857",
+      "name": "첨부 문서 아이콘 1",
+      "section": "02 · 검수 홈",
+      "screen": "02 검수 홈 · 기본",
+      "width": 20,
+      "height": 20,
+      "count": 21,
+      "file": "home-document.png",
+      "path": "src/assets/figma-icons/home-document.png",
+      "mode": "CROP",
+      "transform": [
+        [0.0455729179084301, 0, 0.7454426884651184],
+        [0, 0.072265625, 0.4296875]
+      ]
+    },
+    {
+      "hash": "ca9205bea4752d2fa9465193c4138111d6411fcb",
+      "id": "2443:623",
+      "name": "클레이 · 상품요약서",
+      "section": "03 · 문서 등록",
+      "screen": "03 문서 등록 · 기본",
+      "width": 126,
+      "height": 115,
+      "count": 15,
+      "file": "registration-summary.png",
+      "path": "src/assets/figma-icons/registration-summary.png",
+      "mode": "CROP",
+      "transform": [
+        [0.9491407871246338, 0, 0.015139967203140259],
+        [0, 0.9479219913482666, 0.023536929860711098]
+      ]
+    },
+    {
+      "hash": "4abe5382032c2853664db88f3c4a9444bff30912",
+      "id": "2443:624",
+      "name": "클레이 · 약관",
+      "section": "03 · 문서 등록",
+      "screen": "03 문서 등록 · 기본",
+      "width": 126,
+      "height": 115,
+      "count": 15,
+      "file": "registration-policy.png",
+      "path": "src/assets/figma-icons/registration-policy.png",
+      "mode": "CROP",
+      "transform": [
+        [0.9653547406196594, 0, 0],
+        [0, 0.9641151428222656, 0.029201824218034744]
+      ]
+    },
+    {
+      "hash": "a9d7542afe41f52caf38da4b4eaed58149aa770a",
+      "id": "2456:562",
+      "name": "오답 변화 · 강조 클레이 화살표",
+      "section": "13 · 실험 전후 비교 · Warm Ivory Clay",
+      "screen": "13 · 실험 전후 비교 · 결과",
+      "width": 40,
+      "height": 32,
+      "count": 4,
+      "file": "comparison-arrow.png",
+      "path": "src/assets/figma-icons/comparison-arrow.png",
+      "mode": "CROP",
+      "transform": [
+        [0.5, 0, 0.23000000417232513],
+        [0, 0.4000000059604645, 0.26499998569488525]
+      ]
+    },
+    {
+      "name": "홈으로 돌아가기",
+      "file": "home-return.png",
+      "path": "src/assets/figma-icons/home-return.png",
+      "id": "2290:1492",
+      "width": 28,
+      "height": 28,
+      "hash": "2a667a06637c1c10c7f5590415a829dde5300cbd",
+      "mode": "FIT",
+      "transform": [
+        [1, 0, 0],
+        [0, 1, 0]
+      ]
+    }
+  ]
+}

@@ -1,17 +1,16 @@
 import Portrait from '../walk-report/Portrait';
 import { usePortraits } from '../walk-report/portraitContext';
 // 08 개편 리포트 공통 스타일과 작은 부품 (이슈 #43). 크기는 기존 화면처럼 --r(1280×780 배율)로 맞춘다.
-import femaleAvatar from '@/assets/analysis-report/avatar-female.png';
-import maleAvatar from '@/assets/analysis-report/avatar-male.png';
+import PersonaPortrait from '@/components/personas/PersonaPortrait';
 import { COLORS, resultLabel } from './styles';
 
 const tones = {
-  ok: 'bg-[#e7f6ec] text-[#16a34a]',
-  wrong: 'bg-[#fbe9e7] text-[#c8564c]',
-  crit: 'bg-[#ffe3e3] text-[#d10000]',
+  ok: 'bg-(--color-correct-bg) text-(color:--color-correct-text)',
+  wrong: 'bg-(--color-incorrect-bg) text-(color:--color-incorrect-text)',
+  crit: 'bg-(--color-critical-bg) text-(color:--color-critical-text)',
   warn: 'bg-[#fdf1df] text-[#d97706]',
-  blue: 'bg-[#eaf5fc] text-[#0067ac]',
-  gray: 'bg-[#eef2f6] text-[#64748b]',
+  blue: 'bg-(--color-selected) text-(color:--color-link)',
+  gray: 'bg-(--color-disabled-bg) text-(color:--color-sub-text)',
 };
 const resultTone = { correct: 'ok', wrong: 'wrong', critical: 'crit' };
 
@@ -33,7 +32,7 @@ export function Bar({ value, color = COLORS.blue, label }) {
   const width = Math.max(0, Math.min(100, value ?? 0));
   return (
     <span
-      className="block h-[calc(8*var(--r))] overflow-hidden rounded-full bg-[#e2e8f0]"
+      className="block h-[calc(8*var(--r))] overflow-hidden rounded-full bg-(--color-progress-track)"
       role="meter"
       aria-label={label}
       aria-valuemin={0}
@@ -54,8 +53,8 @@ export function ResultStack({ correct, wrong, critical, thin = false }) {
   return (
     <span
       role="img"
-      aria-label={`정답 ${correct}명, 오답 ${wrong}명, 치명적 오답 ${critical}명`}
-      className={`flex overflow-hidden rounded-full bg-[#e2e8f0] ${thin ? 'h-[calc(8*var(--r))]' : 'h-[calc(12*var(--r))]'}`}
+      aria-label={`정답 ${correct}명, 일반 오답 ${wrong}명, 치명적 오답 ${critical}명`}
+      className={`flex overflow-hidden rounded-full bg-(--color-progress-track) ${thin ? 'h-[calc(8*var(--r))]' : 'h-[calc(12*var(--r))]'}`}
     >
       {[
         [correct, COLORS.correct],
@@ -68,13 +67,13 @@ export function ResultStack({ correct, wrong, critical, thin = false }) {
   );
 }
 
-export function ResultLegend() {
+export function ResultLegend({ compact = false }) {
   return (
-    <span className="flex flex-wrap gap-x-[calc(14*var(--r))] gap-y-1 text-[length:calc(12*var(--r))] text-[#64748b]">
+    <span className="flex flex-wrap gap-x-[calc(14*var(--r))] gap-y-1 text-[length:calc(12*var(--r))] text-(color:--color-sub-text)">
       {[
         ['정답', COLORS.correct],
-        ['오답', COLORS.wrong],
-        ['치명적 오답 (보장을 실제보다 크게 믿음)', COLORS.critical],
+        [resultLabel.wrong, COLORS.wrong],
+        [compact ? '치명적 오답' : '치명적 오답 (보장을 실제보다 크게 믿음)', COLORS.critical],
       ].map(([label, color]) => (
         <span key={label} className="inline-flex items-center gap-[calc(5*var(--r))]">
           <i
@@ -106,7 +105,10 @@ export function ResultDots({ answers, questions }) {
             key={q.questionId}
             title={`Q${q.number} ${q.title ?? ''}: ${result ? resultLabel[result] : '응답 없음'}`}
             className="grid size-[calc(20*var(--r))] place-items-center rounded-[calc(6*var(--r))] text-[length:calc(11*var(--r))] font-bold text-white"
-            style={{ background: result ? COLORS[result] : '#cbd5e1' }}
+            style={{
+              background: result ? COLORS[result] : '#cbd5e1',
+              color: result === 'wrong' ? 'var(--color-text)' : undefined,
+            }}
           >
             {q.number}
           </span>
@@ -116,20 +118,14 @@ export function ResultDots({ answers, questions }) {
   );
 }
 
-export function Avatar({ sex, size = 44, persona }) {
+export function Avatar({ size = 44, persona, lazy }) {
   const people = usePortraits();
   if (people && persona) return <Portrait persona={persona} size={size} />;
   return (
-    <span
-      aria-hidden="true"
-      className="grid shrink-0 place-items-center overflow-hidden rounded-full bg-[#eaf5fc]"
+    <PersonaPortrait
+      persona={persona}
+      lazy={lazy}
       style={{ width: `calc(${size}*var(--r))`, height: `calc(${size}*var(--r))` }}
-    >
-      <img
-        src={sex === '여자' ? femaleAvatar : maleAvatar}
-        alt=""
-        className="size-[78%] opacity-85 mix-blend-multiply"
-      />
-    </span>
+    />
   );
 }

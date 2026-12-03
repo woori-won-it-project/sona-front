@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import client from './client';
-import { getRevisedDocumentContext, registerRevisedDocument } from './revisedDocument';
+import {
+  getRevisedDocumentContext,
+  registerRevisedDocument,
+  startRevisedExperiment,
+} from './revisedDocument';
 
 vi.mock('./client', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 const scope = { reviewId: '31', experimentId: '7' };
@@ -13,7 +17,7 @@ describe('수정 문서 API 계약 (응답 대역)', () => {
       data: {
         data:
           path === '/reviews/31'
-            ? { reviewId: 31, productName: '테스트 상품', documents: [{ version: 4 }] }
+            ? { reviewId: 31, title: '테스트 상품', documents: [{ version: 4 }] }
             : { reviewId: 31, experimentId: 7 },
       },
     }));
@@ -24,6 +28,73 @@ describe('수정 문서 API 계약 (응답 대역)', () => {
     expect(client.get).toHaveBeenCalledWith('/reviews/31', { signal });
     expect(client.get).toHaveBeenCalledWith('/experiments/7/report', { signal });
     expect(client.post).not.toHaveBeenCalled();
+  });
+  it('실서버: 상품설명서 최신 버전을 원본으로, 다음 버전 번호와 참여 인원을 돌려준다', async () => {
+    client.get.mockImplementation(async (path) => ({
+      data: {
+        data:
+          path === '/reviews/31'
+            ? {
+                reviewId: 31,
+                title: 'WON 암보험',
+                documents: [
+                  { documentId: 1, documentType: 'TERMS', filename: 't.pdf', version: 1 },
+                  {
+                    documentId: 2,
+                    documentType: 'PRODUCT_GUIDE',
+                    filename: 'g1.pdf',
+                    version: 1,
+                    fileSize: 10,
+                  },
+                  {
+                    documentId: 5,
+                    documentType: 'PRODUCT_GUIDE',
+                    filename: 'g2.pdf',
+                    version: 2,
+                    fileSize: 20,
+                  },
+                ],
+              }
+            : { reviewId: 31, experimentId: 7, summary: { personaCount: 81 } },
+      },
+    }));
+    await expect(getRevisedDocumentContext(scope)).resolves.toEqual({
+      productName: 'WON 암보험',
+      available: true,
+      original: { documentId: 5, name: 'g2.pdf', size: 20, version: 2 },
+      nextVersion: 3,
+      participantCount: 81,
+    });
+  });
+  it('실서버: 수정본을 등록한 뒤 이전 실험을 기준으로 재실험을 시작하고 인계 정보를 돌려준다', async () => {
+    client.post.mockImplementation(async (path) =>
+      path === '/reviews/31/documents'
+        ? { data: { data: { documentId: 9, version: 2 } } }
+        : { data: { data: { experimentId: 12, status: 'RUNNING' } } },
+    );
+    const file = new File(['%PDF-'], 'v2.pdf', { type: 'application/pdf' });
+    await expect(startRevisedExperiment({ ...scope, file, participantCount: 81 })).resolves.toEqual(
+      {
+        experimentType: 'RERUN',
+        reviewId: '31',
+        experimentId: '12',
+        documentVersion: '2',
+        documentId: 9,
+        parentExperimentId: '7',
+        participantCount: 81,
+      },
+    );
+    expect(client.post).toHaveBeenLastCalledWith(
+      '/reviews/31/experiments',
+      { experimentType: 'RERUN', parentExperimentId: 7 },
+      { timeout: 120_000 },
+    );
+  });
+  it('실서버: 수정본 등록이 실패하면 재실험을 시작하지 않는다', async () => {
+    client.post.mockRejectedValueOnce({ status: 409, code: 'INVALID_REVIEW_STATUS' });
+    const file = new File(['%PDF-'], 'v2.pdf', { type: 'application/pdf' });
+    await expect(startRevisedExperiment({ ...scope, file })).rejects.toMatchObject({ status: 409 });
+    expect(client.post).toHaveBeenCalledTimes(1);
   });
   it.each([
     { reviewId: 32, experimentId: 7 },

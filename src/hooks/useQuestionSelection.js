@@ -1,10 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { questionSelectionApi } from '@/api/questionSelection';
 import {
+  isUncertainManualWrite,
+  manualJobCheckMessage,
+  manualWriteUnknownMessage,
+  readManualAttempt,
+  resolveManualJob,
+  storeManualAttempt,
+} from './manualQuestionJobs';
+import {
+  validateQuestion,
+  validationErrors,
+  validationWarningKey,
+} from '@/utils/questionValidation';
+import {
   canManageQuestion,
-  checkQuestionText,
-  isDuplicateQuestion,
   confirmQuestionSelection,
   getSelectedQuestions,
   maxSelectedQuestions,
@@ -15,6 +26,17 @@ import {
   toggleQuestionSelection,
   verifyQuestionSelection,
 } from '@/pages/questionSelectionState';
+
+// 서버가 질문 내용 때문에 거절한 경우: 화면에 서버 문구(사유별 안내)를 그대로 띄운다
+const serverQuestionIssues = [
+  'QUESTION_VALIDATION_FAILED',
+  'QUESTION_VALIDATION_WARNING',
+  'QUESTION_VALIDATION_CONTEXT_UNAVAILABLE',
+  'QUESTION_VALIDATION_CONFLICT',
+  'QUESTION_CORRECTION_CONFIRMATION_REQUIRED',
+  'AI_CALL_FAILED',
+  'STORAGE_UNAVAILABLE',
+];
 
 export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
   const queryClient = useQueryClient();
@@ -28,6 +50,11 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     selectionAttempt(attemptScope, reviewId).isPending() ? { status: 'unconfirmed' } : null,
   );
   const [removeFailed, setRemoveFailed] = useState(false);
+  const [pendingManual, setPendingManual] = useState(() =>
+    mock ? null : readManualAttempt(reviewId),
+  );
+  const [manualFeedback, setManualFeedback] = useState('');
+  const restoredAttempt = useRef(pendingManual);
 
   useEffect(() => () => activeRequest.current?.abort(), []);
 
@@ -66,6 +93,7 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
       const request = { api, reviewId, signal, scope: attemptScope, ...values };
       if (operation === 'confirm') return confirmQuestionSelection(request);
       if (operation === 'verify') return verifyQuestionSelection(request);
+      if (operation === 'manualResult') return resolveManualJob(request);
       return api[operation](request);
     },
     networkMode: 'always',
@@ -74,10 +102,12 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
   });
 
   const ready = list.isSuccess && list.isFetchedAfterMount;
-  const questions = ready ? list.data : [];
+  const questions = list.isFetchedAfterMount ? (list.data ?? []) : [];
   const selected = getSelectedQuestions(questions, localIds ?? storedQuestionIds(questions));
   const selectedIds = selected.map(({ id }) => id);
   const locked = ['saved', 'unconfirmed'].includes(confirmation?.status);
+  const busy = mutation.isPending || Boolean(pendingManual);
+  const canConfirm = !busy && (locked || (ready && selectedIds.length > 0));
 
   async function execute(operation, values = {}) {
     if (activeRequest.current) return { aborted: true };
@@ -94,7 +124,12 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
   }
 
   function toggle(id) {
-    if (activeRequest.current || locked || !questions.some((question) => question.id === id))
+    if (
+      activeRequest.current ||
+      pendingManual ||
+      locked ||
+      !questions.some((question) => question.id === id)
+    )
       return true;
     const next = toggleQuestionSelection(selectedIds, id);
     if (next === selectedIds) return false;
@@ -102,54 +137,146 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     return true;
   }
 
-  async function submitCustom(text, questionId, acceptAdvisory) {
-    if (activeRequest.current || locked || !ready) return { status: 'ignored' };
+  async function submitCustom(text, questionId, { confirmedWarning, acceptAdvisory } = {}) {
+    if (activeRequest.current || pendingManual || locked || !ready) return { status: 'ignored' };
     const editing = questionId != null;
     if (editing && !canManageQuestion(questions.find(({ id }) => id === questionId))) {
       return { status: 'invalid', reason: 'status' };
     }
     if (!editing && selectedIds.length >= maxSelectedQuestions) return { status: 'limit' };
-    const reason = checkQuestionText(text);
-    if (reason) return { status: 'invalid', reason };
-    if (isDuplicateQuestion(questions, text, questionId)) {
-      return { status: 'invalid', reason: 'duplicate' };
+    const validation = validateQuestion(text, questions, questionId);
+    if (validation.status === 'BLOCK') {
+      return { status: 'invalid', reason: validation.reason, match: validation.match };
+    }
+    if (validation.status === 'WARNING' && validationWarningKey(validation) !== confirmedWarning) {
+      return { status: 'warning', reason: validation.reason, match: validation.match };
     }
 
+    const questionText = text.trim();
+    const attempt = { jobId: null, questionId: questionId ?? null };
+    setManualFeedback('');
+    if (!mock) saveAttempt(attempt);
     const { data, error, aborted } = await execute(editing ? 'update' : 'create', {
       questionId,
-      questionText: text.trim(),
+      questionText,
       ...(import.meta.env.DEV && mock ? { acceptAdvisory } : {}),
     });
     if (aborted) return { status: 'ignored' };
-    if (error || !data) {
-      const mockIssue =
-        import.meta.env.DEV && mock && error?.code === 'INVALID_INPUT'
-          ? error.mockQuestionIssue
-          : undefined;
-      if (mockIssue?.reason === 'spellingAdvisory') {
-        return { status: 'advisory', reason: mockIssue.reason };
-      }
-      const reason =
-        error?.code === 'INVALID_INPUT'
-          ? (mockIssue?.reason ?? 'input')
-          : error?.code === 'INVALID_QUESTION_STATUS'
-            ? 'status'
-            : 'request';
-      return { status: 'invalid', reason, message: mockIssue?.message };
+    if (!mock && typeof data?.jobId === 'string' && data.jobId) {
+      const accepted = { ...attempt, jobId: data.jobId };
+      saveAttempt(accepted);
+      return checkManualJob(accepted);
     }
-    const question = toQuestion(data);
-    queryClient.setQueryData(listKey, (current) =>
-      editing
-        ? current.map((item) => (item.id === questionId ? question : item))
-        : [...current, question],
+    if (!mock) {
+      if ((!data || !data.questionId) && isUncertainManualWrite(error)) {
+        void list.refetch();
+        return { status: 'check', message: manualWriteUnknownMessage };
+      }
+      saveAttempt(null);
+    }
+    if (error || !data?.questionId) return manualError(error);
+
+    // A synchronous POST may return only the ID of the new draft.
+    applyManualQuestion(
+      editing ? data : { sourceType: 'MANUAL', questionText, status: 'DRAFT', ...data },
+      questionId,
     );
-    setLocalIds(editing ? selectedIds : [...selectedIds, question.id]);
     return { status: 'success' };
   }
+
+  function manualError(error, jobFailed = false) {
+    const mockIssue =
+      import.meta.env.DEV && mock && error?.code === 'INVALID_INPUT'
+        ? error.mockQuestionIssue
+        : undefined;
+    if (mockIssue?.reason === 'spellingAdvisory') {
+      return { status: 'advisory', reason: mockIssue.reason };
+    }
+    const reason =
+      error?.code === 'INVALID_INPUT'
+        ? (mockIssue?.reason ?? 'input')
+        : error?.code === 'INVALID_QUESTION_STATUS'
+          ? 'status'
+          : 'request';
+    const serverMessage =
+      jobFailed || serverQuestionIssues.includes(error?.code) ? error?.message : undefined;
+    return { status: 'invalid', reason, message: mockIssue?.message ?? serverMessage };
+  }
+
+  function saveAttempt(attempt) {
+    storeManualAttempt(reviewId, attempt);
+    setPendingManual(attempt);
+  }
+
+  function applyManualQuestion(data, questionId) {
+    const question = toQuestion(data);
+    queryClient.setQueryData(listKey, (current = []) =>
+      current.some((item) => item.id === question.id)
+        ? current.map((item) => (item.id === question.id ? question : item))
+        : [...current, question],
+    );
+    const nextIds =
+      questionId == null && selectedIds.length < maxSelectedQuestions
+        ? [...new Set([...selectedIds, question.id])]
+        : selectedIds;
+    setLocalIds(nextIds);
+    if (questionId != null) {
+      void queryClient.invalidateQueries({ queryKey: [...scope, 'evidence', questionId] });
+    }
+  }
+
+  async function checkManualJob(attempt = pendingManual) {
+    if (!attempt || activeRequest.current) return { status: 'ignored' };
+    if (!attempt.jobId) {
+      const { data, aborted } = await execute('list');
+      if (aborted) return { status: 'ignored' };
+      if (!Array.isArray(data)) return { status: 'check', message: manualWriteUnknownMessage };
+      queryClient.setQueryData(listKey, () => data.map(toQuestion));
+      saveAttempt(null);
+      return { status: 'unconfirmed', message: manualWriteUnknownMessage };
+    }
+
+    const { data, aborted } = await execute('manualResult', attempt);
+    if (aborted) return { status: 'ignored' };
+    if (!data) return { status: 'check', message: manualJobCheckMessage };
+    if (data.failure) {
+      saveAttempt(null);
+      return manualError(data.failure, true);
+    }
+    applyManualQuestion(data.question, attempt.questionId);
+    saveAttempt(null);
+    return { status: 'success' };
+  }
+
+  async function resumeManualJob(attempt) {
+    const result = await checkManualJob(attempt);
+    if (result.status === 'ignored') return;
+    setManualFeedback(
+      result.status === 'success' ? '' : (result.message ?? validationErrors[result.reason]),
+    );
+  }
+
+  const restoreManualJob = useEffectEvent((attempt) => {
+    void resumeManualJob(attempt);
+  });
+  useEffect(() => {
+    if (!ready || !restoredAttempt.current) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const attempt = restoredAttempt.current;
+      restoredAttempt.current = null;
+      restoreManualJob(attempt);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready]);
 
   async function remove(id) {
     if (
       activeRequest.current ||
+      pendingManual ||
       locked ||
       !canManageQuestion(questions.find((item) => item.id === id))
     )
@@ -166,10 +293,9 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
   }
 
   async function confirm() {
-    if (activeRequest.current) return null;
+    if (activeRequest.current || !canConfirm) return null;
     if (confirmation?.status === 'saved') return confirmation;
     const verifying = confirmation?.status === 'unconfirmed';
-    if (!verifying && (!ready || !selectedIds.length)) return null;
     const { data, aborted } = await execute(verifying ? 'verify' : 'confirm', {
       questionIds: selectedIds,
     });
@@ -190,8 +316,14 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     locked,
     confirmation,
     removeFailed,
-    busy: mutation.isPending,
-    validating: mutation.isPending && ['create', 'update'].includes(operation),
+    busy,
+    canConfirm,
+    validating:
+      mutation.isPending && ['create', 'update', 'manualResult', 'list'].includes(operation),
+    pendingManual,
+    manualFeedback,
+    checkManualJob,
+    resumeManualJob,
     saving: mutation.isPending && operation === 'confirm',
     verifying: mutation.isPending && operation === 'verify',
     toggle,

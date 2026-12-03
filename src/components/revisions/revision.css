@@ -1,12 +1,40 @@
 .revision-scroll {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #c7dbe8 transparent;
+  scrollbar-color: var(--color-control-border) transparent;
   overscroll-behavior: contain;
 }
 
 .revision-question-list {
   scrollbar-gutter: auto;
+  padding: calc(8 * var(--review-pixel));
+  margin: calc(-8 * var(--review-pixel));
+  gap: calc(18 * var(--review-pixel));
+}
+
+.revision-panel,
+.revision-question-card {
+  background: var(--color-background);
+  box-shadow:
+    0 calc(8 * var(--review-pixel)) calc(18 * var(--review-pixel)) #2940571a,
+    inset 0 calc(2 * var(--review-pixel)) calc(4 * var(--review-pixel)) #ffffffd9,
+    inset 0 calc(-4 * var(--review-pixel)) calc(8 * var(--review-pixel)) #29405713;
+}
+
+.revision-suggestion-inset {
+  background: var(--color-cream);
+  box-shadow:
+    inset 0 calc(2 * var(--review-pixel)) calc(6 * var(--review-pixel)) #29405712,
+    inset 0 calc(-2 * var(--review-pixel)) calc(5 * var(--review-pixel)) #ffffffb3;
+}
+
+@media (width >= 64rem) {
+  .review-workspace:has(> .review-workspace-body > .revision-detail-content) > aside {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(780 * var(--review-pixel));
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -21,18 +49,18 @@
 
 @media (hover: hover) {
   .revision-question-card:hover {
-    border-color: #b8d5e8;
-    background-color: #f7f9fc;
+    border-color: var(--color-control-border);
+    background-color: var(--color-background);
   }
 }
 
 .revision-question-card:focus-within {
-  border-color: #b8d5e8;
+  border-color: var(--color-control-border);
 }
 
 .revision-question-card:has(a:active) {
-  border-color: #79acd1;
-  background-color: #eaf5fc;
+  border-color: var(--color-accent);
+  background-color: var(--color-selected);
 }
 
 @keyframes revision-breathe {

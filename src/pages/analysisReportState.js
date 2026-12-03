@@ -5,6 +5,8 @@ export const reportGrades = [
 ];
 
 export const percentage = (count, total) => (total > 0 ? Math.round((count / total) * 100) : 0);
+export const formatReportPercentage = (count, total) =>
+  (total > 0 ? (count / total) * 100 : 0).toFixed(1);
 const countValid = (value) => Number.isSafeInteger(value) && value >= 0;
 const id = (value) => String(value);
 const sum = (value) => reportGrades.reduce((total, { key }) => total + value[key], 0);

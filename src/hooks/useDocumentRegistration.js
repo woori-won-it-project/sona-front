@@ -10,7 +10,7 @@ import {
   validateDocumentFiles,
 } from '@/pages/documentRegistrationState';
 
-export function useDocumentRegistration({ reviewId, mock, scenario }) {
+export function useDocumentRegistration({ reviewId, mock, scenario, fromQuestionSelection }) {
   const queryClient = useQueryClient();
   const mockApi = useRef(null);
   const [files, setFiles] = useState({});
@@ -50,11 +50,17 @@ export function useDocumentRegistration({ reviewId, mock, scenario }) {
     networkMode: 'always',
   });
 
-  const locked = Boolean(reviewId || mutation.isSuccess);
+  const savedDocuments = reviewDocuments(detail.data);
+  const canEditSaved =
+    fromQuestionSelection &&
+    detail.isSuccess &&
+    (mock || detail.data?.currentStep === 'QUESTION_SELECT');
+  const locked = mutation.isSuccess || Boolean(reviewId && !canEditSaved);
+  const hasSavedChanges = Boolean(reviewId && Object.keys(files).length);
 
   function attach(kind, selected) {
     if (!selected.length || locked || submission.isPending()) return;
-    const error = validateDocumentFiles(selected, files[kind]);
+    const error = validateDocumentFiles(selected, files[kind], kind);
     setFileErrors((current) => ({ ...current, [kind]: error }));
     if (error) return;
     setFiles((current) => ({ ...current, [kind]: selected[0] }));
@@ -63,13 +69,24 @@ export function useDocumentRegistration({ reviewId, mock, scenario }) {
 
   function remove(kind) {
     if (locked || submission.isPending()) return;
-    setFiles((current) => ({ ...current, [kind]: undefined }));
+    setFiles((current) => {
+      const next = { ...current };
+      if (savedDocuments[kind]) next[kind] = undefined;
+      else delete next[kind];
+      return next;
+    });
     setFileErrors((current) => ({ ...current, [kind]: null }));
     setFailure(null);
   }
 
   async function register() {
-    if (locked || failure?.uncertain || submission.isPending() || !hasRequiredDocuments(files))
+    if (
+      reviewId ||
+      locked ||
+      failure?.uncertain ||
+      submission.isPending() ||
+      !hasRequiredDocuments(files)
+    )
       return null;
     setProgress(null);
     setFailure(null);
@@ -94,14 +111,20 @@ export function useDocumentRegistration({ reviewId, mock, scenario }) {
 
   return {
     detail,
-    documents: reviewId ? reviewDocuments(detail.data) : files,
+    documents: { ...savedDocuments, ...files },
+    isSavedDocument: (kind) => Boolean(savedDocuments[kind] && !Object.hasOwn(files, kind)),
+    hasSavedChanges,
     errors: fileErrors,
     failure,
     uploading: mutation.isPending,
     progress,
     locked,
     canRegister:
-      !locked && !failure?.uncertain && !mutation.isPending && hasRequiredDocuments(files),
+      !reviewId &&
+      !locked &&
+      !failure?.uncertain &&
+      !mutation.isPending &&
+      hasRequiredDocuments(files),
     hasPendingWork: submission.isPending,
     attach,
     remove,

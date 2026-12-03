@@ -1,0 +1,130 @@
+import { describe, expect, it, vi } from 'vitest';
+import { toRevisionDetail, toRevisionQuestion } from '../api/documentRevision';
+import { changeLabel, diffText, evidenceLine } from './documentRevisionState';
+
+const join = (segments) => segments.map((s) => s.text).join('');
+
+describe('09 수정 제안 화면 계산 (이슈 #47)', () => {
+  it('바꾸기 전/후를 이으면 원문·수정문이 그대로 나온다', () => {
+    const before =
+      '기타피부암 및 갑상선암은 암의 정의에서 제외되는 바, 기타피부암 또는 갑상선암으로 진단확정 되었을 경우 암진단비는 지급되지 않습니다.';
+    const after =
+      '기타피부암과 갑상선암은 암의 정의에서 제외됩니다. 따라서 기타피부암 또는 갑상선암으로 진단확정되면 암진단비를 지급하지 않습니다.';
+    const diff = diffText(before, after);
+    expect(join(diff.before)).toBe(before);
+    expect(join(diff.after)).toBe(after);
+    expect(diff.before.every((s) => s.type !== 'added')).toBe(true);
+    expect(diff.after.every((s) => s.type !== 'removed')).toBe(true);
+    expect(diff.before.some((s) => s.type === 'removed' && s.text.includes('및'))).toBe(true);
+    expect(diff.after.some((s) => s.type === 'added' && s.text.includes('과'))).toBe(true);
+    // 바뀌지 않은 긴 부분은 그대로 둔다
+    expect(diff.after.some((s) => s.type === 'same' && s.text.includes('암의 정의에서 제외'))).toBe(
+      true,
+    );
+  });
+
+  it('같은 글이면 바뀐 곳이 없고, 빈 원문이면 전부 새로 넣은 글', () => {
+    expect(diffText('같은 문장', '같은 문장')).toEqual({
+      before: [{ type: 'same', text: '같은 문장' }],
+      after: [{ type: 'same', text: '같은 문장' }],
+    });
+    expect(diffText('', '새 문장').after).toEqual([{ type: 'added', text: '새 문장' }]);
+  });
+
+  it('너무 긴 글은 비교하지 않고 통째로 바뀐 것으로 본다', () => {
+    const long = 'ㄱ'.repeat(2100);
+    const diff = diffText(long, `${long}ㄴ`);
+    expect(diff.before).toEqual([{ type: 'removed', text: long }]);
+    expect(diff.after).toEqual([{ type: 'added', text: `${long}ㄴ` }]);
+  });
+
+  it('근거 줄: 읽은 사람 수와 바꾼 점', () => {
+    expect(
+      evidenceLine({
+        readCount: 58,
+        personaCount: 81,
+        changes: ["'~되는 바' 법률 말투를 두 문장으로"],
+      }),
+    ).toBe("원문 이 부분을 81명 중 58명만 읽음 · '~되는 바' 법률 말투를 두 문장으로");
+    expect(evidenceLine({ readCount: 81, personaCount: 81 })).toBe(
+      '원문 이 부분을 81명 중 81명 읽음',
+    );
+    expect(evidenceLine({ readCount: null, personaCount: 81, aside: true })).toBe(
+      '원문이 괄호 속 문장이라 덜 읽힘',
+    );
+    expect(changeLabel('UNHIDE')).toBe('괄호 꺼내기');
+    expect(changeLabel(null)).toBe('표현 다듬기');
+  });
+
+  it('서버 응답을 화면 모델로 바꾼다', () => {
+    expect(
+      toRevisionQuestion({
+        questionId: 7,
+        number: 1,
+        questionText: '질문',
+        level: 'RISK',
+        accuracy: 42.3,
+        sourceAvailable: false,
+        suggested: false,
+      }),
+    ).toMatchObject({ questionId: '7', sourceUnavailableReason: 'EXCERPT_UNAVAILABLE' });
+
+    const detail = toRevisionDetail({
+      experimentId: 3,
+      questionId: 7,
+      number: 1,
+      questionText: '질문',
+      personaCount: 81,
+      source: {
+        documentId: 9,
+        filename: 'a.pdf',
+        version: 1,
+        page: 4,
+        text: '원문',
+        aside: true,
+        readCount: 13,
+      },
+      suggestion: {
+        suggestionId: 5,
+        originalText: '원문',
+        text: '수정문',
+        reason: '이유',
+        changeType: 'UNHIDE',
+        changes: ['괄호 꺼냄'],
+      },
+    });
+    expect(detail).toMatchObject({
+      state: 'saved',
+      nextVersion: 2,
+      personaCount: 81,
+      original: { text: '원문', page: 4, readCount: 13, aside: true },
+      suggestion: { suggestionId: '5', changeType: 'UNHIDE', changes: ['괄호 꺼냄'] },
+    });
+    expect(toRevisionDetail({ questionId: 7, source: null, suggestion: null })).toMatchObject({
+      state: 'idle',
+      original: null,
+      sourceUnavailableReason: 'EXCERPT_UNAVAILABLE',
+    });
+  });
+});
+
+describe('09 서버 API 호출', () => {
+  it('만들기는 POST 로 접수(202)만 받고 결과는 상세 조회로 본다 (sona-server #114)', async () => {
+    vi.resetModules();
+    const post = vi.fn().mockResolvedValue({
+      status: 202,
+      data: { data: { jobId: 'j1', questionId: 7, status: 'PENDING' } },
+    });
+    const get = vi.fn().mockResolvedValue({
+      data: { data: { experimentId: 3, questionId: 7, source: null, suggestion: null } },
+    });
+    vi.doMock('../api/client', () => ({ default: { post, get } }));
+    const { documentRevisionApi } = await import('../api/documentRevision');
+    await documentRevisionApi.generate({ experimentId: '3', questionId: '7' });
+    expect(post).toHaveBeenCalledWith('/experiments/3/questions/7/revision');
+    expect(get).toHaveBeenCalledWith('/experiments/3/questions/7/revision', {
+      signal: undefined,
+    });
+    vi.doUnmock('../api/client');
+  });
+});

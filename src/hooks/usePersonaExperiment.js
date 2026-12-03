@@ -16,7 +16,8 @@ export function usePersonaExperiment({
   approvalMock,
 }) {
   const mockApi = useRef(null);
-  const canExecute = import.meta.env.DEV && mock;
+  // 실서버는 페르소나 저장·실험 시작 API 로 실행한다 (이슈 #59 후속). 목업 실행은 개발 환경에서만
+  const canExecute = mock ? import.meta.env.DEV : true;
   const scope = [
     'persona-experiment',
     reviewId,
@@ -56,7 +57,8 @@ export function usePersonaExperiment({
   const recovery = useQuery({
     ...queryOptions,
     queryKey: [...scope, 'mock-recovery'],
-    queryFn: async () => (await getMockApi()).findExperiment({ reviewId }),
+    // 실서버에는 진행 중 실험을 찾는 API 가 없어 목업에서만 복구한다 (목업 저장소를 실서버 화면이 읽지 않게)
+    queryFn: async () => (mock ? (await getMockApi()).findExperiment({ reviewId }) : null),
     enabled: mock && Boolean(reviewId),
   });
   const restoredId =
@@ -80,6 +82,12 @@ export function usePersonaExperiment({
     enabled: configuring && canConfigure,
   });
   const approved = questions.isSuccess && hasApprovedSelection(questions.data);
+  const catalog = useQuery({
+    ...queryOptions,
+    queryKey: [...scope, 'catalog'],
+    queryFn: async ({ signal }) => (await getApi()).listPersonas({ signal }),
+    enabled: configuring && canConfigure && approved,
+  });
   const answers = useQuery({
     ...queryOptions,
     queryKey: [
@@ -94,15 +102,24 @@ export function usePersonaExperiment({
   const experiment = useQuery({
     ...queryOptions,
     queryKey: [...scope, 'status', currentExperimentId],
-    queryFn: async ({ signal }) =>
-      (await getApi()).getExperiment({ reviewId, experimentId: currentExperimentId, signal }),
+    queryFn: async ({ signal }) => {
+      const api = await getApi();
+      const read = mock ? api.getExperiment : api.getInitialExperiment;
+      return read({ reviewId, experimentId: currentExperimentId, signal });
+    },
     enabled: currentExperimentId != null,
     refetchInterval: ({ state }) =>
-      mock && state.status === 'success' && state.data?.status === 'RUNNING' ? 450 : false,
+      state.status === 'success' &&
+      (state.data?.status === 'RUNNING' ||
+        (state.data?.status === 'COMPLETED' && state.data.resultsSaved === false))
+        ? mock
+          ? 450
+          : 2000
+        : false,
   });
   const execution = useMutation({
     mutationFn: async ({ conditions, retryId }) => {
-      const api = await getMockApi();
+      const api = await getApi();
       return retryId == null
         ? api.startExperiment({ reviewId, conditions })
         : api.retryExperiment({ reviewId, experimentId: retryId });
@@ -115,6 +132,7 @@ export function usePersonaExperiment({
     review,
     questions,
     approved,
+    catalog,
     answers,
     experiment,
     currentExperimentId,

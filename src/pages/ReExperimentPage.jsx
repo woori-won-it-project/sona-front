@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import PersonaExperimentStatus, {
   PersonaExperimentHeading,
@@ -13,9 +13,8 @@ import { reportRoute } from './analysisReportState';
 import { workflowMotionAllowed } from './workflowMotion';
 
 const reportDelay = 2000;
-const demoAction =
-  'inline-block rounded-md bg-[#0067ac] px-5 py-2 font-semibold text-white disabled:opacity-60';
-const startAction = `workflow-control workflow-press ${demoAction} enabled:hover:bg-[#005b99] enabled:active:bg-[#004c80]`;
+const demoAction = 'inline-block rounded-md sona-primary px-5 py-2 font-semibold text-white';
+const startAction = `workflow-control workflow-press ${demoAction} enabled:hover:bg-(--color-hover) enabled:active:bg-(--color-hover)`;
 const motionPreference = '(prefers-reduced-motion: no-preference)';
 
 function subscribeToMotionPreference(listener) {
@@ -67,13 +66,32 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
   }, [navigate, redirect]);
 
   const missing = (!mock && !handoff) || experiment.error?.code === 'RERUN_HANDOFF_REQUIRED';
-  const canRetry =
-    mock && !uncertain && experiment.isSuccess && experiment.data?.retryable === true;
+  const canRetry = mock
+    ? !uncertain && experiment.isSuccess && experiment.data?.retryable === true
+    : // 실서버: 재실험이 실패하면 같은 수정본으로 다시 시작할 수 있다
+      !uncertain &&
+      Boolean(handoff) &&
+      experiment.isSuccess &&
+      experiment.data?.status === 'FAILED';
+
+  async function retry() {
+    const result = await submit(false);
+    if (mock || !result?.experimentId) return;
+    // 새 재실험 화면으로 옮긴다. 인계 정보는 실험 ID 만 바꾼다
+    const next = { ...handoff, experimentId: String(result.experimentId) };
+    navigate(
+      `/reviews/${encodeURIComponent(scope.reviewId)}/experiments/${encodeURIComponent(next.experimentId)}/rerun/${encodeURIComponent(scope.documentVersion)}`,
+      { replace: true, state: { handoff: next } },
+    );
+  }
 
   return (
     <ReviewWorkspaceLayout
-      homePath={mock ? demoHome : homePath}
+      homePath={scenario === 'numeric' ? reviewHomeRoute(mock, search) : mock ? demoHome : homePath}
       reportPath={reportPath ?? false}
+      activeSection="report"
+      workflowStep="11"
+      scrollContent
       viewTransition={animateNavigation}
     >
       <div
@@ -133,7 +151,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
                 checking={experiment.isFetching}
                 retrying={pending}
                 onCheck={check}
-                onRetry={canRetry ? () => void submit(false) : undefined}
+                onRetry={canRetry ? () => void retry() : undefined}
               />
             )}
           </div>
@@ -143,8 +161,11 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
   );
 }
 
-export default function ReExperimentPage({ handoff, homePath, getReportPath } = {}) {
+export default function ReExperimentPage({ handoff: handoffProp, homePath, getReportPath } = {}) {
   const { reviewId, experimentId, documentVersion, mode } = useParams();
+  // 10 수정본 등록 화면이 navigate state 로 넘긴 인계 정보 (라우터는 prop 을 주지 않는다)
+  const location = useLocation();
+  const handoff = handoffProp ?? location.state?.handoff ?? null;
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
@@ -161,7 +182,12 @@ export default function ReExperimentPage({ handoff, homePath, getReportPath } = 
 
   if (!valid || (mode && (!mock || !['home', 'report'].includes(mode)))) {
     return (
-      <ReviewWorkspaceLayout homePath={mock ? reviewHomeRoute(mock, search) : homePath}>
+      <ReviewWorkspaceLayout
+        homePath={mock ? reviewHomeRoute(mock, search) : homePath}
+        workflowStep="11"
+        activeSection="report"
+        scrollContent
+      >
         <p role="alert">재실험 정보를 확인할 수 없어요.</p>
       </ReviewWorkspaceLayout>
     );

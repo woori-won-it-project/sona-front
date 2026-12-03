@@ -36,7 +36,8 @@ export function megabytes(bytes) {
 
 // These checks reject obvious invalid files. They do not replace a PDF parser.
 export async function inspectRevisedFile(file) {
-  const error = validateDocumentFiles([file]);
+  // 수정본은 상품설명서만 받는다
+  const error = validateDocumentFiles([file], undefined, 'summary');
   if (error) return { state: 'invalid', message: fileErrors[error], error };
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());

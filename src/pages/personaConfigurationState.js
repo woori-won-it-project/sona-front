@@ -1,45 +1,87 @@
-export const personaGroups = [
+export const answerLabels = { YES: '예', NO: '아니요' };
+
+const maxPanelSize = 81;
+
+export function getPersonaPanel(personas = []) {
+  return [
+    ...new Map(
+      personas
+        .filter((persona) => Number.isSafeInteger(persona?.personaId) && persona.personaId > 0)
+        .map((persona) => [persona.personaId, persona]),
+    ).values(),
+  ].slice(0, maxPanelSize);
+}
+
+export const personaFilters = [
   {
-    id: 'age',
+    key: 'ageGroup',
     label: '나이',
-    description: '검증할 소비자의 연령대',
-    values: ['20대', '30대', '40대', '50대', '60대 이상'],
+    options: {
+      TWENTIES_THIRTIES: '20·30대',
+      FORTIES_FIFTIES: '40·50대',
+      SIXTIES_PLUS: '60대 이상',
+    },
   },
-  { id: 'gender', label: '성별', description: '검증할 소비자의 성별', values: ['남', '여'] },
   {
-    id: 'literacy',
+    key: 'financialLiteracy',
     label: '금융 이해도',
-    description: '금융 및 보험 용어에 대한 이해 수준',
-    values: ['낮음', '중간', '높음'],
+    options: { LOW: '낮음', MEDIUM: '보통', HIGH: '높음' },
+  },
+  {
+    key: 'household',
+    label: '가구 형태',
+    options: { SINGLE: '1인 가구', WITH_CHILDREN: '자녀 있는 가구', FAMILY: '기타 가구' },
   },
 ];
 
-export function personaSelection(selected = false) {
-  return Object.fromEntries(
-    personaGroups.map(({ id, values }) => [id, selected ? [...values] : []]),
+function personaAgeFilter({ age, ageGroup }) {
+  if (!Number.isInteger(age) || age <= 0) {
+    return {
+      TWENTIES: 'TWENTIES_THIRTIES',
+      FORTIES: 'FORTIES_FIFTIES',
+      SIXTIES: 'SIXTIES_PLUS',
+    }[ageGroup];
+  }
+  if (age >= 60) return 'SIXTIES_PLUS';
+  if (age >= 40) return 'FORTIES_FIFTIES';
+  if (age >= 20) return 'TWENTIES_THIRTIES';
+}
+
+export function filterPersonas(personas, filters) {
+  return personas.filter((persona) =>
+    personaFilters.every(({ key }) => {
+      const selected = filters[key];
+      if (!selected?.length) return true;
+      return selected.includes(key === 'ageGroup' ? personaAgeFilter(persona) : persona[key]);
+    }),
   );
 }
 
-export function togglePersonaOption(selection, group, value) {
-  return {
-    ...selection,
-    [group.id]: group.values.filter((option) =>
-      option === value
-        ? !selection[group.id].includes(option)
-        : selection[group.id].includes(option),
-    ),
-  };
+export function togglePersonaId(selected, id) {
+  const next = new Set(selected);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
 }
 
-export function hasCompleteConditions(selection) {
-  return personaGroups.every(({ id }) => selection[id].length > 0);
+export function readPersonaIds(key, storage) {
+  try {
+    const values = JSON.parse((storage ?? globalThis.sessionStorage)?.getItem(key) ?? 'null');
+    return new Set(
+      Array.isArray(values) ? values.filter((id) => Number.isSafeInteger(id) && id > 0) : [],
+    );
+  } catch {
+    return new Set();
+  }
 }
 
-export function hasAllConditions(selection) {
-  return personaGroups.every(({ id, values }) => selection[id].length === values.length);
+export function savePersonaIds(key, ids, storage) {
+  try {
+    (storage ?? globalThis.sessionStorage)?.setItem(key, JSON.stringify([...ids]));
+  } catch {
+    // Continue using the active tab state when storage is unavailable.
+  }
 }
-
-export const answerLabels = { YES: '예', NO: '아니요' };
 
 export function hasSavedExperimentResults(experiment) {
   return experiment?.status === 'COMPLETED' && experiment.resultsSaved === true;
@@ -69,36 +111,4 @@ export function experimentProgress(experiment) {
     return null;
   }
   return Math.floor((completedResponses / totalResponses) * 100);
-}
-
-function normalizedSelection(selection) {
-  return Object.fromEntries(
-    personaGroups.map(({ id, values }) => [
-      id,
-      values.filter((value) => Array.isArray(selection?.[id]) && selection[id].includes(value)),
-    ]),
-  );
-}
-
-export function readPersonaDraft(key, storage) {
-  try {
-    const draft = JSON.parse((storage ?? globalThis.sessionStorage)?.getItem(key) ?? 'null');
-    const selection = normalizedSelection(draft?.selection);
-    const phase =
-      draft?.phase === 'confirm' && hasCompleteConditions(selection) ? 'confirm' : 'configure';
-    return { selection, phase };
-  } catch {
-    return { selection: personaSelection(), phase: 'configure' };
-  }
-}
-
-export function savePersonaDraft(key, selection, phase, storage) {
-  try {
-    (storage ?? globalThis.sessionStorage)?.setItem(
-      key,
-      JSON.stringify({ selection: normalizedSelection(selection), phase }),
-    );
-  } catch {
-    // Storage can be unavailable. The active layout still retains its draft in memory.
-  }
 }

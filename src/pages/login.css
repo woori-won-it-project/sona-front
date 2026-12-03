@@ -7,11 +7,108 @@
 
 .login-grid {
   --login-pixel: 1px;
+  --sona-action-unit: var(--login-pixel);
 }
 
 @media (width >= 64rem) {
   .login-grid {
     /* Fit the complete 1280 × 780 frame inside the visible viewport. */
     --login-pixel: min(calc(100cqw / 1280), calc(100dvh / 780));
+  }
+
+  .login-intro-copy {
+    transform: translateX(calc(2.5 * var(--login-pixel)));
+  }
+}
+
+.login-intro {
+  background: radial-gradient(
+    ellipse 67.57% 69.44% at 50% 42%,
+    #f5f8fc 0%,
+    var(--color-selected) 45%,
+    #c3d5e6 100%
+  );
+}
+
+.login-portrait {
+  position: relative;
+  background: var(--portrait-window) center / 100% 100% no-repeat;
+}
+
+.login-portrait img,
+.login-portrait::before {
+  mask: url('../assets/login/window-mask.svg') center / 100% 100% no-repeat;
+}
+
+.login-portrait::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: url('../assets/login/window-rim.svg') center 33.33% / 109% 106.11% no-repeat;
+  content: '';
+}
+
+@media (width >= 64rem) {
+  .login-portrait::after {
+    position: absolute;
+    z-index: 2;
+    inset: auto calc(-4 * var(--login-pixel)) calc(-5 * var(--login-pixel));
+    height: calc(12 * var(--login-pixel));
+    border-radius: calc(5 * var(--login-pixel));
+    background-color: #e9e7e1;
+    box-shadow:
+      0 calc(2.5 * var(--login-pixel)) calc(7 * var(--login-pixel)) #51657d1f,
+      inset 0 calc(2 * var(--login-pixel)) calc(4 * var(--login-pixel)) #f8fafb54;
+    content: '';
+  }
+}
+
+.login-portrait--reader {
+  --portrait-window: url('../assets/login/window-reader.svg');
+}
+
+.login-portrait--researcher {
+  --portrait-window: url('../assets/login/window-researcher.svg');
+}
+
+.login-portrait--senior {
+  --portrait-window: url('../assets/login/window-senior.svg');
+}
+
+.login-panel {
+  color: #172b4d;
+}
+
+.login-field[aria-invalid='true']:not(:focus) {
+  border-color: #dc262699;
+}
+
+.login-field:focus {
+  border-color: #0067ac;
+  outline: 2px solid #0067ac40;
+}
+
+.login-panel .login-submit.sona-clay {
+  --clay-base: var(--color-primary);
+}
+
+.login-panel .login-submit:disabled {
+  background: var(--color-disabled-bg);
+  box-shadow: none;
+}
+
+@media (width < 40rem) and (height <= 640px) {
+  .login-intro {
+    padding-block: 12px;
+  }
+
+  .login-intro .login-portrait {
+    max-height: 66px;
+    justify-self: center;
+  }
+
+  .login-portrait img {
+    object-fit: cover;
+    object-position: top;
   }
 }

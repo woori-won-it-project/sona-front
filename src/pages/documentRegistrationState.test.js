@@ -8,6 +8,7 @@ import {
   maxDocumentBytes,
   registrationFailure,
   reviewDocuments,
+  serverMismatchMessage,
   validateDocumentFiles,
 } from './documentRegistrationState';
 
@@ -134,5 +135,54 @@ describe('document registration state', () => {
     expect(createReview.mock.calls[0][0].signal.aborted).toBe(true);
     response.resolve({ reviewId: 125 });
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+
+describe('약관·상품설명서 칸 바꿔 넣기 막기', () => {
+  it('약관 칸의 상품요약서, 상품설명서 칸의 약관을 막는다', () => {
+    expect(validateDocumentFiles([makePdf('상품요약서_암보험.pdf')], undefined, 'policy')).toBe(
+      'mismatch',
+    );
+    expect(validateDocumentFiles([makePdf('통합약관_암보험.pdf')], undefined, 'summary')).toBe(
+      'mismatch',
+    );
+  });
+
+  it('맞는 칸이거나 판단할 수 없는 이름은 허용한다', () => {
+    expect(validateDocumentFiles([makePdf('통합약관.pdf')], undefined, 'policy')).toBeNull();
+    expect(validateDocumentFiles([makePdf('상품설명서.pdf')], undefined, 'summary')).toBeNull();
+    expect(validateDocumentFiles([makePdf('guide.pdf')], undefined, 'policy')).toBeNull();
+    expect(
+      validateDocumentFiles([makePdf('설명서_약관포함.pdf')], undefined, 'summary'),
+    ).toBeNull();
+  });
+
+  it('자모가 나뉜 맥 파일명도 같은 규칙으로 본다', () => {
+    const nfd = '통합약관.pdf'.normalize('NFD');
+    expect(validateDocumentFiles([makePdf(nfd)], undefined, 'summary')).toBe('mismatch');
+  });
+
+  it('서버 거절 코드를 같은 안내로 보여준다', () => {
+    expect(registrationFailure({ code: 'DOCUMENT_SLOT_MISMATCH' })).toEqual({
+      uncertain: false,
+      message: '보험약관 칸에는 약관을, 상품설명서 칸에는 상품설명서·상품요약서를 첨부해 주세요.',
+    });
+  });
+
+  it('다른 상품이라는 서버 거절은 상품명이 든 서버 문구를 그대로 보여준다', () => {
+    const message =
+      '보험약관과 상품설명서가 같은 상품인지 확인해 주세요. 약관: 무배당엔젤 New독특한암치료보험(갱신형) / 설명서: 무배당우리WON하는암보험';
+    expect(registrationFailure({ code: 'DOCUMENT_PRODUCT_MISMATCH', message })).toEqual({
+      uncertain: false,
+      message,
+    });
+    expect(serverMismatchMessage({ code: 'DOCUMENT_PRODUCT_MISMATCH', message })).toBe(message);
+    expect(serverMismatchMessage({ code: 'DOCUMENT_PRODUCT_MISMATCH', message: ' ' })).toBe(
+      '보험약관과 상품설명서가 같은 상품인지 확인해 주세요.',
+    );
+    expect(serverMismatchMessage({ code: 'DOCUMENT_SLOT_MISMATCH', message: '서버 문구' })).toBe(
+      '보험약관 칸에는 약관을, 상품설명서 칸에는 상품설명서·상품요약서를 첨부해 주세요.',
+    );
+    expect(serverMismatchMessage({ code: 'INVALID_INPUT' })).toBeNull();
   });
 });

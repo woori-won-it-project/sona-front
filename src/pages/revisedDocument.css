@@ -1,0 +1,23 @@
+.revised-document-panel {
+  background: var(--color-background);
+  box-shadow:
+    0 calc(8 * var(--review-pixel)) calc(18 * var(--review-pixel)) #2940571a,
+    inset 0 calc(2 * var(--review-pixel)) calc(4 * var(--review-pixel)) #ffffffd9,
+    inset 0 calc(-4 * var(--review-pixel)) calc(8 * var(--review-pixel)) #29405713;
+}
+
+.revised-document-drop {
+  min-height: calc(137 * var(--review-pixel));
+  background: var(--color-cream);
+  box-shadow:
+    inset 0 calc(2 * var(--review-pixel)) calc(5 * var(--review-pixel)) #29405713,
+    inset 0 calc(-2 * var(--review-pixel)) calc(4 * var(--review-pixel)) #ffffffa6;
+}
+
+.revised-document-panel.document-upload-card {
+  min-height: 0;
+}
+
+.revised-document-drop > svg {
+  filter: drop-shadow(0 1px 1px #29405740);
+}

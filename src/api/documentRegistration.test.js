@@ -21,7 +21,7 @@ it('posts one multipart request and returns the review ID from the 201 response'
       ['productGuide', files.summary],
     ]);
     // No overrides for the shared Fetch adapter, redirect policy, or browser boundary.
-    expect(config).toEqual({ signal });
+    expect(config).toEqual({ signal, timeout: 120_000 });
     return { status: 201, data: { data: review } };
   });
   await expect(documentRegistrationApi.createReview({ files, signal })).resolves.toEqual(review);

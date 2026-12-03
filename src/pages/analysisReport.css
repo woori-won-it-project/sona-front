@@ -1,0 +1,152 @@
+.report-workspace .report-panel {
+  border-radius: calc(20 * var(--r));
+  background: var(--color-background);
+  box-shadow:
+    0 calc(8 * var(--r)) calc(18 * var(--r)) #2940571a,
+    inset 0 calc(2 * var(--r)) calc(4 * var(--r)) #ffffffd9,
+    inset 0 calc(-4 * var(--r)) calc(8 * var(--r)) #29405713;
+}
+
+.report-workspace .report-panel.report-metric {
+  background: var(--color-selected);
+}
+
+.report-workspace,
+.report-workspace * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) var(--color-selected);
+}
+
+@media (width >= 64rem) {
+  .report-workspace .report-context {
+    max-width: calc(500 * var(--r));
+  }
+}
+
+.report-clay-mist.sona-clay {
+  --clay-base: var(--color-selected);
+  --clay-hover: var(--color-secondary-hover);
+  --clay-active: var(--color-disabled-bg);
+}
+
+.report-clay-primary.sona-clay {
+  --clay-base: var(--color-primary-button);
+  --clay-ink: var(--color-surface);
+  --clay-hover: var(--color-hover);
+  --clay-active: var(--color-active);
+  --clay-lift: #29405738;
+  --clay-shade: #29405747;
+  --clay-light: #ffffff5c;
+}
+
+.report-tab[aria-current='page']::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(3 * var(--r));
+  border-radius: 0 0 calc(12 * var(--r)) calc(12 * var(--r));
+  background: var(--color-primary);
+  content: '';
+}
+
+.report-workspace-initial {
+  --color-incorrect: #f87171;
+  --color-critical: #dc2626;
+}
+
+.report-workspace-initial .report-heading h1 {
+  font-size: calc(25.7 * var(--r));
+  line-height: calc(32.12 * var(--r));
+}
+
+.report-workspace-initial .report-tab {
+  font-size: calc(14.82 * var(--r));
+}
+
+.report-workspace-initial .report-clay-mist {
+  --clay-ink: var(--color-link);
+  box-shadow:
+    0 calc(2 * var(--r)) calc(5 * var(--r)) #29405714,
+    inset 0 calc(1 * var(--r)) calc(2 * var(--r)) #ffffff70,
+    inset 0 calc(-2 * var(--r)) calc(3 * var(--r)) #29405720;
+}
+
+.report-workspace-initial .report-weakest > div:not(:first-child) {
+  grid-template-columns: minmax(0, 128fr) minmax(0, 139fr) calc(48 * var(--r));
+  line-height: calc(19.27 * var(--r));
+}
+
+.report-workspace-initial .report-weakest > div:not(:first-child) > span {
+  white-space: nowrap;
+}
+
+.report-workspace-initial .report-problems ol > li:first-child > a {
+  background: #eaf3fa;
+}
+
+@media (width >= 64rem) {
+  .report-workspace-initial [aria-label='검수 단계'] {
+    min-height: calc(34 * var(--review-pixel));
+  }
+
+  .report-workspace-initial > div:first-child {
+    top: calc(48 * var(--review-pixel));
+  }
+
+  .report-workspace-initial .report-weakest > div:first-child {
+    margin-bottom: calc(8 * var(--r));
+  }
+}
+
+.report-segment-cell {
+  box-shadow:
+    0 calc(3 * var(--r)) calc(6 * var(--r)) #29405726,
+    inset calc(2 * var(--r)) calc(2 * var(--r)) calc(4 * var(--r)) #ffffff70,
+    inset calc(-2 * var(--r)) calc(-3 * var(--r)) calc(5 * var(--r)) #29405724;
+  transition: box-shadow 160ms ease-out;
+}
+.report-segment-cell:hover {
+  box-shadow:
+    0 calc(4 * var(--r)) calc(8 * var(--r)) #29405730,
+    inset calc(2 * var(--r)) calc(2 * var(--r)) calc(4 * var(--r)) #ffffff70,
+    inset calc(-2 * var(--r)) calc(-3 * var(--r)) calc(5 * var(--r)) #29405724;
+}
+.report-segment-cell[aria-pressed='true'] {
+  box-shadow:
+    inset calc(2 * var(--r)) calc(3 * var(--r)) calc(6 * var(--r)) #29405738,
+    inset calc(-2 * var(--r)) calc(-2 * var(--r)) calc(4 * var(--r)) #ffffff70;
+}
+
+@media (width >= 64rem) {
+  .review-workspace-scroll > .review-workspace-body > main.report-workspace-shell,
+  .report-workspace-shell.review-workspace-scroll {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0;
+    scrollbar-gutter: auto;
+  }
+
+  .report-workspace-shell .report-page {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .report-workspace-shell .report-heading,
+  .report-workspace-shell nav[aria-label='리포트 탭'] {
+    flex-shrink: 0;
+  }
+
+  .report-workspace-shell .report-body-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    margin-inline-end: calc(-48 * var(--review-pixel));
+    padding-inline-end: calc(48 * var(--review-pixel));
+    padding-bottom: calc(32 * var(--review-pixel));
+  }
+}

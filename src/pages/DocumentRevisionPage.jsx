@@ -28,6 +28,7 @@ function DocumentRevision({
     experimentId,
     mock,
     scenario,
+    reportSource: ['08', '12'].includes(search.get('from')),
     personaSource: search.get('personaSource') === '1',
     personaScenario: search.get('personaScenario'),
   });
@@ -51,17 +52,24 @@ function DocumentRevision({
   }, [questionId]);
 
   return (
-    <ReviewWorkspaceLayout homePath={homePath} reportPath={reportPath} activeSection="report">
+    <ReviewWorkspaceLayout
+      homePath={homePath}
+      reportPath={reportPath}
+      activeSection="report"
+      workflowStep="09"
+      contentClassName={questionId ? 'revision-detail-content' : undefined}
+      scrollContent={!questionId}
+    >
       <div className="lg:-mt-[calc(3*var(--review-pixel))]">
         <h1
           ref={heading}
           tabIndex={-1}
-          className="text-[length:calc(32*var(--review-pixel))] leading-[calc(38*var(--review-pixel))] font-semibold focus:outline-none"
+          className="text-[length:calc(35*var(--review-pixel))] leading-[calc(41*var(--review-pixel))] font-semibold focus:outline-none"
         >
           {questionId ? 'AI 수정 제안' : '수정할 문항 선택'}
         </h1>
         <p
-          className={`mt-[calc(11*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-[#64748b] ${questionId ? 'leading-[calc(20*var(--review-pixel))]' : 'leading-[calc(24*var(--review-pixel))]'}`}
+          className={`mt-[calc(11*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-(color:--color-sub-text) ${questionId ? 'leading-[calc(20*var(--review-pixel))]' : 'leading-[calc(24*var(--review-pixel))]'}`}
         >
           {questionId
             ? '기존 설명문, 관련 약관, 검증 문항의 오답 분석을 바탕으로 작성한 제안입니다.'
@@ -71,7 +79,7 @@ function DocumentRevision({
           {context.isError || !context.data ? (
             <RevisionNotice query={context} />
           ) : !context.data.available ? (
-            <p role="status" className="text-[#52647a]">
+            <p role="status" className="text-(color:--color-sub-text)">
               이 실험의 수정 제안을 확인할 수 없어요.
             </p>
           ) : questionId ? (
@@ -83,7 +91,7 @@ function DocumentRevision({
                 listPath={listPath}
               />
             ) : (
-              <p role="status" className="text-[#52647a]">
+              <p role="status" className="text-(color:--color-sub-text)">
                 이 실험에서 해당 문항을 찾을 수 없어요.
               </p>
             )
@@ -108,6 +116,7 @@ export default function DocumentRevisionPage(props) {
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
+  const reportSource = ['08', '12'].includes(search.get('from'));
   return (
     <DocumentRevision
       key={JSON.stringify([
@@ -115,16 +124,16 @@ export default function DocumentRevisionPage(props) {
         experimentId,
         mock,
         scenario,
+        reportSource,
         search.get('personaSource'),
         search.get('personaScenario'),
       ])}
       {...{ reviewId, experimentId, questionId, search, mock, scenario }}
       homePath={reviewHomeRoute(mock, search)}
       getReportPath={(scope) => reportRoute({ ...scope, search })}
-      getUploadPath={
-        mock
-          ? ({ reviewId, experimentId }) => revisedDocumentRoute({ reviewId, experimentId, search })
-          : undefined
+      // 수정 제안을 보고 바로 10 수정본 등록으로 간다 (실서버 10 연결: #64)
+      getUploadPath={({ reviewId, experimentId }) =>
+        revisedDocumentRoute({ reviewId, experimentId, search })
       }
       {...props}
     />

@@ -1,4 +1,8 @@
+import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
+import bookIcon from '@/assets/figma-icons/report-book.png';
+import notepadIcon from '@/assets/figma-icons/report-notepad.png';
+import checklistIcon from '@/assets/figma-icons/report-checklist.png';
 import {
   CAUSES,
   LEVELS,
@@ -9,13 +13,12 @@ import {
   wrongTotal,
 } from '@/pages/experimentReportState';
 import { Bar, Pill, ResultLegend, ResultStack } from './ui';
-import { COLORS, muted, panel } from './styles';
+import { COLORS, muted, panel, resultLabel } from './styles';
 
 const causeIcons = {
-  NOT_SEEN: 'M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6zM3 3l14 14',
-  NOT_REMEMBERED:
-    'M6 2.5h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2zM7 7h6M7 10.5h3',
-  REMEMBERED_BUT_WRONG: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM7.5 7.5l5 5M12.5 7.5l-5 5',
+  NOT_SEEN: [bookIcon, 38.2245],
+  NOT_REMEMBERED: [notepadIcon, 28.34],
+  REMEMBERED_BUT_WRONG: [checklistIcon, 28.9565],
 };
 
 function QuestionBody({ question, personaCount }) {
@@ -29,7 +32,7 @@ function QuestionBody({ question, personaCount }) {
         <h3 className="text-[length:calc(14*var(--r))] font-bold">질문</h3>
         <p>{question.questionText}</p>
         <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-          정답 <b className="text-[#172b4d]">{question.correctAnswer ?? '확인 불가'}</b>
+          정답 <b className="text-(color:--color-text)">{question.correctAnswer ?? '확인 불가'}</b>
           {question.referenceReason && ` · ${question.referenceReason}`}
         </p>
       </section>
@@ -46,7 +49,9 @@ function QuestionBody({ question, personaCount }) {
               <span className={`font-semibold ${muted}`}>{o.key}</span>
               <span className="flex flex-wrap items-center gap-[calc(6*var(--r))]">
                 {o.text}
-                <Pill tone={tone}>{o.correct ? '정답' : o.critical ? '치명적 오답' : '오답'}</Pill>
+                <Pill tone={tone}>
+                  {o.correct ? '정답' : o.critical ? resultLabel.critical : resultLabel.wrong}
+                </Pill>
               </span>
               <Bar
                 value={(o.count / maxCount) * 100}
@@ -70,20 +75,15 @@ function QuestionBody({ question, personaCount }) {
             {WRONG_CAUSES.map((key) => (
               <div
                 key={key}
-                className={`grid gap-[calc(4*var(--r))] rounded-[calc(12*var(--r))] border p-[calc(12*var(--r))] ${key === top ? 'border-[#0083ca] bg-[#eaf5fc]' : 'border-[#e2e8f0] bg-[#f7f9fc]'}`}
+                className={`grid gap-[calc(4*var(--r))] rounded-[calc(12*var(--r))] border p-[calc(12*var(--r))] ${key === top ? 'border-(--color-primary) bg-(--color-selected)' : 'border-(--color-border) bg-(--color-background)'}`}
               >
-                <span className="grid size-[calc(28*var(--r))] place-items-center rounded-[calc(8*var(--r))] bg-[#eaf5fc] text-[#0067ac]">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    className="size-[calc(16*var(--r))]"
-                  >
-                    <path d={causeIcons[key]} />
-                  </svg>
-                </span>
+                <FigmaImage
+                  src={causeIcons[key][0]}
+                  alt=""
+                  width={causeIcons[key][1]}
+                  height={27.67}
+                  className="h-[calc(27.67*var(--r))] w-auto object-contain"
+                />
                 <strong className="text-[length:calc(22*var(--r))] tabular-nums">
                   {causeCount(question, key)}
                   <small className={`text-[length:calc(13*var(--r))] font-medium ${muted}`}>
@@ -94,14 +94,16 @@ function QuestionBody({ question, personaCount }) {
                   {CAUSES[key].title}
                 </span>
                 <span className={`text-[length:calc(13*var(--r))] ${muted}`}>
-                  {CAUSES[key].detail}
+                  {question.number === 3
+                    ? CAUSES[key].detail.replace('읽는 중에 ', '')
+                    : CAUSES[key].detail}
                 </span>
               </div>
             ))}
           </div>
           {question.causes?.unknown > 0 && (
             <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-              {question.causes.unknown}명은 읽기 기록이 없는 예전 실험이라 원인을 나누지 못했어요.
+              {question.causes.unknown}명은 읽기 기록이 없어 원인을 나누지 못했어요.
             </p>
           )}
         </section>
@@ -126,7 +128,7 @@ function QuestionBody({ question, personaCount }) {
         <section className="grid gap-[calc(8*var(--r))]">
           <h3 className="text-[length:calc(14*var(--r))] font-bold">정답 근거 문장</h3>
           <div
-            className={`grid gap-[calc(4*var(--r))] border-l-[3px] py-[calc(6*var(--r))] pl-[calc(12*var(--r))] text-[length:calc(14*var(--r))] ${evidence.aside ? 'border-[#ff1a1a]' : 'border-[#e2e8f0]'}`}
+            className={`grid gap-[calc(4*var(--r))] border-l-[3px] py-[calc(6*var(--r))] pl-[calc(12*var(--r))] text-[length:calc(14*var(--r))] ${evidence.aside ? 'border-[#ff1a1a]' : 'border-(--color-border)'}`}
           >
             <p className="break-words">{evidence.text}</p>
             <p
@@ -134,8 +136,9 @@ function QuestionBody({ question, personaCount }) {
             >
               {evidence.readCount != null ? (
                 <span>
-                  {personaCount}명 중 <b className="text-[#172b4d]">{evidence.readCount}명</b>이 이
-                  문장을 읽었어요
+                  {personaCount}명 중{' '}
+                  <b className="text-(color:--color-text)">{evidence.readCount}명</b>이 이 문장을
+                  읽었어요
                 </span>
               ) : (
                 <span>이 실험에는 읽기 기록이 없어요</span>
@@ -161,16 +164,16 @@ export default function QuestionsView({ report, openId, paths }) {
             <div
               key={q.questionId}
               id={`question-${q.questionId}`}
-              className={i ? 'border-t border-[#e2e8f0]' : ''}
+              className={i ? 'border-t border-(--color-border)' : ''}
             >
               <Link
                 to={open ? paths.view('questions') : paths.question(q.questionId)}
                 replace
                 preventScrollReset
                 aria-expanded={open}
-                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-[#f7f9fc] focus-visible:outline-2 focus-visible:outline-[#0067ac] lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(240*var(--r))_calc(20*var(--r))]"
+                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(240*var(--r))_calc(20*var(--r))]"
               >
-                <span className="text-[length:calc(18*var(--r))] font-bold text-[#0067ac]">
+                <span className="text-[length:calc(18*var(--r))] font-bold text-(color:--color-link)">
                   Q{q.number}
                 </span>
                 <span className="grid min-w-0 gap-[calc(2*var(--r))]">
@@ -192,8 +195,11 @@ export default function QuestionsView({ report, openId, paths }) {
                     critical={q.criticalCount}
                   />
                   <span className={`text-[length:calc(12.5*var(--r))] tabular-nums ${muted}`}>
-                    정답 {q.correctCount} · 오답 {q.wrongCount + q.undeterminedCount} ·{' '}
-                    <span className="text-[#d10000]">치명 {q.criticalCount}</span>
+                    정답 {q.correctCount} · 일반 오답 {q.wrongCount}
+                    {q.undeterminedCount > 0 ? ` · 판단 불가 ${q.undeterminedCount}` : ''} ·{' '}
+                    <span className="text-(color:--color-critical-text)">
+                      치명 {q.criticalCount}
+                    </span>
                   </span>
                 </span>
               </Link>

@@ -1,12 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMockQuestionSelectionApi } from '@/api/mocks/questionSelection';
+import { checkQuestionText, maxQuestionLength, validateQuestion } from '@/utils/questionValidation';
 import {
   canManageQuestion,
-  checkQuestionText,
-  isDuplicateQuestion,
   confirmQuestionSelection,
   getSelectedQuestions,
-  maxQuestionLength,
   storedQuestionIds,
   toEvidence,
   toQuestion,
@@ -82,6 +80,17 @@ it('uses document and case evidence with no placeholder output for absent source
   expect(toEvidence({ generationReason: null, evidences: [] })).toBeNull();
 });
 
+it('preserves distinct reference URLs in API order even when the evidence contains only URLs', () => {
+  const first = 'https://example.com/cases/' + 'long-path'.repeat(40) + '?part=1&lang=ko';
+  const second = 'https://example.org/reports/file.pdf#page=4';
+  expect(
+    toEvidence({
+      evidences: [first, null, ' ', first, second].map((sourceUrl) => ({ sourceUrl })),
+    }),
+  ).toMatchObject({ sections: [], references: [first, second] });
+  expect(toEvidence({ evidences: [{ sourceUrl: '' }, { sourceUrl: '   ' }] })).toBeNull();
+});
+
 it('confirms the selected IDs once and hands off the server review ID', async () => {
   const api = {
     confirm: vi.fn().mockResolvedValue({ reviewId: 3, currentStep: 'ANSWER_APPROVE' }),
@@ -133,6 +142,22 @@ it('keeps an unresolved save locked and rechecks with a read only', async () => 
   expect(api.getReview).toHaveBeenCalledTimes(2);
 });
 
+it('allows a retry with the same selected IDs after a confirmed AI failure', async () => {
+  const api = {
+    confirm: vi
+      .fn()
+      .mockRejectedValueOnce({ status: 502, code: 'AI_CALL_FAILED' })
+      .mockResolvedValueOnce({ reviewId: 3, currentStep: 'ANSWER_APPROVE' }),
+    getReview: vi.fn(),
+  };
+  const params = { api, ...selection, scope: 'ai-failure-retry' };
+
+  await expect(confirmQuestionSelection(params)).resolves.toEqual({ status: 'retry' });
+  await expect(confirmQuestionSelection(params)).resolves.toEqual({ status: 'saved', reviewId: 3 });
+  expect(api.confirm.mock.calls).toEqual([[selection], [selection]]);
+  expect(api.getReview).not.toHaveBeenCalled();
+});
+
 it('keeps a processing conflict locked after reload and unlocks only after approval is confirmed', async () => {
   const storage = new Map();
   vi.stubGlobal('sessionStorage', {
@@ -182,7 +207,7 @@ describe('question mock API', () => {
     const api = createMockQuestionSelectionApi();
     const input = { reviewId: '101', signal };
     const created = await complete(
-      api.create({ ...input, questionText: '통원 치료도 보장 대상인가요?' }),
+      api.create({ ...input, questionText: '통원 치료의 최대 보장금액은 얼마인가요?' }),
     );
     expect(created).toMatchObject({
       questionId: expect.any(Number),
@@ -192,7 +217,7 @@ describe('question mock API', () => {
     const update = {
       ...input,
       questionId: created.questionId,
-      questionText: '외래 진료에도 같은 한도가 적용되나요?',
+      questionText: '외래 진료의 자기부담금은 얼마인가요?',
     };
     const edited = await complete(api.update(update));
     expect(edited).toEqual({ ...created, questionText: update.questionText });
@@ -206,11 +231,11 @@ describe('question mock API', () => {
     ['1+1은 뭐야?', 'unrelated'],
     ['오늘 날씨는 어때?', 'unrelated'],
     ['삼성전자 주식을 사도 되나요?', 'unrelated'],
-    ['여행자보험에서 항공권 취소도 보장되나요?', 'unrelated'],
+    ['여행자보험에서 항공권 취소 보장금액은 얼마인가요?', 'unrelated'],
     ['보험금은 언제 청구할 수 있나요?', 'format'],
-    ['입원 치료의 보장 한도는 얼마인가요?', 'format'],
-    ['입원 치료도 보장되나요? 통원 치료에도 적용되나요?', 'format'],
-    ['입원 치료가 보장되나요, 아니면 통원 치료만 보장되나요?', 'format'],
+    ['입원 치료의 보장 한도는 10만 원인가요?', 'binary'],
+    ['입원일당은 얼마이고 면책기간은 며칠인가요?', 'compound'],
+    ['입원비는 몇 원인가요? 통원비는 몇 원인가요?', 'compound'],
     ['ㅋㅋㅋㅋ', 'unsuitable'],
     ['asdf', 'unsuitable'],
     ['보헙금을 청구할 수 있나요?', 'spelling'],
@@ -221,7 +246,7 @@ describe('question mock API', () => {
       const api = createMockQuestionSelectionApi('validation-coverage');
       const input = { reviewId: '301', signal };
       const saved = await complete(
-        api.create({ ...input, questionText: '입원 치료도 보장되나요?' }),
+        api.create({ ...input, questionText: '입원 치료의 보장금액은 얼마인가요?' }),
       );
       const before = await complete(api.list(input));
       const failure = { code: 'INVALID_INPUT', mockQuestionIssue: { reason } };
@@ -238,7 +263,7 @@ describe('question mock API', () => {
 
   it('shows a spacing advisory before saving and preserves explicitly accepted wording', async () => {
     const api = createMockQuestionSelectionApi('validation-coverage');
-    const request = { reviewId: '302', signal, questionText: '보험금을 청구할수 있나요?' };
+    const request = { reviewId: '302', signal, questionText: '보험금은 최대몇 회 지급되나요?' };
     const before = await complete(api.list(request));
     await complete(
       expect(api.create(request)).rejects.toMatchObject({
@@ -249,7 +274,7 @@ describe('question mock API', () => {
     expect(await complete(api.list(request))).toEqual(before);
     const saved = await complete(api.create({ ...request, acceptAdvisory: true }));
     expect(saved.questionText).toBe(request.questionText);
-    const corrected = '기왕증이 있으면 보험금 지급에서 제외되나요?';
+    const corrected = '기왕증이 있는 경우 감액률은 몇 퍼센트인가요?';
     expect(
       await complete(
         api.update({ ...request, questionId: saved.questionId, questionText: corrected }),
@@ -277,13 +302,20 @@ describe('question mock API', () => {
 
 it('checks every question, normalizes whitespace and question marks, and excludes the edited ID', () => {
   const questions = [
-    { id: 1, text: 'Is this covered?', status: 'DRAFT', type: 'CASE_BASED' },
-    { id: 2, text: 'Is it excluded?', status: 'SELECTED', type: 'MANUAL' },
+    { id: 1, text: '보험금 지급액은 얼마인가요?', status: 'DRAFT', type: 'CASE_BASED' },
+    { id: 2, text: '보험료는 얼마인가요?', status: 'SELECTED', type: 'MANUAL' },
   ];
-  expect(isDuplicateQuestion(questions, '  Is  this covered ？  ')).toBe(true);
-  expect(isDuplicateQuestion(questions, '  Is  this covered ? ？  ')).toBe(true);
-  expect(isDuplicateQuestion(questions, 'Is it excluded')).toBe(true);
-  expect(isDuplicateQuestion(questions, 'Is this covered?', 2)).toBe(true);
-  expect(isDuplicateQuestion(questions, 'Is it excluded', '2')).toBe(false);
-  expect(isDuplicateQuestion(questions, 'Is it payable?')).toBe(false);
+  expect(validateQuestion('  보험금  지급액은 얼마인가요 ？  ', questions).reason).toBe(
+    'duplicate',
+  );
+  expect(validateQuestion('  보험금  지급액은 얼마인가요 ? ？  ', questions).reason).toBe(
+    'duplicate',
+  );
+  expect(validateQuestion('보험료는 얼마인가요', questions).reason).toBe('duplicate');
+  expect(validateQuestion('보험금 지급액은 얼마인가요?', questions, 2).reason).toBe('duplicate');
+  expect(validateQuestion('보험료는 얼마인가요', questions, '2')).toMatchObject({
+    status: 'WARNING',
+    reason: 'insufficientConditions',
+  });
+  expect(validateQuestion('면책기간은 며칠인가요?', questions).status).toBe('PASS');
 });

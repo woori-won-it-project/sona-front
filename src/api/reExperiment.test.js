@@ -1,8 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import client from './client';
-import { getReExperiment } from './reExperiment';
+import { getReExperiment, restartRerun } from './reExperiment';
 
-vi.mock('./client', () => ({ default: { get: vi.fn() } }));
+vi.mock('./client', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+
+describe('11 실패한 재실험 다시 시도', () => {
+  beforeEach(() => client.post.mockReset());
+
+  it('같은 기준 실험으로 재실험을 새로 시작하고 새 실험 ID 를 돌려준다', async () => {
+    client.post.mockResolvedValueOnce({ data: { data: { experimentId: 31, status: 'RUNNING' } } });
+    await expect(restartRerun({ reviewId: '10', parentExperimentId: '20' })).resolves.toMatchObject(
+      { experimentId: 31 },
+    );
+    expect(client.post).toHaveBeenCalledWith(
+      '/reviews/10/experiments',
+      { experimentType: 'RERUN', parentExperimentId: 20 },
+      { timeout: 120_000 },
+    );
+  });
+
+  it('시작이 확인되지 않으면 오류로 본다', async () => {
+    client.post.mockResolvedValueOnce({ data: { data: {} } });
+    await expect(restartRerun({ reviewId: '10', parentExperimentId: '20' })).rejects.toMatchObject({
+      code: 'RERUN_START_UNCONFIRMED',
+    });
+  });
+});
 vi.mock('./documentRegistration', () => ({ documentRegistrationApi: {} }));
 vi.mock('./questionSelection', () => ({ questionSelectionApi: {} }));
 
@@ -36,6 +59,16 @@ describe('11 read-only server status', () => {
     await expect(getReExperiment(scope)).resolves.toMatchObject({ resultsSaved: null });
     await expect(getReExperiment(scope)).resolves.toMatchObject({ resultsSaved: true });
     expect(client.get).toHaveBeenLastCalledWith('/experiments/20/report', expect.any(Object));
+  });
+
+  it('treats the server REPORT_NOT_READY code as a report that is not saved yet', async () => {
+    client.get
+      .mockResolvedValueOnce(completed)
+      .mockRejectedValueOnce({ status: 409, code: 'REPORT_NOT_READY' });
+    await expect(getReExperiment(scope)).resolves.toMatchObject({
+      status: 'COMPLETED',
+      resultsSaved: null,
+    });
   });
 
   it('rejects a report that belongs to another review', async () => {

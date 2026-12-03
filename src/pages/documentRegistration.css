@@ -1,11 +1,82 @@
+.document-upload-card,
+.document-sidebar-footer,
+.document-registration {
+  --sona-action-unit: var(--review-pixel);
+}
+
+.document-drop-surface {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
 @media (hover: hover) {
-  .document-upload-card[data-editable='true']:hover {
-    border-color: #b8d5e8;
-    box-shadow: 0 3px 10px #172b4d1f;
+  .document-upload-card[data-editable='true']:hover .document-drop-surface {
+    background-color: var(--color-surface-hover);
+    border-color: var(--color-primary);
   }
 }
 
-.document-upload-card[data-dragging='true'] {
-  border-color: #0067ac;
-  background-color: #eaf5fc;
+.document-upload-card[data-dragging='true'] .document-drop-surface {
+  border-color: var(--color-primary);
+  background-color: var(--color-secondary-hover);
+}
+
+.document-clay-icon {
+  width: calc(126 * var(--review-pixel));
+  aspect-ratio: 126 / 115;
+  object-fit: contain;
+  max-width: 38%;
+  flex: none;
+}
+.document-registration .document-primary-action,
+.document-upload-card .document-primary-action {
+  min-width: calc(117 * var(--review-pixel));
+  height: calc(38 * var(--review-pixel));
+  border-radius: calc(12 * var(--review-pixel));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .document-drop-surface {
+    transition: none;
+  }
+}
+
+.document-status.sona-clay {
+  --clay-base: #f5f1ea;
+  background: var(--clay-base);
+  line-height: normal;
+  box-shadow:
+    0 calc(2 * var(--review-pixel)) calc(5 * var(--review-pixel)) #29405714,
+    inset 0 calc(2 * var(--review-pixel)) calc(3 * var(--review-pixel)) #ffffff2e,
+    inset 0 calc(-3 * var(--review-pixel)) calc(4 * var(--review-pixel)) #29405724;
+}
+
+.document-status.sona-clay[data-tone='uploading'] {
+  --clay-ink: #526e88;
+}
+
+.document-status.sona-clay[data-tone='success'] {
+  --clay-base: #e4ece0;
+  --clay-ink: #36533c;
+}
+
+.document-upload-card {
+  min-height: calc(310 * var(--review-pixel));
+  padding: calc(17 * var(--review-pixel)) calc(14 * var(--review-pixel))
+    calc(25 * var(--review-pixel));
+}
+
+.document-card-heading {
+  padding-inline: calc(6 * var(--review-pixel));
+}
+
+.document-drop-surface {
+  margin-top: calc(23 * var(--review-pixel));
+  background: #eaf3fa;
+}
+
+.document-card-actions {
+  margin-top: calc(30 * var(--review-pixel));
+  padding-inline: calc(10 * var(--review-pixel));
 }

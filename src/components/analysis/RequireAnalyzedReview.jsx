@@ -25,12 +25,15 @@ export default function RequireAnalyzedReview({ children }) {
         <p role="alert">{analysisLookupError}</p>
         <button
           type="button"
-          className="text-[#0067ac] underline"
+          className="text-(color:--color-link) underline"
           onClick={() => void detail.refetch()}
         >
           상태 다시 확인
         </button>
-        <Link to={mock ? '/reviews?mock=1' : '/reviews'} className="ml-4 text-[#0067ac] underline">
+        <Link
+          to={mock ? '/reviews?mock=1' : '/reviews'}
+          className="ml-4 text-(color:--color-link) underline"
+        >
           검수 홈으로 가기
         </Link>
       </main>
@@ -38,7 +41,7 @@ export default function RequireAnalyzedReview({ children }) {
   }
   if (!detail.isFetchedAfterMount || detail.isFetching) {
     return (
-      <p role="status" className="p-8 text-[#64748b]">
+      <p role="status" className="p-8 text-(color:--color-sub-text)">
         분석 상태를 확인하고 있어요.
       </p>
     );

@@ -1,14 +1,15 @@
 import { useEffect, useId, useRef } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import alertIcon from '@/assets/document-registration/alert.svg';
-import summaryIllustration from '@/assets/document-registration/summary.svg';
-import policyIllustration from '@/assets/document-registration/policy.svg';
 import DocumentUploadCard from '@/components/documents/DocumentUploadCard';
+import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { useDocumentRegistration } from '@/hooks/useDocumentRegistration';
 import { createAnalysisIntent } from './analysisProgressState';
 import { documentReviewPath, fileErrors, hasRequiredDocuments } from './documentRegistrationState';
+import { workflowMotionAllowed } from './workflowMotion';
+import './documentRegistration.css';
 
 const steps = ['02 검수 홈', '03 문서 등록', '04 분석 진행'];
 
@@ -17,13 +18,11 @@ const fields = [
     kind: 'summary',
     title: '상품요약서(설명서)',
     description: '상품요약서·설명서 PDF를 여기에 놓으세요.',
-    illustration: summaryIllustration,
   },
   {
     kind: 'policy',
     title: '약관',
     description: '보험약관 PDF를 여기에 놓으세요.',
-    illustration: policyIllustration,
   },
 ];
 
@@ -43,38 +42,41 @@ function analysisHint(documents, uploading) {
   return analysisHints.empty;
 }
 
-function useConfirmLeaving(isBusy, hasPendingWork) {
+function useConfirmLeaving(isBusy, hasPendingWork, hasSavedChanges) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      hasPendingWork() &&
+      (hasPendingWork() || hasSavedChanges) &&
       (currentLocation.pathname !== nextLocation.pathname ||
         currentLocation.search !== nextLocation.search),
   );
 
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
-    if (window.confirm('파일 작업이 진행 중이에요. 이 화면에서 나가시겠어요?')) {
+    const message = hasSavedChanges
+      ? '저장하지 않은 문서 변경이 있어요. 변경 사항을 버리고 나가시겠어요?'
+      : '파일 작업이 진행 중이에요. 이 화면에서 나가시겠어요?';
+    if (window.confirm(message)) {
       blocker.proceed();
     } else {
       blocker.reset();
     }
-  }, [blocker]);
+  }, [blocker, hasSavedChanges]);
 
   useEffect(() => {
-    if (!isBusy) return;
+    if (!isBusy && !hasSavedChanges) return;
     function beforeUnload(event) {
       event.preventDefault();
       event.returnValue = true;
     }
     window.addEventListener('beforeunload', beforeUnload);
     return () => window.removeEventListener('beforeunload', beforeUnload);
-  }, [isBusy]);
+  }, [isBusy, hasSavedChanges]);
 }
 
-function UploadProgressDialog({ progress }) {
+function UploadProgressDialog() {
   const dialog = useRef(null);
   const titleId = useId();
-  const waitingForSave = progress === 100;
+  const descriptionId = useId();
 
   useEffect(() => {
     const element = dialog.current;
@@ -86,32 +88,22 @@ function UploadProgressDialog({ progress }) {
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onCancel={(event) => event.preventDefault()}
-      className="m-auto min-h-[calc(150*var(--review-pixel))] w-[calc(400*var(--review-pixel))] max-w-[calc(100%-2rem)] rounded-[calc(18*var(--review-pixel))] bg-white p-[calc(24*var(--review-pixel))] text-[#172b4d] shadow-[0_2px_8px_#172b4d14] backdrop:bg-[#172b4d]/15"
+      className="workflow-dialog m-auto w-[420px] max-w-[calc(100%-2rem)] rounded-[20px] bg-(--color-surface) p-6 text-center text-(color:--color-text) shadow-[0_18px_48px_#172b4d26] backdrop:bg-(--color-text)/35 backdrop:backdrop-blur-[1px]"
     >
-      <h2
-        id={titleId}
-        aria-live="polite"
-        className="text-[length:calc(20*var(--review-pixel))] leading-[calc(28*var(--review-pixel))] font-medium"
-      >
-        {waitingForSave ? '서버의 등록 완료를 기다리고 있어요.' : '첨부 파일을 업로드하고 있어요.'}
-      </h2>
-      {progress === null ? (
-        <div
-          role="progressbar"
-          aria-label="첨부 파일 등록 중"
-          className="mt-5 size-5 rounded-full border-2 border-[#e2e8f0] border-t-[#0067ac] motion-safe:animate-spin"
+      <div className="flex min-h-[152px] flex-col items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="size-12 shrink-0 rounded-full border-4 border-(--color-progress-track) border-t-(--color-primary) motion-safe:animate-spin"
         />
-      ) : (
-        <div
-          role="progressbar"
-          aria-label="첨부 파일 전송률"
-          aria-valuenow={progress}
-          className="mt-[calc(29*var(--review-pixel))] h-[calc(4*var(--review-pixel))] overflow-hidden rounded-full bg-[#e2e8f0]"
-        >
-          <div className="h-full rounded-full bg-[#0067ac]" style={{ width: progress + '%' }} />
-        </div>
-      )}
+        <h2 id={titleId} className="mt-5 text-[22px] leading-7 font-semibold break-keep">
+          첨부 파일을 업로드하고 있어요.
+        </h2>
+        <p id={descriptionId} className="mt-2 text-[15px] leading-6 text-(color:--color-sub-text)">
+          잠시만 기다려 주세요.
+        </p>
+      </div>
     </dialog>
   );
 }
@@ -121,7 +113,8 @@ function UploadAlert({ id, error, onRetry, disabled, title }) {
     <div
       id={id}
       role="alert"
-      className="flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-[#e2e8f0] px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-[#a44b00] shadow-[0_2px_4px_#172b4d14]"
+      className="workflow-feedback sona-clay flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-(--color-incorrect) px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))]"
+      data-tone="danger"
     >
       <img
         src={alertIcon}
@@ -137,7 +130,7 @@ function UploadAlert({ id, error, onRetry, disabled, title }) {
           type="button"
           disabled={disabled}
           onClick={onRetry}
-          className="rounded-md border border-[#e2e8f0] px-3 py-1 text-[#0067ac]"
+          className="workflow-control workflow-press sona-action sona-clay"
         >
           다시 시도
         </button>
@@ -157,13 +150,15 @@ function DocumentRegistration({
   fromQuestionSelection,
 }) {
   const navigate = useNavigate();
-  const registration = useDocumentRegistration({ reviewId, mock, scenario });
-  const { detail, documents, errors, failure, uploading, locked, canRegister } = registration;
-  useConfirmLeaving(uploading, registration.hasPendingWork);
+  const registration = useDocumentRegistration({ reviewId, mock, scenario, fromQuestionSelection });
+  const { detail, documents, errors, failure, uploading, locked, canRegister, hasSavedChanges } =
+    registration;
+  useConfirmLeaving(uploading, registration.hasPendingWork, hasSavedChanges);
   const restored = Boolean(reviewId);
   const hasSavedDocuments = restored && detail.isSuccess && hasRequiredDocuments(documents);
   const questionsPath =
     fromQuestionSelection &&
+    !hasSavedChanges &&
     hasSavedDocuments &&
     !detail.isFetching &&
     (mock || detail.data.currentStep === 'QUESTION_SELECT')
@@ -183,7 +178,7 @@ function DocumentRegistration({
       if (questionsPath) {
         navigate(questionsPath);
       } else if (analysisPath) {
-        navigate(analysisPath, { state: { analysisIntent: createAnalysisIntent(reviewId) } });
+        navigate(analysisPath);
       }
       return;
     }
@@ -193,37 +188,47 @@ function DocumentRegistration({
     navigate(destination || documentReviewPath(result.reviewId, search), {
       replace: true,
       state: destination ? { analysisIntent: createAnalysisIntent(result.reviewId) } : undefined,
+      viewTransition: workflowMotionAllowed(),
     });
   }
 
   const hasErrors = fields.some(({ kind }) => errors[kind]);
-  const statusText = restored
-    ? detail.data
-      ? '등록된 검수의 문서 정보를 표시하고 있어요.'
-      : detail.isPending
-        ? '등록된 문서를 불러오고 있어요.'
-        : ''
-    : failure?.uncertain
-      ? ''
-      : analysisHint(documents, uploading);
+  let statusText = '';
+  if (hasSavedChanges) {
+    statusText = hasRequiredDocuments(documents)
+      ? '현재 서버에서는 등록된 문서를 변경하고 다시 분석할 수 없어요.'
+      : analysisHint(documents);
+  } else if (restored) {
+    if (detail.data) statusText = '등록된 검수의 문서 정보를 표시하고 있어요.';
+    else if (detail.isPending) statusText = '등록된 문서를 불러오고 있어요.';
+  } else if (!failure?.uncertain) {
+    statusText = analysisHint(documents, uploading);
+  }
 
   return (
-    <ReviewWorkspaceLayout homePath={homePath} reportPath={reportPath}>
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+    <ReviewWorkspaceLayout
+      homePath={homePath}
+      reportPath={reportPath}
+      viewTransition={workflowMotionAllowed()}
+      contentClassName="document-registration"
+      sidebarStyle="clay"
+      sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={uploading} />}
+    >
+      <div className="review-design-heading">
         <div>
-          <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold">
-            문서 등록
-          </h1>
-          <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-[#64748b]">
-            상품요약서(설명서)와 약관을 문서 종류에 맞게 첨부해 주세요.
+          <h1 className="review-design-title">문서 등록</h1>
+          <p className="review-design-description">
+            {mock && scenario === 'numeric'
+              ? '가상 보험상품의 상품설명서와 약관을 등록해 주세요.'
+              : '상품요약서(설명서)와 약관을 문서 종류에 맞게 첨부해 주세요.'}
           </p>
         </div>
-        <div className="lg:mt-[calc(7*var(--review-pixel))]">
-          <ReviewSteps steps={steps} current="03 문서 등록" />
+        <div className="review-design-steps">
+          <ReviewSteps clay steps={steps} current="03 문서 등록" />
         </div>
       </div>
 
-      <div className="mt-[calc(26*var(--review-pixel))]">
+      <div className="mt-[calc(20*var(--review-pixel))]">
         {(hasErrors || failure || (restored && detail.isError)) && (
           <div className="mb-[calc(16*var(--review-pixel))] grid gap-[calc(8*var(--review-pixel))]">
             {fields.map(({ kind, title }) => {
@@ -252,15 +257,17 @@ function DocumentRegistration({
           </div>
         )}
 
-        <div className="grid gap-[calc(20*var(--review-pixel))] md:grid-cols-2">
+        <div className="grid gap-[calc(16*var(--review-pixel))] md:grid-cols-2">
           {fields.map(({ kind, ...field }) => (
             <DocumentUploadCard
               key={kind}
+              kind={kind}
               {...field}
               document={documents[kind]}
               uploading={uploading}
-              saved={restored}
-              disabled={uploading || locked}
+              saved={registration.isSavedDocument(kind)}
+              readOnly={restored && !fromQuestionSelection}
+              disabled={locked}
               errorId={errors[kind] ? `${kind}-upload-error` : undefined}
               onAttach={(files) => registration.attach(kind, files)}
               onRemove={() => registration.remove(kind)}
@@ -268,29 +275,36 @@ function DocumentRegistration({
           ))}
         </div>
 
-        <footer className="mt-[calc(27*var(--review-pixel))] flex flex-wrap items-center justify-between gap-4 border-t border-[#e2e8f0] pt-[calc(17*var(--review-pixel))]">
+        <footer className="mt-[calc(27*var(--review-pixel))] flex flex-wrap items-center justify-between gap-4 border-t border-(--color-border) pt-[calc(17*var(--review-pixel))]">
           <p
-            className={`text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-[#0067ac]' : 'text-[#64748b]'}`}
+            className={`workflow-control text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-(color:--color-link)' : 'text-(color:--color-sub-text)'}`}
             aria-live="polite"
           >
-            {statusText}
+            <span key={statusText} className="workflow-feedback inline-block">
+              {statusText}
+            </span>
           </p>
           <button
             type="button"
             disabled={!canProceed}
             aria-busy={uploading}
             onClick={beginAnalysis}
-            className="h-[calc(44*var(--review-pixel))] w-[calc(159*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] bg-[#0067ac] text-[length:calc(16*var(--review-pixel))] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0067ac] disabled:bg-[#eaf5fc] disabled:text-[#64748b]"
+            className="workflow-control workflow-press sona-action sona-clay document-primary-action"
+            data-tone="primary"
           >
             {fromQuestionSelection
-              ? '검증 질문 선택으로'
-              : restored && detail.data && !analysisPath && hasRequiredDocuments(documents)
-                ? '등록 완료'
-                : '분석 시작'}
+              ? hasSavedChanges
+                ? '분석 시작하기'
+                : '검증 질문 선택으로'
+              : analysisPath
+                ? '분석 진행으로'
+                : restored && detail.data && hasRequiredDocuments(documents)
+                  ? '등록 완료'
+                  : '분석 시작'}
           </button>
         </footer>
       </div>
-      {uploading && <UploadProgressDialog progress={registration.progress} />}
+      {uploading && <UploadProgressDialog />}
     </ReviewWorkspaceLayout>
   );
 }
