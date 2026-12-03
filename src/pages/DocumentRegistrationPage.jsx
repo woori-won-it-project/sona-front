@@ -73,10 +73,10 @@ function useConfirmLeaving(isBusy, hasPendingWork, hasSavedChanges) {
   }, [isBusy, hasSavedChanges]);
 }
 
-function UploadProgressDialog({ progress }) {
+function UploadProgressDialog() {
   const dialog = useRef(null);
   const titleId = useId();
-  const waitingForSave = progress === 100;
+  const descriptionId = useId();
 
   useEffect(() => {
     const element = dialog.current;
@@ -88,36 +88,22 @@ function UploadProgressDialog({ progress }) {
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       onCancel={(event) => event.preventDefault()}
-      className="workflow-dialog m-auto min-h-[calc(150*var(--review-pixel))] w-[calc(400*var(--review-pixel))] max-w-[calc(100%-2rem)] rounded-[calc(18*var(--review-pixel))] bg-(--color-surface) p-[calc(24*var(--review-pixel))] text-(color:--color-text) shadow-[0_2px_8px_#172b4d14] backdrop:bg-(--color-text)/15"
+      className="workflow-dialog m-auto w-[420px] max-w-[calc(100%-2rem)] rounded-[20px] bg-(--color-surface) p-6 text-center text-(color:--color-text) shadow-[0_18px_48px_#172b4d26] backdrop:bg-(--color-text)/35 backdrop:backdrop-blur-[1px]"
     >
-      <h2
-        id={titleId}
-        aria-live="polite"
-        className="text-[length:calc(20*var(--review-pixel))] leading-[calc(28*var(--review-pixel))] font-medium"
-      >
-        {waitingForSave ? '서버의 등록 완료를 기다리고 있어요.' : '첨부 파일을 업로드하고 있어요.'}
-      </h2>
-      {progress === null ? (
-        <div
-          role="progressbar"
-          aria-label="첨부 파일 등록 중"
-          className="border-t-(var(--color-primary)) mt-5 size-5 rounded-full border-2 border-(--color-border) motion-safe:animate-spin"
+      <div className="flex min-h-[152px] flex-col items-center justify-center">
+        <span
+          aria-hidden="true"
+          className="size-12 shrink-0 rounded-full border-4 border-(--color-progress-track) border-t-(--color-primary) motion-safe:animate-spin"
         />
-      ) : (
-        <div
-          role="progressbar"
-          aria-label="첨부 파일 전송률"
-          aria-valuenow={progress}
-          className="mt-[calc(29*var(--review-pixel))] h-[calc(4*var(--review-pixel))] overflow-hidden rounded-full bg-(--color-progress-track)"
-        >
-          <div
-            className="workflow-progress sona-clay h-full rounded-full"
-            data-tone="primary"
-            style={{ transform: `scaleX(${progress / 100})` }}
-          />
-        </div>
-      )}
+        <h2 id={titleId} className="mt-5 text-[22px] leading-7 font-semibold break-keep">
+          첨부 파일을 업로드하고 있어요.
+        </h2>
+        <p id={descriptionId} className="mt-2 text-[15px] leading-6 text-(color:--color-sub-text)">
+          잠시만 기다려 주세요.
+        </p>
+      </div>
     </dialog>
   );
 }
@@ -318,7 +304,7 @@ function DocumentRegistration({
           </button>
         </footer>
       </div>
-      {uploading && <UploadProgressDialog progress={registration.progress} />}
+      {uploading && <UploadProgressDialog />}
     </ReviewWorkspaceLayout>
   );
 }
