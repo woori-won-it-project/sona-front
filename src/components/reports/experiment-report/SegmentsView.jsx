@@ -178,6 +178,7 @@ export default function SegmentsView({ report, paths }) {
                 persona={p}
                 questions={report.questions}
                 to={paths.persona(p.reviewPersonaId)}
+                compact
               />
             ))}
           </div>

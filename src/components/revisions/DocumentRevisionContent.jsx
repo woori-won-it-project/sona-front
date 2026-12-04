@@ -222,7 +222,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
         </div>
       )}
       <ol
-        className={`${scroll} workflow-swap revision-question-list -m-1 grid max-h-[calc(495*var(--review-pixel))] gap-[calc(12*var(--review-pixel))] p-1`}
+        className={`${scroll} workflow-swap revision-question-list -m-1 grid gap-[calc(12*var(--review-pixel))] p-1`}
       >
         {questions.map(
           ({

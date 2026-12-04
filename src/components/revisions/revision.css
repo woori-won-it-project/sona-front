@@ -9,7 +9,9 @@
   scrollbar-gutter: auto;
   padding: calc(8 * var(--review-pixel));
   margin: calc(-8 * var(--review-pixel));
+  margin-bottom: 0;
   gap: calc(18 * var(--review-pixel));
+  align-content: start;
 }
 
 .revision-panel,
@@ -44,7 +46,8 @@
   min-width: 0;
 }
 
-.revision-detail-column > :not(.revision-detail-column, .revision-detail-scroll) {
+.revision-detail-column
+  > :not(.revision-detail-column, .revision-detail-scroll, .revision-question-list) {
   flex-shrink: 0;
 }
 
