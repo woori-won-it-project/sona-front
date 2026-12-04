@@ -188,7 +188,7 @@ export default function QuestionList({
         )}
         {ready && questions.length === 0 && (
           <p className="text-[length:calc(15*var(--q))] text-(color:--color-sub-text)">
-            추천된 검증 질문이 없어요. 직접 질문을 작성해 주세요.
+            자동으로 추천할 질문을 찾지 못했어요. 직접 질문을 작성해 주세요.
           </p>
         )}
         <ul className="grid gap-[calc(12*var(--q))]">
