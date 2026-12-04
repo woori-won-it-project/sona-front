@@ -75,7 +75,7 @@ export default function SummaryView({ report, paths }) {
   const rankingTitle = `가장 높은 ${{ correct: '정답률', wrong: '오답률', critical: '치명적 오답률' }[sort]} TOP3`;
   const weak = weakestCells(personas);
   return (
-    <div className="report-summary mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+    <div className="report-summary mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
       {report.roundNumber > 1 && (
         <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-3 lg:col-span-2">
           {[
@@ -117,10 +117,10 @@ export default function SummaryView({ report, paths }) {
       )}
       <section
         aria-label="핵심 지표"
-        className="report-panel report-metric grid content-center gap-[calc(10*var(--r))] rounded-[calc(22*var(--r))] bg-(--color-selected) px-[calc(22*var(--r))] py-[calc(16*var(--r))] lg:min-h-[calc(186*var(--r))]"
+        className="report-panel report-metric grid content-center gap-[calc(10*var(--r))] rounded-[calc(22*var(--r))] bg-(--color-selected) px-[calc(22*var(--r))] pt-[calc(16*var(--r))] pb-[calc(12*var(--r))] lg:min-h-[calc(172*var(--r))]"
       >
         <h2 className="text-[length:calc(20*var(--r))] font-semibold">핵심 지표</h2>
-        <div className="grid gap-[calc(16*var(--r))] sm:grid-cols-2">
+        <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-2">
           {[
             [
               summary.overconfidentPersonaCount,
@@ -128,18 +128,18 @@ export default function SummaryView({ report, paths }) {
               '보장을 과대 이해한 고객',
             ],
             [summary.averageScore, '점', '평균 이해도 (100점 만점)'],
-          ].map(([value, unit, label], i) => (
+          ].map(([value, unit, label]) => (
             <div
               key={label}
-              className={`grid min-w-0 content-start gap-[calc(6*var(--r))] ${i ? 'sm:border-l sm:border-white/35 sm:pl-[calc(14*var(--r))]' : ''}`}
+              className="report-metric-value grid min-w-0 content-start gap-[calc(6*var(--r))]"
             >
-              <strong className="text-[length:calc(40*var(--r))] leading-tight font-bold whitespace-nowrap tabular-nums">
+              <strong className="flex flex-wrap items-baseline gap-x-[calc(4*var(--r))] text-[length:calc(40*var(--r))] leading-tight font-bold tabular-nums">
                 {value}
-                <small className="ml-[calc(3*var(--r))] text-[length:calc(17*var(--r))] font-medium text-(color:--color-link)">
+                <small className="text-[length:calc(17*var(--r))] font-medium whitespace-nowrap text-(color:--color-link)">
                   {unit}
                 </small>
               </strong>
-              <span className="text-[length:calc(15*var(--r))] text-(color:--color-body)">
+              <span className="text-[length:calc(15*var(--r))] wrap-anywhere break-keep text-(color:--color-body)">
                 {label}
               </span>
             </div>
@@ -148,31 +148,33 @@ export default function SummaryView({ report, paths }) {
       </section>
       <section
         aria-label="가장 오해가 많은 고객"
-        className={`${panel} report-weakest grid content-start gap-[calc(8*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))]`}
+        className={`${panel} report-weakest grid min-w-0 grid-cols-[minmax(0,max-content)_minmax(calc(48*var(--r)),1fr)_max-content] content-start gap-[calc(8*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] text-[length:calc(13*var(--r))]`}
       >
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className={cardTitle}>가장 오해가 많은 고객</h2>
-        </div>
+        <h2 className={`${cardTitle} col-span-full lg:mb-[calc(8*var(--r))]`}>
+          가장 오해가 많은 고객
+        </h2>
         {weak.map((cell) => (
           <div
             key={`${cell.age}-${cell.literacy}`}
-            className="grid grid-cols-[calc(116*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]"
+            className="col-span-full grid grid-cols-subgrid items-center"
           >
-            <span>
+            <span className="min-w-0 wrap-anywhere break-keep">
               {ageLabel(cell.age)} · 금융지식 {literacyLabel(cell.literacy)}
             </span>
             <Bar value={cell.value} color={COLORS.correct} label={`${cell.value}점`} />
-            <span className="text-right tabular-nums">{cell.value}점</span>
+            <span className="text-right whitespace-nowrap tabular-nums">{cell.value}점</span>
           </div>
         ))}
-        <div className="grid grid-cols-[calc(116*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))]">
+        <div className="col-span-full grid grid-cols-subgrid items-center">
           <span className={muted}>전체 평균</span>
           <Bar
             value={summary.averageScore}
             color={COLORS.correct}
             label={`전체 평균 ${summary.averageScore}점`}
           />
-          <span className="text-right tabular-nums">{summary.averageScore}점</span>
+          <span className="text-right whitespace-nowrap tabular-nums">
+            {summary.averageScore}점
+          </span>
         </div>
       </section>
       <section

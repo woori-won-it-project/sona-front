@@ -61,19 +61,24 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
       workflowStep="13"
       contentClassName="comparison-workspace"
       headerStart={
-        <RevisionLink
-          to={demoReport ? `?${returnToComparison}` : backPath}
-          className="review-header-previous mr-auto inline-flex items-center text-left text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60"
-        >
-          <NavigationArrow /> 이전 단계 · 재실험 분석 리포트
-        </RevisionLink>
+        demoReport && (
+          <RevisionLink
+            to={`?${returnToComparison}`}
+            className="review-header-previous mr-auto inline-flex items-center text-left text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60"
+          >
+            <NavigationArrow /> 이전 단계 · 재실험 분석 리포트
+          </RevisionLink>
+        )
       }
     >
-      <div className="persona-motion persona-screen">
-        <h1 className="text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold">
+      <div className="persona-motion persona-screen comparison-screen">
+        <h1 className="shrink-0 text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold">
           {demoReport ? '12 재실험 분석 리포트 목업' : '실험 비교'}
         </h1>
-        <div className="mt-[calc(22*var(--review-pixel))]" aria-busy={query.isFetching}>
+        <div
+          className="comparison-results mt-[calc(22*var(--review-pixel))]"
+          aria-busy={query.isFetching}
+        >
           {unavailable ? (
             <p role="status" className={notice}>
               같은 검수에 속한 서로 다른 완료 실험 중 비교 조건이 일치하는 이전 버전과 현재 버전을
@@ -112,7 +117,7 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
             </>
           )}
         </div>
-        <div className="mt-[calc(20*var(--review-pixel))]">
+        <div className="mt-[calc(20*var(--review-pixel))] shrink-0">
           {demoReport ? (
             <Link to={`?${returnToComparison}`} data-tone="mist" className={reportButton}>
               실험 비교로
