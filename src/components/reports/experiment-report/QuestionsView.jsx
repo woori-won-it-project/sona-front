@@ -46,7 +46,7 @@ function QuestionBody({ question, personaCount }) {
               <span className="rounded-[calc(6*var(--r))] bg-(--color-selected) px-[calc(7*var(--r))] py-[calc(4*var(--r))] text-center font-semibold whitespace-nowrap text-(color:--color-link)">
                 보기 {o.key}
               </span>
-              <span className="flex flex-wrap items-center gap-[calc(6*var(--r))]">
+              <span className="flex flex-wrap items-center gap-[calc(6*var(--r))] [&>span+span]:rounded-[calc(7*var(--r))]">
                 <span className="font-semibold">{o.text}</span>
                 <Pill tone={tone}>
                   {o.correct ? '정답' : o.critical ? resultLabel.critical : resultLabel.wrong}

@@ -92,9 +92,10 @@ function HowToRead({ onClose, personaCount, hasReadingTrace }) {
             ? '문항은 3지선다이고 승인 당시의 선택지와 채점 기준으로 자동 채점했어요.'
             : '문항은 3지선다이고 채점은 AI가 아니라 서버 코드가 해요. 아무것도 몰라도 약 33%는 맞혀요.'}
         </li>
-        <li>
-          <b className="text-(color:--color-text)">치명적 오답</b>은 보장을 실제보다 크게 믿은
-          답이에요. 민원으로 이어지기 쉬운 오해예요.
+        <li className="break-keep">
+          <b className="text-(color:--color-text)">치명적 오답</b>은 보험금 지급 조건이나 보장
+          범위를 실제보다 유리하게 이해한 답변이에요. 실제 보험금 청구 시 예상한 보장과 차이가
+          발생해 민원이나 분쟁으로 이어질 수 있어요.
         </li>
         <li>
           {hasReadingTrace === false

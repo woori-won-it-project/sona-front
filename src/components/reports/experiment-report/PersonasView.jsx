@@ -38,7 +38,7 @@ export default function PersonasView({ report, search, setSearch, paths }) {
   );
   return (
     <div className="report-personas">
-      <section className="report-persona-filters" aria-label="페르소나 필터">
+      <section className="report-panel report-persona-filters" aria-label="페르소나 필터">
         {choose('persona-age', '연령대', 'age', filters.ageGroup, AGE_GROUPS)}
         {choose('persona-literacy', '금융지식', 'lit', filters.literacy, LITERACY)}
         {choose('persona-house', '가구 형태', 'house', filters.household, HOUSEHOLDS)}

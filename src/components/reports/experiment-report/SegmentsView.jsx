@@ -29,13 +29,13 @@ const criticalBands = [
   { max: Infinity, label: '20건 이상', color: '#e59a91' },
 ];
 
-const emptyHeat = { background: '#e8eff6', color: 'var(--color-sub-text)' };
+const emptyHeat = { '--report-segment-cell-bg': '#e8eff6', color: 'var(--color-sub-text)' };
 
 function heat(value, bands, countMetric) {
   if (!Number.isFinite(value) || value < 0) return emptyHeat;
   if (countMetric ? !Number.isInteger(value) : value > 100) return emptyHeat;
   return {
-    background: bands.find(({ max }) => value < max).color,
+    '--report-segment-cell-bg': bands.find(({ max }) => value < max).color,
     color: 'var(--color-text)',
   };
 }
@@ -152,6 +152,7 @@ export default function SegmentsView({
                     key={`${cell.age}-${cell.literacy}`}
                     type="button"
                     aria-pressed={pressed}
+                    data-has-value={cell.value != null}
                     aria-label={`${ageLabel(cell.age)} 금융지식 ${literacyLabel(cell.literacy)} ${cell.value ?? '값 없음'}${unit}, ${cell.people.length}명`}
                     onClick={() =>
                       setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })

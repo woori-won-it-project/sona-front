@@ -82,7 +82,9 @@ export function ResultLegend({ compact = false }) {
         [resultLabel.correct, COLORS.correct],
         [resultLabel.wrong, COLORS.wrong],
         [
-          compact ? resultLabel.critical : `${resultLabel.critical} (보장을 실제보다 크게 믿음)`,
+          compact
+            ? resultLabel.critical
+            : `${resultLabel.critical} (보험 보장 내용을 실제보다 유리하게 오해함)`,
           COLORS.critical,
         ],
       ].map(([label, color]) => (
