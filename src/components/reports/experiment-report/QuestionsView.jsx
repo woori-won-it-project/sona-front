@@ -1,6 +1,7 @@
 import FigmaImage from '@/components/FigmaImage';
 import { useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigationType } from 'react-router';
+import filterChevron from '@/assets/analysis-report/filter-chevron.svg';
 import bookIcon from '@/assets/figma-icons/report-book.png';
 import notepadIcon from '@/assets/figma-icons/report-notepad.png';
 import checklistIcon from '@/assets/figma-icons/report-checklist.png';
@@ -151,6 +152,10 @@ function QuestionBody({ question, personaCount }) {
 
 /** 문항별: Q1부터 순서대로, 누르면 펼친다 (주소: report/questions/:questionId) */
 export default function QuestionsView({ report, openId, paths }) {
+  const { state } = useLocation();
+  const navigationType = useNavigationType();
+  // 목록과 상세 사이에서 카드가 다시 마운트되어도 클릭 직전 방향에서 회전을 시작한다.
+  const previousOpenId = navigationType === 'REPLACE' ? state?.questionChevronFrom : undefined;
   const openedQuestion = useRef(null);
 
   useLayoutEffect(() => {
@@ -184,6 +189,9 @@ export default function QuestionsView({ report, openId, paths }) {
       >
         {report.questions.map((q) => {
           const open = String(openId) === String(q.questionId);
+          const rotation = open
+            ? `rotate-180 ${previousOpenId !== undefined ? 'motion-safe:starting:rotate-0' : ''}`
+            : `rotate-0 ${previousOpenId === String(q.questionId) ? 'motion-safe:starting:rotate-180' : ''}`;
           return (
             <div
               key={q.questionId}
@@ -194,10 +202,11 @@ export default function QuestionsView({ report, openId, paths }) {
             >
               <Link
                 to={open ? paths.view('questions') : paths.question(q.questionId)}
+                state={{ questionChevronFrom: openId ?? null }}
                 replace
                 preventScrollReset
                 aria-expanded={open}
-                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(280*var(--r))_calc(20*var(--r))]"
+                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_minmax(0,calc(240*var(--r)))_calc(20*var(--r))]"
               >
                 <span className="text-[length:calc(18*var(--r))] font-bold text-(color:--color-link)">
                   Q{q.number}
@@ -207,13 +216,17 @@ export default function QuestionsView({ report, openId, paths }) {
                     {q.title ?? `문항 ${q.number}`}
                     <Pill tone={LEVELS[q.level]?.tone}>{LEVELS[q.level]?.label}</Pill>
                   </b>
-                  <span className={`truncate text-[length:calc(13*var(--r))] ${muted}`}>
+                  <span
+                    className={`text-[length:calc(13*var(--r))] wrap-anywhere break-keep ${muted} ${open ? '' : 'line-clamp-2'}`}
+                  >
                     {q.questionText}
                   </span>
                 </span>
-                <span aria-hidden="true" className={`lg:order-4 ${muted}`}>
-                  {open ? '▴' : '▾'}
-                </span>
+                <span
+                  aria-hidden="true"
+                  style={{ maskImage: `url("${filterChevron}")` }}
+                  className={`size-[calc(24*var(--r))] justify-self-center bg-(--color-primary) mask-contain mask-center mask-no-repeat motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out lg:order-4 forced-colors:bg-[CanvasText] forced-colors:forced-color-adjust-none ${rotation}`}
+                />
                 <span className="col-span-full grid gap-[calc(4*var(--r))] lg:order-3 lg:col-span-1">
                   <ResultStack
                     correct={q.correctCount}

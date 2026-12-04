@@ -15,6 +15,11 @@ import {
 import { Bar, Pill, ResultLegend, ResultStack } from './ui';
 import { cardTitle, muted, panel, resultLabel } from './styles';
 
+const percentFormat = new Intl.NumberFormat('ko-KR', {
+  style: 'percent',
+  maximumFractionDigits: 1,
+});
+
 function directionParticle(text) {
   const last = text.at(-1);
   const syllable = last.charCodeAt(0) - 0xac00;
@@ -40,7 +45,7 @@ function QuestionSummary({ question }) {
   if (!hasCounts && !answer && !misconceptionText) return null;
 
   return (
-    <span className="text-[length:calc(13.5*var(--r))] wrap-anywhere">
+    <span className="text-[length:calc(13.5*var(--r))] leading-relaxed wrap-anywhere">
       {hasCounts && (
         <>
           <b className="tabular-nums">
@@ -72,6 +77,7 @@ export default function SummaryView({ report, paths }) {
   const { summary, questions, personas } = report;
   const [sort, setSort] = useState('critical');
   const top = topProblems(questions, summary.personaCount, 3, sort);
+  const questionNumberWidth = Math.max(1, ...top.map((q) => String(q.number).length)) + 2;
   const rankingTitle = `가장 높은 ${resultLabel[sort]}률 TOP3`;
   const weak = weakestCells(personas);
   return (
@@ -181,11 +187,11 @@ export default function SummaryView({ report, paths }) {
         aria-label={rankingTitle}
         className={`${panel} report-problems px-[calc(18*var(--r))] py-[calc(14*var(--r))] lg:col-span-2`}
       >
-        <div className="mb-[calc(14*var(--r))] flex flex-wrap items-baseline justify-between gap-2">
+        <div className="mb-[calc(10*var(--r))] flex flex-wrap items-center justify-between gap-x-[calc(16*var(--r))] gap-y-2">
           <h2 className={cardTitle} aria-live="polite">
             {rankingTitle}
           </h2>
-          <div className="flex flex-wrap items-center gap-[calc(14*var(--r))]">
+          <div className="flex flex-wrap items-center gap-x-[calc(16*var(--r))] gap-y-2">
             <select
               aria-label="문항 순위 정렬 기준"
               value={sort}
@@ -201,42 +207,62 @@ export default function SummaryView({ report, paths }) {
             <ResultLegend compact />
           </div>
         </div>
-        <ol>
-          {top.map((q, i) => (
-            <li
-              key={q.questionId}
-              className={
-                i
-                  ? 'mt-[calc(8*var(--r))] border-t border-(--color-border) pt-[calc(8*var(--r))]'
-                  : ''
-              }
-            >
-              <Link
-                to={paths.question(q.questionId)}
-                className="group grid min-h-[calc(74*var(--r))] grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-center gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,calc(50%_-_38*var(--r)))_minmax(0,1fr)]"
-              >
-                <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">
-                  {i + 1}
-                </span>
-                <span className="grid min-w-0 gap-[calc(3*var(--r))] [overflow-wrap:anywhere]">
-                  <span className="block min-w-0 text-[length:calc(15*var(--r))] font-bold [overflow-wrap:anywhere] whitespace-normal group-hover:text-(color:--color-link)">
-                    Q{q.number} · {q.title ?? q.questionText}
-                    <Pill tone={LEVELS[q.level]?.tone}>{LEVELS[q.level]?.label}</Pill>
+        <ol className="divide-y divide-(--color-border)">
+          {top.map((q, i) => {
+            const counts = {
+              correct: q.correctCount,
+              wrong: q.wrongCount + q.undeterminedCount,
+              critical: q.criticalCount,
+            };
+            const total = counts.correct + wrongTotal(q);
+            return (
+              <li key={q.questionId} className="py-[calc(4*var(--r))] first:pt-0 last:pb-0">
+                <Link
+                  to={paths.question(q.questionId)}
+                  className="group grid grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-start gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(9*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,3fr)_minmax(0,2fr)]"
+                >
+                  <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">
+                    {i + 1}
                   </span>
-                  <QuestionSummary question={q} />
-                </span>
-                <span className="col-start-2 lg:col-start-3">
-                  <ResultStack
-                    correct={q.correctCount}
-                    wrong={q.wrongCount + q.undeterminedCount}
-                    undetermined={q.undeterminedCount}
-                    critical={q.criticalCount}
-                    thin
-                  />
-                </span>
-              </Link>
-            </li>
-          ))}
+                  <span className="grid min-w-0 gap-[calc(3*var(--r))] wrap-anywhere">
+                    <span className="flex min-h-[calc(26*var(--r))] flex-wrap items-center gap-x-[calc(8*var(--r))] text-[length:calc(15*var(--r))] font-bold group-hover:text-(color:--color-link)">
+                      <span
+                        className="tabular-nums"
+                        style={{ minWidth: `${questionNumberWidth}ch` }}
+                      >
+                        Q{q.number}
+                      </span>
+                      {LEVELS[q.level] && (
+                        <Pill tone={LEVELS[q.level].tone}>{LEVELS[q.level].label}</Pill>
+                      )}
+                      {q.title && q.title !== q.questionText && <span>{q.title}</span>}
+                    </span>
+                    {q.questionText && (
+                      <span className="text-[length:calc(14*var(--r))] break-keep">
+                        {q.questionText}
+                      </span>
+                    )}
+                    <QuestionSummary question={q} />
+                  </span>
+                  <span className="col-start-2 grid min-w-0 gap-[calc(5*var(--r))] self-center lg:col-start-3">
+                    <span
+                      className={`text-right text-[length:calc(13*var(--r))] font-semibold tabular-nums ${sort === 'critical' ? 'text-(color:--report-result-critical-text)' : muted}`}
+                    >
+                      {resultLabel[sort]}률{' '}
+                      {total ? percentFormat.format(counts[sort] / total) : '–'}
+                    </span>
+                    <ResultStack
+                      correct={counts.correct}
+                      wrong={counts.wrong}
+                      undetermined={q.undeterminedCount}
+                      critical={counts.critical}
+                      thin
+                    />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ol>
       </section>
     </div>

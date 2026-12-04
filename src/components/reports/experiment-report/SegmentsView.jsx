@@ -91,26 +91,25 @@ export default function SegmentsView({
               </option>
             ))}
           </select>
-          <span className={`ml-[calc(8*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}>
-            가구 형태
-          </span>
-          <div
-            className="flex flex-wrap gap-[calc(6*var(--r))]"
-            role="group"
-            aria-label="가구 형태"
+          <label
+            className={`ml-[calc(8*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}
+            htmlFor="segment-household"
           >
-            {[[null, '전체'], ...HOUSEHOLDS].map(([key, label]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={household === key}
-                onClick={() => setHousehold(key)}
-                className={`rounded-full border px-[calc(12*var(--r))] py-[calc(5*var(--r))] text-[length:calc(13*var(--r))] focus-visible:outline-2 focus-visible:outline-(--color-primary) ${household === key ? 'border-(--color-primary) bg-(--color-selected) text-(color:--color-text)' : 'border-(--color-border) bg-(--color-surface)'}`}
-              >
+            가구 형태
+          </label>
+          <select
+            id="segment-household"
+            className="report-select report-segment-household-select"
+            value={household ?? ''}
+            onChange={(event) => setHousehold(event.target.value || null)}
+          >
+            <option value="">전체</option>
+            {HOUSEHOLDS.map(([key, label]) => (
+              <option key={key} value={key}>
                 {label}
-              </button>
+              </option>
             ))}
-          </div>
+          </select>
           <ul
             aria-label={legendLabel}
             className={`ml-auto flex flex-wrap gap-x-[calc(8*var(--r))] gap-y-1 text-[length:calc(11*var(--r))] ${muted}`}
