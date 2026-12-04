@@ -85,7 +85,6 @@ export default function PersonasView({ report, search, setSearch, paths }) {
                 persona={p}
                 questions={report.questions}
                 to={paths.persona(p.reviewPersonaId)}
-                showProfileAction
               />
             ))}
           </div>

@@ -56,16 +56,10 @@ function DocumentRevision({
       reportPath={reportPath}
       activeSection="report"
       workflowStep="09"
-      contentClassName={questionId ? 'revision-detail-content' : undefined}
+      contentClassName="revision-detail-content"
       scrollContent
     >
-      <div
-        className={
-          questionId
-            ? 'revision-detail-column lg:-mt-[calc(3*var(--review-pixel))]'
-            : 'lg:-mt-[calc(3*var(--review-pixel))]'
-        }
-      >
+      <div className="revision-detail-column lg:-mt-[calc(3*var(--review-pixel))]">
         <h1
           ref={heading}
           tabIndex={-1}
@@ -82,7 +76,7 @@ function DocumentRevision({
         </p>
         <div
           key={questionId ?? 'list'}
-          className={`mt-[calc(24*var(--review-pixel))] ${questionId ? (showComparison ? 'revision-detail-column' : 'revision-detail-scroll') : ''}`}
+          className={`mt-[calc(24*var(--review-pixel))] ${questionId ? (showComparison ? 'revision-detail-column' : 'revision-detail-scroll') : 'revision-detail-column'}`}
           tabIndex={questionId && !showComparison ? 0 : undefined}
         >
           {context.isError || !context.data ? (
@@ -107,19 +101,13 @@ function DocumentRevision({
             />
           )}
         </div>
-        {questionId ? (
-          <RevisionBackLink
-            to={listPath}
-            tone="primary"
-            className="pt-[calc(12*var(--review-pixel))] pb-[calc(32*var(--review-pixel))]"
-          >
-            ← 검증 문항 목록으로
-          </RevisionBackLink>
-        ) : (
-          <RevisionBackLink to={reportPath} tone="primary">
-            ← 분석 리포트로
-          </RevisionBackLink>
-        )}
+        <RevisionBackLink
+          to={questionId ? listPath : reportPath}
+          tone="primary"
+          className="py-[calc(32*var(--review-pixel))]"
+        >
+          {questionId ? '← 검증 문항 목록으로' : '← 분석 리포트로'}
+        </RevisionBackLink>
       </div>
     </ReviewWorkspaceLayout>
   );
