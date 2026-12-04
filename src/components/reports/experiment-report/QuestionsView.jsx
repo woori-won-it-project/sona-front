@@ -30,7 +30,7 @@ function QuestionBody({ question, personaCount }) {
   return (
     <div className="grid gap-[calc(18*var(--r))] px-[calc(18*var(--r))] pt-[calc(4*var(--r))] pb-[calc(22*var(--r))] lg:pl-[calc(76*var(--r))]">
       <section className="grid gap-[calc(8*var(--r))]">
-        <h3 className="text-[length:calc(14*var(--r))] font-bold">보기별로 고른 사람</h3>
+        <h3 className="text-[length:calc(14*var(--r))] font-bold">선택지별 응답 분포</h3>
         {question.options.map((o) => {
           const tone = o.correct
             ? 'result-correct'
