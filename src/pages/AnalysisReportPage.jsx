@@ -13,6 +13,7 @@ import wave from '@/assets/analysis-progress/wave.svg';
 import { isReportId } from '@/api/analysisReport';
 import { useExperimentReport } from '@/hooks/useExperimentReport';
 import { useReportVersions } from '@/hooks/useReportVersions';
+import { useReportPdfDownload } from '@/hooks/useReportPdfDownload';
 import SummaryView from '@/components/reports/experiment-report/SummaryView';
 import QuestionsView from '@/components/reports/experiment-report/QuestionsView';
 import SegmentsView from '@/components/reports/experiment-report/SegmentsView';
@@ -135,6 +136,7 @@ export default function AnalysisReportPage() {
     query.data && mockVersion
       ? { ...query.data, roundNumber: mockVersion.roundNumber }
       : query.data;
+  const pdf = useReportPdfDownload({ report, query, reviewId, experimentId, mock, scenario });
   const alias =
     view === 'responses'
       ? 'personas'
@@ -254,7 +256,15 @@ export default function AnalysisReportPage() {
           revisionPath={revisionPath}
           onHowTo={() => setHowToOpen(true)}
           onCompare={() => setComparisonOpen(true)}
+          onDownload={pdf.download}
+          downloadDisabled={invalid || !pdf.canDownload}
+          downloading={pdf.pending}
         />
+        {!invalid && pdf.failed && (
+          <ReportNotice retry={pdf.download} pending={!pdf.canDownload}>
+            PDF를 만들지 못했어요. 잠시 후 다시 시도해 주세요.
+          </ReportNotice>
+        )}
         {!invalid && <ReportTabs current={tab} to={paths.view} />}
         <section
           key={`${experimentId}:${tab}:${questionId ?? reviewPersonaId ?? ''}`}
