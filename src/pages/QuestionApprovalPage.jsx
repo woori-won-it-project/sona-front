@@ -31,6 +31,7 @@ import {
 } from './questionApprovalState';
 import { closeWorkflowDialog } from './workflowMotion';
 import { resumePath } from './reviewHomeState';
+import { issueStepBack } from './questionStepBack';
 
 const steps = ['05 검증 질문 선택', '06 검증 문항 승인', '07 페르소나 선택'];
 const lookupError = '검증 문항을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
@@ -612,8 +613,8 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
     }
     setFeedback('');
     if (action === 'back') {
-      if (resumeState) navigate(questionPath, { state: resumeState });
-      else navigate(questionPath);
+      // 05 화면이 단계를 되돌리게 표시를 넘긴다 (브라우저 뒤로 가기는 표시가 없어 지금 단계 화면으로 돌아온다)
+      navigate(questionPath, { state: { ...resumeState, stepBack: issueStepBack() } });
       return;
     }
     if (action === 'complete' && personaStep) {

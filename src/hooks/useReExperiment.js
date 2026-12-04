@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getReExperiment, restartRerun } from '@/api/reExperiment';
 import { hasSavedExperimentResults } from '@/pages/personaConfigurationState';
+import { useResumeRefetch } from './useResumeRefetch';
 
 export function useReExperiment({ scope, handoff, mock, scenario, mode }) {
   const queryClient = useQueryClient();
@@ -49,6 +50,12 @@ export function useReExperiment({ scope, handoff, mock, scenario, mode }) {
         : false,
   });
 
+  // 잠금·절전에서 돌아오면 폴링 간격을 기다리지 않고 바로 다시 읽는다
+  useResumeRefetch(
+    experiment.data?.status === 'RUNNING' ||
+      (experiment.data?.status === 'COMPLETED' && !hasSavedExperimentResults(experiment.data)),
+    experiment.refetch,
+  );
   const action = useMutation({
     mutationFn: async (start) => {
       if (import.meta.env.DEV && mock) {

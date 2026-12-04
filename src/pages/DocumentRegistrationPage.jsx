@@ -1,5 +1,12 @@
 import { useEffect, useId, useRef } from 'react';
-import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import {
+  Navigate,
+  useBlocker,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 import alertIcon from '@/assets/document-registration/alert.svg';
 import DocumentUploadCard from '@/components/documents/DocumentUploadCard';
 import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
@@ -8,6 +15,7 @@ import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { useDocumentRegistration } from '@/hooks/useDocumentRegistration';
 import { createAnalysisIntent } from './analysisProgressState';
 import { documentReviewPath, fileErrors, hasRequiredDocuments } from './documentRegistrationState';
+import { resumePath } from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
 import './documentRegistration.css';
 
@@ -218,6 +226,17 @@ function DocumentRegistration({
   } else if (!failure?.uncertain) {
     statusText = analysisHint(documents, uploading);
   }
+
+  // 뒤로 가기·직접 진입: 분석이 진행 중이거나 다음 단계로 넘어간 검수는 그 화면으로 바꿔 간다.
+  // 05 화면에서 문서를 보러 온 경우(질문 선택 단계)만 이 화면에 머문다
+  const step =
+    !mock && restored && detail.isSuccess && !detail.isFetching ? detail.data?.currentStep : null;
+  const movedPath =
+    step && step !== 'DOC_UPLOAD' && !(fromQuestionSelection && step === 'QUESTION_SELECT')
+      ? resumePath(detail.data)
+      : null;
+  if (movedPath && movedPath !== '/documents/' + reviewId && !uploading)
+    return <Navigate replace to={movedPath} />;
 
   return (
     <ReviewWorkspaceLayout

@@ -47,7 +47,11 @@ function renderSelection(questions = []) {
 beforeEach(() => {
   vi.resetAllMocks();
   useMutation.mockImplementation(({ mutationFn }) => ({ mutateAsync: mutationFn }));
-  useQueryClient.mockReturnValue({ setQueryData, invalidateQueries: vi.fn() });
+  useQueryClient.mockReturnValue({
+    setQueryData,
+    invalidateQueries: vi.fn(),
+    getQueryData: vi.fn(),
+  });
 });
 
 afterEach(() => {
@@ -126,7 +130,7 @@ it('polls an accepted create and reads the saved question before changing the ca
   const completion = submitCustom(questionText);
   await vi.advanceTimersByTimeAsync(0);
   expect(setQueryData).not.toHaveBeenCalled();
-  expect(readManualAttempt('7')).toEqual({ jobId, questionId: null });
+  expect(readManualAttempt('7')).toEqual({ jobId, questionId: null, text: questionText });
 
   await vi.advanceTimersByTimeAsync(6_000);
   await expect(completion).resolves.toEqual({ status: 'success' });
@@ -174,7 +178,7 @@ it.each([404, 502])(
 
     const initial = renderSelection([createdQuestion]);
     await expect(initial.submitCustom(updatedText, 9)).resolves.toMatchObject({ status: 'check' });
-    expect(readManualAttempt('7')).toEqual({ jobId, questionId: 9 });
+    expect(readManualAttempt('7')).toEqual({ jobId, questionId: 9, text: updatedText });
 
     const other = { id: 8, text: '추천 질문', status: 'SELECTED', type: 'CASE_BASED' };
     const restored = renderSelection([other, createdQuestion]);
@@ -191,7 +195,7 @@ it('checks the list without repeating a create whose acceptance response was los
   client.get.mockResolvedValue(payload([serverQuestion]));
   const initial = renderSelection();
   await expect(initial.submitCustom(questionText)).resolves.toMatchObject({ status: 'check' });
-  expect(readManualAttempt('7')).toEqual({ jobId: null, questionId: null });
+  expect(readManualAttempt('7')).toEqual({ jobId: null, questionId: null, text: questionText });
 
   const restored = renderSelection();
   await expect(restored.checkManualJob()).resolves.toMatchObject({ status: 'unconfirmed' });

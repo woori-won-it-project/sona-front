@@ -9,6 +9,7 @@ import {
   resolveManualJob,
   storeManualAttempt,
 } from './manualQuestionJobs';
+import { analysisReviewKey } from './useAnalysisProgress';
 import {
   validateQuestion,
   validationErrors,
@@ -58,6 +59,16 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
   // 직접 작성 질문 작업 상태 (PENDING/QUEUED/RUNNING). 처리 중 팝업 안내에 쓴다
   const [manualStatus, setManualStatus] = useState(null);
   const restoredAttempt = useRef(pendingManual);
+  // 이미 이어서 확인한 작업. 같은 작업을 두 번 복원하지 않는다
+  const restoredJobId = useRef(pendingManual?.jobId ?? null);
+  // 검수 상세의 진행 중 직접 작성 작업 (sona-server activeManualQuestionJob). 05 화면 가드가 들어올 때 새로 읽은 상세를 쓴다
+  // (여기서 같은 조회를 또 구독하면 가드가 다시 읽는 동안 화면을 내렸다 올리므로 캐시만 읽는다)
+  const [serverJob] = useState(() =>
+    mock
+      ? null
+      : (queryClient.getQueryData(analysisReviewKey(reviewId, false))?.activeManualQuestionJob ??
+        null),
+  );
 
   useEffect(() => () => activeRequest.current?.abort(), []);
 
@@ -171,7 +182,7 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     }
 
     const questionText = text.trim();
-    const attempt = { jobId: null, questionId: questionId ?? null };
+    const attempt = { jobId: null, questionId: questionId ?? null, text: questionText };
     setManualFeedback('');
     setManualStatus(null);
     if (!mock) saveAttempt(attempt);
@@ -184,6 +195,7 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     if (aborted) return { status: 'ignored' };
     if (!mock && typeof data?.jobId === 'string' && data.jobId) {
       const accepted = { ...attempt, jobId: data.jobId };
+      restoredJobId.current = data.jobId;
       saveAttempt(accepted);
       return checkManualJob(accepted);
     }
@@ -262,12 +274,20 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     });
     if (aborted) return { status: 'ignored' };
     if (!data) return { status: 'check', message: manualJobCheckMessage };
+    if (data.missing) {
+      // 작업이 없어졌다(404): 결과를 알 수 없으니 목록을 새로 읽고 확인을 안내한다
+      saveAttempt(null);
+      void list.refetch();
+      return { status: 'unconfirmed', message: manualWriteUnknownMessage };
+    }
     if (data.failure) {
       saveAttempt(null);
       return manualError(data.failure, true);
     }
     applyManualQuestion(data.question, attempt.questionId);
     saveAttempt(null);
+    // 다른 탭·이전 방문에서 접수한 작업이면 그 사이 바뀐 목록도 함께 새로 읽는다
+    if (attempt.restored) void list.refetch();
     return { status: 'success' };
   }
 
@@ -289,12 +309,36 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
       if (cancelled) return;
       const attempt = restoredAttempt.current;
       restoredAttempt.current = null;
-      restoreManualJob(attempt);
+      restoreManualJob({ ...attempt, restored: true });
     });
     return () => {
       cancelled = true;
     };
   }, [ready]);
+
+  // 같은 탭의 기록이 없어도(새 탭·다른 브라우저) 서버에 진행 중인 작업이 있으면 이어서 확인한다
+  const restoreServerJob = useEffectEvent((job) => {
+    if (pendingManual || activeRequest.current || restoredJobId.current === job.jobId) return;
+    restoredJobId.current = job.jobId;
+    const attempt = {
+      jobId: job.jobId,
+      questionId: job.questionId ?? null,
+      text: typeof job.questionText === 'string' && job.questionText ? job.questionText : null,
+    };
+    saveAttempt(attempt);
+    void resumeManualJob({ ...attempt, restored: true });
+  });
+  const serverJobId = typeof serverJob?.jobId === 'string' ? serverJob.jobId : null;
+  useEffect(() => {
+    if (!ready || !serverJobId || pendingManual) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) restoreServerJob(serverJob);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, serverJobId, pendingManual, serverJob]);
 
   async function remove(id) {
     if (

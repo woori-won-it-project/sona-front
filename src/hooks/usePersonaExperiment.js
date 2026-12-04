@@ -5,6 +5,7 @@ import {
   personaExperimentApi,
   readApprovedQuestions,
 } from '@/api/personaExperiment';
+import { useResumeRefetch } from './useResumeRefetch';
 
 export function usePersonaExperiment({
   reviewId,
@@ -61,9 +62,25 @@ export function usePersonaExperiment({
     queryFn: async () => (mock ? (await getMockApi()).findExperiment({ reviewId }) : null),
     enabled: mock && Boolean(reviewId),
   });
-  const restoredId =
-    mock && !uncertain && recovery.isSuccess && !recovery.isFetching
+  // 실서버: 검수 상세의 진행 중 첫 실험(activeExperiment)으로 진행 화면을 복원한다. 설정 화면의 review 조회와 캐시를 함께 쓴다
+  const serverRecovery = useQuery({
+    ...queryOptions,
+    queryKey: [...scope, 'review'],
+    queryFn: async ({ signal }) => (await getApi()).getReview({ reviewId, signal }),
+    enabled: !mock && Boolean(reviewId) && experimentId == null && !uncertain,
+  });
+  const serverActive =
+    !mock && serverRecovery.isSuccess && !serverRecovery.isFetching
+      ? serverRecovery.data?.activeExperiment
+      : null;
+  const restoredId = mock
+    ? !uncertain && recovery.isSuccess && !recovery.isFetching
       ? recovery.data?.experimentId
+      : null
+    : !uncertain &&
+        serverActive?.experimentType === 'INITIAL' &&
+        Number.isSafeInteger(serverActive.experimentId)
+      ? serverActive.experimentId
       : null;
   const currentExperimentId = uncertain ? null : (experimentId ?? restoredId ?? null);
   const configuring = currentExperimentId == null && !uncertain;
@@ -123,6 +140,14 @@ export function usePersonaExperiment({
       return shouldPoll ? (mock ? 450 : 2000) : false;
     },
   });
+  // 잠금·절전에서 돌아오면 폴링 간격을 기다리지 않고 바로 다시 읽는다
+  useResumeRefetch(
+    currentExperimentId != null &&
+      (experiment.isError ||
+        experiment.data?.status === 'RUNNING' ||
+        (experiment.data?.status === 'COMPLETED' && experiment.data.resultsSaved !== true)),
+    experiment.refetch,
+  );
   const execution = useMutation({
     mutationFn: async ({ conditions, retryId }) => {
       const api = await getApi();
@@ -143,6 +168,7 @@ export function usePersonaExperiment({
     experiment,
     currentExperimentId,
     recovery,
+    serverRecovery,
     canExecute,
     executing: execution.isPending,
     execute: execution.mutateAsync,

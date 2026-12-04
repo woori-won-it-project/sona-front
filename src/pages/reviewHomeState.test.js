@@ -3,6 +3,9 @@ import {
   canDeleteReview,
   hasReport,
   resumePath,
+  activeRerunHandoff,
+  activeRerunPath,
+  isRunningStep,
   reviewMeta,
   stepProgress,
 } from './reviewHomeState';
@@ -54,8 +57,77 @@ describe('review home actions', () => {
     // 실험 이후 단계는 그 검수의 최신 리포트로 이어진다
     expect(resumePath({ ...review, currentStep: 'REVISION' })).toBe('/reviews/19/report');
     expect(resumePath({ ...review, currentStep: 'REPORT' })).toBe('/reviews/19/report');
-    expect(resumePath({ ...review, currentStep: 'EXPERIMENT' })).toBeNull();
     expect(resumePath({ ...review, reviewId: 0 })).toBeNull();
+  });
+
+  it('sends every step to its own screen, including a running experiment', () => {
+    const cases = [
+      ['DOC_UPLOAD', '/documents/19'],
+      ['ANALYZING', '/analysis/19'],
+      ['QUESTION_SELECT', '/questions/19'],
+      ['ANSWER_APPROVE', '/approval/19'],
+      ['PERSONA_SELECT', '/personas/19'],
+      ['EXPERIMENT', '/personas/19'],
+      ['REPORT', '/reviews/19/report'],
+      ['REVISION', '/reviews/19/report'],
+      ['REUPLOAD', '/reviews/19/report'],
+    ];
+    for (const [currentStep, path] of cases) {
+      expect(resumePath({ ...review, currentStep }), currentStep).toBe(path);
+    }
+    expect(resumePath({ ...review, currentStep: 'unknown' })).toBeNull();
+  });
+
+  it('restores the first experiment on the persona screen and a rerun on its own screen', () => {
+    const initial = {
+      experimentId: 41,
+      experimentType: 'INITIAL',
+      parentExperimentId: null,
+      roundNumber: 1,
+      status: 'RUNNING',
+      documentId: 7,
+      documentVersion: 1,
+    };
+    const experimenting = { ...review, currentStep: 'EXPERIMENT', activeExperiment: initial };
+    expect(resumePath(experimenting)).toBe('/personas/19');
+    expect(activeRerunHandoff(experimenting)).toBeNull();
+
+    const rerun = {
+      ...initial,
+      experimentId: 42,
+      experimentType: 'RERUN',
+      parentExperimentId: 41,
+      roundNumber: 2,
+      documentId: 9,
+      documentVersion: 2,
+    };
+    const rerunning = { ...experimenting, activeExperiment: rerun };
+    expect(resumePath(rerunning)).toBe('/reviews/19/experiments/42/rerun/2');
+    expect(activeRerunHandoff(rerunning)).toEqual({
+      experimentType: 'RERUN',
+      reviewId: '19',
+      experimentId: '42',
+      documentVersion: '2',
+      documentId: 9,
+      parentExperimentId: 41,
+    });
+    // 재실험 정보가 모자라면 07 화면으로 보낸다 (그 화면이 다시 확인한다)
+    for (const broken of [
+      { ...rerun, parentExperimentId: null },
+      { ...rerun, documentVersion: 1 },
+      { ...rerun, experimentId: '42' },
+    ]) {
+      expect(resumePath({ ...experimenting, activeExperiment: broken })).toBe('/personas/19');
+    }
+    expect(activeRerunPath({ ...rerunning, reviewId: 0 })).toBeNull();
+  });
+
+  it('marks only server-side running steps as in progress', () => {
+    expect(isRunningStep('ANALYZING')).toBe(true);
+    expect(isRunningStep('EXPERIMENT')).toBe(true);
+    for (const step of ['DOC_UPLOAD', 'PERSONA_SELECT', 'REPORT', undefined]) {
+      expect(isRunningStep(step)).toBe(false);
+    }
   });
 
   it('blocks deletion of completed, processing, and unknown reviews', () => {

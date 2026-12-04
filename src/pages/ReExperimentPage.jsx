@@ -1,5 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { documentRegistrationApi } from '@/api/documentRegistration';
+import { RouteLoading } from '@/components/LoadingSpinner';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import PersonaExperimentStatus, {
   PersonaExperimentHeading,
@@ -8,7 +11,7 @@ import '@/components/personas/personaMotion.css';
 import './reExperimentMotion.css';
 import { useReExperiment } from '@/hooks/useReExperiment';
 import { hasSavedExperimentResults } from './personaConfigurationState';
-import { reviewHomeRoute } from './reviewHomeState';
+import { activeRerunHandoff, resumePath, reviewHomeRoute } from './reviewHomeState';
 import { reportRoute } from './analysisReportState';
 import { workflowMotionAllowed } from './workflowMotion';
 
@@ -178,6 +181,29 @@ export default function ReExperimentPage({ handoff: handoffProp, homePath, getRe
     handoff.parentExperimentId != null &&
     String(handoff.parentExperimentId) !== experimentId &&
     Object.entries(scope).every(([key, value]) => String(handoff[key]) === value);
+  // 인계 정보 없이 들어온 경우(검수 홈 이어하기·새 탭): 검수 상세의 진행 중 재실험으로 다시 만든다
+  const recover = !mock && valid && !mode && !verifiedHandoff;
+  const detail = useQuery({
+    queryKey: ['rerun-recovery', reviewId],
+    queryFn: ({ signal }) => documentRegistrationApi.getReview({ reviewId, signal }),
+    enabled: recover,
+    retry: false,
+    gcTime: 0,
+  });
+  const recovered = recover && detail.isSuccess ? activeRerunHandoff(detail.data) : null;
+  const recoveredHandoff =
+    recovered && Object.entries(scope).every(([key, value]) => String(recovered[key]) === value)
+      ? recovered
+      : null;
+
+  if (recover && detail.isPending) return <RouteLoading />;
+  if (recover && detail.isSuccess && !recoveredHandoff) {
+    // 이 재실험이 이미 끝났거나 다른 실험이 진행 중이다: 검수의 지금 단계 화면으로 보낸다
+    const path =
+      resumePath(detail.data) ??
+      (detail.data?.status === 'COMPLETED' ? `/reviews/${reviewId}/report` : null);
+    if (path) return <Navigate replace to={path} state={{ resumedReviewId: reviewId }} />;
+  }
 
   if (!valid || (mode && (!mock || !['home', 'report'].includes(mode)))) {
     return (
@@ -195,7 +221,7 @@ export default function ReExperimentPage({ handoff: handoffProp, homePath, getRe
     <ReExperiment
       key={JSON.stringify([scope, mock, scenario, mode])}
       {...{ scope, mock, scenario, mode, homePath, getReportPath }}
-      handoff={verifiedHandoff ? handoff : null}
+      handoff={verifiedHandoff ? handoff : recoveredHandoff}
     />
   );
 }

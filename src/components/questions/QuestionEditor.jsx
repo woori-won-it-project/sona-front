@@ -27,8 +27,12 @@ export default function QuestionEditor({
   jobStatus = null,
   onCheck,
   mock,
+  // 다시 들어와 연 처리 중 팝업: 작업에서 얻은 작성 내용(없으면 null)과 작업 실패 사유
+  restoredText,
+  restoredFeedback = '',
 }) {
-  const [value, setValue] = useState(question?.text ?? '');
+  const [value, setValue] = useState(restoredText ?? question?.text ?? '');
+  const [feedbackSeen, setFeedbackSeen] = useState(false);
   const [showInputError, setShowInputError] = useState(false);
   const [serverFailure, setServerFailure] = useState(null);
   const [advisory, setAdvisory] = useState('');
@@ -42,7 +46,7 @@ export default function QuestionEditor({
   const titleId = useId();
   const fieldId = useId();
   const validation = validateQuestion(value, questions, question?.id);
-  const serverError = serverFailure?.message;
+  const serverError = serverFailure?.message ?? ((!feedbackSeen && restoredFeedback) || undefined);
   const inputError = validation.status === 'BLOCK' ? validation.reason : null;
   const errorMessage =
     !pendingManual && (showInputError || inputError === 'length') && inputError
@@ -164,12 +168,15 @@ export default function QuestionEditor({
             .filter(Boolean)
             .join(' ')}
           placeholder={
-            mock
-              ? '보험상품의 보장 기간, 횟수 또는 금액을 묻는 질문을 입력하세요.'
-              : '검증하고 싶은 질문을 입력하세요.'
+            restoredText === null && pendingManual
+              ? '작성한 질문을 처리하고 있어요'
+              : mock
+                ? '보험상품의 보장 기간, 횟수 또는 금액을 묻는 질문을 입력하세요.'
+                : '검증하고 싶은 질문을 입력하세요.'
           }
           onChange={(event) => {
             setValue(event.target.value);
+            setFeedbackSeen(true);
             setServerFailure(null);
             setAdvisory('');
             setWarning(null);

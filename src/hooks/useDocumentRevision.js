@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useResumeRefetch } from './useResumeRefetch';
 import { REVISION_POLL_MS, documentRevisionApi } from '@/api/documentRevision';
 
 const queryOptions = { retry: false, refetchOnWindowFocus: false };
@@ -104,6 +105,11 @@ export function useDocumentRevision({
     if (result.isSuccess) bulk.reset();
   }
 
+  // 잠금·절전에서 돌아오면 폴링 간격을 기다리지 않고 바로 다시 읽는다 (refetchInterval 과 같은 조건, 목업 포함)
+  useResumeRefetch(
+    Boolean(context.data?.questions?.some(({ generating }) => generating)),
+    context.refetch,
+  );
   const bulkTargets = bulkInFlight ? (bulk.variables ?? []) : [];
   return {
     scope,
@@ -147,6 +153,7 @@ export function useRevisionQuestion(revision, questionId) {
     refetchInterval: ({ state }) =>
       state.data?.state === 'processing' ? (useMock ? 600 : REVISION_POLL_MS) : false,
   });
+  useResumeRefetch(detail.data?.state === 'processing', detail.refetch);
   const mutationFilter = { mutationKey: [...queryKey, 'generate'], exact: true };
   const inFlight = useIsMutating(mutationFilter) > 0;
   const generation = useMutation({
