@@ -189,6 +189,11 @@ export function buildMockExperimentReport({ reviewId, experimentId, legacy = fal
             '세부 조건과 예외가 많아 가입 전에 확인이 필요하다.',
           ];
           const text = memo.map((line) => `- ${line}`).join('\n');
+          // 답할 때 본 메모 줄 (1부터): 정답을 적어 둔 줄. 예전 실험은 기록 없음(null)
+          let memoLine = 2;
+          for (const r of raw) {
+            r.answer.memoLines = legacy ? null : r.inMemo ? [memoLine++] : [];
+          }
           const correctCount = answers.filter((a) => a.gradingResult === 'CORRECT').length;
           people.push({
             raw,

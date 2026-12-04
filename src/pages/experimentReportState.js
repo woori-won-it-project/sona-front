@@ -213,6 +213,25 @@ export function memoKeys(questions) {
   return [...keys].filter((k) => k.length >= 2).sort((a, b) => b.length - a.length);
 }
 
+/**
+ * 메모 줄 번호(1부터) → 그 줄을 보고 답한 문항들 (페르소나가 답할 때 직접 고른 줄, 서버 answers[].memoLines).
+ * 숫자만 같은 다른 조항은 들어가지 않는다. 기록이 없는 예전 실험이면 null
+ */
+export function memoEvidence(answers, questions) {
+  if (!answers?.some((a) => Array.isArray(a.memoLines))) return null;
+  const byLine = new Map();
+  for (const a of answers) {
+    const q = questions.find((x) => String(x.questionId) === String(a.questionId));
+    if (!q) continue;
+    for (const n of a.memoLines ?? []) {
+      if (!byLine.has(n)) byLine.set(n, []);
+      if (!byLine.get(n).includes(q)) byLine.get(n).push(q);
+    }
+  }
+  for (const qs of byLine.values()) qs.sort((x, y) => x.number - y.number);
+  return byLine;
+}
+
 /** 한 줄을 [{ text, mark }] 조각으로 나눈다 */
 export function markSegments(line, keys) {
   if (!keys.length) return [{ text: line, mark: false }];
