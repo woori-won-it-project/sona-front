@@ -238,10 +238,22 @@
 
 .report-title {
   min-width: 0;
-  font-size: calc(30 * var(--r));
-  font-weight: 700;
-  line-height: 1.32;
   overflow-wrap: anywhere;
+}
+
+.report-page-title {
+  color: var(--color-text);
+  font-size: calc(34 * var(--review-pixel));
+  font-weight: 700;
+  line-height: calc(41 * var(--review-pixel));
+}
+
+.report-page-description {
+  margin-top: calc(8 * var(--review-pixel));
+  color: var(--color-sub-text);
+  font-size: calc(16 * var(--review-pixel));
+  font-weight: 400;
+  line-height: calc(24 * var(--review-pixel));
 }
 
 .report-version {
@@ -253,6 +265,7 @@
   padding-inline: calc(9 * var(--r));
   color: #577a9e;
   font-size: calc(24 * var(--r));
+  line-height: 1.32;
   font-variant-numeric: tabular-nums;
 }
 
@@ -402,19 +415,6 @@
   min-width: 0;
   justify-items: end;
   gap: calc(13.28 * var(--r));
-}
-
-.report-steps {
-  display: flex;
-  min-height: calc(34 * var(--r));
-  align-items: center;
-  justify-content: center;
-}
-
-.report-steps ol {
-  flex-wrap: wrap;
-  justify-content: end;
-  row-gap: calc(6 * var(--r));
 }
 
 .report-header-actions {
@@ -959,13 +959,6 @@
   background: #dce7f2;
 }
 
-@media (width < 44rem) {
-  .report-steps ol {
-    column-gap: calc(8 * var(--r));
-    font-size: calc(12 * var(--r));
-  }
-}
-
 @media (width >= 44rem) {
   .report-persona-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1001,19 +994,11 @@
     display: contents;
   }
 
-  .report-steps {
-    grid-area: 1 / 2;
-    width: calc(444 * var(--r));
-    justify-self: end;
-    margin-block-start: calc(35 * var(--r));
-    margin-inline-end: calc(-14.44 * var(--r));
-  }
-
   .report-header-guide {
     grid-area: 1 / 2;
     align-self: start;
     justify-self: end;
-    margin-block-start: calc(-7 * var(--r));
+    margin-block-start: calc(31.45 * var(--r));
   }
 
   .report-header-guide-tooltip {
@@ -1026,10 +1011,6 @@
 
   .report-header-actions {
     grid-column: 1 / -1;
-  }
-
-  .report-steps ol {
-    justify-content: center;
   }
 
   .report-persona-filters {

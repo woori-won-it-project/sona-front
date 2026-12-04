@@ -65,13 +65,17 @@ function DocumentRevision({
           className={`focus:outline-none ${
             questionId
               ? 'text-[length:calc(35*var(--review-pixel))] leading-[calc(41*var(--review-pixel))] font-semibold'
-              : 'text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold lg:h-[calc(41*var(--review-pixel))]'
+              : 'report-page-title'
           }`}
         >
           {questionId ? 'AI 수정 제안' : '수정할 문항 선택'}
         </h1>
         <p
-          className={`mt-[calc(11*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-(color:--color-sub-text) ${questionId ? 'leading-[calc(20*var(--review-pixel))]' : 'leading-[calc(24*var(--review-pixel))]'}`}
+          className={
+            questionId
+              ? 'mt-[calc(11*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] text-(color:--color-sub-text)'
+              : 'report-page-description'
+          }
         >
           {questionId
             ? '기존 설명문, 관련 약관, 검증 문항의 오답 분석을 바탕으로 작성한 제안입니다.'

@@ -57,15 +57,11 @@
     0 5px 8px #293f5638,
     inset 0 2px 3px #ffffff5c,
     inset 0 -3px 4px #293f5647;
-  border-radius: calc(14 * var(--review-pixel));
-  font-weight: 600;
 }
 
 .review-sidebar-clay .review-sidebar-resting {
   background: #efeae1;
   box-shadow: 0 3px 5px #293f560a;
-  border-radius: calc(12 * var(--review-pixel));
-  font-weight: 600;
 }
 
 .review-sidebar-icon {
@@ -76,14 +72,16 @@
 
 .review-sidebar-clay :is(.review-sidebar-selected, .review-sidebar-resting) {
   position: relative;
-  justify-content: center;
-  padding-inline: calc(45 * var(--review-pixel)) calc(18 * var(--review-pixel));
+  justify-content: flex-start;
+  border-radius: calc(14 * var(--review-pixel));
+  padding-inline: calc(64 * var(--review-pixel)) calc(18 * var(--review-pixel));
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .review-sidebar-clay .review-sidebar-icon {
   position: absolute;
-  inset-inline-start: calc(13 * var(--review-pixel));
+  inset-inline-start: calc(17 * var(--review-pixel));
 }
 
 .review-header-home.sona-clay {
@@ -308,16 +306,6 @@
 
 .review-workspace[data-surface='clay'] {
   background: #f7fafd;
-}
-
-.review-sidebar-clay nav > :is(a, button) {
-  position: relative;
-  justify-content: center;
-}
-
-.review-sidebar-clay .review-sidebar-icon {
-  position: absolute;
-  left: calc(17 * var(--review-pixel));
 }
 
 .review-sidebar-clay .review-sidebar-wave {

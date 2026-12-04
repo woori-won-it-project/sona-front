@@ -156,7 +156,7 @@ export default function ReviewWorkspaceLayout({
             data-workflow-step={workflowStep}
             className={`relative px-4 pt-[calc(19*var(--review-pixel))] pb-[calc(32*var(--review-pixel))] sm:px-6 lg:pr-[calc(48*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${contentClassName ?? ''}`}
           >
-            {workflowStep && (
+            {workflowStep && Number(workflowStep) < 8 && (
               <div className="mb-4 overflow-x-auto pb-1 lg:absolute lg:top-[calc(48*var(--review-pixel))] lg:right-[calc(48*var(--review-pixel))] lg:mb-0 lg:flex lg:h-[calc(34*var(--review-pixel))] lg:w-[calc(444*var(--review-pixel))] lg:items-center lg:justify-center lg:pb-0">
                 <ReviewWorkflowSteps current={workflowStep} />
               </div>
