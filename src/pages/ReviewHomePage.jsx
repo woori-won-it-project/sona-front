@@ -1,3 +1,4 @@
+import { clearCurrentMember } from '@/hooks/useCurrentMember';
 import FigmaImage from '@/components/FigmaImage';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -426,6 +427,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       await signOut.mutateAsync();
       if (import.meta.env.DEV && mock) {
         (await import('@/api/mocks/auth')).logoutMock();
+        await clearCurrentMember(queryClient, true);
         const filters = { queryKey: ['review-home', ['mock']] };
         await queryClient.cancelQueries(filters);
         queryClient.removeQueries(filters);

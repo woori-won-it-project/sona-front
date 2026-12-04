@@ -7,6 +7,8 @@ import clayHome from '@/assets/figma-icons/home.png';
 import clayHomeReturn from '@/assets/figma-icons/home-return.png';
 import clayReport from '@/assets/figma-icons/report.png';
 import clayCharacters from '@/assets/document-registration/clay-characters.png';
+import sidebarProfile from '@/assets/figma-icons/sidebar-profile.png';
+import { useCurrentMember } from '@/hooks/useCurrentMember';
 import ApprovalLogout from './ApprovalLogout';
 import './reviewWorkspace.css';
 import ReviewWorkflowSteps from './ReviewWorkflowSteps';
@@ -58,6 +60,9 @@ export default function ReviewWorkspaceLayout({
       ? '/reports' + (reportSearch.size ? '?' + reportSearch : '')
       : undefined);
   const clay = sidebarStyle === 'clay';
+  const footer = sidebarFooter ?? (clay && <ApprovalLogout mock={mock} disabled={!homePath} />);
+  const account = useCurrentMember(mock, Boolean(footer));
+  const member = account.isSuccess ? account.data : null;
   const logoClass =
     'block px-[calc(12*var(--review-pixel))] pt-[calc(30*var(--review-pixel))] text-[length:calc(25*var(--review-pixel))] leading-[calc(30*var(--review-pixel))] font-bold';
   return (
@@ -115,16 +120,29 @@ export default function ReviewWorkspaceLayout({
             src={waveSrc}
             alt=""
             width={292}
-            className={`pointer-events-none absolute left-1/2 hidden w-[calc(292*var(--review-pixel))] max-w-none -translate-x-1/2 lg:block ${clay ? 'review-sidebar-wave bottom-[calc(69*var(--review-pixel))] opacity-[.26]' : 'bottom-[calc(20*var(--review-pixel))]'}`}
+            className={`pointer-events-none absolute left-1/2 hidden w-[calc(292*var(--review-pixel))] max-w-none -translate-x-1/2 lg:block ${clay ? 'review-sidebar-wave opacity-[.26]' : 'bottom-[calc(20*var(--review-pixel))]'}`}
           />
           {clay && (
             <FigmaImage
               src={clayCharacters}
               alt=""
-              className="pointer-events-none absolute bottom-[calc(94*var(--review-pixel))] left-1/2 hidden w-[calc(208*var(--review-pixel))] -translate-x-1/2 lg:block"
+              className="review-sidebar-characters pointer-events-none absolute left-1/2 hidden w-[calc(208*var(--review-pixel))] -translate-x-1/2 lg:block"
             />
           )}
-          {sidebarFooter ?? (clay && <ApprovalLogout mock={mock} disabled={!homePath} />)}
+          {footer && (
+            <div className="review-sidebar-footer" data-has-member={member ? '' : undefined}>
+              {member && (
+                <div className="review-sidebar-profile">
+                  <img src={sidebarProfile} alt="" width={50} height={50} />
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{member.name}님</p>
+                    <p className="truncate">사번 {member.employeeNumber}</p>
+                  </div>
+                </div>
+              )}
+              {footer}
+            </div>
+          )}
         </aside>
         <div className="review-workspace-body min-w-0">
           <header

@@ -7,6 +7,7 @@
 - 인증이 필요한 API에서 `401 UNAUTHORIZED` 응답을 받으면 `POST /auth/refresh` 호출 → 성공 시 기존 요청 재시도. 재발급 인증 실패 시 로그인 화면으로 이동. 로그인 실패(`LOGIN_FAILED`)와 재발급 요청 자체는 자동 재발급 대상에서 제외하고, 재시도 무한 반복을 방지함.
 - Refresh Token Rotation을 사용하므로 동시에 여러 요청이 401을 받아도 재발급 요청은 한 번만 실행하도록 처리.
 - 로그아웃은 `POST /auth/logout` 호출. 성공 시 로그인 화면 이동.
+- 현재 회원 정보는 `GET /auth/me`로 조회한다. 요청에는 회원 ID, 본문, CSRF 헤더가 필요하지 않으며, 성공 시 `data.member.name`과 `data.member.employeeNumber`를 반환한다. 유효하지 않은 세션 또는 없는 회원은 `401 UNAUTHORIZED`로 응답한다 (sona-server #148).
 
 ### CSRF Token 사용 방식
 
