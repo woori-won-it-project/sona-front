@@ -28,6 +28,7 @@ import {
 } from './experimentReportState';
 import { hasReport, reviewHomeRoute, reviewMeta } from './reviewHomeState';
 import './analysisReport.css';
+import { reportResultColorVariables } from '@/components/reports/reportResultColors';
 import ReportHeader, { ReportTabs } from '@/components/reports/experiment-report/ReportHeader';
 
 const title = 'text-[length:calc(28*var(--r))] leading-[calc(33*var(--r))] font-bold break-words';
@@ -228,7 +229,7 @@ export default function AnalysisReportPage() {
     >
       <div
         className="report-page text-[length:calc(15*var(--r))]"
-        style={{ '--r': 'var(--review-pixel)' }}
+        style={{ '--r': 'var(--review-pixel)', ...reportResultColorVariables }}
       >
         <ReportHeader
           report={report}

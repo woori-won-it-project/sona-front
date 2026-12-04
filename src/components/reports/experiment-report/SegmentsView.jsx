@@ -79,7 +79,7 @@ export default function SegmentsView({
           </label>
           <select
             id="segment-metric"
-            className="report-select h-[calc(36*var(--r))]"
+            className="report-select h-[calc(36*var(--r))] w-[calc(228*var(--r))]"
             value={metric}
             onChange={(event) => setMetric(event.target.value)}
           >
@@ -91,25 +91,31 @@ export default function SegmentsView({
               </option>
             ))}
           </select>
-          <label
-            className={`ml-[calc(8*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}
-            htmlFor="segment-household"
+          <div
+            role="group"
+            aria-labelledby="segment-household-label"
+            className="flex min-w-0 flex-wrap items-center gap-[calc(8*var(--r))]"
           >
-            가구 형태
-          </label>
-          <select
-            id="segment-household"
-            className="report-select report-segment-household-select"
-            value={household ?? ''}
-            onChange={(event) => setHousehold(event.target.value || null)}
-          >
-            <option value="">전체</option>
-            {HOUSEHOLDS.map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
+            <span
+              id="segment-household-label"
+              className={`text-[length:calc(13*var(--r))] ${muted}`}
+            >
+              가구 형태
+            </span>
+            <div className="flex min-w-0 flex-wrap gap-[calc(6*var(--r))]">
+              {[[null, '전체'], ...HOUSEHOLDS].map(([key, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className="report-household-chip workflow-control"
+                  aria-pressed={household === key}
+                  onClick={() => setHousehold(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
           <ul
             aria-label={legendLabel}
             className={`ml-auto flex flex-wrap gap-x-[calc(8*var(--r))] gap-y-1 text-[length:calc(11*var(--r))] ${muted}`}

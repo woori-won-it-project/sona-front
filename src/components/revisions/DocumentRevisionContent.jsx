@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import NavigationArrow from '@/components/NavigationArrow';
-import '@/components/reports/reportResultColors.css';
 import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
 import documentIcon from '@/assets/figma-icons/approval-document.png';
@@ -274,7 +273,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
                       </span>
                     )}
                     {accuracy != null && (
-                      <span className="text-(color:--report-result-correct-text)">
+                      <span className="text-(color:--color-text)">
                         정답률 {Math.round(accuracy)}%
                       </span>
                     )}
