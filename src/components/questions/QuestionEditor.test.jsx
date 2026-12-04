@@ -23,6 +23,11 @@ describe('question editor while processing', () => {
       /data-question-action="editor-save"[^>]*>.*data-spinner.*처리 중<\/span><\/button>/s,
     );
     expect(html).not.toContain('질문 처리 중…');
+    // 스피너는 저장 버튼에만 있고 안내 줄은 글자만 보여 준다
+    expect(html.match(/data-spinner/g)).toHaveLength(1);
+    expect(html).toMatch(
+      /data-question-processing=""[^>]*>약관에서 근거를 찾고 보기를 만들고 있어요<\/p>/,
+    );
     expect(html).toMatch(/<textarea[^>]*disabled=""/);
     expect(html).toMatch(
       /<button type="button" disabled=""[^>]*data-question-action="editor-cancel"/,

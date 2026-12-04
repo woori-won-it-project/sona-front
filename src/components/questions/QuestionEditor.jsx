@@ -229,9 +229,8 @@ export default function QuestionEditor({
           <p
             role="status"
             data-question-processing=""
-            className="mt-[calc(10*var(--q))] flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(18*var(--q))] text-(color:--question-ink)"
+            className="mt-[calc(10*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(18*var(--q))] text-(color:--question-ink)"
           >
-            <Spinner className="size-[calc(13*var(--q))] border-2 text-(color:--color-primary)" />
             {processingMessage(jobStatus, slow)}
           </p>
         )}

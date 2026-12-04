@@ -19,7 +19,12 @@ import PersonasView from '@/components/reports/experiment-report/PersonasView';
 import PersonaDetail from '@/components/reports/experiment-report/PersonaDetail';
 import { button, muted, panel, primary } from '@/components/reports/experiment-report/styles';
 import { reportRoute, revisedDocumentRoute } from './analysisReportState';
-import { PERSONA_FILTER_KEYS } from './experimentReportState';
+import {
+  PERSONA_FILTER_KEYS,
+  SEGMENT_SOURCE,
+  segmentReturnSearch,
+  withoutSegmentState,
+} from './experimentReportState';
 import { hasReport, reviewHomeRoute, reviewMeta } from './reviewHomeState';
 import './analysisReport.css';
 import ReportHeader, { ReportTabs } from '@/components/reports/experiment-report/ReportHeader';
@@ -137,12 +142,18 @@ export default function AnalysisReportPage() {
           ? 'segments'
           : null;
 
+  // 고객 유형별에서 들어온 페르소나 상세는 고객 유형별 탭으로 표시하고 그 탭으로 돌아간다
+  const fromSegments = reviewPersonaId != null && search.get('from') === SEGMENT_SOURCE;
+  // 고객 유형별 전용 파라미터는 버전·탭·다른 화면 이동에 따라가지 않는다
+  const baseSearch = withoutSegmentState(search);
   const tab =
     questionId != null
       ? 'questions'
-      : reviewPersonaId != null || view === 'responses'
-        ? 'personas'
-        : (view ?? '');
+      : fromSegments
+        ? 'segments'
+        : reviewPersonaId != null || view === 'responses'
+          ? 'personas'
+          : (view ?? '');
   const invalid =
     !isReportId(reviewId) ||
     !isReportId(experimentId) ||
@@ -152,30 +163,47 @@ export default function AnalysisReportPage() {
 
   // 예전 주소(전체 응답표)는 페르소나 탭으로 옮긴다
   if (alias && !invalid)
-    return <Navigate replace to={reportRoute({ reviewId, experimentId, view: alias, search })} />;
+    return (
+      <Navigate
+        replace
+        to={reportRoute({ reviewId, experimentId, view: alias, search: baseSearch })}
+      />
+    );
 
   const personaFilters = new URLSearchParams();
   for (const key of PERSONA_FILTER_KEYS)
     if (search.get(key)) personaFilters.set(key, search.get(key));
   const withFilters = (path) =>
     personaFilters.size ? `${path}${path.includes('?') ? '&' : '?'}${personaFilters}` : path;
+  const personaPath = (id) =>
+    reportRoute({
+      reviewId,
+      experimentId,
+      view: `personas/${encodeURIComponent(id)}`,
+      search: baseSearch,
+    });
   const paths = {
-    view: (v) => reportRoute({ reviewId, experimentId, view: v, search }),
-    question: (id) => reportRoute({ reviewId, experimentId, questionId: id, search }),
-    persona: (id) =>
-      withFilters(
-        reportRoute({
-          reviewId,
-          experimentId,
-          view: `personas/${encodeURIComponent(id)}`,
-          search,
-        }),
-      ),
+    view: (v) => reportRoute({ reviewId, experimentId, view: v, search: baseSearch }),
+    question: (id) => reportRoute({ reviewId, experimentId, questionId: id, search: baseSearch }),
+    persona: (id) => withFilters(personaPath(id)),
+    // 고객 유형별 → 상세: 돌아올 탭(from=segments)과 그 탭의 상태(seg…)를 함께 넘긴다
+    segmentPersona: (id, segmentSearch) => {
+      const [path, query = ''] = personaPath(id).split('?');
+      const next = new URLSearchParams(query);
+      next.set('from', SEGMENT_SOURCE);
+      for (const [key, value] of segmentSearch) next.set(key, value);
+      return `${path}?${next}`;
+    },
   };
+  const segmentsPath = (() => {
+    const back = segmentReturnSearch(search);
+    const path = paths.view('segments');
+    return back.size ? `${path}${path.includes('?') ? '&' : '?'}${back}` : path;
+  })();
 
   const version = report?.roundNumber;
   const riskFree = report?.questions.every((q) => q.accuracy === 100);
-  const revisionSearch = new URLSearchParams(search);
+  const revisionSearch = new URLSearchParams(baseSearch);
   for (const key of PERSONA_FILTER_KEYS) revisionSearch.delete(key);
   revisionSearch.set('from', version > 1 ? '12' : '08');
   const revisionPath =
@@ -189,7 +217,7 @@ export default function AnalysisReportPage() {
 
   return (
     <ReviewWorkspaceLayout
-      homePath={reviewHomeRoute(mock, search)}
+      homePath={reviewHomeRoute(mock, baseSearch)}
       reportPath={!invalid ? paths.view('') : undefined}
       activeSection="report"
       scrollContent
@@ -207,9 +235,9 @@ export default function AnalysisReportPage() {
             reviewId,
             experimentId,
             onSelect: (id) =>
-              navigate(reportRoute({ reviewId, experimentId: id, view: tab, search })),
+              navigate(reportRoute({ reviewId, experimentId: id, view: tab, search: baseSearch })),
           }}
-          uploadPath={revisedDocumentRoute({ reviewId, experimentId, search })}
+          uploadPath={revisedDocumentRoute({ reviewId, experimentId, search: baseSearch })}
           revisionPath={revisionPath}
           onHowTo={() => setHowToOpen(true)}
           onCompare={() => setComparisonOpen(true)}
@@ -236,19 +264,19 @@ export default function AnalysisReportPage() {
             <ReportNotice>저장된 실험 응답이 없어요.</ReportNotice>
           ) : tab === 'questions' ? (
             <QuestionsView report={report} openId={questionId} paths={paths} />
-          ) : tab === 'segments' ? (
-            <SegmentsView report={report} paths={paths} />
-          ) : tab === 'personas' && reviewPersonaId != null ? (
+          ) : reviewPersonaId != null ? (
             persona ? (
               <PersonaDetail
                 report={report}
                 persona={persona}
                 paths={paths}
-                backTo={withFilters(paths.view('personas'))}
+                backTo={fromSegments ? segmentsPath : withFilters(paths.view('personas'))}
               />
             ) : (
               <ReportNotice>이 실험에 참여한 페르소나를 찾을 수 없어요.</ReportNotice>
             )
+          ) : tab === 'segments' ? (
+            <SegmentsView report={report} search={search} setSearch={setSearch} paths={paths} />
           ) : tab === 'personas' ? (
             <PersonasView report={report} search={search} setSearch={setSearch} paths={paths} />
           ) : (
@@ -264,7 +292,7 @@ export default function AnalysisReportPage() {
             }}
             mock={mock}
             scenario={scenario}
-            search={search}
+            search={baseSearch}
             styles={{ panel, muted, button, primary }}
             onClose={() => setComparisonOpen(false)}
           />

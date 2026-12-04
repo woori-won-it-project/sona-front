@@ -236,3 +236,51 @@ export function readPersonaFilters(search) {
     text: search.get('q') || '',
   };
 }
+
+// 고객 유형별 탭의 보는 값·가구 형태·선택 칸도 주소에 둔다: 페르소나 상세에 갔다 돌아와도 그대로.
+// 페르소나 필터(age, lit, house …)와 겹치지 않게 seg 로 시작한다.
+export const SEGMENT_KEYS = ['segMetric', 'segHouse', 'segCell'];
+export const SEGMENT_SOURCE = 'segments';
+
+const pairKeys = (pairs) => pairs.map(([key]) => key);
+
+/** 주소의 고객 유형별 상태. 잘못된 값은 기본값(평균 정답률, 전체, 선택 없음)으로 본다. */
+export function readSegmentState(search, questions = []) {
+  const metric = search.get('segMetric');
+  const household = search.get('segHouse');
+  const [age, literacy, extra] = (search.get('segCell') ?? '').split('.');
+  const metrics = ['average', 'critical', ...questions.map((q) => String(q.questionId))];
+  return {
+    metric: metrics.includes(metric) ? metric : 'average',
+    household: pairKeys(HOUSEHOLDS).includes(household) ? household : null,
+    selected:
+      extra == null && pairKeys(AGE_GROUPS).includes(age) && pairKeys(LITERACY).includes(literacy)
+        ? { age, literacy }
+        : null,
+  };
+}
+
+/** 고객 유형별 상태를 주소 검색 파라미터로. 기본값은 남기지 않는다. 다른 파라미터는 그대로 둔다. */
+export function writeSegmentState(search, { metric, household, selected }) {
+  const next = new URLSearchParams(search);
+  for (const key of SEGMENT_KEYS) next.delete(key);
+  if (metric && metric !== 'average') next.set('segMetric', metric);
+  if (household) next.set('segHouse', household);
+  if (selected) next.set('segCell', `${selected.age}.${selected.literacy}`);
+  return next;
+}
+
+/** 고객 유형별 전용 파라미터(seg…, from=segments)를 뺀 검색 파라미터. 버전·탭 이동에 쓴다. */
+export function withoutSegmentState(search) {
+  const next = new URLSearchParams(search);
+  for (const key of SEGMENT_KEYS) next.delete(key);
+  if (next.get('from') === SEGMENT_SOURCE) next.delete('from');
+  return next;
+}
+
+/** 고객 유형별에서 들어온 상세가 돌아갈 때 쓸 파라미터: from=segments 와 seg… 만 */
+export function segmentReturnSearch(search) {
+  const next = new URLSearchParams();
+  for (const key of SEGMENT_KEYS) if (search.get(key)) next.set(key, search.get(key));
+  return next;
+}
