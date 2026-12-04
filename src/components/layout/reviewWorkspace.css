@@ -143,35 +143,39 @@
   padding: 12px 2px 16px;
 }
 
+.review-sidebar-footer[data-has-member] {
+  padding: calc(9 * var(--review-pixel));
+  border-radius: calc(12 * var(--review-pixel));
+  background: linear-gradient(155deg, #f3e9dd, #eee1d3);
+}
+
 .review-sidebar-profile {
   display: flex;
   align-items: center;
-  gap: calc(7 * var(--review-pixel));
-  min-height: calc(27 * var(--review-pixel));
-  padding-inline: calc(8 * var(--review-pixel));
-  border-radius: calc(8 * var(--review-pixel));
-  background: rgb(233 226 215 / 55%);
+  gap: calc(3 * var(--review-pixel));
+  min-height: calc(50 * var(--review-pixel));
+  padding-inline-end: calc(5 * var(--review-pixel));
   color: var(--color-text);
-  font-size: calc(11 * var(--review-pixel));
-  line-height: calc(12 * var(--review-pixel));
+  font-size: calc(13 * var(--review-pixel));
+  line-height: 1.35;
 }
 
 .review-sidebar-profile p:first-child {
-  font-size: calc(13 * var(--review-pixel));
-  line-height: calc(14 * var(--review-pixel));
+  font-size: calc(16 * var(--review-pixel));
+  line-height: 1.35;
 }
 
 .review-sidebar-profile img {
-  width: calc(27 * var(--review-pixel));
-  height: calc(27 * var(--review-pixel));
+  width: calc(50 * var(--review-pixel));
+  height: calc(50 * var(--review-pixel));
   flex-shrink: 0;
   object-fit: contain;
 }
 
 .review-sidebar-footer[data-has-member] .document-sidebar-footer {
-  margin-top: calc(1 * var(--review-pixel));
-  border-top: 1px solid #e2dace;
-  padding-top: calc(2 * var(--review-pixel));
+  margin-top: calc(5 * var(--review-pixel));
+  border-top: 1px solid #d9cbbb;
+  padding: calc(9 * var(--review-pixel)) 0 0;
 }
 
 .document-sidebar-logout {
@@ -317,7 +321,20 @@
 }
 
 .review-sidebar-clay .review-sidebar-wave {
+  bottom: calc(69 * var(--review-pixel));
   left: calc(114 * var(--review-pixel));
+}
+
+.review-sidebar-characters {
+  bottom: calc(94 * var(--review-pixel));
+}
+
+.review-sidebar-clay:has(.review-sidebar-footer[data-has-member]) .review-sidebar-wave {
+  bottom: calc(132 * var(--review-pixel));
+}
+
+.review-sidebar-clay:has(.review-sidebar-footer[data-has-member]) .review-sidebar-characters {
+  bottom: calc(165 * var(--review-pixel));
 }
 
 @media (width < 64rem) {
@@ -341,6 +358,12 @@
   color: var(--color-text);
   --clay-base: #e9e2d7;
 }
+.review-workspace[data-surface='clay']
+  .review-sidebar-footer[data-has-member]
+  .document-sidebar-logout {
+  --clay-base: #f2e8dc;
+}
+
 .review-workspace
   .review-sidebar-clay
   .document-sidebar-logout

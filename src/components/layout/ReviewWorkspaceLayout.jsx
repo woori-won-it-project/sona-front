@@ -120,20 +120,20 @@ export default function ReviewWorkspaceLayout({
             src={waveSrc}
             alt=""
             width={292}
-            className={`pointer-events-none absolute left-1/2 hidden w-[calc(292*var(--review-pixel))] max-w-none -translate-x-1/2 lg:block ${clay ? 'review-sidebar-wave bottom-[calc(69*var(--review-pixel))] opacity-[.26]' : 'bottom-[calc(20*var(--review-pixel))]'}`}
+            className={`pointer-events-none absolute left-1/2 hidden w-[calc(292*var(--review-pixel))] max-w-none -translate-x-1/2 lg:block ${clay ? 'review-sidebar-wave opacity-[.26]' : 'bottom-[calc(20*var(--review-pixel))]'}`}
           />
           {clay && (
             <FigmaImage
               src={clayCharacters}
               alt=""
-              className="pointer-events-none absolute bottom-[calc(94*var(--review-pixel))] left-1/2 hidden w-[calc(208*var(--review-pixel))] -translate-x-1/2 lg:block"
+              className="review-sidebar-characters pointer-events-none absolute left-1/2 hidden w-[calc(208*var(--review-pixel))] -translate-x-1/2 lg:block"
             />
           )}
           {footer && (
             <div className="review-sidebar-footer" data-has-member={member ? '' : undefined}>
               {member && (
                 <div className="review-sidebar-profile">
-                  <img src={sidebarProfile} alt="" width={30} height={30} />
+                  <img src={sidebarProfile} alt="" width={50} height={50} />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{member.name}님</p>
                     <p className="truncate">사번 {member.employeeNumber}</p>
