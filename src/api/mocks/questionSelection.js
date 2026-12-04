@@ -59,7 +59,7 @@ const sampleCase = {
   registeredAt: '2024-01-15',
 };
 
-function wait(signal) {
+function wait(signal, ms = 550) {
   signal.throwIfAborted();
   return new Promise((resolve, reject) => {
     function abort() {
@@ -69,7 +69,7 @@ function wait(signal) {
     const timer = setTimeout(() => {
       signal.removeEventListener('abort', abort);
       resolve();
-    }, 550);
+    }, ms);
     signal.addEventListener('abort', abort, { once: true });
   });
 }
@@ -155,6 +155,15 @@ export function createMockQuestionSelectionApi(scenario) {
     return question;
   }
 
+  // manual-slow: 직접 작성 처리 중 화면 확인용. 대기 → 실행 상태를 알리고 90초 걸린다
+  async function slowManualJob(signal, onStatus) {
+    if (scenario !== 'manual-slow') return;
+    onStatus?.('QUEUED');
+    await wait(signal, 2_000);
+    onStatus?.('RUNNING');
+    await wait(signal, 88_000);
+  }
+
   function validateCustomQuestion(questionText, acceptAdvisory) {
     const mockQuestionIssue = import.meta.env.DEV
       ? mockQuestionValidationIssue(questionText, acceptAdvisory)
@@ -217,8 +226,9 @@ export function createMockQuestionSelectionApi(scenario) {
         mock: true,
       };
     },
-    async create({ reviewId, questionText, signal, acceptAdvisory }) {
+    async create({ reviewId, questionText, signal, acceptAdvisory, onStatus }) {
       await wait(signal);
+      await slowManualJob(signal, onStatus);
       failOnce('create', { status: 400, code: 'INVALID_INPUT' });
       validateCustomQuestion(questionText, acceptAdvisory);
       const review = getOrCreateReview(reviewId);
@@ -231,8 +241,9 @@ export function createMockQuestionSelectionApi(scenario) {
       review.questions.push(question);
       return question;
     },
-    async update({ reviewId, questionId, questionText, signal, acceptAdvisory }) {
+    async update({ reviewId, questionId, questionText, signal, acceptAdvisory, onStatus }) {
       await wait(signal);
+      await slowManualJob(signal, onStatus);
       failOnce('update', { status: 400, code: 'INVALID_INPUT' });
       const review = getOrCreateReview(reviewId);
       const question = findEditable(review, questionId);

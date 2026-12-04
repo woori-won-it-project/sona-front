@@ -128,11 +128,12 @@ function QuestionSelection({
       homePath={homePath}
       reportPath={reportPath}
       waveSrc={wave}
+      scrollContent
       sidebarStyle="clay"
       sidebarFooter={<ApprovalLogout mock={mock} disabled={busy} />}
       contentClassName="question-selection workflow-enter"
     >
-      <div className="[--q:var(--review-pixel)]">
+      <div className="[--q:var(--review-pixel)] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:pl-[calc(32*var(--q))]">
           <div className="min-w-0">
             <h1 className="text-[length:calc(38*var(--q))] leading-[calc(45*var(--q))] font-bold">
@@ -148,7 +149,7 @@ function QuestionSelection({
             <ReviewSteps clay steps={steps} current="05 검증 질문 선택" />
           </div>
         </div>
-        <div className="mt-[calc(20*var(--q))] grid gap-[calc(20*var(--q))] lg:grid-cols-[minmax(0,564fr)_minmax(0,396fr)]">
+        <div className="mt-[calc(20*var(--q))] grid gap-[calc(20*var(--q))] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,564fr)_minmax(0,396fr)] lg:grid-rows-[minmax(0,1fr)]">
           <QuestionList
             list={list}
             ready={selection.ready}
@@ -176,7 +177,7 @@ function QuestionSelection({
         </div>
         <footer
           aria-busy={saving || verifying}
-          className="question-panel mt-[calc(26*var(--q))] grid min-h-[calc(94*var(--q))] items-center gap-[calc(12*var(--q))] py-[calc(12*var(--q))] pr-[calc(24*var(--q))] pl-[calc(20*var(--q))] sm:grid-cols-[minmax(0,1fr)_auto]"
+          className="question-panel mt-[calc(26*var(--q))] grid min-h-[calc(94*var(--q))] shrink-0 items-center gap-[calc(12*var(--q))] py-[calc(12*var(--q))] pr-[calc(24*var(--q))] pl-[calc(20*var(--q))] sm:grid-cols-[minmax(0,1fr)_auto]"
         >
           <div className="min-w-0">
             <SelectedQuestions selected={selected} />
@@ -240,6 +241,7 @@ function QuestionSelection({
             questions={questions}
             validating={validating}
             pendingManual={pendingManual}
+            jobStatus={selection.manualStatus}
             onCheck={selection.checkManualJob}
             onClose={() => setEditor(null)}
             onSubmit={selection.submitCustom}

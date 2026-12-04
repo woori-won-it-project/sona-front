@@ -87,6 +87,22 @@ function shortMetric(text) {
   return null;
 }
 
+// "A랑 B는 얼마", "A와 B의 지급액은 몇 %"처럼 묻는 대상을 둘 이상 늘어놓은 숫자 질문 (정답이 둘이 된다)
+const listedTargets =
+  /([가-힣A-Za-z0-9]+?)(이랑|랑|와|과|\s+및)\s+[가-힣A-Za-z0-9]+(?:은|는|의)\s+(?:[가-힣A-Za-z0-9]+(?:은|는|이|가)\s+)?(?:얼마|며칠|몇)/gu;
+// '과'로 끝나는 낱말(경과, 초과, 치과 …)은 나열이 아니다
+const wordEndingInGwa = /(?:경|초|결|효|통|부|성|일|치|외|내|안|인|학|기)과$/u;
+// 두 대상의 차이·합계는 숫자 하나로 답한다
+const singleCombined = /차이|합계|합산|합친|총액/u;
+
+function listsNumericTargets(sentence) {
+  if (singleCombined.test(sentence)) return false;
+  for (const [, word, joiner] of sentence.matchAll(listedTargets)) {
+    if (joiner.trim() === '및' || !wordEndingInGwa.test(word + joiner)) return true;
+  }
+  return false;
+}
+
 export function classifyNumericQuestion(text) {
   const sentence = text.replace(/[.!?。]+$/gu, '').trim();
   const matches = [...sentence.matchAll(slots)];
@@ -97,7 +113,8 @@ export function classifyNumericQuestion(text) {
     matches.length > 1 ||
     shortMetrics.length > 1 ||
     (joinedMetrics.length === 2 && joinedMetrics.every(shortMetric)) ||
-    (matches.length && joinedMetrics.length > 1 && /각각|각기/u.test(sentence)) ||
+    (matches.length && /각각|각기/u.test(sentence)) ||
+    (matches.length && listsNumericTargets(sentence)) ||
     (matches.length && numericClauses.length > 1 && shortMetrics.length)
   )
     return { issue: 'compound' };

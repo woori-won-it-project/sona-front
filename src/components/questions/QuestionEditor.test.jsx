@@ -1,0 +1,49 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import QuestionEditor from './QuestionEditor';
+import { processingMessage } from '@/pages/questionSelectionState';
+
+const render = (props) =>
+  renderToStaticMarkup(
+    <QuestionEditor
+      question={{ id: 3, text: '암 진단비는 얼마인가요?' }}
+      questions={[]}
+      onClose={() => {}}
+      onSubmit={() => {}}
+      onCheck={() => {}}
+      {...props}
+    />,
+  );
+
+describe('question editor while processing', () => {
+  it('shows a spinner, the job status line and locks the dialog', () => {
+    const html = render({ validating: true, pendingManual: { jobId: 'j1' }, jobStatus: 'RUNNING' });
+    expect(html).toContain('약관에서 근거를 찾고 보기를 만들고 있어요');
+    expect(html).toMatch(
+      /data-question-action="editor-save"[^>]*>.*data-spinner.*처리 중<\/span><\/button>/s,
+    );
+    expect(html).not.toContain('질문 처리 중…');
+    expect(html).toMatch(/<textarea[^>]*disabled=""/);
+    expect(html).toMatch(
+      /<button type="button" disabled=""[^>]*data-question-action="editor-cancel"/,
+    );
+    expect(html).not.toMatch(/\d+초/);
+  });
+
+  it('shows no status line when idle', () => {
+    const html = render({ validating: false, pendingManual: null });
+    expect(html).not.toContain('data-question-processing');
+    expect(html).not.toContain('data-spinner');
+    expect(html).toContain('수정 저장');
+  });
+
+  it('picks the message from the job status and the 60 second mark', () => {
+    expect(processingMessage(null, false)).toBe('차례를 기다리고 있어요');
+    expect(processingMessage('PENDING', false)).toBe('차례를 기다리고 있어요');
+    expect(processingMessage('QUEUED', false)).toBe('차례를 기다리고 있어요');
+    expect(processingMessage('RUNNING', false)).toBe('약관에서 근거를 찾고 보기를 만들고 있어요');
+    expect(processingMessage('RUNNING', true)).toBe(
+      '평소보다 오래 걸리고 있어요. 조금만 더 기다려 주세요',
+    );
+  });
+});

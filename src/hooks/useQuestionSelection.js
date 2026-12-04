@@ -55,6 +55,8 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     mock ? null : readManualAttempt(reviewId),
   );
   const [manualFeedback, setManualFeedback] = useState('');
+  // 직접 작성 질문 작업 상태 (PENDING/QUEUED/RUNNING). 처리 중 팝업 안내에 쓴다
+  const [manualStatus, setManualStatus] = useState(null);
   const restoredAttempt = useRef(pendingManual);
 
   useEffect(() => () => activeRequest.current?.abort(), []);
@@ -171,10 +173,12 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     const questionText = text.trim();
     const attempt = { jobId: null, questionId: questionId ?? null };
     setManualFeedback('');
+    setManualStatus(null);
     if (!mock) saveAttempt(attempt);
     const { data, error, aborted } = await execute(editing ? 'update' : 'create', {
       questionId,
       questionText,
+      onStatus: setManualStatus,
       ...(import.meta.env.DEV && mock ? { acceptAdvisory } : {}),
     });
     if (aborted) return { status: 'ignored' };
@@ -252,7 +256,10 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
       return { status: 'unconfirmed', message: manualWriteUnknownMessage };
     }
 
-    const { data, aborted } = await execute('manualResult', attempt);
+    const { data, aborted } = await execute('manualResult', {
+      ...attempt,
+      onStatus: setManualStatus,
+    });
     if (aborted) return { status: 'ignored' };
     if (!data) return { status: 'check', message: manualJobCheckMessage };
     if (data.failure) {
@@ -337,6 +344,7 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
     validating:
       mutation.isPending && ['create', 'update', 'manualResult', 'list'].includes(operation),
     pendingManual,
+    manualStatus,
     manualFeedback,
     checkManualJob,
     resumeManualJob,

@@ -45,7 +45,13 @@ describe('question evidence sources and references', () => {
     expect(html).toContain(first.replaceAll('&', '&amp;'));
     expect(html).toContain(second.replaceAll('&', '&amp;'));
     expect(html.match(/링크 복사/g)).toHaveLength(2);
-    expect(html.indexOf('연령한정 특약')).toBeLessThan(html.indexOf('알릴의무'));
+    // 참고 자료에는 URL 과 복사 버튼만. 사례 제목은 근거 카드에만 있다
+    const references = html.slice(html.indexOf('참고 자료'));
+    expect(references).not.toContain('연령한정 특약');
+    expect(references).not.toContain('알릴의무');
+    expect(references.indexOf(first.replaceAll('&', '&amp;'))).toBeLessThan(
+      references.indexOf(second.replaceAll('&', '&amp;')),
+    );
     expect(html).toContain('select-text');
     expect(html).toContain('break-all');
   });

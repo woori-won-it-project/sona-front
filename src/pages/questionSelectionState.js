@@ -50,7 +50,7 @@ const guideEvidencePrefix = '[상품설명서 근거]';
 
 export function toEvidence({ generationReason, evidences, mock }) {
   const sections = new Map();
-  // 같은 URL 은 한 번만, API 순서대로. 어떤 사례인지 보이게 제목을 함께 둔다
+  // 같은 URL 은 한 번만, API 순서대로. 사례 제목은 근거 카드에 있으므로 URL 만 둔다
   const references = new Map();
   for (const item of evidences ?? []) {
     const isCase =
@@ -64,7 +64,7 @@ export function toEvidence({ generationReason, evidences, mock }) {
       .filter(Boolean)
       .join(' · ');
     const url = typeof item.sourceUrl === 'string' ? item.sourceUrl.trim() : '';
-    if (url && !references.has(url)) references.set(url, { url, title: item.caseTitle || null });
+    if (url && !references.has(url)) references.set(url, { url });
     if (!title && !item.evidenceText) continue;
     const label = isCase ? '관련 분쟁사례' : '관련 문서';
     const source = isCase
@@ -165,3 +165,14 @@ export async function confirmQuestionSelection({
   return verifyQuestionSelection({ api, reviewId, signal, scope });
 }
 import { pendingReviewWrite } from '@/hooks/pendingReviewWrites';
+
+// 처리 시작 후 이 시간이 지나면 오래 걸린다고 안내한다
+export const slowProcessingMs = 60_000;
+
+/** 처리 중 팝업 안내 문구. 작업 상태를 모르면(작업 번호를 받기 전) 대기 문구를 쓴다. */
+export function processingMessage(jobStatus, slow) {
+  if (slow) return '평소보다 오래 걸리고 있어요. 조금만 더 기다려 주세요';
+  return jobStatus === 'RUNNING'
+    ? '약관에서 근거를 찾고 보기를 만들고 있어요'
+    : '차례를 기다리고 있어요';
+}

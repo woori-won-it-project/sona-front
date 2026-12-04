@@ -94,7 +94,7 @@ it('uses document and case evidence with no placeholder output for absent source
       { label: '관련 문서', entries: [{ id: 1, title: 'terms.pdf · PDF p.3', text: 'Excerpt' }] },
       { label: '관련 분쟁사례', entries: [{ id: 2, title: '', text: 'Example' }] },
     ],
-    references: [{ url: 'https://example.com/source', title: null }],
+    references: [{ url: 'https://example.com/source' }],
   });
   expect(toEvidence({ generationReason: null, evidences: [] })).toBeNull();
 });
@@ -108,10 +108,7 @@ it('preserves distinct reference URLs in API order even when the evidence contai
     }),
   ).toMatchObject({
     sections: [],
-    references: [
-      { url: first, title: null },
-      { url: second, title: null },
-    ],
+    references: [{ url: first }, { url: second }],
   });
   expect(toEvidence({ evidences: [{ sourceUrl: '' }, { sourceUrl: '   ' }] })).toBeNull();
 });
@@ -378,7 +375,7 @@ describe('evidence source line and reference list', () => {
     expect(disputeSourceLine({ docKind: 'PRECEDENT', registeredAt: '2020-05-06' })).toBeNull();
   });
 
-  it('adds source lines to cards and lists every distinct reference with its case title', () => {
+  it('adds source lines to cards and lists every distinct reference URL without case titles', () => {
     const url = 'https://www.fss.or.kr/fss/bbs/B0000390/view.do?nttId=64440&menuNo=201193';
     const evidence = toEvidence({
       evidences: [
@@ -412,9 +409,6 @@ describe('evidence source line and reference list', () => {
       undefined,
       undefined,
     ]);
-    expect(evidence.references).toEqual([
-      { url, title: '연령한정 특약' },
-      { url: 'https://example.com/2', title: '두 번째' },
-    ]);
+    expect(evidence.references).toEqual([{ url }, { url: 'https://example.com/2' }]);
   });
 });
