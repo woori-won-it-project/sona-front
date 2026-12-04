@@ -36,6 +36,9 @@ const sampleEvidence = {
   disputeCaseId: null,
   caseTitle: null,
   sourceUrl: null,
+  docKind: null,
+  sourceKey: null,
+  registeredAt: null,
 };
 
 const sampleCase = {
@@ -51,6 +54,9 @@ const sampleCase = {
   disputeCaseId: 8,
   caseTitle: '보험금 지급 조건 관련 가상 사례',
   sourceUrl: null,
+  docKind: 'CASE',
+  sourceKey: null,
+  registeredAt: '2024-01-15',
 };
 
 function wait(signal) {

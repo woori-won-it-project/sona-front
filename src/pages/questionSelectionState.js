@@ -36,9 +36,22 @@ export function getSelectedQuestions(questions, selectedIds) {
   return selectedIds.map((id) => byId.get(id)).filter(Boolean);
 }
 
+const disputeKinds = { CASE: '분쟁사례', DECISION: '분쟁조정결정례', STANDARD: '분쟁처리기준' };
+
+/** "금융감독원 · 분쟁조정결정례 · 2006.09.01 게시". 종류나 게시일이 없으면 null (출처 줄을 숨긴다) */
+export function disputeSourceLine({ docKind, registeredAt }) {
+  const kind = disputeKinds[docKind];
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(registeredAt ?? '');
+  if (!kind || !date) return null;
+  return `금융감독원 · ${kind} · ${date[1]}.${date[2]}.${date[3]} 게시`;
+}
+
+const guideEvidencePrefix = '[상품설명서 근거]';
+
 export function toEvidence({ generationReason, evidences, mock }) {
   const sections = new Map();
-  const references = new Set();
+  // 같은 URL 은 한 번만, API 순서대로. 어떤 사례인지 보이게 제목을 함께 둔다
+  const references = new Map();
   for (const item of evidences ?? []) {
     const isCase =
       item.disputeCaseId != null || item.caseChunkId != null || Boolean(item.caseTitle);
@@ -50,14 +63,21 @@ export function toEvidence({ generationReason, evidences, mock }) {
     ]
       .filter(Boolean)
       .join(' · ');
-    if (typeof item.sourceUrl === 'string' && item.sourceUrl.trim()) references.add(item.sourceUrl);
+    const url = typeof item.sourceUrl === 'string' ? item.sourceUrl.trim() : '';
+    if (url && !references.has(url)) references.set(url, { url, title: item.caseTitle || null });
     if (!title && !item.evidenceText) continue;
     const label = isCase ? '관련 분쟁사례' : '관련 문서';
+    const source = isCase
+      ? disputeSourceLine(item)
+      : item.evidenceText?.startsWith(guideEvidencePrefix)
+        ? '출처: 업로드한 상품설명서'
+        : null;
     if (!sections.has(label)) sections.set(label, []);
     sections.get(label).push({
       id: item.evidenceId,
       title,
       text: item.evidenceText,
+      ...(source ? { source } : {}),
       ...(isCase
         ? {}
         : {
@@ -75,7 +95,7 @@ export function toEvidence({ generationReason, evidences, mock }) {
     sections: ['관련 문서', '관련 분쟁사례']
       .filter((label) => sections.has(label))
       .map((label) => ({ label, entries: sections.get(label) })),
-    references: [...references],
+    references: [...references.values()],
     mock,
   };
 }
