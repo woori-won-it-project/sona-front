@@ -14,7 +14,7 @@ function VersionSelect({ versions, reviewId, experimentId, onSelect }) {
     <label className="inline-flex min-w-0">
       <span className="sr-only">리포트 버전</span>
       <select
-        className="report-version-select"
+        className="report-select report-version-select"
         value={String(experimentId)}
         onChange={(event) => onSelect(event.target.value)}
       >

@@ -197,7 +197,7 @@ export default function QuestionsView({ report, openId, paths }) {
                 replace
                 preventScrollReset
                 aria-expanded={open}
-                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(240*var(--r))_calc(20*var(--r))]"
+                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(280*var(--r))_calc(20*var(--r))]"
               >
                 <span className="text-[length:calc(18*var(--r))] font-bold text-(color:--color-link)">
                   Q{q.number}
@@ -218,13 +218,16 @@ export default function QuestionsView({ report, openId, paths }) {
                   <ResultStack
                     correct={q.correctCount}
                     wrong={q.wrongCount + q.undeterminedCount}
+                    undetermined={q.undeterminedCount}
                     critical={q.criticalCount}
                   />
-                  <span className={`text-[length:calc(12.5*var(--r))] tabular-nums ${muted}`}>
+                  <span
+                    className={`text-[length:calc(12.5*var(--r))] break-keep tabular-nums ${muted}`}
+                  >
                     정답 {q.correctCount} · 일반 오답 {q.wrongCount}
                     {q.undeterminedCount > 0 ? ` · 판단 불가 ${q.undeterminedCount}` : ''} ·{' '}
-                    <span className="text-(color:--report-result-critical-text)">
-                      치명 {q.criticalCount}
+                    <span className="whitespace-nowrap text-(color:--report-result-critical-text)">
+                      치명적 오답 {q.criticalCount}
                     </span>
                   </span>
                 </span>

@@ -5,7 +5,6 @@ import {
   filterPersonas,
   readPersonaFilters,
 } from '@/pages/experimentReportState';
-import filterChevron from '@/assets/analysis-report/filter-chevron.svg';
 import { PersonaResultLegend } from './ui';
 import { muted, panel } from './styles';
 import PersonaCard from './PersonaCard';
@@ -22,17 +21,19 @@ export default function PersonasView({ report, search, setSearch, paths }) {
   const choose = (id, label, key, value, options) => (
     <label className="report-persona-field" htmlFor={id}>
       {label}
-      <span className="report-persona-select">
-        <select id={id} value={value ?? ''} onChange={(e) => update(key, e.target.value)}>
-          <option value="">전체</option>
-          {options.map(([k, l]) => (
-            <option key={k} value={k}>
-              {l}
-            </option>
-          ))}
-        </select>
-        <img src={filterChevron} width={13} height={13} alt="" />
-      </span>
+      <select
+        id={id}
+        className="report-select w-full"
+        value={value ?? ''}
+        onChange={(e) => update(key, e.target.value)}
+      >
+        <option value="">전체</option>
+        {options.map(([k, l]) => (
+          <option key={k} value={k}>
+            {l}
+          </option>
+        ))}
+      </select>
     </label>
   );
   return (
