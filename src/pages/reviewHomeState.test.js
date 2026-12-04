@@ -40,6 +40,15 @@ describe('review home actions', () => {
     );
   });
 
+  it('resumes a confirmed failure or running analysis in screen 04', () => {
+    expect(resumePath({ ...review, analysisStatus: 'FAILED' })).toBe('/analysis/19');
+    expect(resumePath({ ...review, currentStep: 'ANALYZING' })).toBe('/analysis/19');
+    expect(resumePath({ ...review, analysisStatus: 'UNKNOWN' })).toBe('/documents/19');
+    expect(
+      resumePath({ ...review, currentStep: 'QUESTION_SELECT', analysisStatus: 'FAILED' }),
+    ).toBe('/questions/19');
+  });
+
   it('does not send completed or unsupported steps into an earlier screen', () => {
     expect(resumePath({ ...review, status: 'COMPLETED' })).toBeNull();
     // 실험 이후 단계는 그 검수의 최신 리포트로 이어진다

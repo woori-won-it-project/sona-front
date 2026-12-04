@@ -1,3 +1,5 @@
+import { hasConfirmedAnalysisFailure } from './analysisProgressState';
+
 import { kstParts } from '@/utils/serverTime';
 
 const stages = {
@@ -58,9 +60,12 @@ export function canDeleteReview(review) {
   );
 }
 
-export function resumePath({ status, currentStep, reviewId }) {
+export function resumePath(review) {
+  const { status, currentStep, reviewId } = review;
   if (status !== 'IN_PROGRESS' || !Number.isSafeInteger(reviewId) || reviewId < 1) return null;
-  if (currentStep === 'DOC_UPLOAD') return '/documents/' + reviewId;
+  if (currentStep === 'DOC_UPLOAD') {
+    return (hasConfirmedAnalysisFailure(review) ? '/analysis/' : '/documents/') + reviewId;
+  }
   if (currentStep === 'ANALYZING') return '/analysis/' + reviewId;
   if (currentStep === 'QUESTION_SELECT') return '/questions/' + reviewId;
   if (currentStep === 'ANSWER_APPROVE') return '/approval/' + reviewId;
