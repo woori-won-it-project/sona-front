@@ -27,8 +27,8 @@ const ERROR_MESSAGES = {
 };
 
 const card = 'revision-panel min-w-0 rounded-[calc(20*var(--review-pixel))]';
-const primary =
-  'inline-flex items-center justify-center rounded-[calc(10*var(--review-pixel))] sona-primary px-[calc(18*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)';
+const clayAction =
+  'workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(18*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold';
 const secondary =
   'inline-flex items-center justify-center rounded-md border border-(--color-border) bg-(--color-surface) px-[calc(20*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-medium text-(color:--color-sub-text) hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-60';
 const badge =
@@ -107,8 +107,23 @@ function sourceUnavailableLabel(reason) {
   return reason === 'DOCUMENT_VERSION_UNAVAILABLE' ? '문서 버전 미확인' : '상품설명서 발췌 없음';
 }
 
-const checkbox =
-  'size-[calc(16*var(--review-pixel))] accent-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-50';
+function RevisionCheckbox(props) {
+  return (
+    <span className="relative z-10 grid shrink-0 place-items-center">
+      <input
+        {...props}
+        type="checkbox"
+        className="workflow-control peer size-[calc(26*var(--review-pixel))] appearance-none rounded-[calc(6*var(--review-pixel))] border border-(--color-border) bg-(--color-surface) checked:border-(--color-primary) checked:bg-(--color-primary) indeterminate:border-(--color-primary) indeterminate:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-50"
+      />
+      <span
+        aria-hidden="true"
+        className="workflow-control pointer-events-none absolute text-[length:calc(17*var(--review-pixel))] text-white opacity-0 peer-checked:opacity-100"
+      >
+        ✓
+      </span>
+    </span>
+  );
+}
 
 export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
   const [selectedIds, setSelectedIds] = useState([]);
@@ -154,10 +169,8 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
     <>
       <div className="mb-[calc(12*var(--review-pixel))] flex flex-wrap items-center gap-[calc(12*var(--review-pixel))]">
         <label className="flex items-center gap-2 text-[length:calc(14*var(--review-pixel))] font-medium">
-          <input
+          <RevisionCheckbox
             ref={selectAll}
-            type="checkbox"
-            className={checkbox}
             checked={allSelected}
             disabled={blocked || !eligible.length}
             onChange={() => setSelectedIds(allSelected ? [] : [...eligibleIds])}
@@ -166,7 +179,8 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
         </label>
         <button
           type="button"
-          className={secondary}
+          className={clayAction}
+          data-tone="mist"
           disabled={blocked || !selected.length}
           onClick={() => submit(selected)}
         >
@@ -174,7 +188,8 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
         </button>
         <button
           type="button"
-          className={primary + ' disabled:opacity-60'}
+          className={clayAction}
+          data-tone="primary"
           disabled={blocked || !eligible.length}
           onClick={() => submit(eligible)}
         >
@@ -194,7 +209,8 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
           <span>요청 결과를 확인하지 못했어요.</span>
           <button
             type="button"
-            className={secondary}
+            className={clayAction}
+            data-tone="mist"
             disabled={revision.context.isFetching}
             onClick={() => void checkBulk()}
           >
@@ -222,9 +238,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
               key={questionId}
               className="revision-question-card workflow-control relative flex min-h-[calc(86*var(--review-pixel))] min-w-0 items-center gap-[calc(18*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(23*var(--review-pixel))] py-3"
             >
-              <input
-                type="checkbox"
-                className={checkbox + ' relative z-10 shrink-0'}
+              <RevisionCheckbox
                 aria-label={`Q${number} 선택`}
                 checked={eligibleIds.has(questionId) && selectedIds.includes(questionId)}
                 disabled={blocked || !eligibleIds.has(questionId)}
@@ -504,7 +518,8 @@ export function RevisionComparison({ revision, questionId, listPath }) {
           {uncertain ? (
             <button
               type="button"
-              className={secondary}
+              className={clayAction}
+              data-tone="mist"
               disabled={detail.isFetching}
               onClick={() => void check()}
             >
@@ -513,7 +528,8 @@ export function RevisionComparison({ revision, questionId, listPath }) {
           ) : (
             <button
               type="button"
-              className={secondary}
+              className={clayAction}
+              data-tone="mist"
               disabled={!canRegenerate}
               onClick={() => void generate()}
             >
@@ -574,7 +590,8 @@ export function RevisionComparison({ revision, questionId, listPath }) {
                 </p>
                 <button
                   type="button"
-                  className={'workflow-control workflow-press ' + secondary}
+                  className={clayAction}
+                  data-tone="mist"
                   disabled={detail.isFetching}
                   onClick={() => void check()}
                 >
@@ -585,7 +602,8 @@ export function RevisionComparison({ revision, questionId, listPath }) {
               <>
                 <button
                   type="button"
-                  className={`workflow-control workflow-press ${primary} min-w-[calc(230*var(--review-pixel))]`}
+                  className={`${clayAction} min-w-[calc(230*var(--review-pixel))]`}
+                  data-tone="primary"
                   disabled={!ready}
                   onClick={() => void generate()}
                 >
