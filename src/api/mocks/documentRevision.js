@@ -196,6 +196,7 @@ export function createMockDocumentRevisionApi(
       nextVersion:
         version == null || (scenario === 'numeric' && version === 2) ? null : version + 1,
       state,
+      jobId: run?.jobId ?? null,
       suggestion:
         state === 'saved' && original
           ? {
@@ -231,8 +232,16 @@ export function createMockDocumentRevisionApi(
       return {
         available: true,
         questions: context.questions.map((question) => {
-          const sourceUnavailableReason = sourceAvailability(question, context.version);
-          return sourceUnavailableReason ? { ...question, sourceUnavailableReason } : question;
+          const model = detail({ ...scope, questionId: question.questionId }, context);
+          return {
+            ...question,
+            sourceUnavailableReason: model.sourceUnavailableReason,
+            suggested: Boolean(model.suggestion),
+            changeType: model.suggestion?.changeType,
+            generating: model.state === 'processing',
+            generationStatus:
+              { processing: 'RUNNING', failed: 'FAILED', saved: 'SUCCEEDED' }[model.state] ?? null,
+          };
         }),
       };
     },
@@ -245,14 +254,47 @@ export function createMockDocumentRevisionApi(
       }
       return detail(scope, await readContext(scope));
     },
+    async generateBulk(scope) {
+      const context = await readContext(scope);
+      const results = scope.items.map(({ questionId: id, failedJobId }) => {
+        const questionId = String(id);
+        const questionScope = { ...scope, questionId };
+        const current = detail(questionScope, context);
+        if (current.suggestion) return { questionId, outcome: 'ALREADY_SUGGESTED' };
+        if (current.state === 'processing') return { questionId, outcome: 'ALREADY_RUNNING' };
+        if (!current.original) return { questionId, outcome: 'NO_SOURCE' };
+        if (current.state === 'failed' && !failedJobId)
+          return { questionId, outcome: 'RETRY_REQUIRED' };
+        if (failedJobId && (current.state !== 'failed' || failedJobId !== current.jobId)) {
+          return { questionId, outcome: 'STALE_RETRY' };
+        }
+        const jobId = globalThis.crypto.randomUUID();
+        const firstFailure =
+          (scenario === 'generate-error' ||
+            (scenario === 'bulk-mixed' && current.question.number === 2)) &&
+          !read(questionScope);
+        write(questionScope, {
+          jobId,
+          finishesAt: now() + duration,
+          outcome: firstFailure ? 'failed' : 'saved',
+        });
+        return { questionId, outcome: 'ACCEPTED', jobId, status: 'PENDING' };
+      });
+      if (scenario === 'response-lost') throw { code: 'ERR_NETWORK' };
+      return results;
+    },
     async generate(scope) {
       const context = await readContext(scope);
       const current = detail(scope, context);
-      if (!current.original || ['saved', 'processing'].includes(current.state)) {
+      if (!current.original || current.state === 'processing' || current.suggestion) {
         throw { code: 'REVISION_RECHECK_REQUIRED' };
       }
       const firstFailure = scenario === 'generate-error' && !read(scope);
-      write(scope, { finishesAt: now() + duration, outcome: firstFailure ? 'failed' : 'saved' });
+      write(scope, {
+        finishesAt: now() + duration,
+        outcome: firstFailure ? 'failed' : 'saved',
+        ...(firstFailure ? { jobId: globalThis.crypto.randomUUID() } : {}),
+      });
       await wait(duration);
       if (firstFailure) throw { code: 'AI_GENERATION_FAILED' };
       if (scenario === 'response-lost') throw { code: 'ERR_NETWORK' };

@@ -101,6 +101,7 @@ function DocumentRevision({
             )
           ) : (
             <RevisionQuestionList
+              revision={revision}
               questions={questions}
               getQuestionPath={(id) => `${basePath}/${encodeURIComponent(id)}${suffix}`}
             />

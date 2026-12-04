@@ -126,6 +126,39 @@ describe('09 revision mock', () => {
     });
   });
 
+  it('restores mixed bulk results and retries a failed row only with its latest job ID', async () => {
+    const { api, restore } = fixture('bulk-mixed');
+    const reply = await api.generateBulk({
+      ...scope,
+      items: [{ questionId: 1 }, { questionId: 2 }],
+    });
+    expect(reply.map(({ outcome }) => outcome)).toEqual(['ACCEPTED', 'ACCEPTED']);
+    expect(
+      (await restore().getContext(scope)).questions.map(({ generating }) => generating),
+    ).toEqual([true, true, false]);
+    await expect(api.generate({ ...scope, questionId: '3' })).resolves.toMatchObject({
+      state: 'saved',
+    });
+
+    const restored = restore();
+    const { questions } = await restored.getContext(scope);
+    expect(questions.map(({ generationStatus }) => generationStatus)).toEqual([
+      'SUCCEEDED',
+      'FAILED',
+      'SUCCEEDED',
+    ]);
+    const retry = { questionId: 2, failedJobId: reply[1].jobId };
+    await expect(
+      restored.generateBulk({ ...scope, items: [{ questionId: 1 }, { questionId: 2 }] }),
+    ).resolves.toMatchObject([{ outcome: 'ALREADY_SUGGESTED' }, { outcome: 'RETRY_REQUIRED' }]);
+    await expect(restored.generateBulk({ ...scope, items: [retry] })).resolves.toMatchObject([
+      { outcome: 'ACCEPTED' },
+    ]);
+    await expect(restored.generateBulk({ ...scope, items: [retry] })).resolves.toMatchObject([
+      { outcome: 'ALREADY_RUNNING' },
+    ]);
+  });
+
   it('permits an explicit retry after definite failure and keeps the original source', async () => {
     const { api, restore } = fixture('generate-error');
     const before = await api.getDetail(scope);

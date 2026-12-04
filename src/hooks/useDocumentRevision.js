@@ -40,11 +40,85 @@ export function useDocumentRevision({
     queryFn: async ({ signal }) => (await getApi()).getContext({ ...scope, signal }),
     // 목록의 "만드는 중" 표시 (sona-server #114 generationStatus) 가 끝날 때까지 다시 읽는다
     refetchInterval: ({ state }) =>
-      !useMock && state.data?.questions?.some(({ generating }) => generating)
-        ? REVISION_POLL_MS
+      state.data?.questions?.some(({ generating }) => generating)
+        ? useMock
+          ? 600
+          : REVISION_POLL_MS
         : false,
   });
-  return { scope, context, cacheKey, getApi, canGenerate, useMock };
+  const queryClient = useQueryClient();
+  const bulkRef = useRef(false);
+  const bulkKey = [...cacheKey, 'bulk'];
+  const bulkInFlight = useIsMutating({ mutationKey: bulkKey, exact: true }) > 0;
+  const individualInFlight =
+    useIsMutating({
+      mutationKey: [...cacheKey, 'question'],
+      predicate: ({ options }) => options.mutationKey?.at(-1) === 'generate',
+    }) > 0;
+  const bulk = useMutation({
+    mutationKey: bulkKey,
+    retry: false,
+    networkMode: 'always',
+    mutationFn: async (questions) => {
+      const api = await getApi();
+      const items = [];
+      const excluded = [];
+      for (const { questionId, generationStatus } of questions) {
+        if (generationStatus !== 'FAILED') {
+          items.push({ questionId: Number(questionId) });
+          continue;
+        }
+        const current = await api.getDetail({ ...scope, questionId }).catch(() => null);
+        if (
+          current?.state === 'failed' &&
+          current.jobId &&
+          current.original &&
+          !current.suggestion
+        ) {
+          items.push({ questionId: Number(questionId), failedJobId: current.jobId });
+        } else {
+          excluded.push({ questionId, outcome: 'RECHECK' });
+        }
+      }
+      const results = items.length ? await api.generateBulk({ ...scope, items }) : [];
+      return [...results, ...excluded];
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: cacheKey }),
+  });
+
+  async function generateBulk(questions) {
+    if (!questions.length || bulkRef.current || bulkInFlight || individualInFlight || bulk.isError)
+      return;
+    bulkRef.current = true;
+    try {
+      await bulk.mutateAsync(questions);
+    } catch {
+      // The list is re-read on settlement. Wait for explicit confirmation before another POST.
+    } finally {
+      bulkRef.current = false;
+    }
+  }
+
+  async function checkBulk() {
+    const result = await context.refetch({ cancelRefetch: false });
+    if (result.isSuccess) bulk.reset();
+  }
+
+  const bulkTargets = bulkInFlight ? (bulk.variables ?? []) : [];
+  return {
+    scope,
+    context,
+    cacheKey,
+    getApi,
+    canGenerate,
+    useMock,
+    bulk,
+    bulkInFlight,
+    bulkTargets,
+    individualInFlight,
+    generateBulk,
+    checkBulk,
+  };
 }
 
 /** 결과가 확실한 실패. 이 밖의 오류(시간 초과·연결 끊김)는 서버에 저장됐을 수 있어 다시 조회해 확인한다 */
@@ -57,7 +131,8 @@ const DEFINITE_FAILURES = [
   'NOT_FOUND',
 ];
 
-export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate, useMock }, questionId) {
+export function useRevisionQuestion(revision, questionId) {
+  const { scope, cacheKey, getApi, canGenerate, useMock, bulkInFlight, bulkTargets } = revision;
   const queryClient = useQueryClient();
   const dispatching = useRef(false);
   const questionScope = { ...scope, questionId };
@@ -101,20 +176,28 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate, useM
     previousState.current = currentState;
   }, [contextKey, currentState, queryClient]);
   const uncertain = generation.isError && !DEFINITE_FAILURES.includes(generation.error?.code);
-  const generating = inFlight || generation.isPending || detail.data?.state === 'processing';
+  const generating =
+    inFlight ||
+    generation.isPending ||
+    detail.data?.state === 'processing' ||
+    bulkTargets.some((question) => question.questionId === questionId);
   const canRun =
     canGenerate &&
     detail.isSuccess &&
     !detail.isFetching &&
     Boolean(detail.data?.original) &&
     !generating &&
+    !bulkInFlight &&
     !uncertain;
   const ready = canRun && !detail.data?.suggestion;
-  // 다시 만들기는 서버만 (서버는 같은 행을 새 제안으로 바꾼다. 개발 목업은 한 번만 만든다)
-  const canRegenerate = canRun && Boolean(detail.data?.suggestion) && !useMock;
 
   async function generate() {
-    if (!(ready || canRegenerate) || dispatching.current || queryClient.isMutating(mutationFilter))
+    if (
+      !ready ||
+      dispatching.current ||
+      queryClient.isMutating(mutationFilter) ||
+      queryClient.isMutating({ mutationKey: [...cacheKey, 'bulk'], exact: true })
+    )
       return;
     dispatching.current = true;
     try {
@@ -138,7 +221,6 @@ export function useRevisionQuestion({ scope, cacheKey, getApi, canGenerate, useM
     generating,
     uncertain,
     ready,
-    canRegenerate,
     generate,
     check,
     // 서버 작업 실패(generation.failureCode)가 요청 오류보다 뒤에 알게 된 결과라 먼저 본다

@@ -35,6 +35,7 @@ export function toRevisionQuestion(item) {
     needsRevision: Boolean(item.needsRevision),
     suggested: Boolean(item.suggested),
     changeType: item.changeType ?? null,
+    generationStatus: item.generationStatus ?? null,
     generating: isRevisionJobActive(item.generationStatus),
     ...(item.sourceAvailable ? {} : { sourceUnavailableReason: 'EXCERPT_UNAVAILABLE' }),
   };
@@ -103,6 +104,23 @@ export const documentRevisionApi = {
       { signal },
     );
     return toRevisionDetail(assertExperiment(data?.data, experimentId));
+  },
+  /** 일괄 접수는 한 번에 보내고, 각 문항 결과는 기존 조회 API에서 확인한다. */
+  async generateBulk({ experimentId, items }) {
+    const { data, status } = await client.post(`${base(experimentId)}/revisions/bulk`, { items });
+    const results = data?.data?.items;
+    const remaining = new Set(items.map(({ questionId }) => String(questionId)));
+
+    if (
+      status !== 202 ||
+      !Array.isArray(results) ||
+      results.length !== remaining.size ||
+      results.some((item) => !item?.outcome || !remaining.delete(String(item.questionId)))
+    ) {
+      throw { code: 'REVISION_RESPONSE_UNCONFIRMED' };
+    }
+
+    return results.map((item) => ({ ...item, questionId: String(item.questionId) }));
   },
   /**
    * 만들기 접수 (sona-server #114): 202 { jobId, questionId, status }. 결과는 상세 GET 의 generation.status 를 폴링해 본다.

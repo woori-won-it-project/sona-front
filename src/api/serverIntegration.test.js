@@ -107,6 +107,48 @@ describe('09 수정 제안 비동기 (sona-server #114)', () => {
     expect(toRevisionQuestion(row).generating).toBe(false);
   });
 
+  it('일괄 접수의 실패 재시도 토큰을 보내고 문항별 접수·제외 결과를 보존한다', async () => {
+    const retryId = 'ebf0d689-33a9-4081-b533-a2de05c6165c';
+    const items = [{ questionId: 7 }, { questionId: 8, failedJobId: retryId }];
+    const accepted = { questionId: 7, outcome: 'ACCEPTED', jobId: 'j7', status: 'PENDING' };
+    const skipped = { questionId: 8, outcome: 'ALREADY_SUGGESTED' };
+    const post = vi.fn().mockResolvedValue({
+      status: 202,
+      data: { data: { items: [accepted, skipped] } },
+    });
+    vi.doMock('./client', () => ({ default: { post } }));
+    const { documentRevisionApi } = await import('./documentRevision');
+
+    await expect(documentRevisionApi.generateBulk({ experimentId: '9', items })).resolves.toEqual([
+      { ...accepted, questionId: '7' },
+      { ...skipped, questionId: '8' },
+    ]);
+    expect(post).toHaveBeenCalledExactlyOnceWith('/experiments/9/revisions/bulk', { items });
+  });
+
+  it('일괄 응답에 요청한 문항 대신 중복 문항이 있으면 접수 여부 미확인으로 처리한다', async () => {
+    const post = vi.fn().mockResolvedValue({
+      status: 202,
+      data: {
+        data: {
+          items: [
+            { questionId: 7, outcome: 'NO_SOURCE' },
+            { questionId: 7, outcome: 'NO_SOURCE' },
+          ],
+        },
+      },
+    });
+    vi.doMock('./client', () => ({ default: { post } }));
+    const { documentRevisionApi } = await import('./documentRevision');
+
+    await expect(
+      documentRevisionApi.generateBulk({
+        experimentId: '9',
+        items: [{ questionId: 7 }, { questionId: 8 }],
+      }),
+    ).rejects.toEqual({ code: 'REVISION_RESPONSE_UNCONFIRMED' });
+  });
+
   it('generate 는 202 접수 뒤 상세를 다시 읽어 만드는 중 상태를 돌려준다', async () => {
     const post = vi.fn().mockResolvedValue({
       status: 202,
