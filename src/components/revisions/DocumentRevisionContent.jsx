@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import NavigationArrow from '@/components/NavigationArrow';
 import '@/components/reports/reportResultColors.css';
 import FigmaImage from '@/components/FigmaImage';
@@ -106,7 +107,43 @@ function sourceUnavailableLabel(reason) {
   return reason === 'DOCUMENT_VERSION_UNAVAILABLE' ? '문서 버전 미확인' : '상품설명서 발췌 없음';
 }
 
-export function RevisionQuestionList({ questions, getQuestionPath }) {
+const checkbox =
+  'size-[calc(16*var(--review-pixel))] accent-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-50';
+
+export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
+  const [selectedIds, setSelectedIds] = useState([]);
+  const selectAll = useRef(null);
+  const { bulk, bulkInFlight, individualInFlight, generateBulk, checkBulk } = revision;
+  const outcomes = new Map(bulk.data?.map(({ questionId, outcome }) => [questionId, outcome]));
+  const pendingIds = new Set(revision.bulkTargets.map(({ questionId }) => questionId));
+  const eligible = questions.filter(
+    ({ suggested, generating, sourceUnavailableReason, generationStatus, questionId }) =>
+      !suggested &&
+      !generating &&
+      !sourceUnavailableReason &&
+      generationStatus !== 'SUCCEEDED' &&
+      outcomes.get(questionId) !== 'NO_SOURCE',
+  );
+  const eligibleIds = new Set(eligible.map(({ questionId }) => questionId));
+  const selected = eligible.filter(({ questionId }) => selectedIds.includes(questionId));
+  const allSelected = eligible.length > 0 && selected.length === eligible.length;
+  const blocked = bulkInFlight || individualInFlight || bulk.isError;
+  useEffect(() => {
+    if (selectAll.current) {
+      selectAll.current.indeterminate = selected.length > 0 && !allSelected;
+    }
+  }, [allSelected, selected.length]);
+
+  function submit(targets) {
+    setSelectedIds((current) =>
+      current.filter((id) => !targets.some(({ questionId }) => questionId === id)),
+    );
+    void generateBulk(targets);
+  }
+
+  const accepted = bulk.data?.filter(({ outcome }) => outcome === 'ACCEPTED').length ?? 0;
+  const excluded = (bulk.data?.length ?? 0) - accepted;
+
   if (!questions.length)
     return (
       <p className="text-(color:--color-sub-text)" role="status">
@@ -114,72 +151,159 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
       </p>
     );
   return (
-    <ol
-      className={`${scroll} workflow-swap revision-question-list -m-1 grid max-h-[calc(495*var(--review-pixel))] gap-[calc(12*var(--review-pixel))] p-1`}
-    >
-      {questions.map(
-        ({
-          questionId,
-          number,
-          questionText,
-          sourceUnavailableReason,
-          level,
-          accuracy,
-          suggested,
-          changeType,
-          generating,
-        }) => (
-          <li
-            key={questionId}
-            className="revision-question-card workflow-control relative flex min-h-[calc(86*var(--review-pixel))] min-w-0 items-center gap-[calc(18*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(23*var(--review-pixel))] py-3"
+    <>
+      <div className="mb-[calc(12*var(--review-pixel))] flex flex-wrap items-center gap-[calc(12*var(--review-pixel))]">
+        <label className="flex items-center gap-2 text-[length:calc(14*var(--review-pixel))] font-medium">
+          <input
+            ref={selectAll}
+            type="checkbox"
+            className={checkbox}
+            checked={allSelected}
+            disabled={blocked || !eligible.length}
+            onChange={() => setSelectedIds(allSelected ? [] : [...eligibleIds])}
+          />
+          전체 선택
+        </label>
+        <button
+          type="button"
+          className={secondary}
+          disabled={blocked || !selected.length}
+          onClick={() => submit(selected)}
+        >
+          선택 문항 생성 ({selected.length})
+        </button>
+        <button
+          type="button"
+          className={primary + ' disabled:opacity-60'}
+          disabled={blocked || !eligible.length}
+          onClick={() => submit(eligible)}
+        >
+          전체 수정 제안 생성
+        </button>
+        <span
+          role="status"
+          className="text-[length:calc(14*var(--review-pixel))] text-(color:--color-sub-text)"
+        >
+          {bulkInFlight
+            ? '수정 제안 요청을 접수하고 있어요.'
+            : bulk.data && `접수 ${accepted}개 · 제외 ${excluded}개`}
+        </span>
+      </div>
+      {bulk.isError && (
+        <div role="alert" className="mb-3 flex flex-wrap items-center gap-2 text-sm text-red-700">
+          <span>요청 결과를 확인하지 못했어요.</span>
+          <button
+            type="button"
+            className={secondary}
+            disabled={revision.context.isFetching}
+            onClick={() => void checkBulk()}
           >
-            <span className="shrink-0 rounded-xl bg-(--color-selected) px-3 py-2 text-[length:calc(16*var(--review-pixel))] font-medium text-(color:--color-link)">
-              Q{number}
-            </span>
-            <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere text-(color:--color-hover)">
-              {questionText}
-              {(level || suggested || generating || sourceUnavailableReason) && (
-                <span className="mt-1 flex flex-wrap items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-normal text-(color:--color-sub-text)">
-                  {LEVEL_TONES[level] && (
-                    <span
-                      className={`rounded px-1.5 py-0.5 font-semibold ${LEVEL_TONES[level][1]}`}
-                    >
-                      {LEVEL_TONES[level][0]}
-                    </span>
-                  )}
-                  {accuracy != null && (
-                    <span className="text-(color:--report-result-correct-text)">
-                      정답률 {Math.round(accuracy)}%
-                    </span>
-                  )}
-                  {suggested && (
-                    <span className="rounded bg-(--color-selected) px-1.5 py-0.5 text-(color:--color-link)">
-                      제안 있음 · {changeLabel(changeType)}
-                    </span>
-                  )}
-                  {generating && (
-                    <span className="rounded bg-(--color-selected) px-1.5 py-0.5 text-(color:--color-link)">
-                      제안 만드는 중
-                    </span>
-                  )}
-                  {sourceUnavailableReason && (
-                    <span>{sourceUnavailableLabel(sourceUnavailableReason)}</span>
-                  )}
-                </span>
-              )}
-            </span>
-            <Link
-              data-tone="primary"
-              className="workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(134*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold after:absolute after:inset-0"
-              to={getQuestionPath(questionId)}
-              aria-label={`Q${number} 수정 대상 보기`}
-            >
-              수정 대상 보기 <NavigationArrow direction="right" onDark />
-            </Link>
-          </li>
-        ),
+            생성 상태 확인
+          </button>
+        </div>
       )}
-    </ol>
+      <ol
+        className={`${scroll} workflow-swap revision-question-list -m-1 grid max-h-[calc(495*var(--review-pixel))] gap-[calc(12*var(--review-pixel))] p-1`}
+      >
+        {questions.map(
+          ({
+            questionId,
+            number,
+            questionText,
+            sourceUnavailableReason,
+            level,
+            accuracy,
+            suggested,
+            changeType,
+            generating,
+            generationStatus,
+          }) => (
+            <li
+              key={questionId}
+              className="revision-question-card workflow-control relative flex min-h-[calc(86*var(--review-pixel))] min-w-0 items-center gap-[calc(18*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(23*var(--review-pixel))] py-3"
+            >
+              <input
+                type="checkbox"
+                className={checkbox + ' relative z-10 shrink-0'}
+                aria-label={`Q${number} 선택`}
+                checked={eligibleIds.has(questionId) && selectedIds.includes(questionId)}
+                disabled={blocked || !eligibleIds.has(questionId)}
+                onChange={(event) => {
+                  const checked = event.target.checked;
+                  setSelectedIds((current) =>
+                    checked ? [...current, questionId] : current.filter((id) => id !== questionId),
+                  );
+                }}
+              />
+              <span className="shrink-0 rounded-xl bg-(--color-selected) px-3 py-2 text-[length:calc(16*var(--review-pixel))] font-medium text-(color:--color-link)">
+                Q{number}
+              </span>
+              <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere text-(color:--color-hover)">
+                {questionText}
+                {(level ||
+                  suggested ||
+                  generating ||
+                  sourceUnavailableReason ||
+                  generationStatus === 'FAILED' ||
+                  outcomes.has(questionId) ||
+                  pendingIds.has(questionId) ||
+                  eligibleIds.has(questionId)) && (
+                  <span className="mt-1 flex flex-wrap items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-normal text-(color:--color-sub-text)">
+                    {LEVEL_TONES[level] && (
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-semibold ${LEVEL_TONES[level][1]}`}
+                      >
+                        {LEVEL_TONES[level][0]}
+                      </span>
+                    )}
+                    {accuracy != null && (
+                      <span className="text-(color:--report-result-correct-text)">
+                        정답률 {Math.round(accuracy)}%
+                      </span>
+                    )}
+                    {suggested && (
+                      <span className="rounded bg-(--color-selected) px-1.5 py-0.5 text-(color:--color-link)">
+                        제안 있음 · {changeLabel(changeType)}
+                      </span>
+                    )}
+                    {pendingIds.has(questionId) && !generating && <span>제안 접수 중</span>}
+                    {eligibleIds.has(questionId) &&
+                      !generationStatus &&
+                      !pendingIds.has(questionId) &&
+                      !outcomes.has(questionId) && <span>미생성</span>}
+                    {generating && (
+                      <span className="rounded bg-(--color-selected) px-1.5 py-0.5 text-(color:--color-link)">
+                        제안 만드는 중
+                      </span>
+                    )}
+                    {!generating && generationStatus === 'FAILED' && (
+                      <span className="text-red-700">제안 생성 실패</span>
+                    )}
+                    {!generating &&
+                      outcomes.get(questionId) === 'NO_SOURCE' &&
+                      !sourceUnavailableReason && <span>상품설명서 발췌 없음</span>}
+                    {!generating && !suggested && outcomes.get(questionId) === 'ERROR' && (
+                      <span className="text-red-700">제안 접수 실패</span>
+                    )}
+                    {sourceUnavailableReason && (
+                      <span>{sourceUnavailableLabel(sourceUnavailableReason)}</span>
+                    )}
+                  </span>
+                )}
+              </span>
+              <Link
+                data-tone="primary"
+                className="workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(134*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold after:absolute after:inset-0"
+                to={getQuestionPath(questionId)}
+                aria-label={`Q${number} 수정 문구 보기`}
+              >
+                수정 문구 보기 <NavigationArrow direction="right" onDark />
+              </Link>
+            </li>
+          ),
+        )}
+      </ol>
+    </>
   );
 }
 
@@ -313,8 +437,17 @@ function SuggestionView({ original, suggestion, generating, nextVersion, childre
 }
 
 export function RevisionComparison({ revision, questionId, listPath }) {
-  const { detail, generating, uncertain, ready, generate, check, failed, errorCode } =
-    useRevisionQuestion(revision, questionId);
+  const {
+    detail,
+    generating,
+    uncertain,
+    ready,
+    canRegenerate,
+    generate,
+    check,
+    failed,
+    errorCode,
+  } = useRevisionQuestion(revision, questionId);
   const { original, suggestion, nextVersion, personaCount } = detail.data ?? {};
   const panel = `${card} ${comparisonSize} flex flex-col gap-[calc(16*var(--review-pixel))] p-[calc(22*var(--review-pixel))]`;
   const failure =
@@ -365,6 +498,27 @@ export function RevisionComparison({ revision, questionId, listPath }) {
                 ))}
               </ul>
             </RevisionNote>
+          )}
+        </div>
+        <div className="mt-[calc(14*var(--review-pixel))]">
+          {uncertain ? (
+            <button
+              type="button"
+              className={secondary}
+              disabled={detail.isFetching}
+              onClick={() => void check()}
+            >
+              생성 상태 확인
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={secondary}
+              disabled={!canRegenerate}
+              onClick={() => void generate()}
+            >
+              {generating ? '다시 만드는 중…' : 'AI 수정 제안 다시 만들기'}
+            </button>
           )}
         </div>
         {failure && <div className="mt-[calc(14*var(--review-pixel))]">{failure}</div>}
