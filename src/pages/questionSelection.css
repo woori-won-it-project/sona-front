@@ -54,6 +54,9 @@
 }
 
 .question-scroll {
+  /* 안의 absolute 요소(참고 자료 복사 안내 sr-only 등)의 기준을 이 패널로 둔다.
+     없으면 기준이 바깥 main 이 되어 패널이 잘라 주지 못하고 본문에 스크롤이 생긴다 */
+  position: relative;
   /* 패널 끝까지 스크롤해도 바깥(본문·페이지)으로 넘기지 않는다 */
   overscroll-behavior: contain;
   scrollbar-width: thin;

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { QuestionEvidence } from './QuestionList';
@@ -62,5 +63,26 @@ describe('question evidence sources and references', () => {
     ]);
     expect(html).not.toContain('금융감독원 ·');
     expect(html).not.toContain('참고 자료');
+  });
+});
+
+describe('evidence panel keeps absolute children inside its scroll area', () => {
+  it('renders the copy status (sr-only) inside the positioned .question-scroll panel', () => {
+    const html = markup([
+      {
+        evidenceId: 1,
+        caseChunkId: 1,
+        caseTitle: '사례',
+        evidenceText: '사례',
+        sourceUrl: 'https://example.com/a',
+      },
+    ]);
+    // 복사 안내(role=status, sr-only)는 근거 스크롤 영역 안에 있어야 한다
+    expect(html).toMatch(/class="question-scroll[^"]*"[\s\S]*<span role="status" class="sr-only">/);
+    // sr-only 는 absolute 라서, 스크롤 영역에 position 이 없으면 기준이 바깥 main 이 되어
+    // 패널이 잘라 주지 못하고 본문에 스크롤이 생긴다 (운영 1536x695 에서 main 2318/637)
+    const css = readFileSync(new URL('../../pages/questionSelection.css', import.meta.url), 'utf8');
+    const rule = /\.question-scroll\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/position:\s*relative/);
   });
 });

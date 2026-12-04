@@ -8,9 +8,13 @@ import {
   memoKeys,
   memoLines,
   readPersonaFilters,
+  readSegmentState,
   segmentGrid,
+  segmentReturnSearch,
   topProblems,
   weakestCells,
+  withoutSegmentState,
+  writeSegmentState,
 } from './experimentReportState';
 
 const question = (over = {}) => ({
@@ -196,4 +200,47 @@ it('groups low-literacy customers aged 60 and over consistently in the grid, sum
     value: 33.3,
   });
   expect(filterPersonas([senior, middle], { ageGroup: 'SIXTIES' })).toEqual([senior]);
+});
+
+describe('고객 유형별 상태를 주소에 둔다', () => {
+  const questions = [{ questionId: 7 }];
+  const read = (query) => readSegmentState(new URLSearchParams(query), questions);
+
+  it('보는 값·가구 형태·선택 칸을 읽고, 잘못된 값은 기본값으로 둔다', () => {
+    expect(read('segMetric=critical&segHouse=SINGLE&segCell=TWENTIES.MEDIUM')).toEqual({
+      metric: 'critical',
+      household: 'SINGLE',
+      selected: { age: 'TWENTIES', literacy: 'MEDIUM' },
+    });
+    expect(read('segMetric=7').metric).toBe('7');
+    expect(read('segMetric=8&segHouse=house&segCell=TWENTIES.MEDIUM.X')).toEqual({
+      metric: 'average',
+      household: null,
+      selected: null,
+    });
+    expect(read('segCell=TWENTIES')).toMatchObject({ selected: null });
+    expect(read('')).toEqual({ metric: 'average', household: null, selected: null });
+  });
+
+  it('쓸 때 기본값은 빼고 다른 파라미터(mock, 페르소나 필터)는 그대로 둔다', () => {
+    const next = writeSegmentState(new URLSearchParams('mock=1&age=TWENTIES&segHouse=FAMILY'), {
+      metric: 'average',
+      household: null,
+      selected: { age: 'SIXTIES', literacy: 'LOW' },
+    });
+    expect(next.toString()).toBe('mock=1&age=TWENTIES&segCell=SIXTIES.LOW');
+  });
+
+  it('버전·탭 이동에는 고객 유형별 전용 파라미터와 from=segments 를 넘기지 않는다', () => {
+    const search = new URLSearchParams(
+      'mock=1&from=segments&segMetric=critical&segHouse=SINGLE&segCell=TWENTIES.HIGH',
+    );
+    expect(withoutSegmentState(search).toString()).toBe('mock=1');
+    expect(withoutSegmentState(new URLSearchParams('from=12&segCell=A.B')).toString()).toBe(
+      'from=12',
+    );
+    expect(segmentReturnSearch(search).toString()).toBe(
+      'segMetric=critical&segHouse=SINGLE&segCell=TWENTIES.HIGH',
+    );
+  });
 });

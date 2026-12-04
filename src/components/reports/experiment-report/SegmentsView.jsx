@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   AGE_GROUPS,
   HOUSEHOLDS,
@@ -6,7 +5,10 @@ import {
   ageLabel,
   axisAverages,
   literacyLabel,
+  readSegmentState,
   segmentGrid,
+  segmentReturnSearch,
+  writeSegmentState,
 } from '@/pages/experimentReportState';
 import { Bar } from './ui';
 import { cardTitle, muted, panel, select } from './styles';
@@ -38,10 +40,22 @@ function heat(value, bands, countMetric) {
   };
 }
 
-export default function SegmentsView({ report, paths }) {
-  const [metric, setMetric] = useState('average');
-  const [household, setHousehold] = useState(null);
-  const [selected, setSelected] = useState(null);
+export default function SegmentsView({
+  report,
+  paths,
+  search = new URLSearchParams(),
+  setSearch = () => {},
+}) {
+  // 보는 값·가구 형태·선택 칸은 주소에 둔다 (상세에 갔다 돌아와도, 브라우저 뒤로 가기로도 그대로)
+  const state = readSegmentState(search, report.questions);
+  const { metric, household, selected } = state;
+  const update = (patch) =>
+    setSearch((current) => writeSegmentState(current, { ...state, ...patch }), {
+      replace: true,
+    });
+  const setMetric = (value) => update({ metric: value });
+  const setHousehold = (value) => update({ household: value });
+  const setSelected = (value) => update({ selected: value });
   const grid = segmentGrid(report.personas, { metric, household });
   const countMetric = metric === 'critical';
   const bands = countMetric ? criticalBands : accuracyBands;
@@ -177,7 +191,7 @@ export default function SegmentsView({ report, paths }) {
                 key={p.reviewPersonaId}
                 persona={p}
                 questions={report.questions}
-                to={paths.persona(p.reviewPersonaId)}
+                to={paths.segmentPersona(p.reviewPersonaId, segmentReturnSearch(search))}
                 compact
               />
             ))}
