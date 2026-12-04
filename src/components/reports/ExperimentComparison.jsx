@@ -31,7 +31,9 @@ export function ComparisonSummary({ baseline, target }) {
     : responseTypes;
   return (
     <div className="grid gap-[calc(18*var(--review-pixel))] md:grid-cols-[378fr_584fr]">
-      <section className="comparison-panel comparison-panel-metric min-h-[calc(193*var(--review-pixel))] min-w-0 px-[calc(20*var(--review-pixel))] py-[calc(14*var(--review-pixel))]">
+      <section
+        className={`comparison-panel comparison-panel-metric min-h-[calc(193*var(--review-pixel))] min-w-0 px-[calc(20*var(--review-pixel))] py-[calc(14*var(--review-pixel))] ${numeric ? 'flex flex-col' : ''}`}
+      >
         <h2 className={heading}>{metric} 변화</h2>
         <div className="mt-[calc(24*var(--review-pixel))] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[calc(24*var(--review-pixel))]">
           {[baseline, target].map(({ roundNumber, incorrectCount, criticalCount }, index) => (
@@ -57,9 +59,14 @@ export function ComparisonSummary({ baseline, target }) {
           />
         </div>
         {numeric && (
-          <p className="mt-2 text-[length:calc(14*var(--review-pixel))] text-(color:--color-body)">
-            차이 {target.criticalCount - baseline.criticalCount}건
-          </p>
+          <div className="mt-auto flex justify-end pt-2">
+            <p className="rounded-full bg-(--color-secondary-hover) px-[calc(9*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] leading-[calc(21*var(--review-pixel))] text-(color:--color-body) shadow-[0_1px_2px_#29405712,inset_0_1px_0_#ffffffa6]">
+              차이{' '}
+              <strong className="text-[length:calc(14*var(--review-pixel))] font-bold tabular-nums">
+                {target.criticalCount - baseline.criticalCount}건
+              </strong>
+            </p>
+          </div>
         )}
       </section>
       <section
@@ -163,12 +170,12 @@ function RowResult({ result }) {
 
 export function ClauseComparison({ baseline, target, rows }) {
   const headingCell =
-    'comparison-heading-cell sticky top-0 z-10 bg-(--color-selected) px-[calc(16*var(--review-pixel))] py-[calc(9*var(--review-pixel))] text-left font-semibold text-(color:--color-text)';
+    'comparison-heading-cell grid content-center bg-(--color-selected) px-[calc(16*var(--review-pixel))] py-[calc(9*var(--review-pixel))] font-semibold text-(color:--color-text)';
   const cell =
     'px-[calc(16*var(--review-pixel))] py-[calc(18*var(--review-pixel))] align-top wrap-anywhere whitespace-pre-line';
   return (
     <section
-      className={`${card} mt-[calc(16*var(--review-pixel))] px-[calc(17*var(--review-pixel))] pt-[calc(15*var(--review-pixel))] pb-[calc(10*var(--review-pixel))]`}
+      className={`${card} comparison-clause-panel mt-[calc(16*var(--review-pixel))] px-[calc(17*var(--review-pixel))] pt-[calc(15*var(--review-pixel))] pb-[calc(10*var(--review-pixel))]`}
     >
       <h2
         className={`${heading} mb-[calc(11*var(--review-pixel))] pl-[calc(2*var(--review-pixel))] text-(color:--color-hover)`}
@@ -180,62 +187,56 @@ export function ClauseComparison({ baseline, target, rows }) {
         tabIndex={0}
         role="region"
         aria-labelledby="clause-comparison"
-        className="sona-scrollbar h-[calc(262*var(--review-pixel))] overflow-auto overscroll-contain rounded-[calc(6*var(--review-pixel))] focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+        className="comparison-clause-region overflow-x-auto rounded-[calc(6*var(--review-pixel))] focus-visible:outline-2 focus-visible:outline-(--color-primary)"
       >
         <table
           aria-labelledby="clause-comparison"
-          className="w-full min-w-[550px] table-fixed border-separate border-spacing-0 text-[length:calc(14*var(--review-pixel))] leading-[1.5] text-(color:--color-sub-text) lg:min-w-0"
+          role="table"
+          className="comparison-clause-table w-full min-w-[550px] text-[length:calc(14*var(--review-pixel))] leading-[1.5] text-(color:--color-sub-text) lg:min-w-0"
         >
-          <colgroup>
-            <col className="w-[10%]" />
-            <col className="w-[27%]" />
-            <col className="w-[44%]" />
-            <col className="w-[19%]" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col" className={headingCell}>
+          <thead role="rowgroup" className="comparison-clause-head sona-scrollbar">
+            <tr role="row">
+              <th role="columnheader" scope="col" className={`${headingCell} text-center`}>
                 위치
               </th>
-              <th scope="col" className={headingCell}>
+              <th role="columnheader" scope="col" className={`${headingCell} text-left`}>
                 수정 전 (V{baseline.roundNumber})
               </th>
-              <th scope="col" className={headingCell}>
+              <th role="columnheader" scope="col" className={`${headingCell} text-left`}>
                 수정 후 (V{target.roundNumber})
               </th>
-              <th scope="col" className={`${headingCell} text-center`}>
+              <th role="columnheader" scope="col" className={`${headingCell} text-center`}>
                 결과 (오답률)
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup" tabIndex={0} className="comparison-clause-body sona-scrollbar">
             {rows?.length ? (
               rows.map((row) => (
                 <tr
+                  role="row"
                   key={JSON.stringify([row.questionId, row.clauseId])}
-                  className="h-[calc(114*var(--review-pixel))] [&:not(:last-child)>*]:border-b [&:not(:last-child)>*]:border-(--color-selected)"
+                  className="min-h-[calc(114*var(--review-pixel))] [&:not(:last-child)>*]:border-b [&:not(:last-child)>*]:border-(--color-selected)"
                 >
-                  <th scope="row" className={`${cell} text-left font-medium`}>
+                  <th role="rowheader" scope="row" className={`${cell} text-center font-medium`}>
                     {row.page == null ? '페이지 없음' : `p.${row.page}`}
                     <br />
                     {row.clause || '조항 없음'}
                   </th>
-                  <td className={cell}>
-                    <p className="border-r border-(--color-selected) pr-[calc(8*var(--review-pixel))]">
-                      {row.before || '등록 원문을 확인할 수 없어요.'}
-                    </p>
+                  <td role="cell" className={`${cell} text-left`}>
+                    {row.before || '등록 원문을 확인할 수 없어요.'}
                   </td>
-                  <td className={`${cell} text-(color:--color-hover)`}>
+                  <td role="cell" className={`${cell} text-left text-(color:--color-hover)`}>
                     {row.after || '등록 원문을 확인할 수 없어요.'}
                   </td>
-                  <td className={`${cell} text-center`}>
+                  <td role="cell" className={`${cell} text-center`}>
                     <RowResult result={row.result} />
                   </td>
                 </tr>
               ))
             ) : (
-              <tr>
-                <td colSpan={4} className={cell}>
+              <tr role="row">
+                <td role="cell" colSpan={4} aria-colspan={4} className={`${cell} col-span-full`}>
                   비교할 조항의 등록 원문과 결과를 확인할 수 없어요.
                 </td>
               </tr>

@@ -10,8 +10,66 @@
 
 @media (width >= 64rem) {
   .review-workspace .comparison-workspace {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     padding-top: calc(26 * var(--review-pixel));
   }
+
+  .comparison-screen,
+  .comparison-results,
+  .comparison-clause-panel,
+  .comparison-clause-region {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .comparison-results > :first-child,
+  .comparison-clause-panel > h2 {
+    flex-shrink: 0;
+  }
+}
+
+.comparison-clause-table {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.comparison-clause-table tr {
+  display: grid;
+  grid-template-columns: minmax(0, 10fr) minmax(0, 27fr) minmax(0, 44fr) minmax(0, 19fr);
+}
+
+/* Reserve the same native scrollbar gutter in both row groups. */
+.comparison-clause-head {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  overflow-y: auto;
+  margin-bottom: calc(-5 * var(--review-pixel));
+  padding-bottom: calc(5 * var(--review-pixel));
+}
+
+.comparison-clause-body {
+  min-height: 0;
+  max-height: calc(223 * var(--review-pixel));
+  overflow-y: auto;
+}
+
+.comparison-clause-body tr > :not(:last-child) {
+  position: relative;
+}
+
+.comparison-clause-body tr > :not(:last-child)::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 1px;
+  background: #29405712;
+  box-shadow: 1px 0 0 #ffffffa6;
+  content: '';
 }
 
 .comparison-panel-metric {

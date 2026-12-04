@@ -98,7 +98,7 @@ export default function ReportComparisonModal({
         <h2 id="report-comparison-title" className="text-[length:calc(20*var(--r))] font-semibold">
           실험 비교할 버전 선택
         </h2>
-        <div className="mt-[calc(22*var(--r))] grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-[calc(12*var(--r))] text-[length:calc(14*var(--r))]">
+        <div className="mt-[calc(22*var(--r))] grid grid-cols-2 gap-[calc(12*var(--r))] text-[length:calc(14*var(--r))]">
           <div>
             <p className={`${muted} font-medium`}>현재 버전</p>
             <p

@@ -58,18 +58,21 @@
     inset 0 calc(-2 * var(--r)) calc(3 * var(--r)) #29405720;
 }
 
-.report-workspace-initial .report-weakest > div:not(:first-child) {
-  grid-template-columns: minmax(0, 128fr) minmax(0, 139fr) calc(48 * var(--r));
-  line-height: calc(19.27 * var(--r));
-}
+@media (width >= 40rem) {
+  .report-metric .report-metric-value + .report-metric-value {
+    position: relative;
+    padding-inline-start: calc(12 * var(--r));
+  }
 
-.report-workspace-initial .report-weakest > div:not(:first-child) > span {
-  white-space: nowrap;
-}
-
-@media (width >= 64rem) {
-  .report-workspace-initial .report-weakest > div:first-child {
-    margin-bottom: calc(8 * var(--r));
+  .report-metric .report-metric-value + .report-metric-value::before {
+    position: absolute;
+    inset-block: calc(3 * var(--r));
+    inset-inline-start: 0;
+    width: 1px;
+    border-radius: 1px;
+    background: linear-gradient(transparent, #8fa6bb66, transparent);
+    box-shadow: 1px 0 0 #ffffff80;
+    content: '';
   }
 }
 
