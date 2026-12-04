@@ -1,8 +1,32 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { QuestionEvidence } from './QuestionList';
+import QuestionList, { QuestionEvidence } from './QuestionList';
 import { toEvidence } from '@/pages/questionSelectionState';
+
+const emptyCopy = '자동으로 추천할 질문을 찾지 못했어요. 직접 질문을 작성해 주세요.';
+
+describe('question list states', () => {
+  it.each([
+    ['loaded empty', true, {}, [], emptyCopy],
+    ['loading', false, { isFetching: true }, [], '검증 질문을 불러오고 있어요.'],
+    ['failed', false, { isError: true }, [], '검증 질문을 불러오지 못했어요.'],
+    [
+      'loaded with questions',
+      true,
+      {},
+      [{ id: 1, text: '보험 가입 가능 나이는?' }],
+      '보험 가입 가능 나이는?',
+    ],
+  ])('shows the expected message when %s', (_, ready, list, questions, expectedText) => {
+    const html = renderToStaticMarkup(
+      <QuestionList list={list} ready={ready} questions={questions} selectedIds={new Set()} />,
+    );
+
+    expect(html).toContain(expectedText);
+    if (expectedText !== emptyCopy) expect(html).not.toContain(emptyCopy);
+  });
+});
 
 function markup(evidences) {
   const data = toEvidence({ generationReason: '이유', evidences });
