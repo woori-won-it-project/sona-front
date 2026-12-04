@@ -6,6 +6,7 @@ import {
   analysisPollInterval,
   analysisWriteMarkers,
   canOpenQuestions,
+  hasConfirmedAnalysisFailure,
   isAnalysisFailedAfterAccept,
   isDefiniteAnalysisFailure,
 } from '@/pages/analysisProgressState';
@@ -18,7 +19,7 @@ export function isAnalysisWriteActive(reviewId, mock) {
   );
 }
 
-export function useAnalysisReview(reviewId, mock, scenario = null, enabled = true) {
+export function useAnalysisReview(reviewId, mock, scenario = null, enabled = true, poll = false) {
   const api = useMemo(
     () => (mock ? createMockAnalysisApi(scenario) : analysisProgressApi),
     [mock, scenario],
@@ -37,13 +38,13 @@ export function useAnalysisReview(reviewId, mock, scenario = null, enabled = tru
     enabled: enabled && Number.isSafeInteger(Number(reviewId)) && /^[1-9]\d*$/.test(reviewId ?? ''),
     retry: false,
     // 서버는 분석을 202 로 접수하고 뒤에서 돈다 (sona-server #108). 분석 중이면 3초마다 다시 읽는다
-    refetchInterval: ({ state }) => analysisPollInterval(state.data, mock),
+    refetchInterval: poll ? ({ state }) => analysisPollInterval(state.data, mock) : false,
   });
   return { api, detail, scope };
 }
 
 export function useAnalysisProgress(reviewId, mock, scenario) {
-  const { api, detail, scope } = useAnalysisReview(reviewId, mock, scenario);
+  const { api, detail, scope } = useAnalysisReview(reviewId, mock, scenario, true, true);
   const queryClient = useQueryClient();
   const writeKey = ['analysis-write', scope, reviewId];
   const lockKey = JSON.stringify(writeKey);
@@ -132,7 +133,8 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
   });
   const failed =
     review?.currentStep === 'DOC_UPLOAD' &&
-    (review.failedStage != null ||
+    (hasConfirmedAnalysisFailure(review) ||
+      review.failedStage != null ||
       markers.failed.isPending() ||
       isAnalysisFailedAfterAccept(review, {
         accepted: markers.accepted.isPending(),

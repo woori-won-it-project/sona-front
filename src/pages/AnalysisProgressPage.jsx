@@ -338,10 +338,9 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent, resu
   if (mock && homeScenario) resultQuery.set('homeScenario', homeScenario);
   const resultPath = review && resumePath(review);
   const destination = resultPath ? resultPath + (mock ? '?' + resultQuery : '') : null;
-  const analyzing = pending || review?.currentStep === 'ANALYZING';
   const blocker = useBlocker(
     ({ nextLocation }) =>
-      analyzing &&
+      pending &&
       (/^\/(documents|questions|approval|personas)(\/|$)/.test(nextLocation.pathname) ||
         /^\/reviews\/[^/]+\/experiments\/[^/]+\/revision(\/|$)/.test(nextLocation.pathname)),
   );
@@ -411,7 +410,7 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent, resu
     }
   }
 
-  const busy = card.kind === 'loading' || card.kind === 'running' || analyzing;
+  const busy = pending || card.kind === 'loading';
   return (
     <ReviewWorkspaceLayout
       homePath={busy ? undefined : homePath}

@@ -119,6 +119,14 @@ export function isAnalysisFailedAfterAccept(review, { accepted, writing }) {
   return review?.currentStep === 'DOC_UPLOAD' && accepted && !writing;
 }
 
+export function hasConfirmedAnalysisFailure(review) {
+  return (
+    review?.status === 'IN_PROGRESS' &&
+    review.currentStep === 'DOC_UPLOAD' &&
+    review.analysisStatus === 'FAILED'
+  );
+}
+
 export function isDefiniteAnalysisFailure(error) {
   return ['AI_CALL_FAILED', 'INTERNAL_ERROR', 'REQUIRED_DOCUMENT_MISSING'].includes(error?.code);
 }
