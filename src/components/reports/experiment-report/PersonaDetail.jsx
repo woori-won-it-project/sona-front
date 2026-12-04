@@ -7,6 +7,7 @@ import {
   householdLabel,
   literacyLabel,
   markSegments,
+  memoEvidence,
   memoKeys,
   memoLines,
 } from '@/pages/experimentReportState';
@@ -35,8 +36,9 @@ function Fact({ label, children, emphasized = false }) {
 /** 페르소나 상세: 프로필 → 놓친 내용·가려진 용어 → 메모(노트) → 문항별 답 */
 export default function PersonaDetail({ report, persona: p, backTo, paths }) {
   const { questions } = report;
-  const keys = memoKeys(questions);
   const lines = memoLines(p.memo?.text);
+  // 답할 때 본 메모 줄 → 문항. 예전 실험은 기록이 없어 칠하지 않는다
+  const evidence = memoEvidence(p.answers, questions);
   const missed = questions.filter((q) =>
     p.missedQuestionIds?.some((id) => String(id) === String(q.questionId)),
   );
@@ -199,39 +201,60 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
         >
           {lines.length ? (
             <ol>
-              {lines.map((line, i) => (
-                <li key={i} className="relative">
-                  <span
-                    aria-hidden="true"
-                    className="absolute -left-[calc(36*var(--r))] w-[calc(22*var(--r))] text-right text-[length:calc(12*var(--r))] text-[#c9a227]"
+              {lines.map((line, i) => {
+                // 이 줄을 보고 답한 문항: 줄을 옅게 칠하고, 그 문항의 정답 숫자만 진하게
+                const used = evidence?.get(i + 1) ?? [];
+                return (
+                  <li
+                    key={i}
+                    className={`relative ${used.length ? '-mx-[calc(6*var(--r))] rounded-[calc(6*var(--r))] bg-[#fff1a6] px-[calc(6*var(--r))]' : ''}`}
                   >
-                    {i + 1}
-                  </span>
-                  {markSegments(line, keys).map((part, j) =>
-                    part.mark ? (
-                      <mark
-                        key={j}
-                        className="rounded-[3px] bg-[#ffd84d] px-[3px] font-bold text-inherit"
-                      >
-                        {part.text}
-                      </mark>
-                    ) : (
-                      <span key={j}>{part.text}</span>
-                    ),
-                  )}
-                </li>
-              ))}
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[calc(36*var(--r))] w-[calc(22*var(--r))] text-right text-[length:calc(12*var(--r))] text-[#c9a227]"
+                    >
+                      {i + 1}
+                    </span>
+                    {markSegments(line, memoKeys(used)).map((part, j) =>
+                      part.mark ? (
+                        <mark
+                          key={j}
+                          className="rounded-[3px] bg-[#ffd84d] px-[3px] font-bold text-inherit"
+                        >
+                          {part.text}
+                        </mark>
+                      ) : (
+                        <span key={j}>{part.text}</span>
+                      ),
+                    )}
+                    {used.length > 0 && (
+                      <span className="ml-[calc(6*var(--r))] inline-block rounded-[calc(4*var(--r))] bg-[#c9a227] px-[calc(5*var(--r))] align-middle text-[length:calc(11*var(--r))] leading-[calc(18*var(--r))] font-semibold text-white">
+                        문항 {used.map((q) => q.number).join('·')}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           ) : (
             <p className={muted}>메모가 없어요.</p>
           )}
         </div>
         <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-          <mark className="rounded-[3px] bg-[#ffd84d] px-[3px] font-bold text-inherit">
-            노란 표시
-          </mark>
-          는 문항의 정답 숫자가 메모에 남은 부분이에요. 메모에 없는 내용은 기억하지 못한 것으로
-          봐요.
+          {evidence ? (
+            <>
+              <span className="rounded-[3px] bg-[#fff1a6] px-[3px] text-(color:--color-text)">
+                노란 줄
+              </span>
+              은 이 사람이 그 문항에 답할 때 떠올린 메모 줄이에요.{' '}
+              <mark className="rounded-[3px] bg-[#ffd84d] px-[3px] font-bold text-inherit">
+                진한 표시
+              </mark>
+              는 그 줄에 남은 정답 숫자예요. 떠올린 줄이 없는 문항은 짐작으로 고른 것으로 봐요.
+            </>
+          ) : (
+            '이 실험은 답할 때 본 메모 줄 기록이 없어 표시하지 않아요. 메모에 없는 내용은 기억하지 못한 것으로 봐요.'
+          )}
         </p>
         {p.memo?.firstImpression && (
           <p className="text-[length:calc(14*var(--r))]">

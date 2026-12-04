@@ -5,6 +5,7 @@ import {
   filterPersonas,
   mainCause,
   markSegments,
+  memoEvidence,
   memoKeys,
   memoLines,
   readPersonaFilters,
@@ -154,6 +155,23 @@ describe('08 개편 리포트 계산 (이슈 #43)', () => {
       { text: ', 입원 ', mark: false },
       { text: '120일', mark: true },
     ]);
+  });
+
+  it('메모 칠하기는 페르소나가 답할 때 고른 줄만 문항과 이어 준다', () => {
+    const qs = [question({ questionId: 1, number: 1 }), question({ questionId: 2, number: 2 })];
+    const evidence = memoEvidence(
+      [
+        { questionId: 1, memoLines: [3] },
+        { questionId: 2, memoLines: [3, 5] },
+      ],
+      qs,
+    );
+    expect(evidence.get(3).map((q) => q.number)).toEqual([1, 2]);
+    expect(evidence.get(5).map((q) => q.number)).toEqual([2]);
+    expect(evidence.has(1)).toBe(false);
+    // 짐작으로 골랐으면 빈 목록, 기록이 없는 예전 실험이면 null
+    expect(memoEvidence([{ questionId: 1, memoLines: [] }], qs).size).toBe(0);
+    expect(memoEvidence([{ questionId: 1 }], qs)).toBeNull();
   });
 
   it('개발 목업은 서버 응답과 같은 모양이고 합계가 맞는다', () => {
