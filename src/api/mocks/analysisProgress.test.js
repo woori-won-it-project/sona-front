@@ -17,6 +17,25 @@ describe('development document analysis API', () => {
     },
   );
 
+  it.each([
+    [1, 'READING_DOCUMENTS'],
+    [2, 'SELECTING_TARGETS'],
+    [3, 'GENERATING_QUESTIONS'],
+    [4, 'REVIEWING_QUESTIONS'],
+    [5, 'FINALIZING'],
+  ])('exposes a fixed server phase for scenario %i', async (index, analysisPhase) => {
+    const api = createMockAnalysisApi('phase-' + index);
+    const expected = {
+      reviewId: 16001,
+      status: 'IN_PROGRESS',
+      currentStep: 'ANALYZING',
+      analysisPhase,
+    };
+    await expect(api.getReview({ reviewId: 16001 })).resolves.toEqual(expected);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(api.getReview({ reviewId: 16001 })).resolves.toEqual(expected);
+  });
+
   it.each([1, 2, 3, 4, 5])(
     'stops at failed stage %i and retries only the selected review',
     async (stage) => {

@@ -97,12 +97,12 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
     write.mutate();
   }
 
-  // The mock clock only drives presentation. The real API is synchronous.
+  // The clock only advances the existing animated mock scenarios.
   const [clock, setClock] = useState(() => Date.now());
   const mockReview = mock ? getMockAnalysis(reviewId, scenario, clock) : null;
   const mockRunning = mock && (pending || mockReview?.currentStep === 'ANALYZING');
   useEffect(() => {
-    if (!mockRunning || /^stage-[1-5]$/.test(scenario ?? '')) return;
+    if (!mockRunning || /^(stage|phase)-[1-5]$/.test(scenario ?? '')) return;
     const timer = setInterval(() => setClock(Date.now()), 125);
     return () => clearInterval(timer);
   }, [mockRunning, scenario]);
