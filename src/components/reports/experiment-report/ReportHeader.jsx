@@ -35,6 +35,9 @@ export default function ReportHeader({
   revisionPath,
   onHowTo,
   onCompare,
+  onDownload,
+  downloadDisabled,
+  downloading,
 }) {
   const version = report?.roundNumber;
   const action = 'report-header-action sona-clay workflow-press';
@@ -84,6 +87,15 @@ export default function ReportHeader({
             </Link>
             <button type="button" className={action} data-action="compare" onClick={onCompare}>
               실험 결과 비교
+            </button>
+            <button
+              type="button"
+              className={action}
+              disabled={downloadDisabled}
+              aria-busy={downloading}
+              onClick={onDownload}
+            >
+              {downloading ? 'PDF 생성 중' : 'PDF 다운로드'}
             </button>
           </div>
         </div>
