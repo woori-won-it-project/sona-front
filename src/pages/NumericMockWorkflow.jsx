@@ -493,7 +493,6 @@ export default function NumericMockWorkflow({ section }) {
   return (
     <ReviewWorkspaceLayout
       homePath="/reviews?mock=1"
-      reportPath={paths.report(1)}
       headerStart={
         previous && (
           <ReviewPreviousStep

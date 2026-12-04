@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import FigmaImage from '@/components/FigmaImage';
-import NavigationArrow from '@/components/NavigationArrow';
 import documentIcon from '@/assets/figma-icons/home-document.png';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
@@ -20,7 +19,7 @@ import SegmentsView from '@/components/reports/experiment-report/SegmentsView';
 import PersonasView from '@/components/reports/experiment-report/PersonasView';
 import PersonaDetail from '@/components/reports/experiment-report/PersonaDetail';
 import { button, muted, panel, primary } from '@/components/reports/experiment-report/styles';
-import { reportListRoute, reportRoute, revisedDocumentRoute } from './analysisReportState';
+import { reportRoute, revisedDocumentRoute } from './analysisReportState';
 import {
   PERSONA_FILTER_KEYS,
   SEGMENT_SOURCE,
@@ -219,22 +218,10 @@ export default function AnalysisReportPage() {
       ? report?.personas.find((p) => String(p.reviewPersonaId) === String(reviewPersonaId))
       : null;
 
-  // 사이드바 "분석 리포트"와 상단 버튼은 지금 리포트가 아니라 리포트 목록으로 보낸다
-  const listPath = reportListRoute({ mock, search });
-
   return (
     <ReviewWorkspaceLayout
       homePath={reviewHomeRoute(mock, baseSearch)}
-      reportPath={listPath}
       activeSection="report"
-      headerStart={
-        <Link
-          to={listPath}
-          className="review-header-previous mr-auto inline-flex items-center text-left text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary)"
-        >
-          <NavigationArrow /> 리포트 목록
-        </Link>
-      }
       scrollContent
       waveSrc={wave}
       contentClassName={`report-workspace report-workspace-shell${version > 1 ? ' report-workspace-rerun' : ' report-workspace-initial'}`}
@@ -378,7 +365,7 @@ function LatestReportRedirect({ reviewId }) {
   );
 }
 
-/** 사이드바 분석 리포트: 리포트가 있는 검수(실험이 끝난 검수) 목록 */
+/** 사이드바 분석 리포트 목록: 리포트가 있는 검수(실험이 끝난 검수) 목록 */
 function ReportList() {
   const reviews = useQuery({
     queryKey: ['report-entry', 'reviews'],

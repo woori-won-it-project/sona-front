@@ -9,6 +9,7 @@ import clayReport from '@/assets/figma-icons/report.png';
 import clayCharacters from '@/assets/document-registration/clay-characters.png';
 import sidebarProfile from '@/assets/figma-icons/sidebar-profile.png';
 import { useCurrentMember } from '@/hooks/useCurrentMember';
+import { reportListRoute } from '@/pages/analysisReportState';
 import ApprovalLogout from './ApprovalLogout';
 import './reviewWorkspace.css';
 import ReviewWorkflowSteps from './ReviewWorkflowSteps';
@@ -33,9 +34,9 @@ function Destination({ to, className, children, current, onClick, viewTransition
 export default function ReviewWorkspaceLayout({
   children,
   homePath,
+  // 사이드바 "분석 리포트 목록" 목적지. 기본은 리포트 목록(/reports), homePath 가 없으면(요청 중) 비활성
   reportPath,
   activeSection = 'home',
-  onReport,
   headerStart,
   headerAction,
   homeCurrent,
@@ -48,17 +49,9 @@ export default function ReviewWorkspaceLayout({
   workflowStep,
 }) {
   const [search] = useSearchParams();
-  const reportSearch = new URLSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
-  if (mock) {
-    reportSearch.set('mock', '1');
-    if (search.get('homeScenario')) reportSearch.set('homeScenario', search.get('homeScenario'));
-  }
   const reportDestination =
-    reportPath ??
-    (homePath && !onReport && activeSection !== 'report'
-      ? '/reports' + (reportSearch.size ? '?' + reportSearch : '')
-      : undefined);
+    reportPath ?? (homePath ? reportListRoute({ mock, search }) : undefined);
   const clay = sidebarStyle === 'clay';
   const footer = sidebarFooter ?? (clay && <ApprovalLogout mock={mock} disabled={!homePath} />);
   const account = useCurrentMember(mock, Boolean(footer));
@@ -102,7 +95,6 @@ export default function ReviewWorkspaceLayout({
             </Destination>
             <Destination
               to={reportDestination}
-              onClick={onReport}
               viewTransition={viewTransition}
               className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${clay ? (activeSection === 'report' ? 'review-sidebar-selected' : 'review-sidebar-resting') : activeSection === 'report' ? 'bg-white/12 font-bold' : 'font-medium text-(color:--color-border)'}`}
             >
@@ -113,7 +105,7 @@ export default function ReviewWorkspaceLayout({
                 height={20}
                 className={clay ? 'review-sidebar-icon' : 'h-auto w-[calc(20*var(--review-pixel))]'}
               />
-              분석 리포트
+              분석 리포트 목록
             </Destination>
           </nav>
           <FigmaImage

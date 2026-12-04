@@ -137,7 +137,6 @@ function Upload({ reviewId, experimentId, search }) {
   return (
     <ReviewWorkspaceLayout
       homePath={reviewHomeRoute(mock, search)}
-      reportPath={reportPath}
       activeSection="report"
       workflowStep="10"
       scrollContent
