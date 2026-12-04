@@ -30,7 +30,7 @@ export function pdfTextChunks(text, limit = 450) {
 
 export function reportPdfTitle(report) {
   return (
-    [report.productName, report.reviewName]
+    [report.reviewTitle, report.productName, report.reviewName]
       .find((value) => typeof value === 'string' && value.trim())
       ?.trim() ?? `검수 ${report.reviewId ?? '이름 미제공'}`
   );
