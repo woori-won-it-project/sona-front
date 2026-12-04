@@ -78,6 +78,7 @@ export function analysisWriteMarkers(reviewId, mock) {
   const id = String(reviewId);
   return {
     pending: pendingReviewWrite(scope, 'analysis', id),
+    awaitingFirstFailure: pendingReviewWrite(scope, 'analysis-awaiting-first-failure', id),
     failed: pendingReviewWrite(scope, 'analysis-failed', id),
     accepted: pendingReviewWrite(scope, 'analysis-accepted', id),
   };
@@ -129,4 +130,68 @@ export function hasConfirmedAnalysisFailure(review) {
 
 export function isDefiniteAnalysisFailure(error) {
   return ['AI_CALL_FAILED', 'INTERNAL_ERROR', 'REQUIRED_DOCUMENT_MISSING'].includes(error?.code);
+}
+
+function clearPendingAnalysis(markers) {
+  markers.awaitingFirstFailure.clear();
+  markers.pending.clear();
+}
+
+export async function readAnalysisReview(api, { reviewId, signal }, markers) {
+  const wasPending = markers.pending.isPending();
+  const review = await api.getReview({ reviewId, signal });
+  signal?.throwIfAborted();
+  if (review?.reviewId !== Number(reviewId) || typeof review.currentStep !== 'string') {
+    throw new Error('요청한 검수의 상태를 확인하지 못했어요.');
+  }
+  if (wasPending && markers.pending.isPending()) {
+    if (review.currentStep === 'ANALYZING') {
+      markers.accepted.mark();
+      clearPendingAnalysis(markers);
+    } else if (
+      canOpenQuestions(review) ||
+      (markers.awaitingFirstFailure.isPending() && hasConfirmedAnalysisFailure(review))
+    ) {
+      clearPendingAnalysis(markers);
+    }
+  }
+  return review;
+}
+
+export async function submitAnalysis(api, reviewId, markers) {
+  const statusOnly = markers.pending.isPending();
+  let latest;
+  try {
+    latest = await readAnalysisReview(api, { reviewId }, markers);
+  } catch (error) {
+    return { kind: 'lookup-error', code: error?.code };
+  }
+  if (
+    statusOnly ||
+    markers.pending.isPending() ||
+    latest.currentStep !== 'DOC_UPLOAD' ||
+    latest.status !== 'IN_PROGRESS'
+  ) {
+    return { kind: 'state', review: latest };
+  }
+
+  markers.failed.clear();
+  markers.accepted.clear();
+  // A FAILED status already present before submission cannot identify the new attempt.
+  markers.awaitingFirstFailure.clear();
+  if (!hasConfirmedAnalysisFailure(latest)) markers.awaitingFirstFailure.mark();
+  markers.pending.mark();
+  try {
+    const review = await api.start({ reviewId });
+    clearPendingAnalysis(markers);
+    markers.accepted.mark();
+    return { kind: 'state', review };
+  } catch (error) {
+    if (isDefiniteAnalysisFailure(error)) {
+      clearPendingAnalysis(markers);
+      markers.failed.mark();
+      return { kind: 'failed', code: error.code };
+    }
+    return { kind: 'unconfirmed', code: error?.code };
+  }
 }

@@ -49,7 +49,7 @@ const advanceDelay = 2000;
 const actionClass =
   'workflow-control workflow-press inline-flex h-[calc(38*var(--review-pixel))] min-w-[calc(117*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] sona-clay px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white shadow-sm';
 
-function getCard({ detail, write, completion, review, pending, failed, recoverable }, mock) {
+function getCard({ detail, write, completion, review, pending, failed, unconfirmed }, mock) {
   const timeoutCodes = ['ECONNABORTED', 'ETIMEDOUT'];
   const timedOut = analysisRequestTimedOut(write.data, review);
   if (pending || (review?.currentStep === 'ANALYZING' && !detail.isError)) {
@@ -76,6 +76,15 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
       title: '검증 질문이 준비됐어요.',
       description: '다음 화면에서 검증에 사용할 질문을 골라 주세요.',
       progress: 100,
+    };
+  }
+  if (unconfirmed && !canOpenQuestions(review)) {
+    return {
+      kind: 'check',
+      badge: '분석 상태 확인',
+      title: '분석 요청 결과를 아직 확인하지 못했어요.',
+      description: '등록한 문서는 그대로 있어요. 분석 상태를 다시 확인할 수 있어요.',
+      action: 'check-analysis',
     };
   }
   if (detail.isError || write.data?.kind === 'lookup-error') {
@@ -111,16 +120,10 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
   if (review?.currentStep === 'DOC_UPLOAD' && review.status === 'IN_PROGRESS') {
     return {
       kind: 'ready',
-      badge: recoverable ? '분석 미완료' : '분석 대기',
-      title: timedOut
-        ? '분석 요청 시간이 초과됐어요.'
-        : recoverable
-          ? '이전 분석이 끝나지 않았어요.'
-          : '분석을 시작할 수 있어요.',
-      description: recoverable
-        ? '등록한 문서는 그대로 남아 있어요. 같은 문서로 분석을 다시 시작할 수 있어요.'
-        : '등록된 문서로 분석을 시작해 주세요.',
-      action: recoverable ? 'retry' : 'start',
+      badge: '분석 대기',
+      title: '분석을 시작할 수 있어요.',
+      description: '등록된 문서로 분석을 시작해 주세요.',
+      action: 'start',
     };
   }
   if (review?.currentStep === 'QUESTION_SELECT') {
@@ -150,6 +153,7 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
 
 const actionLabels = {
   check: '다시 시도',
+  'check-analysis': '분석 상태 확인',
   results: '결과 다시 확인',
   start: '분석 시작',
   retry: '다시 시도',
@@ -400,9 +404,9 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent, resu
   }, [mock, pending]);
 
   function handleAction(action) {
-    if (action === 'check') {
+    if (action === 'check' || action === 'check-analysis') {
       write.reset();
-      void detail.refetch();
+      void detail.refetch({ cancelRefetch: false });
     } else if (action === 'results') {
       void completion.refetch();
     } else {

@@ -8,7 +8,8 @@ import {
   canOpenQuestions,
   hasConfirmedAnalysisFailure,
   isAnalysisFailedAfterAccept,
-  isDefiniteAnalysisFailure,
+  readAnalysisReview,
+  submitAnalysis,
 } from '@/pages/analysisProgressState';
 import { useResumeRefetch } from './useResumeRefetch';
 
@@ -34,13 +35,8 @@ export function useAnalysisReview(reviewId, mock, scenario = null, enabled = tru
   const queryKey = analysisReviewKey(reviewId, mock, scenario);
   const detail = useQuery({
     queryKey,
-    queryFn: async ({ signal }) => {
-      const review = await api.getReview({ reviewId, signal });
-      if (review?.reviewId !== Number(reviewId) || typeof review.currentStep !== 'string') {
-        throw new Error('요청한 검수의 상태를 확인하지 못했어요.');
-      }
-      return review;
-    },
+    queryFn: ({ signal }) =>
+      readAnalysisReview(api, { reviewId, signal }, analysisWriteMarkers(reviewId, mock)),
     enabled: enabled && Number.isSafeInteger(Number(reviewId)) && /^[1-9]\d*$/.test(reviewId ?? ''),
     retry: false,
     // 서버는 분석을 202 로 접수하고 뒤에서 돈다 (sona-server #108). 분석 중이면 3초마다 다시 읽는다
@@ -66,30 +62,9 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
     networkMode: 'always',
     retry: false,
     async mutationFn() {
-      let submitted = false;
       try {
-        const latest = await api.getReview({ reviewId });
-        if (latest?.reviewId !== Number(reviewId)) return { kind: 'lookup-error' };
-        if (latest.currentStep !== 'DOC_UPLOAD' || latest.status !== 'IN_PROGRESS') {
-          return { kind: 'state', review: latest };
-        }
-        submitted = true;
-        markers.failed.clear();
-        markers.accepted.clear();
-        markers.pending.mark();
-        const result = await api.start({ reviewId });
-        markers.pending.clear();
-        // 접수됨: 이 뒤에 DOC_UPLOAD 로 돌아오면 분석 실패로 본다
-        markers.accepted.mark();
-        return { kind: 'state', review: result };
-      } catch (error) {
-        if (!submitted) return { kind: 'lookup-error', code: error?.code };
-        if (isDefiniteAnalysisFailure(error)) {
-          markers.pending.clear();
-          markers.failed.mark();
-          return { kind: 'failed', code: error.code };
-        }
-        return { kind: 'unconfirmed', code: error?.code };
+        await queryClient.cancelQueries({ queryKey: ['analysis-review', scope, reviewId] });
+        return await submitAnalysis(api, reviewId, markers);
       } finally {
         // Retain the lock until the fresh detail has been requested after the write.
         await queryClient.invalidateQueries({ queryKey: ['analysis-review', scope, reviewId] });
@@ -126,6 +101,7 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
     if (!analysisFinished || pending) return;
     const markers = analysisWriteMarkers(reviewId, mock);
     markers.pending.clear();
+    markers.awaitingFirstFailure.clear();
     markers.failed.clear();
     markers.accepted.clear();
   }, [analysisFinished, mock, pending, reviewId]);
@@ -139,7 +115,9 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
     },
     retry: false,
   });
+  const unconfirmed = markers.pending.isPending();
   const failed =
+    !unconfirmed &&
     review?.currentStep === 'DOC_UPLOAD' &&
     (hasConfirmedAnalysisFailure(review) ||
       review.failedStage != null ||
@@ -148,6 +126,5 @@ export function useAnalysisProgress(reviewId, mock, scenario) {
         accepted: markers.accepted.isPending(),
         writing: pending,
       }));
-  const recoverable = review?.currentStep === 'DOC_UPLOAD' && markers.pending.isPending();
-  return { detail, write, completion, review, pending, start, failed, recoverable };
+  return { detail, write, completion, review, pending, start, failed, unconfirmed };
 }
