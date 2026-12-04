@@ -142,7 +142,6 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
   );
   const eligibleIds = new Set(eligible.map(({ questionId }) => questionId));
   const selected = questions.filter(({ questionId }) => selectedIds.includes(questionId));
-  const selectedForGeneration = selected.filter(({ questionId }) => eligibleIds.has(questionId));
   const allSelected = questions.length > 0 && selected.length === questions.length;
   const blocked = bulkInFlight || individualInFlight || bulk.isError;
 
@@ -181,10 +180,10 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
           type="button"
           className={clayAction}
           data-tone="mist"
-          disabled={blocked || !selectedForGeneration.length}
-          onClick={() => submit(selectedForGeneration)}
+          disabled={blocked || !selected.length}
+          onClick={() => submit(selected)}
         >
-          선택 문항 생성 ({selectedForGeneration.length})
+          선택 문항 생성 ({selected.length})
         </button>
         <button
           type="button"
