@@ -209,48 +209,69 @@ export default function QuestionList({
   );
 }
 
-function ReferenceUrl({ url }) {
+// 출처 줄: 본문보다 작고 연하게
+const evidenceSource =
+  'text-[length:calc(12*var(--q))] leading-[calc(18*var(--q))] text-(color:--color-sub-text) not-first:mt-[calc(4*var(--q))]';
+
+// 참고 자료 영역 안의 드래그·클릭이 바깥(카드 선택·펼치기)으로 번지지 않게 한다
+const keepInside = (event) => event.stopPropagation();
+
+export function ReferenceItem({ url, title }) {
   const urlId = useId();
   const [copying, setCopying] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
-    if (!feedback) return;
+    if (feedback !== 'copied') return;
     const timeout = setTimeout(() => setFeedback(null), 2000);
     return () => clearTimeout(timeout);
   }, [feedback]);
 
-  async function copyUrl() {
+  async function copyUrl(event) {
+    event.stopPropagation();
     setCopying(true);
     setFeedback(null);
     try {
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
       await navigator.clipboard.writeText(url);
-      setFeedback({ message: '복사 완료' });
+      setFeedback('copied');
     } catch {
-      setFeedback({ message: '복사하지 못했어요.' });
+      setFeedback('failed');
     } finally {
       setCopying(false);
     }
   }
 
+  const label =
+    feedback === 'copied' ? '복사됨' : feedback === 'failed' ? '복사 실패' : '링크 복사';
   return (
-    <div className="mt-[calc(4*var(--q))] min-w-0">
+    <li className="min-w-0 not-first:mt-[calc(10*var(--q))]">
+      {title && (
+        <p className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] font-semibold text-(color:--question-ink)">
+          {title}
+        </p>
+      )}
       <p
         id={urlId}
-        className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] wrap-anywhere text-(color:--question-ink)"
+        className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] break-all text-(color:--question-ink) select-text"
       >
         {url}
       </p>
       <div className="mt-[calc(6*var(--q))] flex flex-wrap items-center justify-end gap-[calc(8*var(--q))]">
-        <span role="status" className="text-[length:calc(12*var(--q))] text-(color:--question-ink)">
-          {feedback?.message}
+        <span role="status" className="sr-only">
+          {feedback === 'copied'
+            ? '링크를 복사했어요.'
+            : feedback === 'failed'
+              ? '링크를 복사하지 못했어요.'
+              : ''}
         </span>
         <button
           type="button"
           aria-describedby={urlId}
           disabled={copying}
-          onClick={() => void copyUrl()}
+          onClick={(event) => void copyUrl(event)}
           data-tone="mist"
+          data-feedback={feedback ?? undefined}
           className={action + ' inline-flex items-center justify-center gap-[calc(6*var(--q))]'}
         >
           <svg
@@ -266,16 +287,16 @@ function ReferenceUrl({ url }) {
             <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
             <path d="M10.5 3a1 1 0 0 0-1-1h-6A1.5 1.5 0 0 0 2 3.5v6a1 1 0 0 0 1 1" />
           </svg>
-          URL 복사
+          {label}
         </button>
       </div>
-    </div>
+    </li>
   );
 }
 
 function EvidenceDetails({ details }) {
   const referencesTitleId = useId();
-  const [reference] = details.references;
+  const references = details.references ?? [];
   return (
     <div className="workflow-swap text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
       {details.sections.length > 0 && (
@@ -295,7 +316,7 @@ function EvidenceDetails({ details }) {
                 {label}
               </h3>
               <ul className="question-evidence-entries space-y-[calc(8*var(--q))]">
-                {entries.map(({ id, title, text, metadata }) => (
+                {entries.map(({ id, title, text, metadata, source }) => (
                   <li key={id}>
                     {metadata?.length > 0 && (
                       <dl className="question-card question-evidence-metadata text-[length:calc(13*var(--q))] leading-[calc(17*var(--q))] text-(color:--question-ink)">
@@ -308,11 +329,14 @@ function EvidenceDetails({ details }) {
                       </dl>
                     )}
                     {metadata ? (
-                      text && (
-                        <p className="mt-[calc(11*var(--q))] text-(color:--color-sub-text)">
-                          {text}
-                        </p>
-                      )
+                      <>
+                        {text && (
+                          <p className="mt-[calc(11*var(--q))] text-(color:--color-sub-text)">
+                            {text}
+                          </p>
+                        )}
+                        {source && <p className={evidenceSource}>{source}</p>}
+                      </>
                     ) : (
                       <div className={evidenceCard}>
                         {title && (
@@ -321,6 +345,7 @@ function EvidenceDetails({ details }) {
                           </p>
                         )}
                         {text && <p className={evidenceCardBody}>{text}</p>}
+                        {source && <p className={evidenceSource}>{source}</p>}
                       </div>
                     )}
                   </li>
@@ -330,7 +355,7 @@ function EvidenceDetails({ details }) {
           ))}
         </div>
       )}
-      {(details.reason || reference) && (
+      {(details.reason || references.length > 0) && (
         <div className="question-evidence-priority flex flex-col gap-[calc(18*var(--q))] not-first:mt-[calc(15*var(--q))]">
           {details.reason && (
             <div className="question-card p-[18px]">
@@ -340,10 +365,13 @@ function EvidenceDetails({ details }) {
               </p>
             </div>
           )}
-          {reference && (
+          {references.length > 0 && (
             <section
               aria-labelledby={referencesTitleId}
-              className="question-card question-references min-w-0 border border-(--color-border) p-[calc(12*var(--q))]"
+              onClick={keepInside}
+              onMouseDown={keepInside}
+              onPointerDown={keepInside}
+              className="question-card question-references min-w-0 border border-(--color-border) p-[calc(12*var(--q))] select-text"
             >
               <h3
                 id={referencesTitleId}
@@ -351,7 +379,11 @@ function EvidenceDetails({ details }) {
               >
                 참고 자료
               </h3>
-              <ReferenceUrl key={reference} url={reference} />
+              <ul className="mt-[calc(4*var(--q))]">
+                {references.map(({ url, title }) => (
+                  <ReferenceItem key={url} url={url} title={title} />
+                ))}
+              </ul>
             </section>
           )}
         </div>

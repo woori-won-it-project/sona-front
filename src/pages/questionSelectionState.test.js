@@ -8,6 +8,7 @@ import {
   selectAllQuestions,
   storedQuestionIds,
   toEvidence,
+  disputeSourceLine,
   toQuestion,
   toggleQuestionSelection,
   verifyQuestionSelection,
@@ -93,7 +94,7 @@ it('uses document and case evidence with no placeholder output for absent source
       { label: '관련 문서', entries: [{ id: 1, title: 'terms.pdf · PDF p.3', text: 'Excerpt' }] },
       { label: '관련 분쟁사례', entries: [{ id: 2, title: '', text: 'Example' }] },
     ],
-    references: ['https://example.com/source'],
+    references: [{ url: 'https://example.com/source', title: null }],
   });
   expect(toEvidence({ generationReason: null, evidences: [] })).toBeNull();
 });
@@ -105,7 +106,13 @@ it('preserves distinct reference URLs in API order even when the evidence contai
     toEvidence({
       evidences: [first, null, ' ', first, second].map((sourceUrl) => ({ sourceUrl })),
     }),
-  ).toMatchObject({ sections: [], references: [first, second] });
+  ).toMatchObject({
+    sections: [],
+    references: [
+      { url: first, title: null },
+      { url: second, title: null },
+    ],
+  });
   expect(toEvidence({ evidences: [{ sourceUrl: '' }, { sourceUrl: '   ' }] })).toBeNull();
 });
 
@@ -353,4 +360,61 @@ it('checks every question, normalizes whitespace and question marks, and exclude
     reason: 'insufficientConditions',
   });
   expect(validateQuestion('면책기간은 며칠인가요?', questions).status).toBe('PASS');
+});
+
+describe('evidence source line and reference list', () => {
+  it('formats the dispute source and hides it without kind or date', () => {
+    expect(disputeSourceLine({ docKind: 'DECISION', registeredAt: '2006-09-01' })).toBe(
+      '금융감독원 · 분쟁조정결정례 · 2006.09.01 게시',
+    );
+    expect(disputeSourceLine({ docKind: 'CASE', registeredAt: '2024-01-31' })).toBe(
+      '금융감독원 · 분쟁사례 · 2024.01.31 게시',
+    );
+    expect(disputeSourceLine({ docKind: 'STANDARD', registeredAt: '2020-05-06' })).toBe(
+      '금융감독원 · 분쟁처리기준 · 2020.05.06 게시',
+    );
+    expect(disputeSourceLine({ docKind: null, registeredAt: '2020-05-06' })).toBeNull();
+    expect(disputeSourceLine({ docKind: 'CASE', registeredAt: null })).toBeNull();
+    expect(disputeSourceLine({ docKind: 'PRECEDENT', registeredAt: '2020-05-06' })).toBeNull();
+  });
+
+  it('adds source lines to cards and lists every distinct reference with its case title', () => {
+    const url = 'https://www.fss.or.kr/fss/bbs/B0000390/view.do?nttId=64440&menuNo=201193';
+    const evidence = toEvidence({
+      evidences: [
+        { evidenceId: 1, filename: '설명서.pdf', evidenceText: '[상품설명서 근거] 50%' },
+        { evidenceId: 2, filename: '약관.pdf', evidenceText: '[약관 근거] 제3조' },
+        {
+          evidenceId: 3,
+          caseChunkId: 7,
+          disputeCaseId: 9,
+          caseTitle: '연령한정 특약',
+          evidenceText: '사례',
+          sourceUrl: url,
+          docKind: 'DECISION',
+          sourceKey: '64440',
+          registeredAt: '2006-09-01',
+        },
+        // 원문이 지워진 근거: 출처 필드가 모두 null
+        { evidenceId: 4, caseTitle: '다른 사례', evidenceText: '사본', docKind: null },
+        { evidenceId: 5, caseChunkId: 8, caseTitle: '같은 URL', sourceUrl: ` ${url} ` },
+        { evidenceId: 6, caseChunkId: 9, caseTitle: '두 번째', sourceUrl: 'https://example.com/2' },
+      ],
+    });
+    const [documents, cases] = evidence.sections;
+    expect(documents.entries.map(({ source }) => source)).toEqual([
+      '출처: 업로드한 상품설명서',
+      undefined,
+    ]);
+    expect(cases.entries.map(({ source }) => source)).toEqual([
+      '금융감독원 · 분쟁조정결정례 · 2006.09.01 게시',
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(evidence.references).toEqual([
+      { url, title: '연령한정 특약' },
+      { url: 'https://example.com/2', title: '두 번째' },
+    ]);
+  });
 });
