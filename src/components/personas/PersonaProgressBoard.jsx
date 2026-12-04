@@ -42,6 +42,7 @@ function PersonaDetail({ persona, done, onClose }) {
         <p className="font-semibold">프로필</p>
         <p className="persona-spotlight-source">출처: {profiles.source}</p>
         <button type="button" className="persona-spotlight-close" onClick={onClose}>
+          <span aria-hidden="true">✕</span>
           닫기
         </button>
       </div>

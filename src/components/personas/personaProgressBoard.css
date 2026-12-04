@@ -122,15 +122,32 @@
   margin-left: auto;
 }
 
+/* 닫기: 눈에 잘 띄도록 채운 버튼 */
 .persona-spotlight-close {
-  padding: 2px 10px;
-  border: 1px solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: calc(28 * var(--review-pixel));
+  padding: 0 calc(14 * var(--review-pixel));
+  border: none;
   border-radius: 999px;
-  background: transparent;
-  color: var(--color-sub-text);
+  background: var(--color-primary);
+  color: #fff;
   font: inherit;
-  font-size: calc(12 * var(--review-pixel));
+  font-size: calc(13 * var(--review-pixel));
+  font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  transition: filter 0.15s ease;
+}
+
+.persona-spotlight-close:hover {
+  filter: brightness(0.9);
+}
+
+.persona-spotlight-close:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-primary));
+  outline-offset: 2px;
 }
 
 .persona-spotlight-facts {
