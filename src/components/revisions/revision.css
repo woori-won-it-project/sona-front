@@ -28,12 +28,75 @@
     inset 0 calc(-2 * var(--review-pixel)) calc(5 * var(--review-pixel)) #ffffffb3;
 }
 
-@media (width >= 64rem) {
-  .review-workspace:has(> .review-workspace-body > .revision-detail-content) > aside {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    height: calc(780 * var(--review-pixel));
+.review-workspace-scroll > .review-workspace-body > .revision-detail-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: clip;
+  padding-bottom: 0;
+}
+
+.revision-detail-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.revision-detail-column > :not(.revision-detail-column, .revision-detail-scroll) {
+  flex-shrink: 0;
+}
+
+.revision-detail-scroll {
+  --revision-scroll-bleed: calc(14 * var(--review-pixel));
+
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-control-border) transparent;
+  margin-inline: calc(-1 * var(--revision-scroll-bleed));
+  margin-top: calc(-8 * var(--review-pixel));
+  padding-inline: var(--revision-scroll-bleed);
+  padding-top: calc(8 * var(--review-pixel));
+  padding-bottom: calc(32 * var(--review-pixel));
+}
+
+.revision-detail-scroll:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+@media (width < 64rem) {
+  .review-workspace:has(> .review-workspace-body > .revision-detail-content) {
+    --review-pixel: min(1px, calc(100dvh / 640));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .review-workspace-body:has(> .revision-detail-content) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .revision-detail-content > :first-child {
+    flex-shrink: 0;
+  }
+}
+
+@media (width < 25rem) {
+  .revision-detail-content > :first-child > ol {
+    flex-wrap: wrap;
+    gap: 4px;
   }
 }
 

@@ -64,12 +64,6 @@ export default function ReportHeader({
             <button type="button" className={action} data-action="guide" onClick={onHowTo}>
               이 리포트 읽는 법
             </button>
-            <button type="button" className={action} data-action="compare" onClick={onCompare}>
-              실험 결과 비교
-            </button>
-            <Link className={action} data-action="upload" to={uploadPath}>
-              수정 문서 등록
-            </Link>
             {revisionPath ? (
               <Link className={action} data-action="revision" to={revisionPath}>
                 수정 제안 보기
@@ -85,6 +79,12 @@ export default function ReportHeader({
                 수정 제안 보기
               </button>
             )}
+            <Link className={action} data-action="upload" to={uploadPath}>
+              수정 문서 등록
+            </Link>
+            <button type="button" className={action} data-action="compare" onClick={onCompare}>
+              실험 결과 비교
+            </button>
           </div>
         </div>
       )}
