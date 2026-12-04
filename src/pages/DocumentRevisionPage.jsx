@@ -93,7 +93,7 @@ function DocumentRevision({
             </p>
           ) : questionId ? (
             showComparison ? (
-              <RevisionComparison revision={revision} questionId={questionId} listPath={listPath} />
+              <RevisionComparison revision={revision} questionId={questionId} />
             ) : (
               <p role="status" className="text-(color:--color-sub-text)">
                 이 실험에서 해당 문항을 찾을 수 없어요.
@@ -106,13 +106,16 @@ function DocumentRevision({
               getQuestionPath={(id) => `${basePath}/${encodeURIComponent(id)}${suffix}`}
             />
           )}
-          {questionId && !showComparison && (
-            <RevisionBackLink to={listPath} tone="primary">
-              ← 검증 문항 목록으로
-            </RevisionBackLink>
-          )}
         </div>
-        {!questionId && (
+        {questionId ? (
+          <RevisionBackLink
+            to={listPath}
+            tone="primary"
+            className="pt-[calc(12*var(--review-pixel))] pb-[calc(32*var(--review-pixel))]"
+          >
+            ← 검증 문항 목록으로
+          </RevisionBackLink>
+        ) : (
           <RevisionBackLink to={reportPath} tone="primary">
             ← 분석 리포트로
           </RevisionBackLink>

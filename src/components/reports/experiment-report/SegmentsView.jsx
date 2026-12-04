@@ -9,16 +9,32 @@ import {
   segmentGrid,
 } from '@/pages/experimentReportState';
 import { Bar } from './ui';
-import { COLORS, cardTitle, muted, panel, select } from './styles';
+import { cardTitle, muted, panel, select } from './styles';
 import PersonaCard from './PersonaCard';
 
-// 값이 높을수록 이 지표의 응답 결과 색을 진하게 표시한다.
-function heat(value, low, high, color) {
-  if (value == null) return { background: '#e8eff6', color: 'var(--color-sub-text)' };
-  const t = high > low ? Math.max(0, Math.min(1, (value - low) / (high - low))) : 0.5;
+const accuracyBands = [
+  { max: 20, label: '20점 미만', color: '#e7eaec' },
+  { max: 50, label: '20–<50점', color: '#f4bbb3' },
+  { max: 75, label: '50–<75점', color: '#f7e6a8' },
+  { max: Infinity, label: '75점 이상', color: '#a9dfc4' },
+];
+
+const criticalBands = [
+  { max: 1, label: '0건', color: '#e7eaec' },
+  { max: 5, label: '1–4건', color: '#f9e1dd' },
+  { max: 10, label: '5–9건', color: '#f6cfc8' },
+  { max: 20, label: '10–19건', color: '#f0b3aa' },
+  { max: Infinity, label: '20건 이상', color: '#e59a91' },
+];
+
+const emptyHeat = { background: '#e8eff6', color: 'var(--color-sub-text)' };
+
+function heat(value, bands, countMetric) {
+  if (!Number.isFinite(value) || value < 0) return emptyHeat;
+  if (countMetric ? !Number.isInteger(value) : value > 100) return emptyHeat;
   return {
-    background: `color-mix(in srgb, ${color} ${((Math.round(t * 5) + 1) * 100) / 6}%, white)`,
-    color: 'var(--report-result-ink)',
+    background: bands.find(({ max }) => value < max).color,
+    color: 'var(--color-text)',
   };
 }
 
@@ -27,15 +43,17 @@ export default function SegmentsView({ report, paths }) {
   const [household, setHousehold] = useState(null);
   const [selected, setSelected] = useState(null);
   const grid = segmentGrid(report.personas, { metric, household });
-  const values = grid.flatMap((row) => row.cells.map((c) => c.value)).filter((v) => v != null);
-  const low = Math.min(...values);
-  const high = Math.max(...values);
-  const unit = metric === 'critical' ? '건' : metric === 'average' ? '점' : '%';
+  const countMetric = metric === 'critical';
+  const bands = countMetric ? criticalBands : accuracyBands;
+  const unit = countMetric ? '건' : metric === 'average' ? '점' : '%';
+  const legendLabel = {
+    건: '치명적 오답 수 색상 범례',
+    점: '평균 정답률 색상 범례',
+    '%': '문항별 정답률 색상 범례',
+  }[unit];
   const selectedCell = grid
     .flatMap((row) => row.cells)
     .find((c) => selected && c.age === selected.age && c.literacy === selected.literacy);
-  // 칸 인원은 패널 구성에 따라 다르다 (81명 패널이면 9명, 가구로 거르면 3명)
-  const perCell = Math.max(0, ...grid.flatMap((row) => row.cells.map((c) => c.people.length)));
   return (
     <div className="mt-[calc(10*var(--r))] grid gap-[calc(10*var(--r))]">
       <section
@@ -79,6 +97,21 @@ export default function SegmentsView({ report, paths }) {
               </button>
             ))}
           </div>
+          <ul
+            aria-label={legendLabel}
+            className={`ml-auto flex flex-wrap gap-x-[calc(8*var(--r))] gap-y-1 text-[length:calc(11*var(--r))] ${muted}`}
+          >
+            {bands.map(({ label, color }) => (
+              <li key={label} className="flex items-center gap-1 whitespace-nowrap">
+                <span
+                  aria-hidden="true"
+                  className="size-[calc(9*var(--r))] shrink-0 rounded-full"
+                  style={{ background: color }}
+                />
+                {label.replace('점', unit)}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="-mx-[calc(6*var(--r))] overflow-x-auto">
           <div className="grid min-w-[calc(420*var(--r))] grid-cols-[calc(58*var(--r))_repeat(3,minmax(0,1fr))] gap-x-[calc(6*var(--r))] gap-y-[calc(5*var(--r))] p-[calc(3*var(--r))]">
@@ -110,12 +143,7 @@ export default function SegmentsView({ report, paths }) {
                       setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })
                     }
                     className="report-segment-cell grid content-center justify-items-center gap-px rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(13*var(--r))] leading-tight focus-visible:outline-2 focus-visible:-outline-offset-5 focus-visible:outline-(--color-text)"
-                    style={heat(
-                      cell.value,
-                      low,
-                      high,
-                      metric === 'critical' ? COLORS.critical : COLORS.correct,
-                    )}
+                    style={heat(cell.value, bands, countMetric)}
                   >
                     <span className="text-[length:max(16px,calc(20*var(--r)))] font-bold tabular-nums">
                       {cell.value ?? '–'}
@@ -133,10 +161,8 @@ export default function SegmentsView({ report, paths }) {
           </div>
         </div>
         <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
-          칸을 누르면 그 칸의 사람이 아래에 나와요.{' '}
-          {report.hasReadingTrace === false
-            ? '각 칸의 참여 인원을 함께 확인해 주세요.'
-            : `칸마다 ${perCell}명이라 1~2명 차이로도 숫자가 크게 움직여요. 나이·금융지식 차이는 읽기 규칙에 넣은 가정이고, 가구 형태는 규칙에 쓰지 않았어요.`}
+          셀 선택 시 고객군별 상세 정보가 표시됩니다. 셀별 표본 수가 적어 결과 해석에 유의해 주세요.
+          읽기 규칙에는 연령과 금융지식 수준만 반영됩니다.
         </p>
       </section>
       {selectedCell && (
@@ -180,7 +206,7 @@ export default function SegmentsView({ report, paths }) {
                 <span>{row.label}</span>
                 <Bar
                   value={row.value}
-                  color={COLORS.correct}
+                  color="#6f96c6"
                   label={`${row.label} ${row.value ?? '값 없음'}`}
                 />
                 <span className="tabular-nums">{row.value ?? '–'}</span>

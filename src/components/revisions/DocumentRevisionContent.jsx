@@ -72,7 +72,7 @@ export function RevisionBackLink({
         tone={tone}
         className="workflow-control workflow-press sona-clay inline-flex h-[calc(38*var(--review-pixel))] w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
       >
-        <NavigationArrow />
+        <NavigationArrow onDark={tone === 'primary'} />
         {typeof children === 'string' ? children.replace(/^←\s*/, '') : children}
       </RevisionLink>
     </div>
@@ -433,7 +433,7 @@ function SuggestionView({ original, suggestion, generating, children }) {
   );
 }
 
-export function RevisionComparison({ revision, questionId, listPath }) {
+export function RevisionComparison({ revision, questionId }) {
   const { detail, generating, uncertain, ready, generate, check, failed, errorCode } =
     useRevisionQuestion(revision, questionId);
   const { original, suggestion, nextVersion, personaCount } = detail.data ?? {};
@@ -502,13 +502,6 @@ export function RevisionComparison({ revision, questionId, listPath }) {
             </span>
           </p>
         </div>
-        <RevisionBackLink
-          to={listPath}
-          tone="primary"
-          className="mt-[calc(22*var(--review-pixel))]"
-        >
-          ← 검증 문항 목록으로
-        </RevisionBackLink>
       </SuggestionView>
     );
   }
@@ -609,13 +602,6 @@ export function RevisionComparison({ revision, questionId, listPath }) {
           </div>
         </section>
       </div>
-      <RevisionBackLink
-        to={listPath}
-        tone="primary"
-        className="mt-[calc(24*var(--review-pixel))] ml-[calc(3*var(--review-pixel))]"
-      >
-        ← 검증 문항 목록으로
-      </RevisionBackLink>
     </div>
   );
 }
