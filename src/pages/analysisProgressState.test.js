@@ -3,6 +3,7 @@ import {
   analysisRequestTimedOut,
   canOpenQuestions,
   consumeAnalysisIntent,
+  getVisibleAnalysisPhase,
   createAnalysisIntent,
   isDefiniteAnalysisFailure,
 } from './analysisProgressState';
@@ -29,6 +30,31 @@ describe('analysis access and start intent', () => {
     for (const code of ['REVIEW_PROCESSING', 'ERR_NETWORK', 'ECONNABORTED']) {
       expect(isDefiniteAnalysisFailure({ code })).toBe(false);
     }
+  });
+});
+
+describe('server analysis phase', () => {
+  it.each([
+    'READING_DOCUMENTS',
+    'SELECTING_TARGETS',
+    'GENERATING_QUESTIONS',
+    'REVIEWING_QUESTIONS',
+    'FINALIZING',
+  ])('recognizes %s while analysis is active', (analysisPhase) => {
+    expect(getVisibleAnalysisPhase({ currentStep: 'ANALYZING', analysisPhase })).toBe(
+      analysisPhase,
+    );
+  });
+
+  it.each([undefined, null, 'UNKNOWN', 'toString', ['FINALIZING']])(
+    'falls back for an unsupported phase: %s',
+    (analysisPhase) => {
+      expect(getVisibleAnalysisPhase({ currentStep: 'ANALYZING', analysisPhase })).toBeNull();
+    },
+  );
+
+  it.each(['DOC_UPLOAD', 'QUESTION_SELECT'])('ignores stale phases in %s', (currentStep) => {
+    expect(getVisibleAnalysisPhase({ currentStep, analysisPhase: 'FINALIZING' })).toBeNull();
   });
 });
 

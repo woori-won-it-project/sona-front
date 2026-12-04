@@ -1,7 +1,9 @@
+import { analysisPhaseCopy } from '@/pages/analysisProgressState';
 import { createMockDocumentRegistrationApi } from './documentRegistration';
 import { createMockQuestionSelectionApi } from './questionSelection';
 
 const stageEnds = [800, 1600, 2400, 3200, 6200];
+const serverPhases = Object.keys(analysisPhaseCopy);
 const runs = new Map();
 const storageKey = (id) => 'sona:mock-analysis:' + id;
 const getStage = (scenario, prefix) => {
@@ -49,6 +51,10 @@ export function getMockAnalysis(reviewId, scenario, now = Date.now()) {
           displayStartedAt: run.startedAt,
           displayFinishingAt: run.startedAt + stageEnds.at(-2),
         };
+  }
+  const phaseIndex = getStage(scenario, 'phase');
+  if (phaseIndex != null) {
+    return { ...review, currentStep: 'ANALYZING', analysisPhase: serverPhases[phaseIndex] };
   }
   const displayStage = getStage(scenario, 'stage');
   const failedStage = getStage(scenario, 'failed');

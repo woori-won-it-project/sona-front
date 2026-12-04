@@ -3,6 +3,35 @@ import { pendingReviewWrite } from '@/hooks/pendingReviewWrites';
 export const analysisLookupError =
   '분석 진행 상태를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
 
+export const analysisPhaseCopy = {
+  READING_DOCUMENTS: [
+    '문서를 읽고 있어요.',
+    '등록된 문서에서 분석에 필요한 내용과 구조를 파악하고 있어요.',
+  ],
+  SELECTING_TARGETS: [
+    '주요 검증 대상을 선별하고 있어요.',
+    '보장 범위와 지급 조건을 살펴보고 질문에 활용할 대상을 좁히고 있어요.',
+  ],
+  GENERATING_QUESTIONS: [
+    '검증 질문을 생성하고 있어요.',
+    '오해하기 쉬운 설명을 바탕으로 질문과 보기를 만들고, 관련성이 있는 분쟁사례를 참고해요.',
+  ],
+  REVIEWING_QUESTIONS: [
+    '검증 질문을 평가하고 있어요.',
+    '질문이 문서 내용에 맞는지, 답을 판단할 근거가 충분한지 확인해요.',
+  ],
+  FINALIZING: ['분석을 마무리하고 있어요.', '검토를 통과한 질문과 보기, 근거를 정리하고 있어요.'],
+};
+
+export function getVisibleAnalysisPhase(review) {
+  const phase = review?.analysisPhase;
+  return review?.currentStep === 'ANALYZING' &&
+    typeof phase === 'string' &&
+    Object.hasOwn(analysisPhaseCopy, phase)
+    ? phase
+    : null;
+}
+
 const intents = new Map();
 const afterAnalysis = new Set([
   'QUESTION_SELECT',

@@ -19,9 +19,11 @@ import ReviewSteps from '@/components/layout/ReviewSteps';
 import { useAnalysisProgress } from '@/hooks/useAnalysisProgress';
 import {
   analysisLookupError,
+  analysisPhaseCopy,
   analysisRequestTimedOut,
   consumeAnalysisIntent,
   canOpenQuestions,
+  getVisibleAnalysisPhase,
 } from './analysisProgressState';
 import { resumePath } from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
@@ -29,6 +31,7 @@ import './analysisProgress.css';
 
 const steps = ['03 문서 등록', '04 분석 진행', '05 검증 질문 선택'];
 const runningCopy = {
+  ...analysisPhaseCopy,
   reading: ['주요 조항을 확인하고 있어요.', '첨부한 문서에서 근거 문구를 찾아요.'],
   cases: ['관련 분쟁사례를 찾고 있어요.', '보장 조건이 비슷한 사례를 살펴봐요.'],
   wording: ['오해하기 쉬운 문구를 살펴보고 있어요.', '지급 조건과 예외를 확인해요.'],
@@ -59,7 +62,7 @@ function getCard({ detail, write, completion, review, pending, failed, recoverab
     return {
       kind: 'running',
       badge: '분석 중',
-      message: message ?? 'analyzing',
+      message: getVisibleAnalysisPhase(review) ?? message ?? 'analyzing',
       timedOut: timedOut && !pending,
       progress: determinate ? (review?.progress ?? 0) : undefined,
       startedAt: determinate ? review?.displayStartedAt : undefined,
@@ -189,7 +192,12 @@ function RunningCopy({ message, timedOut }) {
   }, []);
 
   const [activeTitle, stageDescription] = runningCopy[message];
-  const activeDescription = timedOut ? recoveryNote : longWait ? longWaitNote : stageDescription;
+  const activeDescription =
+    message === 'analyzing' && timedOut
+      ? recoveryNote
+      : message === 'analyzing' && longWait
+        ? longWaitNote
+        : stageDescription;
   return (
     <>
       <ReviewProgressCopy
