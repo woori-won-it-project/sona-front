@@ -198,7 +198,7 @@ export function createMockDocumentRevisionApi(
       state,
       jobId: run?.jobId ?? null,
       suggestion:
-        (state === 'saved' || run?.previous) && original
+        state === 'saved' && original
           ? {
               suggestionId: `${scope.experimentId}-${scope.questionId}`,
               originalText: original.text,
@@ -286,11 +286,7 @@ export function createMockDocumentRevisionApi(
     async generate(scope) {
       const context = await readContext(scope);
       const current = detail(scope, context);
-      if (
-        !current.original ||
-        current.state === 'processing' ||
-        (current.suggestion && !scope.regenerate)
-      ) {
+      if (!current.original || current.state === 'processing' || current.suggestion) {
         throw { code: 'REVISION_RECHECK_REQUIRED' };
       }
       const firstFailure = scenario === 'generate-error' && !read(scope);
@@ -298,7 +294,6 @@ export function createMockDocumentRevisionApi(
         finishesAt: now() + duration,
         outcome: firstFailure ? 'failed' : 'saved',
         ...(firstFailure ? { jobId: globalThis.crypto.randomUUID() } : {}),
-        ...(current.suggestion ? { previous: true } : {}),
       });
       await wait(duration);
       if (firstFailure) throw { code: 'AI_GENERATION_FAILED' };

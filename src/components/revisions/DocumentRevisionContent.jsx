@@ -451,17 +451,8 @@ function SuggestionView({ original, suggestion, generating, nextVersion, childre
 }
 
 export function RevisionComparison({ revision, questionId, listPath }) {
-  const {
-    detail,
-    generating,
-    uncertain,
-    ready,
-    canRegenerate,
-    generate,
-    check,
-    failed,
-    errorCode,
-  } = useRevisionQuestion(revision, questionId);
+  const { detail, generating, uncertain, ready, generate, check, failed, errorCode } =
+    useRevisionQuestion(revision, questionId);
   const { original, suggestion, nextVersion, personaCount } = detail.data ?? {};
   const panel = `${card} ${comparisonSize} flex flex-col gap-[calc(16*var(--review-pixel))] p-[calc(22*var(--review-pixel))]`;
   const failure =
@@ -512,29 +503,6 @@ export function RevisionComparison({ revision, questionId, listPath }) {
                 ))}
               </ul>
             </RevisionNote>
-          )}
-        </div>
-        <div className="mt-[calc(14*var(--review-pixel))]">
-          {uncertain ? (
-            <button
-              type="button"
-              className={clayAction}
-              data-tone="mist"
-              disabled={detail.isFetching}
-              onClick={() => void check()}
-            >
-              생성 상태 확인
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={clayAction}
-              data-tone="mist"
-              disabled={!canRegenerate}
-              onClick={() => void generate()}
-            >
-              {generating ? '다시 만드는 중…' : 'AI 수정 제안 다시 만들기'}
-            </button>
           )}
         </div>
         {failure && <div className="mt-[calc(14*var(--review-pixel))]">{failure}</div>}

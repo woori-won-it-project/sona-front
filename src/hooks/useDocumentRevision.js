@@ -155,10 +155,7 @@ export function useRevisionQuestion(revision, questionId) {
     networkMode: 'always',
     mutationFn: async () => {
       if (!canGenerate) throw { code: 'REVISION_WRITE_BLOCKED' };
-      return (await getApi()).generate({
-        ...questionScope,
-        regenerate: Boolean(detail.data?.suggestion),
-      });
+      return (await getApi()).generate(questionScope);
     },
     onSuccess: (result) => {
       queryClient.setQueryData(queryKey, result);
@@ -193,11 +190,10 @@ export function useRevisionQuestion(revision, questionId) {
     !bulkInFlight &&
     !uncertain;
   const ready = canRun && !detail.data?.suggestion;
-  const canRegenerate = canRun && Boolean(detail.data?.suggestion);
 
   async function generate() {
     if (
-      !(ready || canRegenerate) ||
+      !ready ||
       dispatching.current ||
       queryClient.isMutating(mutationFilter) ||
       queryClient.isMutating({ mutationKey: [...cacheKey, 'bulk'], exact: true })
@@ -225,7 +221,6 @@ export function useRevisionQuestion(revision, questionId) {
     generating,
     uncertain,
     ready,
-    canRegenerate,
     generate,
     check,
     // 서버 작업 실패(generation.failureCode)가 요청 오류보다 뒤에 알게 된 결과라 먼저 본다
