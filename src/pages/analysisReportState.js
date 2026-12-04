@@ -37,6 +37,17 @@ export function revisedDocumentRoute({ reviewId, experimentId, search }) {
   return path + (query.size ? `?${query}` : '');
 }
 
+/** 분석 리포트 목록(/reports). mock 확인 중이면 mock·홈 시나리오만 유지한다 */
+export function reportListRoute({ mock = false, search = '' } = {}) {
+  const query = new URLSearchParams(search);
+  const params = new URLSearchParams();
+  if (mock) {
+    params.set('mock', '1');
+    if (query.get('homeScenario')) params.set('homeScenario', query.get('homeScenario'));
+  }
+  return '/reports' + (params.size ? `?${params}` : '');
+}
+
 export function reportRoute({ reviewId, experimentId, questionId, view = '', search = '' }) {
   const safe = reportSearchParams(search);
   const base = `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(experimentId)}/report`;

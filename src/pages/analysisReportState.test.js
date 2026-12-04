@@ -7,6 +7,7 @@ import {
   percentage,
   readReportModel,
   reportComparisonRoute,
+  reportListRoute,
   reportRoute,
   revisedDocumentRoute,
   validateQuestionAnalysis,
@@ -240,5 +241,19 @@ describe('08 historical report aggregation', () => {
     await expect(
       api.getExperiment({ reviewId: '29099', experimentId: 701 }),
     ).resolves.toMatchObject({ status: 'COMPLETED', totalResponses: 1, conditions: null });
+  });
+});
+
+describe('reportListRoute', () => {
+  it('리포트 상세의 탭·필터·버전 파라미터를 버리고 목록으로 보낸다', () => {
+    expect(reportListRoute({ search: 'from=08&seg=age&scenario=numeric' })).toBe('/reports');
+    expect(reportListRoute()).toBe('/reports');
+  });
+
+  it('mock 확인 중이면 mock과 홈 시나리오만 유지한다', () => {
+    expect(
+      reportListRoute({ mock: true, search: 'mock=1&homeScenario=replace&scenario=numeric' }),
+    ).toBe('/reports?mock=1&homeScenario=replace');
+    expect(reportListRoute({ mock: true, search: 'mock=1' })).toBe('/reports?mock=1');
   });
 });
