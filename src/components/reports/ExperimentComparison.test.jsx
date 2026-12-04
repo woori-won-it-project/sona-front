@@ -1,0 +1,57 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { ClauseComparison } from './ExperimentComparison';
+
+function renderResult(result) {
+  return renderToStaticMarkup(
+    <ClauseComparison
+      baseline={{ roundNumber: 2 }}
+      target={{ roundNumber: 3 }}
+      rows={[{ questionId: 1, clauseId: 'clause-1', result }]}
+    />,
+  );
+}
+
+describe('조항별 비교의 결과 배지', () => {
+  it.each([
+    [100, 0, 'resolved', '개선 완료'],
+    [60, 10, 'improved', '일부 개선'],
+    [30, 30, 'unchanged', '개선 없음'],
+    [0, 0, 'unchanged', '개선 없음'],
+    [0, 100, 'worse', '오해 증가'],
+  ])('%s%% → %s%%의 배지를 표시한다', (before, after, tone, text) => {
+    const result = Object.freeze({ before, after, label: '오해 해소' });
+    const markup = renderResult(result);
+    expect(markup).toContain(`data-result="${tone}"`);
+    expect(markup).toContain(`>${text}</p>`);
+    expect(markup).toContain(`${before}% → ${after}%`);
+    expect(markup).not.toContain(result.label);
+  });
+
+  it.each([
+    [undefined, 0],
+    [50, null],
+    [NaN, 0],
+    [50, Infinity],
+    ['0', 0],
+  ])('유효하지 않은 비율 %s와 %s에는 배지를 표시하지 않는다', (before, after) => {
+    const markup = renderResult({ before, after, label: '일부 남음' });
+    expect(markup).toContain('비율을 확인할 수 없어요.');
+    expect(markup).not.toContain('data-result=');
+  });
+
+  it.each([
+    [-1, 0],
+    [0, 101],
+  ])('범위 밖 수치 %s와 %s는 수치만 유지하고 배지는 표시하지 않는다', (before, after) => {
+    const markup = renderResult({ before, after, label: '일부 남음' });
+    expect(markup).toContain(`${before}% → ${after}%`);
+    expect(markup).not.toContain('data-result=');
+  });
+
+  it('조항 결과가 없으면 기존 안내를 표시한다', () => {
+    const markup = renderResult(null);
+    expect(markup).toContain('비교 결과를 확인할 수 없어요.');
+    expect(markup).not.toContain('data-result=');
+  });
+});

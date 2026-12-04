@@ -77,8 +77,26 @@
   background: var(--color-selected);
 }
 
-.comparison-badge-taupe.sona-clay {
-  --clay-base: var(--color-warm-taupe);
+.comparison-result-badge.sona-clay[data-result='resolved'] {
+  --clay-base: #c7dec9;
+  --clay-ink: #365c43;
+}
+
+.comparison-result-badge.sona-clay[data-result='improved'] {
+  --clay-base: #f0dfb1;
+  --clay-ink: #785919;
+}
+
+.comparison-result-badge.sona-clay[data-result='unchanged'] {
+  --clay-base: #e5e5e3;
+  --clay-ink: #626260;
+  --clay-lift: #33333314;
+  --clay-shade: #33333320;
+}
+
+.comparison-result-badge.sona-clay[data-result='worse'] {
+  --clay-base: #ebcac5;
+  --clay-ink: #863f38;
 }
 
 .comparison-heading-cell:first-child {

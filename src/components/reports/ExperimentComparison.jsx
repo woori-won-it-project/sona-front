@@ -135,17 +135,30 @@ export function ComparisonSummary({ baseline, target }) {
   );
 }
 
+function isValidErrorRate(rate) {
+  return Number.isFinite(rate) && rate >= 0 && rate <= 100;
+}
+
+function getClauseBadge(before, after) {
+  if (before === after) return { tone: 'unchanged', text: '개선 없음' };
+  if (after > before) return { tone: 'worse', text: '오해 증가' };
+  if (after === 0) return { tone: 'resolved', text: '개선 완료' };
+  return { tone: 'improved', text: '일부 개선' };
+}
+
 function RowResult({ result }) {
   if (!result) return '비교 결과를 확인할 수 없어요.';
   const { before, after, label } = result;
+  const hasRates = isValidErrorRate(before) && isValidErrorRate(after);
+  const badge = hasRates ? getClauseBadge(before, after) : null;
   return (
     <>
-      {label && (
+      {badge && (
         <p
-          data-tone={label === '오해 해소' ? 'mist' : undefined}
-          className={`sona-clay mx-auto mb-[calc(6*var(--review-pixel))] grid min-h-[calc(31*var(--review-pixel))] max-w-[calc(114*var(--review-pixel))] place-items-center rounded-[calc(11*var(--review-pixel))] font-medium ${label === '오해 해소' ? '' : 'comparison-badge-taupe'}`}
+          data-result={badge.tone}
+          className="comparison-result-badge sona-clay mx-auto mb-[calc(6*var(--review-pixel))] grid min-h-[calc(31*var(--review-pixel))] max-w-[calc(114*var(--review-pixel))] place-items-center rounded-[calc(11*var(--review-pixel))] font-medium"
         >
-          {label}
+          {badge.text}
         </p>
       )}
       <p

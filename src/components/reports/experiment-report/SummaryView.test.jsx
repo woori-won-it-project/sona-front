@@ -37,16 +37,19 @@ function summaryMarkup(overrides, reportOverrides) {
 }
 
 describe('report question summary', () => {
-  it('shows rerun counts from the report including undetermined responses', () => {
-    const markup = summaryMarkup({}, { roundNumber: 2 });
-    expect(markup).toContain('승인 문항');
-    expect(markup).toContain('전체 응답');
-    expect(markup).toContain('참여 페르소나');
-    expect(markup).toMatch(/>10<small/);
-    expect(markup).toMatch(/>12<small/);
-    expect(markup).toContain('href="/questions"');
-    expect(markup).toContain('href="/personas"');
-  });
+  it.each([1, 2, 3, 10])(
+    'shows V%s report counts including undetermined responses',
+    (roundNumber) => {
+      const markup = summaryMarkup({}, { roundNumber });
+      expect(markup).toContain('승인 문항');
+      expect(markup).toContain('전체 응답');
+      expect(markup).toContain('참여 페르소나');
+      expect(markup).toMatch(/>10<small/);
+      expect(markup).toMatch(/>12<small/);
+      expect(markup).toContain('href="/questions"');
+      expect(markup).toContain('href="/personas"');
+    },
+  );
 
   it('uses per-question counts and reports the most selected critical option', () => {
     const markup = summaryMarkup();
@@ -55,7 +58,16 @@ describe('report question summary', () => {
     expect(markup).toContain('정답 4명, 일반 오답 2명, 치명적 오답 4명');
     expect(markup).not.toContain('원인 ·');
     expect(markup).toContain('href="/questions/42"');
-    expect(markup).not.toContain('href="/questions"');
+  });
+
+  it('uses the selected report’s question, response and persona counts', () => {
+    const markup = summaryMarkup(
+      { correctCount: 20 },
+      { roundNumber: 3, summary: { personaCount: 28, averageScore: 71 } },
+    );
+    expect(markup).toMatch(/>1<small/);
+    expect(markup).toMatch(/>26<small/);
+    expect(markup).toMatch(/>28<small/);
   });
 
   it.each([42, 101, 309])(

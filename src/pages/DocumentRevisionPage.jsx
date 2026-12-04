@@ -106,10 +106,16 @@ function DocumentRevision({
             />
           )}
           {questionId && !showComparison && (
-            <RevisionBackLink to={listPath}>← 검증 문항 목록으로</RevisionBackLink>
+            <RevisionBackLink to={listPath} tone="primary">
+              ← 검증 문항 목록으로
+            </RevisionBackLink>
           )}
         </div>
-        {!questionId && <RevisionBackLink to={reportPath}>← 분석 리포트로</RevisionBackLink>}
+        {!questionId && (
+          <RevisionBackLink to={reportPath} tone="primary">
+            ← 분석 리포트로
+          </RevisionBackLink>
+        )}
       </div>
     </ReviewWorkspaceLayout>
   );
