@@ -76,27 +76,27 @@ export default function SummaryView({ report, paths }) {
   const weak = weakestCells(personas);
   return (
     <div className="report-summary mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
-      {report.roundNumber > 1 && (
-        <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-3 lg:col-span-2">
-          {[
-            ['승인 문항', questions.length, '개', approvedIcon, 'questions'],
-            [
-              '전체 응답',
-              questions.reduce(
-                (total, question) => total + question.correctCount + wrongTotal(question),
-                0,
-              ),
-              '개',
-              responsesIcon,
-              'personas',
-            ],
-            ['참여 페르소나', summary.personaCount, '명', personasIcon, 'personas'],
-          ].map(([label, count, unit, icon, view]) => (
-            <Link
-              key={label}
-              to={paths.view(view)}
-              className={`${panel} flex items-center gap-[calc(16*var(--r))] px-[calc(28*var(--r))] py-[calc(20*var(--r))] hover:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary)`}
-            >
+      <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-3 lg:col-span-2">
+        {[
+          ['승인 문항', questions.length, '개', approvedIcon, 'questions'],
+          [
+            '전체 응답',
+            questions.reduce(
+              (total, question) => total + question.correctCount + wrongTotal(question),
+              0,
+            ),
+            '개',
+            responsesIcon,
+            'personas',
+          ],
+          ['참여 페르소나', summary.personaCount, '명', personasIcon, 'personas'],
+        ].map(([label, count, unit, icon, view]) => (
+          <Link
+            key={label}
+            to={paths.view(view)}
+            className={`${panel} flex min-w-0 items-center justify-between gap-[calc(12*var(--r))] px-[calc(18*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary)`}
+          >
+            <span className="flex min-w-0 items-center gap-[calc(8*var(--r))]">
               <FigmaImage
                 src={icon}
                 alt=""
@@ -104,17 +104,17 @@ export default function SummaryView({ report, paths }) {
                 height={40}
                 className="size-[calc(40*var(--r))] shrink-0 object-contain"
               />
-              <span className="grid gap-[calc(4*var(--r))]">
-                <span className="text-[length:calc(14*var(--r))] font-medium">{label}</span>
-                <strong className="text-[length:calc(24*var(--r))] tabular-nums">
-                  {count}
-                  <small className="ml-1 text-[length:calc(14*var(--r))] font-normal">{unit}</small>
-                </strong>
+              <span className="text-[length:calc(14*var(--r))] font-medium wrap-anywhere break-keep">
+                {label}
               </span>
-            </Link>
-          ))}
-        </div>
-      )}
+            </span>
+            <strong className="max-w-[55%] min-w-0 text-right text-[length:calc(24*var(--r))] leading-tight wrap-anywhere tabular-nums">
+              {count}
+              <small className="ml-1 text-[length:calc(14*var(--r))] font-normal">{unit}</small>
+            </strong>
+          </Link>
+        ))}
+      </div>
       <section
         aria-label="핵심 지표"
         className="report-panel report-metric grid content-center gap-[calc(10*var(--r))] rounded-[calc(22*var(--r))] bg-(--color-selected) px-[calc(22*var(--r))] pt-[calc(16*var(--r))] pb-[calc(12*var(--r))] lg:min-h-[calc(172*var(--r))]"

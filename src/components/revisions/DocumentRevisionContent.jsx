@@ -62,12 +62,13 @@ export function RevisionBackLink({
   to,
   children,
   className = 'mt-[calc(24*var(--review-pixel))]',
+  tone = 'mist',
 }) {
   return (
     <div className={className}>
       <RevisionLink
         to={to}
-        tone="mist"
+        tone={tone}
         className="workflow-control workflow-press sona-clay inline-flex h-[calc(38*var(--review-pixel))] w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
       >
         <NavigationArrow />
@@ -363,7 +364,11 @@ export function RevisionComparison({ revision, questionId, listPath }) {
             </span>
           </p>
         </div>
-        <RevisionBackLink to={listPath} className="mt-[calc(22*var(--review-pixel))]">
+        <RevisionBackLink
+          to={listPath}
+          tone="primary"
+          className="mt-[calc(22*var(--review-pixel))]"
+        >
           ← 검증 문항 목록으로
         </RevisionBackLink>
       </SuggestionView>
@@ -466,6 +471,7 @@ export function RevisionComparison({ revision, questionId, listPath }) {
       </div>
       <RevisionBackLink
         to={listPath}
+        tone="primary"
         className="mt-[calc(24*var(--review-pixel))] ml-[calc(3*var(--review-pixel))]"
       >
         ← 검증 문항 목록으로
