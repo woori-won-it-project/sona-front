@@ -48,6 +48,26 @@ const isDisputeEvidence = (entry) =>
   entry.disputeCaseId != null || entry.caseChunkId != null || Boolean(entry.caseTitle);
 
 export function ApprovalQuestionList({ questions, currentId, disabled, onSelect }) {
+  const listRef = useRef(null);
+  const currentItemRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const item = currentItemRef.current;
+    if (!list || !item) return;
+
+    const listBounds = list.getBoundingClientRect();
+    const itemBounds = item.getBoundingClientRect();
+    const top = listBounds.top + list.clientTop;
+    const bottom = top + list.clientHeight;
+    // 목록 안에서만 이동해 오른쪽 상세와 페이지 전체의 위치는 유지한다.
+    if (itemBounds.top < top || itemBounds.height > list.clientHeight) {
+      list.scrollTop += itemBounds.top - top;
+    } else if (itemBounds.bottom > bottom) {
+      list.scrollTop += itemBounds.bottom - bottom;
+    }
+  }, [currentId, questions]);
+
   return (
     <aside
       className={
@@ -62,12 +82,15 @@ export function ApprovalQuestionList({ questions, currentId, disabled, onSelect 
       >
         선택한 문항
       </h2>
-      <ul className="approval-list-scroll mt-[calc(19*var(--review-pixel))] space-y-[calc(13*var(--review-pixel))] pb-2">
+      <ul
+        ref={listRef}
+        className="approval-list-scroll mt-[calc(19*var(--review-pixel))] space-y-[calc(13*var(--review-pixel))] pb-2"
+      >
         {questions.map((question) => {
           const approved = question.status === 'APPROVED';
           const current = currentId === question.questionId;
           return (
-            <li key={question.questionId}>
+            <li key={question.questionId} ref={current ? currentItemRef : undefined}>
               <button
                 type="button"
                 aria-current={current ? 'true' : undefined}
@@ -480,7 +503,7 @@ export function MissingApprovalDialog({ missing, questions, onClose, onSelect })
               }}
               className="approval-panel flex min-h-[calc(48*var(--review-pixel))] w-full items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] py-2 text-left text-(color:--color-link)"
             >
-              <span className="min-w-0 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere">
+              <span className="min-w-0 text-[length:calc(14*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] font-medium wrap-anywhere">
                 문항 {questions.findIndex((item) => item.questionId === question.questionId) + 1} ·{' '}
                 {titleOf(question)}
               </span>
