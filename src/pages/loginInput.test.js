@@ -18,6 +18,33 @@ describe('hasValidLoginFormat', () => {
     expect(hasValidLoginFormat(employeeNumber, samplePassword)).toBe(true);
   });
 
+  // 시연 계정 20명 (server db/seed/R__test_accounts.sql). 비밀번호는 저장소에 두지 않는다
+  it.each([
+    '32202326',
+    '42108203',
+    '31607300',
+    '41900330',
+    '32303504',
+    '42001472',
+    '31603016',
+    '42104360',
+    '32001644',
+    '42301640',
+    '31902500',
+    '42203117',
+    '32101517',
+    '41800133',
+    '30506204',
+    '40802114',
+    '30605132',
+    '40902104',
+    '30402632',
+    '40702070',
+  ])('accepts demo account employee number %s', (employeeNumber) => {
+    expect(normalizeEmployeeNumber(employeeNumber)).toBe(employeeNumber);
+    expect(hasValidLoginFormat(employeeNumber, samplePassword)).toBe(true);
+  });
+
   it.each(['A10248', '22403333', '32413331', '32403333'])(
     'rejects invalid employee number %s',
     (value) => {

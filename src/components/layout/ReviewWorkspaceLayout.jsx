@@ -7,12 +7,12 @@ import clayHome from '@/assets/figma-icons/home.png';
 import clayHomeReturn from '@/assets/figma-icons/home-return.png';
 import clayReport from '@/assets/figma-icons/report.png';
 import clayCharacters from '@/assets/document-registration/clay-characters.png';
-import sidebarProfile from '@/assets/figma-icons/sidebar-profile.png';
 import { useCurrentMember } from '@/hooks/useCurrentMember';
 import { reportListRoute } from '@/pages/analysisReportState';
 import ApprovalLogout from './ApprovalLogout';
 import './reviewWorkspace.css';
 import ReviewWorkflowSteps from './ReviewWorkflowSteps';
+import SidebarProfileImage from './SidebarProfileImage';
 
 function Destination({ to, className, children, current, onClick, viewTransition }) {
   return to ? (
@@ -125,7 +125,7 @@ export default function ReviewWorkspaceLayout({
             <div className="review-sidebar-footer" data-has-member={member ? '' : undefined}>
               {member && (
                 <div className="review-sidebar-profile">
-                  <img src={sidebarProfile} alt="" width={50} height={50} />
+                  <SidebarProfileImage src={member.profileImageUrl} />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{member.name}님</p>
                     <p className="truncate">사번 {member.employeeNumber}</p>
