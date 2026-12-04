@@ -5,12 +5,9 @@ import { COLORS, resultLabel } from './styles';
 const tones = {
   ok: 'bg-(--color-correct-bg) text-(color:--color-correct-text)',
   crit: 'bg-(--color-critical-bg) text-(color:--color-critical-text)',
-  'result-correct':
-    'bg-[color-mix(in_srgb,var(--report-result-correct)_16%,white)] text-(color:--report-result-correct-text)',
-  'result-wrong':
-    'bg-[color-mix(in_srgb,var(--report-result-wrong)_16%,white)] text-(color:--report-result-wrong-text)',
-  'result-critical':
-    'bg-[color-mix(in_srgb,var(--report-result-critical)_16%,white)] text-(color:--report-result-critical-text)',
+  'result-correct': 'bg-(--report-result-correct) text-(color:--report-result-ink)',
+  'result-wrong': 'bg-(--report-result-wrong) text-(color:--report-result-ink)',
+  'result-critical': 'bg-(--report-result-critical) text-(color:--report-result-ink)',
   warn: 'bg-[#fdf1df] text-[#d97706]',
   blue: 'bg-(--color-selected) text-(color:--color-link)',
   gray: 'bg-(--color-disabled-bg) text-(color:--color-sub-text)',

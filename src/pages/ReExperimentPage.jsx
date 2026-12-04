@@ -147,7 +147,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
             </Link>
           </section>
         ) : (
-          <div className="lg:-mt-[calc(3*var(--review-pixel))]">
+          <div>
             <PersonaExperimentHeading />
             {missing ? (
               <p className="workflow-swap mt-6" role="status">

@@ -58,25 +58,11 @@ function DocumentRevision({
       contentClassName="revision-detail-content"
       scrollContent
     >
-      <div className="revision-detail-column lg:-mt-[calc(3*var(--review-pixel))]">
-        <h1
-          ref={heading}
-          tabIndex={-1}
-          className={`focus:outline-none ${
-            questionId
-              ? 'text-[length:calc(35*var(--review-pixel))] leading-[calc(41*var(--review-pixel))] font-semibold'
-              : 'report-page-title'
-          }`}
-        >
+      <div className="revision-detail-column">
+        <h1 ref={heading} tabIndex={-1} className="report-page-title focus:outline-none">
           {questionId ? 'AI 수정 제안' : '수정할 문항 선택'}
         </h1>
-        <p
-          className={
-            questionId
-              ? 'mt-[calc(11*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] text-(color:--color-sub-text)'
-              : 'report-page-description'
-          }
-        >
+        <p className="report-page-description">
           {questionId
             ? '기존 설명문, 관련 약관, 검증 문항의 오답 분석을 바탕으로 작성한 제안입니다.'
             : '수정할 문항을 선택하면 해당 질문과 관련된 설명문·약관 근거를 확인할 수 있습니다.'}

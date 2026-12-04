@@ -33,7 +33,6 @@
 
 @media (width >= 64rem) {
   .review-workspace .persona-workspace {
-    padding-top: calc(51 * var(--p));
     padding-bottom: calc(36 * var(--p));
   }
 

@@ -138,7 +138,7 @@ export default function ReviewWorkspaceLayout({
         </aside>
         <div className="review-workspace-body min-w-0">
           <header
-            className={`flex h-[calc(65*var(--review-pixel))] items-center justify-end border-b border-(--color-border) px-4 pt-[calc(10*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${clay ? 'lg:pr-[calc(27*var(--review-pixel))]' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
+            className={`review-workspace-header ${clay ? '' : 'lg:pr-[calc(34*var(--review-pixel))]'}`}
           >
             {headerStart}
             {headerAction ?? (

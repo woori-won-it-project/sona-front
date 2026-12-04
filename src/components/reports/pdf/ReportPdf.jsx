@@ -12,13 +12,13 @@ import {
   literacyLabel,
 } from '@/pages/experimentReportState';
 import { resultLabel } from '@/components/reports/experiment-report/styles';
+import { reportResultColors } from '@/components/reports/reportResultColors';
 import { optionDistribution, pdfTextChunks, reportPdfStats, reportPdfTitle } from './reportPdfData';
 
 const ink = '#293f56';
 const brand = '#153b65';
 const muted = '#52677b';
 const border = '#dce5ee';
-const resultColors = { correct: '#22b573', wrong: '#f5a044', critical: '#e85055' };
 const styles = StyleSheet.create({
   page: {
     fontFamily: 'SonaReportSans',
@@ -72,6 +72,7 @@ const styles = StyleSheet.create({
   metrics: { flexDirection: 'row', gap: 8, marginBottom: 8 },
   metric: { flex: 1, padding: 9, backgroundColor: '#e8eff6', borderRadius: 5 },
   riskMetric: { backgroundColor: '#f9eeee' },
+  criticalMetric: { backgroundColor: reportResultColors.critical },
   metricLabel: { color: ink, fontSize: 9, lineHeight: 1.3 },
   metricValue: { color: brand, fontSize: 21, lineHeight: 1.15, fontWeight: 700, marginTop: 5 },
   riskValue: { color: '#93383e' },
@@ -190,8 +191,8 @@ function Summary({ report, printedAt, stats }) {
     ],
     [
       ['위험 문항', summary.riskyQuestionCount, '개'],
-      ['치명적 오답', stats.criticalTotal, '건'],
-      ['치명적 오답을 고른 페르소나', summary.overconfidentPersonaCount, '명'],
+      ['치명적 오답', stats.criticalTotal, '건', true],
+      ['치명적 오답을 고른 페르소나', summary.overconfidentPersonaCount, '명', true],
     ],
   ];
   return (
@@ -211,10 +212,12 @@ function Summary({ report, printedAt, stats }) {
       <View wrap={false}>
         {metrics.map((row, index) => (
           <View key={row[0][0]} style={styles.metrics}>
-            {row.map(([label, value, unit]) => {
-              const risk = index === 1 && value > 0;
+            {row.map(([label, value, unit, critical]) => {
+              const risk = index === 1 && value > 0 && !critical;
+              const fill =
+                critical && value > 0 ? styles.criticalMetric : risk && styles.riskMetric;
               return (
-                <View key={label} style={risk ? [styles.metric, styles.riskMetric] : styles.metric}>
+                <View key={label} style={fill ? [styles.metric, fill] : styles.metric}>
                   <Text style={styles.metricLabel}>{label}</Text>
                   <Text style={risk ? [styles.metricValue, styles.riskValue] : styles.metricValue}>
                     {show(value)}
@@ -327,7 +330,7 @@ function Question({ question }) {
                 value={option.count}
                 unit="명"
                 width={option.shareOfMax}
-                color={resultColors[result]}
+                color={reportResultColors[result]}
               />
               {continuation.map((chunk, index) => (
                 <Text key={index} style={[styles.field, styles.optionLabel]} wrap={false}>

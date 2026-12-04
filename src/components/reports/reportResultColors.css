@@ -1,9 +1,4 @@
-.report-workspace,
-.comparison-workspace,
-.revision-question-list {
-  --report-result-correct: #22b573;
-  --report-result-wrong: #f5a044;
-  --report-result-critical: #e85055;
+.report-workspace {
   --report-result-ink: #0b1826;
   --report-result-correct-text: #11623d;
   --report-result-wrong-text: #81420c;

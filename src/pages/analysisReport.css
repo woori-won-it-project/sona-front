@@ -204,8 +204,7 @@
   color: #293f56;
 }
 
-.report-workspace-shell,
-.report-segment-household-select {
+.report-workspace-shell {
   --report-clay-radius: calc(11 * var(--report-clay-pixel));
   --report-clay-shadow:
     0 calc(2 * var(--report-clay-pixel)) calc(4 * var(--report-clay-pixel)) #293f561a,
@@ -254,6 +253,63 @@
   font-size: calc(16 * var(--review-pixel));
   font-weight: 400;
   line-height: calc(24 * var(--review-pixel));
+}
+
+.report-household-chip {
+  --household-chip-surface: var(--color-surface);
+  --household-chip-shade: #f3f2ee;
+
+  display: inline-flex;
+  min-height: calc(32 * var(--r));
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding-inline: calc(11 * var(--r));
+  background: linear-gradient(var(--household-chip-surface), var(--household-chip-shade));
+  box-shadow: 0 1px 2px #293f5614;
+  color: var(--color-text);
+  font-size: calc(13 * var(--r));
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+.report-household-chip[aria-pressed='true'] {
+  --household-chip-surface: #e9f1f8;
+  --household-chip-shade: #cedfef;
+
+  border-color: #b6ccdf;
+  box-shadow:
+    0 1px 2px #293f561a,
+    inset 0 1px 2px #ffffffa6;
+  text-shadow: 0.25px 0 currentColor;
+}
+
+.report-household-chip:hover {
+  --household-chip-shade: var(--color-selected);
+
+  border-color: var(--color-control-border);
+  box-shadow: 0 2px 4px #293f5620;
+}
+
+.report-household-chip:active {
+  box-shadow: inset 0 2px 3px #293f5626;
+}
+
+.report-household-chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .report-household-chip[aria-pressed='true'] {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 .report-version {
@@ -365,7 +421,7 @@
     margin-block-start: calc(2 * var(--r));
   }
 
-  :is(.report-persona-filters .report-select, .report-segment-household-select) option {
+  .report-persona-filters .report-select option {
     min-height: calc(34 * var(--r));
     font-size: calc(17 * var(--r));
     line-height: calc(23 * var(--r));
@@ -648,15 +704,13 @@
 }
 
 .report-persona-field .report-select,
-.report-segment-household-select,
 .report-persona-search input,
 .report-persona-critical {
   min-height: calc(54 * var(--r));
   font-size: calc(17 * var(--r));
 }
 
-.report-persona-field .report-select,
-.report-segment-household-select {
+.report-persona-field .report-select {
   overflow-wrap: anywhere;
   white-space: normal;
 }
@@ -970,20 +1024,12 @@
 }
 
 @media (width >= 64rem) {
-  .review-workspace-body:has(> .report-workspace-shell) > header {
-    height: calc(60 * var(--review-pixel));
-  }
-
   .report-workspace.report-workspace-shell {
-    padding: calc(13 * var(--review-pixel)) calc(32 * var(--review-pixel)) 0;
+    padding-inline: calc(32 * var(--review-pixel));
   }
 
   .report-heading {
     grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .report-context {
-    padding-top: calc(7 * var(--r));
   }
 
   .report-heading:has(.report-header-actions) {
@@ -998,7 +1044,7 @@
     grid-area: 1 / 2;
     align-self: start;
     justify-self: end;
-    margin-block-start: calc(31.45 * var(--r));
+    margin-block-start: calc(24.45 * var(--r));
   }
 
   .report-header-guide-tooltip {
@@ -1019,12 +1065,6 @@
         0,
         199fr
       );
-  }
-
-  .report-segment-household-select {
-    /* Match the persona filter container: 1280px frame minus sidebar, gutters, padding and border. */
-    --report-clay-pixel: calc((972 * var(--review-pixel) - 2px) / 1280);
-    --r: var(--report-clay-pixel);
   }
 
   .report-persona-grid {

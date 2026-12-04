@@ -1,7 +1,7 @@
 import FigmaImage from '@/components/FigmaImage';
 import clayArrow from '@/assets/figma-icons/comparison-arrow.png';
 import './experimentComparison.css';
-import './reportResultColors.css';
+import { reportResultColorVariables } from './reportResultColors';
 
 const card = 'comparison-panel min-w-0';
 const heading = 'text-[length:calc(18*var(--review-pixel))] font-semibold';
@@ -30,7 +30,10 @@ export function ComparisonSummary({ baseline, target }) {
       ]
     : responseTypes;
   return (
-    <div className="grid gap-[calc(18*var(--review-pixel))] md:grid-cols-[378fr_584fr]">
+    <div
+      className="grid gap-[calc(18*var(--review-pixel))] md:grid-cols-[378fr_584fr]"
+      style={reportResultColorVariables}
+    >
       <section
         className={`comparison-panel comparison-panel-metric min-h-[calc(193*var(--review-pixel))] min-w-0 px-[calc(20*var(--review-pixel))] py-[calc(14*var(--review-pixel))] ${numeric ? 'flex flex-col' : ''}`}
       >
