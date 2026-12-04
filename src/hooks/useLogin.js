@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { clearCurrentMember } from './useCurrentMember';
 import {
   createLoginSubmission,
   csrfUnavailable,
@@ -21,7 +22,17 @@ export function useLogin(onLoginSuccess, mock) {
   );
   const [loginError, setLoginError] = useState('');
   const csrf = useQuery({ ...loginCsrfQueryOptions, enabled: !mockEnabled });
-  const login = useMutation(loginMutationOptions({ requestLogin, onLoginSuccess, setLoginError }));
+  const queryClient = useQueryClient();
+  const login = useMutation(
+    loginMutationOptions({
+      requestLogin,
+      async onLoginSuccess() {
+        await clearCurrentMember(queryClient, mockEnabled);
+        return onLoginSuccess?.();
+      },
+      setLoginError,
+    }),
+  );
   const csrfRejected = login.error?.code === 'INVALID_CSRF_TOKEN';
   const csrfReady = mockEnabled || (csrf.isSuccess && !csrf.isFetching && !csrfRejected);
 

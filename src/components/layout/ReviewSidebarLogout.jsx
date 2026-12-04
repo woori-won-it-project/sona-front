@@ -1,3 +1,4 @@
+import { clearCurrentMember } from '@/hooks/useCurrentMember';
 import FigmaImage from '@/components/FigmaImage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -13,6 +14,7 @@ export default function ReviewSidebarLogout({ mock, disabled, onBeforeLogout, on
     async mutationFn() {
       if (mock) {
         (await import('@/api/mocks/auth')).logoutMock();
+        await clearCurrentMember(queryClient, true);
         const filters = { queryKey: ['review-home', ['mock']] };
         await queryClient.cancelQueries(filters);
         queryClient.removeQueries(filters);

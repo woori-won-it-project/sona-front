@@ -1,3 +1,4 @@
+import { clearCurrentMember } from '@/hooks/useCurrentMember';
 import FigmaImage from '@/components/FigmaImage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -12,6 +13,7 @@ export default function ApprovalLogout({ mock, disabled, onBeforeLogout, onLogou
     async mutationFn() {
       if (mock) {
         (await import('@/api/mocks/auth')).logoutMock();
+        await clearCurrentMember(queryClient, true);
         const filters = { queryKey: ['review-home', ['mock']] };
         await queryClient.cancelQueries(filters);
         queryClient.removeQueries(filters);
@@ -25,7 +27,7 @@ export default function ApprovalLogout({ mock, disabled, onBeforeLogout, onLogou
   });
 
   return (
-    <div className="px-0.5 pb-4 lg:absolute lg:inset-x-[calc(14*var(--review-pixel))] lg:bottom-[calc(17*var(--review-pixel))] lg:border-t lg:border-[#e2dace] lg:px-0 lg:pt-[calc(12*var(--review-pixel))] lg:pb-0">
+    <div className="document-sidebar-footer">
       {signOut.isError && (
         <p role="alert" className="mb-2 text-sm text-(color:--color-critical-text)">
           로그아웃하지 못했어요. 다시 시도해 주세요.

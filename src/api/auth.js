@@ -7,6 +7,11 @@ export async function login({ employeeNumber, password }) {
   return data.data;
 }
 
+export async function getCurrentMember(signal) {
+  const { data } = await client.get('/auth/me', { signal });
+  return data.data.member;
+}
+
 export async function logout() {
   const { data } = await client.post('/auth/logout');
   return data;
