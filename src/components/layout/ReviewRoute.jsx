@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import NotFoundPage from '@/pages/NotFoundPage';
+import { RouteLoading } from '@/components/LoadingSpinner';
 
 const NumericMockWorkflow = import.meta.env.DEV
   ? lazy(() => import('@/pages/NumericMockWorkflow'))
@@ -14,7 +15,7 @@ export default function ReviewRoute({ section, children }) {
       return <NotFoundPage />;
     }
     return (
-      <Suspense fallback={<p role="status">검수 화면을 불러오고 있어요.</p>}>
+      <Suspense fallback={<RouteLoading />}>
         <NumericMockWorkflow key={reviewId + ':' + section} section={section} />
       </Suspense>
     );

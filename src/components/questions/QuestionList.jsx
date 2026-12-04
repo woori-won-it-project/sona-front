@@ -131,7 +131,7 @@ export default function QuestionList({
   return (
     <section
       aria-labelledby="question-list-title"
-      className="question-panel flex min-w-0 flex-col px-[calc(12*var(--q))] pt-[calc(12*var(--q))] pb-[calc(16*var(--q))] lg:h-[calc(432*var(--q))]"
+      className="question-panel flex min-w-0 flex-col px-[calc(12*var(--q))] pt-[calc(12*var(--q))] pb-[calc(16*var(--q))] lg:h-full lg:min-h-0"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pr-[calc(4*var(--q))] pl-[calc(5*var(--q))]">
         <div className="flex shrink-0 items-center gap-[calc(12*var(--q))]">
@@ -216,7 +216,7 @@ const evidenceSource =
 // 참고 자료 영역 안의 드래그·클릭이 바깥(카드 선택·펼치기)으로 번지지 않게 한다
 const keepInside = (event) => event.stopPropagation();
 
-export function ReferenceItem({ url, title }) {
+export function ReferenceItem({ url }) {
   const urlId = useId();
   const [copying, setCopying] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -246,11 +246,6 @@ export function ReferenceItem({ url, title }) {
     feedback === 'copied' ? '복사됨' : feedback === 'failed' ? '복사 실패' : '링크 복사';
   return (
     <li className="min-w-0 not-first:mt-[calc(10*var(--q))]">
-      {title && (
-        <p className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] font-semibold text-(color:--question-ink)">
-          {title}
-        </p>
-      )}
       <p
         id={urlId}
         className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] break-all text-(color:--question-ink) select-text"
@@ -380,8 +375,8 @@ function EvidenceDetails({ details }) {
                 참고 자료
               </h3>
               <ul className="mt-[calc(4*var(--q))]">
-                {references.map(({ url, title }) => (
-                  <ReferenceItem key={url} url={url} title={title} />
+                {references.map(({ url }) => (
+                  <ReferenceItem key={url} url={url} />
                 ))}
               </ul>
             </section>
@@ -397,7 +392,7 @@ export function QuestionEvidence({ question, evidence }) {
     <section
       id="question-evidence"
       aria-labelledby="question-evidence-title"
-      className="question-panel flex min-w-0 flex-col px-[calc(20*var(--q))] pt-[calc(21*var(--q))] pb-[calc(13*var(--q))] lg:h-[calc(432*var(--q))]"
+      className="question-panel flex min-w-0 flex-col px-[calc(20*var(--q))] pt-[calc(21*var(--q))] pb-[calc(13*var(--q))] lg:h-full lg:min-h-0"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="question-evidence-title" className={heading}>

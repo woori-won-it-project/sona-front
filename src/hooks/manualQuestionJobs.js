@@ -58,12 +58,13 @@ function pause(signal) {
   });
 }
 
-export async function resolveManualJob({ api, jobId, questionId, signal }) {
+export async function resolveManualJob({ api, jobId, questionId, signal, onStatus }) {
   const deadline = Date.now() + pollLimit;
   do {
     signal.throwIfAborted();
     const job = await api.getJob({ jobId, signal });
     if (job?.jobId !== jobId) throw new Error(manualJobCheckMessage);
+    if (waitingStates.includes(job.status)) onStatus?.(job.status);
     if (job.status === 'FAILED') return { failure: job.failure ?? {} };
     if (job.status === 'SUCCEEDED') {
       if (!job.questionId || (questionId != null && questionId !== job.questionId)) {

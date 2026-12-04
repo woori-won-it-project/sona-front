@@ -16,6 +16,13 @@
     padding-bottom: calc(33 * var(--review-pixel));
   }
 
+  /* 화면은 scrollContent 로 뷰포트 안(780 틀)에 고정된다. 본문을 세로 flex 로 두고
+     질문·근거 패널이 남은 높이를 채우게 해서(min-h-0 + 패널 안 스크롤) 어떤 크기에서도 넘치지 않는다. */
+  .review-workspace-scroll .question-selection {
+    display: flex;
+    flex-direction: column;
+  }
+
   .question-selection .clay-review-steps {
     display: grid;
     min-height: calc(32 * var(--q));
@@ -47,6 +54,8 @@
 }
 
 .question-scroll {
+  /* 패널 끝까지 스크롤해도 바깥(본문·페이지)으로 넘기지 않는다 */
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--color-accent) transparent;
 }

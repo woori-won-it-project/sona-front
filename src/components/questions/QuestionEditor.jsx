@@ -1,7 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { closeWorkflowDialog } from '@/pages/workflowMotion';
 import alertIcon from '@/assets/document-registration/alert.svg';
-import { selectionLimitMessage } from '@/pages/questionSelectionState';
+import { Spinner } from '@/components/LoadingSpinner';
+import {
+  processingMessage,
+  selectionLimitMessage,
+  slowProcessingMs,
+} from '@/pages/questionSelectionState';
 import {
   maxQuestionLength,
   validateQuestion,
@@ -19,6 +24,7 @@ export default function QuestionEditor({
   onClose,
   onSubmit,
   pendingManual,
+  jobStatus = null,
   onCheck,
   mock,
 }) {
@@ -27,6 +33,10 @@ export default function QuestionEditor({
   const [serverFailure, setServerFailure] = useState(null);
   const [advisory, setAdvisory] = useState('');
   const [warning, setWarning] = useState(null);
+  // 제출부터 결과까지. 요청과 작업 상태 확인 사이에 validating 이 잠깐 꺼져도 팝업을 잠가 둔다
+  const [processing, setProcessing] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const busy = validating || processing;
   const dialog = useRef(null);
   const field = useRef(null);
   const titleId = useId();
@@ -51,15 +61,24 @@ export default function QuestionEditor({
   }, []);
 
   useEffect(() => {
-    if ((serverError || advisory) && !validating) field.current.focus();
-  }, [serverError, advisory, validating]);
+    if ((serverError || advisory) && !busy) field.current.focus();
+  }, [serverError, advisory, busy]);
+
+  useEffect(() => {
+    if (!busy) return undefined;
+    const timer = setTimeout(() => setSlow(true), slowProcessingMs);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [busy]);
 
   const dismiss = () => void closeWorkflowDialog(dialog.current, onClose);
 
   async function submit(event) {
     event.preventDefault();
     setShowInputError(true);
-    if (validating) return;
+    if (busy) return;
     if (!pendingManual && inputError) {
       field.current.focus();
       return;
@@ -75,12 +94,18 @@ export default function QuestionEditor({
       field.current.focus();
       return;
     }
-    const result = pendingManual
-      ? await onCheck()
-      : await onSubmit(value.trim(), question?.id, {
-          confirmedWarning,
-          acceptAdvisory: Boolean(advisory),
-        });
+    setProcessing(true);
+    let result;
+    try {
+      result = pendingManual
+        ? await onCheck()
+        : await onSubmit(value.trim(), question?.id, {
+            confirmedWarning,
+            acceptAdvisory: Boolean(advisory),
+          });
+    } finally {
+      setProcessing(false);
+    }
     if (result.status === 'success') dismiss();
     if (result.status === 'warning') {
       setWarning(result);
@@ -105,12 +130,13 @@ export default function QuestionEditor({
       ref={dialog}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        // 처리 중에는 ESC 로 닫지 않는다
         event.preventDefault();
-        if (!validating) dismiss();
+        if (!busy) dismiss();
       }}
       className="question-editor workflow-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(520*var(--q))] max-w-[calc(100%-2rem)] overflow-auto p-[calc(22*var(--q))] text-(color:--color-text) backdrop:bg-(--color-text)/20"
     >
-      <form onSubmit={submit} aria-busy={validating}>
+      <form onSubmit={submit} aria-busy={busy}>
         <h2
           id={titleId}
           className="text-[length:calc(18*var(--q))] leading-[calc(27*var(--q))] font-semibold text-(color:--question-ink)"
@@ -128,10 +154,10 @@ export default function QuestionEditor({
           ref={field}
           rows={3}
           value={value}
-          disabled={validating || Boolean(pendingManual)}
+          disabled={busy || Boolean(pendingManual)}
           aria-invalid={Boolean(errorMessage)}
           aria-describedby={[
-            !errorMessage && !validating && fieldId + '-guide',
+            !errorMessage && !busy && fieldId + '-guide',
             fieldId + '-count',
             message && fieldId + '-error',
           ]
@@ -150,7 +176,7 @@ export default function QuestionEditor({
             setShowInputError(false);
           }}
           onBlur={() => setShowInputError(true)}
-          className="mt-[calc(6*var(--q))] block h-[calc(96*var(--q))] w-full resize-none rounded-[calc(10*var(--q))] border border-(--color-border) px-[calc(12*var(--q))] py-[calc(9*var(--q))] text-[length:calc(15*var(--q))] leading-[calc(22*var(--q))] text-(color:--question-ink) placeholder:text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) aria-invalid:border-red-600"
+          className="mt-[calc(6*var(--q))] block h-[calc(96*var(--q))] w-full resize-none rounded-[calc(10*var(--q))] border border-(--color-border) px-[calc(12*var(--q))] py-[calc(9*var(--q))] text-[length:calc(15*var(--q))] leading-[calc(22*var(--q))] text-(color:--question-ink) placeholder:text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60 aria-invalid:border-red-600"
         />
         <div className="mt-[calc(6*var(--q))] flex min-h-[calc(17*var(--q))] justify-between gap-[calc(8*var(--q))] text-[length:calc(12*var(--q))] leading-[calc(17*var(--q))]">
           <p
@@ -182,7 +208,7 @@ export default function QuestionEditor({
             {[...value.trim()].length}/{maxQuestionLength}
           </span>
         </div>
-        {!errorMessage && !validating && (
+        {!errorMessage && !busy && (
           <p
             id={fieldId + '-guide'}
             className="text-[length:calc(12*var(--q))] leading-[calc(17*var(--q))] text-(color:--color-sub-text)"
@@ -192,10 +218,20 @@ export default function QuestionEditor({
               : '금액, 기간, 횟수 등 숫자 하나로 답할 수 있는 질문을 입력해 주세요.'}
           </p>
         )}
+        {busy && !(pendingManual && !pendingManual.jobId) && (
+          <p
+            role="status"
+            data-question-processing=""
+            className="mt-[calc(10*var(--q))] flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(18*var(--q))] text-(color:--question-ink)"
+          >
+            <Spinner className="size-[calc(13*var(--q))] border-2 text-(color:--color-primary)" />
+            {processingMessage(jobStatus, slow)}
+          </p>
+        )}
         <div className="mt-[calc(12*var(--q))] flex flex-wrap justify-end gap-[calc(8*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(18*var(--q))] font-medium">
           <button
             type="button"
-            disabled={validating}
+            disabled={busy}
             onClick={dismiss}
             data-tone="mist"
             data-question-action="editor-cancel"
@@ -206,7 +242,7 @@ export default function QuestionEditor({
           <button
             type="submit"
             disabled={
-              validating ||
+              busy ||
               (!pendingManual &&
                 (inputError === 'empty' ||
                   inputError === 'length' ||
@@ -215,19 +251,24 @@ export default function QuestionEditor({
             data-question-action="editor-save"
             className={editorButton + ' min-w-[calc(124*var(--q))]'}
           >
-            {validating
-              ? pendingManual?.jobId
-                ? '질문 처리 중…'
-                : '질문 확인 중…'
-              : pendingManual
-                ? pendingManual.jobId
-                  ? '처리 상태 확인'
-                  : '질문 목록 확인'
-                : warningMessage
-                  ? '확인하고 저장'
-                  : question
-                    ? '수정 저장'
-                    : '추가하고 선택'}
+            {busy ? (
+              <span className="inline-flex items-center justify-center gap-[calc(6*var(--q))]">
+                <Spinner className="size-[calc(13*var(--q))] border-2" />
+                처리 중
+              </span>
+            ) : pendingManual ? (
+              pendingManual.jobId ? (
+                '처리 상태 확인'
+              ) : (
+                '질문 목록 확인'
+              )
+            ) : warningMessage ? (
+              '확인하고 저장'
+            ) : question ? (
+              '수정 저장'
+            ) : (
+              '추가하고 선택'
+            )}
           </button>
         </div>
       </form>

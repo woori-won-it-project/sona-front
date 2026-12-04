@@ -17,13 +17,14 @@ import { approvalRoute } from '@/pages/questionApprovalState';
 import { workflowMotionAllowed } from '@/pages/workflowMotion';
 import { loginLoader } from '@/pages/loginRoute';
 import client from '@/api/client';
+import { RouteLoading } from '@/components/LoadingSpinner';
 
 const getAnalysisPath = ({ reviewId, search }) => analysisPath(reviewId, search);
 const getApprovalPath = ({ reviewId, search }) => approvalRoute(reviewId, search);
 export const router = createBrowserRouter([
   {
     path: '/',
-    hydrateFallbackElement: <p role="status">로그인 화면을 불러오고 있어요.</p>,
+    hydrateFallbackElement: <RouteLoading />,
     loader: ({ request }) =>
       replace(
         import.meta.env.DEV && new URL(request.url).searchParams.get('mock') === '1'
@@ -33,7 +34,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/login',
-    hydrateFallbackElement: <p role="status">로그인 화면을 불러오고 있어요.</p>,
+    hydrateFallbackElement: <RouteLoading />,
     // 이미 로그인했으면 검수 목록으로 (sona-front #113). `/` 는 이 화면으로 오므로 함께 처리된다
     loader: ({ request }) =>
       loginLoader({
@@ -59,7 +60,7 @@ export const router = createBrowserRouter([
   { path: '/reviews', element: <ReviewHomePage /> },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/upload',
-    hydrateFallbackElement: <p role="status">문서 업로드 화면을 불러오고 있어요.</p>,
+    hydrateFallbackElement: <RouteLoading />,
     lazy: async () => {
       const { default: RevisedDocumentPage } = await import('@/pages/RevisedDocumentPage');
       return {
@@ -127,7 +128,7 @@ export const router = createBrowserRouter([
         element: <ExperimentComparisonPage />,
       };
     },
-    hydrateFallbackElement: <p role="status">실험 비교 화면을 불러오고 있어요.</p>,
+    hydrateFallbackElement: <RouteLoading />,
   },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/rerun/:documentVersion/:mode?',
@@ -137,7 +138,7 @@ export const router = createBrowserRouter([
         element: <ReExperimentPage homePath="/reviews" />,
       };
     },
-    hydrateFallbackElement: <p role="status">재실험 화면을 불러오고 있어요.</p>,
+    hydrateFallbackElement: <RouteLoading />,
   },
   {
     path: '/reviews/:reviewId/experiments/:experimentId/revision/:questionId?',

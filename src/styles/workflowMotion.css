@@ -51,6 +51,11 @@
   pointer-events: none;
 }
 
+.workflow-dialog:focus:not(:focus-visible) {
+  /* 바깥 클릭 등 마우스로 생긴 포커스에는 테두리를 그리지 않는다. 키보드 이동(:focus-visible)일 때만 보인다 */
+  outline: none;
+}
+
 .workflow-dialog::backdrop {
   opacity: 0;
   pointer-events: none;

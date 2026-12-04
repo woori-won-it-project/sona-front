@@ -245,3 +245,35 @@ describe('contract relevance, neutrality and context', () => {
     expect(validateQuestion(questions[2].text, questions, '6').status).toBe('PASS');
   });
 });
+
+describe('questions that ask for more than one number', () => {
+  it.each([
+    '암 진단비랑 수술비는 각각 얼마인가요?',
+    '암 진단비랑 수술비는 얼마인가요?',
+    '암 진단비와 수술비는 얼마인가요?',
+    '암 진단비 및 수술비는 얼마인가요?',
+    '일반암과 유사암의 지급액은 몇 %인가요?',
+    '입원비는 각각 며칠까지 보장되나요?',
+  ])('blocks %s as compound', (text) => {
+    expect(validateQuestion(text)).toEqual({ status: 'BLOCK', reason: 'compound' });
+  });
+
+  it.each([
+    '가입 후 1년 이내에 암 진단을 받으면 진단비의 몇 %를 받나요?',
+    '갑상선암 진단비는 일반암 진단비의 몇 %인가요?',
+    '계약 전 알릴 의무를 위반하면 보험사는 안 날부터 몇 개월 이내에 계약을 해지할 수 있나요?',
+    '청약 철회는 보험증권을 받은 날부터 며칠 이내에 할 수 있나요?',
+    // '과'로 끝나는 낱말과 차이·합계는 대상 나열이 아니다
+    '가입 후 1년 경과 시점의 해약환급금은 얼마인가요?',
+    '치과 치료의 보장 한도는 얼마인가요?',
+    '갑상선암과 일반암의 진단비 차이는 얼마인가요?',
+    '상해와 질병의 구분 없이 보장 한도는 얼마인가요?',
+  ])('keeps %s', (text) => {
+    expect(validateQuestion(text).status).not.toBe('BLOCK');
+  });
+
+  it('uses the single-number message', async () => {
+    const { validationErrors } = await import('./questionValidation');
+    expect(validationErrors.compound).toBe('한 문항에서 하나의 숫자만 묻도록 나눠 작성해 주세요.');
+  });
+});
