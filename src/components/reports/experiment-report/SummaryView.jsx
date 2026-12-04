@@ -190,7 +190,7 @@ export default function SummaryView({ report, paths }) {
               aria-label="문항 순위 정렬 기준"
               value={sort}
               onChange={(event) => setSort(event.target.value)}
-              className="report-select h-[calc(34*var(--r))]"
+              className="report-select report-top3-select h-[calc(34*var(--r))]"
             >
               {Object.entries(resultLabel).map(([value, label]) => (
                 <option key={value} value={value}>

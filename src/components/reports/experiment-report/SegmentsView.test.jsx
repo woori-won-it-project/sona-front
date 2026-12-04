@@ -21,9 +21,11 @@ describe('평균 정답률 히트맵', () => {
     const filled = markup.match(/<button[^>]*aria-label="20·30대 금융지식 상[^>]*>/)?.[0];
     const empty = markup.match(/<button[^>]*aria-label="20·30대 금융지식 중[^>]*>/)?.[0];
 
-    expect(filled).toContain(`background:${color}`);
+    expect(filled).toContain(`--report-segment-cell-bg:${color}`);
+    expect(filled).toContain('data-has-value="true"');
     expect(empty).toContain('값 없음');
-    expect(empty).toContain('background:#e8eff6');
+    expect(empty).toContain('--report-segment-cell-bg:#e8eff6');
+    expect(empty).toContain('data-has-value="false"');
     expect(markup).toContain('aria-label="평균 정답률 색상 범례"');
   });
 });
