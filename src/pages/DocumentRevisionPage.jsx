@@ -57,9 +57,15 @@ function DocumentRevision({
       activeSection="report"
       workflowStep="09"
       contentClassName={questionId ? 'revision-detail-content' : undefined}
-      scrollContent={!questionId}
+      scrollContent
     >
-      <div className="lg:-mt-[calc(3*var(--review-pixel))]">
+      <div
+        className={
+          questionId
+            ? 'revision-detail-column lg:-mt-[calc(3*var(--review-pixel))]'
+            : 'lg:-mt-[calc(3*var(--review-pixel))]'
+        }
+      >
         <h1
           ref={heading}
           tabIndex={-1}
@@ -74,7 +80,11 @@ function DocumentRevision({
             ? '기존 설명문, 관련 약관, 검증 문항의 오답 분석을 바탕으로 작성한 제안입니다.'
             : '수정할 문항을 선택하면 해당 질문과 관련된 설명문·약관 근거를 확인할 수 있습니다.'}
         </p>
-        <div key={questionId ?? 'list'} className="mt-[calc(24*var(--review-pixel))]">
+        <div
+          key={questionId ?? 'list'}
+          className={`mt-[calc(24*var(--review-pixel))] ${questionId ? (showComparison ? 'revision-detail-column' : 'revision-detail-scroll') : ''}`}
+          tabIndex={questionId && !showComparison ? 0 : undefined}
+        >
           {context.isError || !context.data ? (
             <RevisionNotice query={context} />
           ) : !context.data.available ? (
@@ -95,10 +105,10 @@ function DocumentRevision({
               getQuestionPath={(id) => `${basePath}/${encodeURIComponent(id)}${suffix}`}
             />
           )}
+          {questionId && !showComparison && (
+            <RevisionBackLink to={listPath}>← 검증 문항 목록으로</RevisionBackLink>
+          )}
         </div>
-        {questionId && !showComparison && (
-          <RevisionBackLink to={listPath}>← 검증 문항 목록으로</RevisionBackLink>
-        )}
         {!questionId && <RevisionBackLink to={reportPath}>← 분석 리포트로</RevisionBackLink>}
       </div>
     </ReviewWorkspaceLayout>

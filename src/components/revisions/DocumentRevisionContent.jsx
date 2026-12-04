@@ -3,6 +3,7 @@ import '@/components/reports/reportResultColors.css';
 import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
 import documentIcon from '@/assets/figma-icons/approval-document.png';
+import warningIcon from '@/assets/figma-icons/revision-warning.png';
 import { useRevisionQuestion } from '@/hooks/useDocumentRevision';
 import { changeLabel, diffText, evidenceLine } from '@/pages/documentRevisionState';
 
@@ -182,10 +183,15 @@ export function RevisionQuestionList({ questions, getQuestionPath }) {
   );
 }
 
-function Source({ original }) {
+function Source({ original, inset = false }) {
   if (!original.filename && original.page == null) return null;
+  const spacing = inset
+    ? 'min-h-[calc(64*var(--review-pixel))] bg-(--color-background) px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))]'
+    : 'min-h-[calc(58*var(--review-pixel))] px-[calc(11*var(--review-pixel))] py-2';
   return (
-    <div className="flex min-h-[calc(58*var(--review-pixel))] items-center gap-3 rounded-[calc(10*var(--review-pixel))] border border-(--color-border) px-[calc(11*var(--review-pixel))] py-2 text-[length:calc(13*var(--review-pixel))]">
+    <div
+      className={`flex items-center gap-3 rounded-[calc(10*var(--review-pixel))] border border-(--color-border) text-[length:calc(13*var(--review-pixel))] ${spacing}`}
+    >
       <FigmaImage
         src={documentIcon}
         alt=""
@@ -206,18 +212,15 @@ function Source({ original }) {
   );
 }
 
-function RevisionNote({ title, children }) {
+function RevisionNote({ title, children, className = '' }) {
   return (
     <section
-      className={`${card} workflow-swap flex h-[calc(120*var(--review-pixel))] flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] text-(color:--color-sub-text)`}
+      className={`${card} workflow-swap flex min-h-[calc(120*var(--review-pixel))] flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] text-(color:--color-sub-text) ${className}`}
     >
       <h2 className="shrink-0 border-b border-(--color-control-border) pb-[calc(6*var(--review-pixel))] font-medium text-(color:--color-text)">
         {title}
       </h2>
-      <div
-        className={`${scroll} flex-1 text-[length:calc(13*var(--review-pixel))] leading-normal wrap-anywhere whitespace-pre-line`}
-        tabIndex={0}
-      >
+      <div className="flex-1 text-[length:calc(13*var(--review-pixel))] leading-normal wrap-anywhere whitespace-pre-line">
         {children}
       </div>
     </section>
@@ -225,10 +228,31 @@ function RevisionNote({ title, children }) {
 }
 
 function DiffBox({ label, segments, tone, original }) {
+  const inset =
+    'revision-suggestion-inset rounded-[calc(12*var(--review-pixel))] p-[calc(16*var(--review-pixel))]';
   const marked =
     tone === 'after'
       ? 'rounded-[calc(4*var(--review-pixel))] bg-[#cdeed6] px-[calc(2*var(--review-pixel))] font-semibold text-[#146c2e]'
       : 'text-[#c62828] line-through decoration-[calc(2*var(--review-pixel))]';
+  const text = (
+    <p
+      className={`grow text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-(color:--color-text) ${tone === 'after' ? inset : ''}`}
+    >
+      {segments.map((segment, index) =>
+        segment.type === 'same' ? (
+          <span key={index}>{segment.text}</span>
+        ) : tone === 'after' ? (
+          <ins key={index} className={`no-underline ${marked}`}>
+            {segment.text}
+          </ins>
+        ) : (
+          <del key={index} className={marked}>
+            {segment.text}
+          </del>
+        ),
+      )}
+    </p>
+  );
   return (
     <section
       aria-label={label}
@@ -237,66 +261,54 @@ function DiffBox({ label, segments, tone, original }) {
       <h2 className={`${badge} sona-clay text-(color:--color-sub-text)`} data-tone="mist">
         {label}
       </h2>
-      <p
-        className={`grow text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-(color:--color-text) ${tone === 'after' ? 'revision-suggestion-inset rounded-[calc(12*var(--review-pixel))] p-[calc(16*var(--review-pixel))]' : ''}`}
-      >
-        {segments.map((segment, index) =>
-          segment.type === 'same' ? (
-            <span key={index}>{segment.text}</span>
-          ) : tone === 'after' ? (
-            <ins key={index} className={`no-underline ${marked}`}>
-              {segment.text}
-            </ins>
-          ) : (
-            <del key={index} className={marked}>
-              {segment.text}
-            </del>
-          ),
-        )}
-      </p>
-      {original && <Source original={original} />}
+      {tone === 'after' ? (
+        text
+      ) : (
+        <div className={`${inset} flex grow flex-col gap-[calc(16*var(--review-pixel))]`}>
+          {text}
+          {original && <Source original={original} inset />}
+        </div>
+      )}
     </section>
   );
 }
 
-/** 09.2 제안 결과: 수정 종류·위치, 바꾸기 전/후 비교, 근거 줄 (보내 준 시안 기준) */
-function SuggestionView({ original, suggestion, personaCount }) {
+/** 09.2 제안 결과: 고정 안내, 바꾸기 전/후 비교 */
+function SuggestionView({ original, suggestion, generating, nextVersion, children }) {
   const before = suggestion.originalText || original?.text || '';
   const { before: removed, after: added } = diffText(before, suggestion.text);
-  const where = [original?.filename, original?.page != null ? `p.${original.page}` : null]
-    .filter(Boolean)
-    .join(' ');
-  const evidence = evidenceLine({
-    readCount: original?.readCount,
-    personaCount,
-    aside: original?.aside,
-    changes: suggestion.changes,
-  });
   return (
-    <div className="workflow-swap grid gap-[calc(14*var(--review-pixel))]">
-      <div className="flex flex-wrap items-center gap-[calc(10*var(--review-pixel))]">
-        <span className="rounded-full bg-(--color-selected) px-[calc(14*var(--review-pixel))] py-[calc(5*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-bold text-(color:--color-link)">
-          {changeLabel(suggestion.changeType)}
-        </span>
-        {where && (
-          <span className="min-w-0 text-[length:calc(15*var(--review-pixel))] wrap-anywhere text-(color:--color-sub-text)">
-            위치 · {where}
-          </span>
-        )}
-      </div>
-      <div className={comparisonGrid}>
-        <DiffBox label="바꾸기 전" segments={removed} tone="before" original={original} />
-        <DiffBox label="바꾼 후" segments={added} tone="after" />
-      </div>
-      {evidence && (
-        <p className="text-[length:calc(15*var(--review-pixel))] text-(color:--color-text)">
-          <span className="mr-[calc(8*var(--review-pixel))] text-(color:--color-sub-text)">
-            근거
-          </span>
-          <b>{evidence}</b>
+    <section
+      aria-label="AI 수정 제안"
+      aria-busy={generating}
+      className="revision-detail-column workflow-swap gap-[calc(8*var(--review-pixel))] sm:gap-[calc(14*var(--review-pixel))]"
+    >
+      <div className="grid gap-[calc(2*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] bg-(--color-cream) px-[calc(10*var(--review-pixel))] py-[calc(6*var(--review-pixel))] sm:gap-[calc(4*var(--review-pixel))] sm:px-[calc(14*var(--review-pixel))] sm:py-[calc(8*var(--review-pixel))]">
+        <p className="text-[length:calc(12*var(--review-pixel))] leading-tight wrap-anywhere text-(color:--color-sub-text) sm:text-[length:calc(13*var(--review-pixel))] sm:leading-snug">
+          제안은 원본 문서를 바꾸지 않아요. 제안을 참고해 상품설명서를 직접 고친 뒤 수정 문서를
+          등록하면 같은 조건으로 재실험할 수 있어요
+          {nextVersion != null ? ` (등록 예정 V${nextVersion})` : ''}.
         </p>
-      )}
-    </div>
+        <p className="flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] leading-tight font-semibold text-(color:--color-danger-action-hover) sm:text-[length:calc(14*var(--review-pixel))] sm:leading-snug">
+          <FigmaImage src={warningIcon} className="size-[calc(26*var(--review-pixel))] shrink-0" />
+          <span className="min-w-0 wrap-anywhere">
+            AI 수정 제안은 정확하지 않을 수 있어요. 적용 전에 내용을 반드시 검토해 주세요.
+          </span>
+        </p>
+      </div>
+      <div
+        className="revision-detail-scroll"
+        role="region"
+        aria-label="수정 제안 본문"
+        tabIndex={0}
+      >
+        <div className={comparisonGrid}>
+          <DiffBox label="바꾸기 전" segments={removed} tone="before" original={original} />
+          <DiffBox label="바꾼 후" segments={added} tone="after" />
+        </div>
+        {children}
+      </div>
+    </section>
   );
 }
 
@@ -313,17 +325,40 @@ export function RevisionComparison({ revision, questionId, listPath }) {
     ) : null;
 
   if (suggestion) {
+    const readingEvidence = evidenceLine({
+      readCount: original?.readCount,
+      personaCount,
+      aside: original?.aside,
+    });
+    const evidence = [readingEvidence, ...(suggestion.changes ?? [])].filter(Boolean);
+    const showReason = Boolean(suggestion.reason || evidence.length);
     return (
-      <>
-        <section aria-label="AI 수정 제안" aria-busy={generating}>
-          <SuggestionView original={original} suggestion={suggestion} personaCount={personaCount} />
-        </section>
+      <SuggestionView
+        original={original}
+        suggestion={suggestion}
+        generating={generating}
+        nextVersion={nextVersion}
+      >
         <div className="mt-[calc(18*var(--review-pixel))] grid gap-[calc(20*var(--review-pixel))] md:grid-cols-2">
-          {suggestion.reason && (
-            <RevisionNote title="수정 제안 이유">{suggestion.reason}</RevisionNote>
+          {showReason && (
+            <RevisionNote title="수정 제안 이유" className="md:col-span-2">
+              <div className="grid gap-[calc(8*var(--review-pixel))]">
+                {suggestion.reason && <p>{suggestion.reason}</p>}
+                {evidence.length > 0 && (
+                  <ul
+                    aria-label="근거"
+                    className="list-disc space-y-[calc(4*var(--review-pixel))] pl-[calc(18*var(--review-pixel))]"
+                  >
+                    {evidence.map((item, index) => (
+                      <li key={index}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </RevisionNote>
           )}
           {suggestion.checks?.length > 0 && (
-            <RevisionNote title="승인 전 확인 사항">
+            <RevisionNote title="승인 전 확인 사항" className={showReason ? 'md:col-start-2' : ''}>
               <ul>
                 {suggestion.checks.map((item) => (
                   <li key={item}>{item}</li>
@@ -332,24 +367,16 @@ export function RevisionComparison({ revision, questionId, listPath }) {
             </RevisionNote>
           )}
         </div>
-        <p className="mt-[calc(12*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] text-(color:--color-sub-text)">
-          제안은 원본 문서를 바꾸지 않아요. 제안을 참고해 상품설명서를 직접 고친 뒤 수정 문서를
-          등록하면 같은 조건으로 재실험할 수 있어요
-          {nextVersion != null ? ` (등록 예정 V${nextVersion})` : ''}.
-        </p>
-        <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-relaxed text-(color:--color-link)">
-          AI 수정 제안은 정확하지 않을 수 있어요. 적용 전에 내용을 반드시 검토해 주세요.
-        </p>
         {failure && <div className="mt-[calc(14*var(--review-pixel))]">{failure}</div>}
         <RevisionBackLink to={listPath} className="mt-[calc(22*var(--review-pixel))]">
           ← 검증 문항 목록으로
         </RevisionBackLink>
-      </>
+      </SuggestionView>
     );
   }
 
   return (
-    <>
+    <div className="revision-detail-scroll" role="region" aria-label="수정 제안 본문" tabIndex={0}>
       <div className={'workflow-swap ' + comparisonGrid}>
         <section className={panel} aria-label="기존 설명문" aria-busy={detail.isFetching}>
           <h2 className={`${badge} text-(color:--color-sub-text)`}>
@@ -422,7 +449,7 @@ export function RevisionComparison({ revision, questionId, listPath }) {
                 </button>
                 {generating && !revision.useMock && (
                   <p className="text-(color:--color-sub-text)">
-                    AI 가 문장을 고치고 검사하는 데 1분쯤 걸려요.
+                    AI가 문장을 개선하고 검토하는 데 약 1분이 소요돼요.
                   </p>
                 )}
                 {failure}
@@ -442,6 +469,6 @@ export function RevisionComparison({ revision, questionId, listPath }) {
       >
         ← 검증 문항 목록으로
       </RevisionBackLink>
-    </>
+    </div>
   );
 }
