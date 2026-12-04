@@ -148,11 +148,7 @@ export const router = createBrowserRouter([
         element: <DocumentRevisionPage />,
       };
     },
-    hydrateFallbackElement: (
-      <p className="p-6 text-(color:--color-sub-text)" role="status">
-        설명문 수정 화면을 불러오고 있어요.
-      </p>
-    ),
+    hydrateFallbackElement: <RouteLoading />,
   },
   {
     element: <AppLayout />,
