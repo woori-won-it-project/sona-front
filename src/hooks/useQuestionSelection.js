@@ -160,7 +160,7 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
 
   function selectAll() {
     if (activeRequest.current || pendingManual || locked || !ready) return true;
-    const next = selectAllQuestions(questions);
+    const next = selectAllQuestions(questions, selectedIds);
     if (!next) return false;
     setLocalIds(next);
     return true;

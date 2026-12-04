@@ -17,6 +17,14 @@ import {
 const signal = new AbortController().signal;
 const selection = { reviewId: '3', questionIds: [1, 5], signal };
 
+it('selects all from a partial selection and clears every checkbox on the next toggle', () => {
+  const questions = [{ id: 1 }, { id: 5 }, { id: 8 }];
+  const all = selectAllQuestions(questions, [5]);
+  expect(all).toEqual([1, 5, 8]);
+  expect(selectAllQuestions(questions, all)).toEqual([]);
+  expect(selectAllQuestions(questions, [])).toEqual(all);
+});
+
 it('selects every question including manual questions without changing saved statuses', () => {
   const questions = [
     { id: 1, type: 'CASE_BASED', status: 'SELECTED' },

@@ -1,4 +1,5 @@
 import wave from '@/assets/question-selection/wave.svg';
+import selectionWarning from '@/assets/question-selection/selection-warning.png';
 import { useEffect, useState } from 'react';
 import { useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
@@ -12,52 +13,30 @@ import { maxSelectedQuestions, selectionLimitMessage } from './questionSelection
 import './questionSelection.css';
 
 const steps = ['04 분석 진행', '05 검증 질문 선택', '06 검증 문항 승인'];
-const previewCount = 3;
 
 function SelectedQuestions({ selected }) {
-  const [expanded, setExpanded] = useState(false);
-  const hasMore = selected.length > previewCount;
-  const open = hasMore && expanded;
   return (
     <section
       aria-label="선택한 질문"
       className="min-w-0 flex-1 text-[length:calc(15*var(--q))] leading-[calc(20*var(--q))]"
     >
-      <div className="flex flex-wrap items-center gap-x-[calc(10*var(--q))]">
-        <p aria-live="polite" className="font-medium">
-          선택한 질문{' '}
-          <span key={selected.length} className="workflow-feedback inline-block tabular-nums">
-            {selected.length}개
-          </span>
-        </p>
-        {hasMore && (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="selected-questions"
-            onClick={() => setExpanded(!expanded)}
-            className="font-semibold text-(color:--color-link)"
-          >
-            {open ? '접기' : '+' + (selected.length - previewCount) + '개 더보기'}
-          </button>
-        )}
-      </div>
-      {selected.length > 0 && (
-        <ul
-          id="selected-questions"
-          className="mt-[calc(5*var(--q))] flex max-h-[calc(45*var(--q))] flex-wrap gap-[calc(5*var(--q))] overflow-y-auto text-[length:calc(12*var(--q))] leading-[calc(14*var(--q))]"
+      <p aria-live="polite" className="flex items-baseline gap-[calc(12*var(--q))] font-medium">
+        선택한 질문{' '}
+        <span
+          key={selected.length}
+          className="workflow-feedback inline-block text-[length:calc(30*var(--q))] leading-tight font-bold text-(color:--color-primary) tabular-nums"
         >
-          {(open ? selected : selected.slice(0, previewCount)).map((question) => (
-            <li
-              key={question.id}
-              title={question.text}
-              className="workflow-feedback max-w-full truncate rounded-[calc(6*var(--q))] bg-(--color-selected) px-[calc(7*var(--q))] py-[calc(3*var(--q))] text-(color:--color-text)"
-            >
-              {question.text}
-            </li>
-          ))}
-        </ul>
-      )}
+          {selected.length}개
+        </span>
+      </p>
+      <p className="mt-[calc(6*var(--q))] flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] text-[#80551f]">
+        <img
+          src={selectionWarning}
+          alt=""
+          className="size-[calc(28*var(--q))] shrink-0 object-contain"
+        />
+        {selectionLimitMessage}
+      </p>
     </section>
   );
 }

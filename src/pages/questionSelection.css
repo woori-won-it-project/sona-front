@@ -62,17 +62,12 @@
   scrollbar-color: var(--color-accent) transparent;
 }
 
-.question-selection
-  :is(
-    [data-question-action='add'],
-    [data-question-action='editor-save'],
-    [data-question-action='select-all']
-  ) {
+.question-selection :is([data-question-action='add'], [data-question-action='editor-save']) {
   --question-action-bg: #577a9b;
   --question-action-ink: #ffffff;
 }
 
-.question-selection [data-question-action='evidence'] {
+.question-selection :is([data-question-action='evidence'], [data-question-action='select-all']) {
   --question-action-bg: #e8eff5;
   --question-action-ink: #365c7c;
   --question-action-border: #d4e0ea;

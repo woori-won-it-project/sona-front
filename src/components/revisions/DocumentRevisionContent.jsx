@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import NavigationArrow from '@/components/NavigationArrow';
 import FigmaImage from '@/components/FigmaImage';
 import { Link } from 'react-router';
@@ -129,7 +129,6 @@ function RevisionCheckbox(props) {
 
 export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
   const [selectedIds, setSelectedIds] = useState([]);
-  const selectAll = useRef(null);
   const { bulk, bulkInFlight, individualInFlight, generateBulk, checkBulk } = revision;
   const outcomes = new Map(bulk.data?.map(({ questionId, outcome }) => [questionId, outcome]));
   const pendingIds = new Set(revision.bulkTargets.map(({ questionId }) => questionId));
@@ -142,14 +141,10 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
       outcomes.get(questionId) !== 'NO_SOURCE',
   );
   const eligibleIds = new Set(eligible.map(({ questionId }) => questionId));
-  const selected = eligible.filter(({ questionId }) => selectedIds.includes(questionId));
-  const allSelected = eligible.length > 0 && selected.length === eligible.length;
+  const selected = questions.filter(({ questionId }) => selectedIds.includes(questionId));
+  const selectedForGeneration = selected.filter(({ questionId }) => eligibleIds.has(questionId));
+  const allSelected = questions.length > 0 && selected.length === questions.length;
   const blocked = bulkInFlight || individualInFlight || bulk.isError;
-  useEffect(() => {
-    if (selectAll.current) {
-      selectAll.current.indeterminate = selected.length > 0 && !allSelected;
-    }
-  }, [allSelected, selected.length]);
 
   function submit(targets) {
     setSelectedIds((current) =>
@@ -170,23 +165,26 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
   return (
     <>
       <div className="mb-[calc(12*var(--review-pixel))] flex flex-wrap items-center gap-[calc(12*var(--review-pixel))]">
-        <label className="flex items-center gap-2 text-[length:calc(14*var(--review-pixel))] font-medium">
-          <RevisionCheckbox
-            ref={selectAll}
-            checked={allSelected}
-            disabled={blocked || !eligible.length}
-            onChange={() => setSelectedIds(allSelected ? [] : [...eligibleIds])}
-          />
-          전체 선택
-        </label>
         <button
           type="button"
           className={clayAction}
           data-tone="mist"
-          disabled={blocked || !selected.length}
-          onClick={() => submit(selected)}
+          aria-pressed={allSelected}
+          disabled={blocked}
+          onClick={() =>
+            setSelectedIds(allSelected ? [] : questions.map(({ questionId }) => questionId))
+          }
         >
-          선택 문항 생성 ({selected.length})
+          {allSelected ? '전체 선택 해제' : '전체 선택'}
+        </button>
+        <button
+          type="button"
+          className={clayAction}
+          data-tone="mist"
+          disabled={blocked || !selectedForGeneration.length}
+          onClick={() => submit(selectedForGeneration)}
+        >
+          선택 문항 생성 ({selectedForGeneration.length})
         </button>
         <button
           type="button"
@@ -242,8 +240,8 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
             >
               <RevisionCheckbox
                 aria-label={`Q${number} 선택`}
-                checked={eligibleIds.has(questionId) && selectedIds.includes(questionId)}
-                disabled={blocked || !eligibleIds.has(questionId)}
+                checked={selectedIds.includes(questionId)}
+                disabled={blocked}
                 onChange={(event) => {
                   const checked = event.target.checked;
                   setSelectedIds((current) =>

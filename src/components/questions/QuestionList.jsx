@@ -128,6 +128,7 @@ export default function QuestionList({
   onSelectAll,
   ...actions
 }) {
+  const allSelected = questions.length > 0 && questions.every(({ id }) => selectedIds.has(id));
   return (
     <section
       aria-labelledby="question-list-title"
@@ -140,17 +141,13 @@ export default function QuestionList({
           </h2>
           <button
             type="button"
-            disabled={
-              disabled ||
-              !ready ||
-              questions.length === 0 ||
-              questions.every(({ id }) => selectedIds.has(id))
-            }
+            disabled={disabled || !ready || questions.length === 0}
+            aria-pressed={allSelected}
             onClick={onSelectAll}
             data-question-action="select-all"
             className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] rounded-[calc(8*var(--q))] px-[calc(12*var(--q))] text-[length:calc(15*var(--q))] font-semibold whitespace-nowrap"
           >
-            질문 전체 선택
+            {allSelected ? '질문 선택 해지' : '질문 전체 선택'}
           </button>
         </div>
         <button
