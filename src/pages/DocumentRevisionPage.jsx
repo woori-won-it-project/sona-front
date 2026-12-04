@@ -62,7 +62,11 @@ function DocumentRevision({
         <h1
           ref={heading}
           tabIndex={-1}
-          className="text-[length:calc(35*var(--review-pixel))] leading-[calc(41*var(--review-pixel))] font-semibold focus:outline-none"
+          className={`focus:outline-none ${
+            questionId
+              ? 'text-[length:calc(35*var(--review-pixel))] leading-[calc(41*var(--review-pixel))] font-semibold'
+              : 'text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold lg:h-[calc(41*var(--review-pixel))]'
+          }`}
         >
           {questionId ? 'AI 수정 제안' : '수정할 문항 선택'}
         </h1>

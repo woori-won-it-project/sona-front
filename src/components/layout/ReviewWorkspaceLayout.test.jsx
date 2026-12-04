@@ -15,7 +15,7 @@ function render(props, entry = '/reviews/1/experiments/2/report') {
   );
   const nav = html.match(/<nav aria-label="검수 메뉴".*?<\/nav>/)[0];
   const [, tag, attrs] = [...nav.matchAll(/<(a|button)\b([^>]*)>(.*?)<\/\1>/g)].find(
-    (match) => match[3].replace(/<[^>]*>/g, '') === '분석 리포트 목록',
+    (match) => match[3].replace(/<[^>]*>/g, '') === '분석 내역',
   );
   const attr = (name) => attrs.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
   return {
@@ -26,7 +26,7 @@ function render(props, entry = '/reviews/1/experiments/2/report') {
   };
 }
 
-describe('사이드바 분석 리포트 목록', () => {
+describe('사이드바 분석 내역', () => {
   it('리포트 상세 등 어느 화면에서든 리포트 목록(/reports)으로 보낸다', () => {
     const item = render({ homePath: '/reviews', activeSection: 'report' });
     expect(item.tag).toBe('a');

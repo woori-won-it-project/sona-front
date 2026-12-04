@@ -365,7 +365,7 @@ function LatestReportRedirect({ reviewId }) {
   );
 }
 
-/** 사이드바 분석 리포트 목록: 리포트가 있는 검수(실험이 끝난 검수) 목록 */
+/** 사이드바 분석 내역: 리포트가 있는 검수(실험이 끝난 검수) 목록 */
 function ReportList() {
   const reviews = useQuery({
     queryKey: ['report-entry', 'reviews'],
@@ -374,9 +374,9 @@ function ReportList() {
   });
   const rows = (reviews.data ?? []).filter(hasReport);
   return (
-    <ReportEntryLayout>
-      <p className="mt-2 text-(color:--color-sub-text)">
-        실험이 끝난 검수의 분석 리포트를 확인하세요.
+    <ReportEntryLayout history>
+      <p className="mt-2 shrink-0 text-(color:--color-sub-text)">
+        완료된 검수의 분석 결과를 확인하세요.
       </p>
       {reviews.isPending ? (
         <p className="mt-6 text-(color:--color-sub-text)" role="status">
@@ -391,7 +391,11 @@ function ReportList() {
           아직 분석 리포트가 있는 검수가 없어요.
         </p>
       ) : (
-        <ul className="mt-6 grid gap-3">
+        <ul
+          aria-label="완료된 검수"
+          tabIndex={0}
+          className="-mx-2 mt-4 grid min-h-0 flex-1 content-start gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pt-2 pb-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-focus)"
+        >
           {rows.map((review) => (
             <li
               key={review.reviewId}
@@ -429,17 +433,29 @@ function ReportList() {
   );
 }
 
-function ReportEntryLayout({ children }) {
+function ReportEntryLayout({ children, history = false }) {
   return (
     <ReviewWorkspaceLayout
       homePath="/reviews"
       activeSection="report"
       scrollContent
+      contentClassName={history ? 'report-history' : undefined}
       waveSrc={wave}
       sidebarFooter={<ReviewSidebarLogout />}
     >
-      <div style={{ '--r': 'var(--review-pixel)' }}>
-        <h1 className={title}>분석 리포트</h1>
+      <div
+        className={history ? 'flex min-h-0 flex-1 flex-col' : undefined}
+        style={{ '--r': 'var(--review-pixel)' }}
+      >
+        <h1
+          className={
+            history
+              ? 'shrink-0 text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold'
+              : title
+          }
+        >
+          {history ? '분석 내역' : '분석 리포트'}
+        </h1>
         {children}
       </div>
     </ReviewWorkspaceLayout>

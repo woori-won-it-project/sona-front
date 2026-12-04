@@ -10,7 +10,7 @@ import {
   segmentReturnSearch,
   writeSegmentState,
 } from '@/pages/experimentReportState';
-import { Bar } from './ui';
+import { Bar, PersonaResultLegend } from './ui';
 import { cardTitle, muted, panel } from './styles';
 import PersonaCard from './PersonaCard';
 
@@ -181,10 +181,15 @@ export default function SegmentsView({
       </section>
       {selectedCell && (
         <section className="grid min-w-0 gap-[calc(12*var(--r))] py-[calc(10*var(--r))]">
-          <h2 className={cardTitle}>
-            {ageLabel(selectedCell.age)} · 금융지식 {literacyLabel(selectedCell.literacy)}
-            {household && ` · ${HOUSEHOLDS.find(([k]) => k === household)[1]}`}
-          </h2>
+          <div className="flex flex-wrap items-center gap-x-[calc(12*var(--r))] gap-y-[calc(6*var(--r))]">
+            <h2 className={cardTitle}>
+              {ageLabel(selectedCell.age)} · 금융지식 {literacyLabel(selectedCell.literacy)}
+              {household && ` · ${HOUSEHOLDS.find(([k]) => k === household)[1]}`}
+            </h2>
+            <div className="ml-auto min-w-0 text-[#48647d]">
+              <PersonaResultLegend />
+            </div>
+          </div>
           <div className="report-persona-grid">
             {selectedCell.people.map((p) => (
               <PersonaCard
