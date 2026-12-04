@@ -13,17 +13,17 @@
   gap: 8px;
 }
 
-/* 카드와 프로필을 한 줄에 놓고 가운데 맞춤. 프로필 폭이 0 → 넓어지면 카드가 자연스럽게 왼쪽으로 밀린다 */
+/* 닫혀 있으면 카드만 가운데. 열리면 카드는 왼쪽 자리로 미끄러지고(--spotlight-slide 만큼 출발) 오른쪽에 프로필이 나타난다.
+   프로필 칸 폭은 처음부터 최종 폭이라 글이 다시 줄바꿈되며 출렁이지 않는다 */
 .persona-spotlight-stage {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  gap: 0;
-  transition: gap 0.45s ease;
+  gap: calc(20 * var(--review-pixel));
 }
 
 .persona-spotlight-stage[data-open] {
-  gap: calc(20 * var(--review-pixel));
+  justify-content: flex-start;
 }
 
 .persona-spotlight-card {
@@ -56,7 +56,7 @@
 }
 
 .persona-spotlight-stage[data-open] .persona-spotlight-card {
-  animation: none;
+  animation: persona-spotlight-slide 0.45s ease both;
 }
 
 .persona-spotlight-portrait {
@@ -90,21 +90,16 @@
   color: var(--color-correct-text);
 }
 
-/* 프로필 칸: 닫혀 있으면 폭 0, 열리면 넓어지며 나타남 */
+/* 프로필 칸: 닫혀 있으면 자리 차지 없음, 열리면 남은 폭을 모두 쓰며 살짝 늦게 나타남 */
 .persona-spotlight-detail {
+  display: none;
   flex: 1 1 0;
-  max-width: 0;
   min-width: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition:
-    max-width 0.45s ease,
-    opacity 0.3s ease 0.1s;
 }
 
 .persona-spotlight-stage[data-open] .persona-spotlight-detail {
-  max-width: calc(760 * var(--review-pixel));
-  opacity: 1;
+  display: block;
+  animation: persona-spotlight-reveal 0.35s ease 0.2s both;
 }
 
 .persona-spotlight-detail-inner {
@@ -127,15 +122,32 @@
   margin-left: auto;
 }
 
+/* 닫기: 눈에 잘 띄도록 채운 버튼 */
 .persona-spotlight-close {
-  padding: 2px 10px;
-  border: 1px solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: calc(28 * var(--review-pixel));
+  padding: 0 calc(14 * var(--review-pixel));
+  border: none;
   border-radius: 999px;
-  background: transparent;
-  color: var(--color-sub-text);
+  background: var(--color-primary);
+  color: #fff;
   font: inherit;
-  font-size: calc(12 * var(--review-pixel));
+  font-size: calc(13 * var(--review-pixel));
+  font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  transition: filter 0.15s ease;
+}
+
+.persona-spotlight-close:hover {
+  filter: brightness(0.9);
+}
+
+.persona-spotlight-close:focus-visible {
+  outline: 2px solid var(--color-focus, var(--color-primary));
+  outline-offset: 2px;
 }
 
 .persona-spotlight-facts {
@@ -175,18 +187,25 @@
   border-top: 1px solid var(--color-border);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 18px;
-}
-
-.persona-spotlight-stories h3 {
-  font-size: calc(12 * var(--review-pixel));
-  font-weight: 600;
-  color: var(--color-sub-text);
+  gap: 6px 18px;
 }
 
 .persona-spotlight-stories p {
-  font-size: calc(12.5 * var(--review-pixel));
-  line-height: 1.45;
+  font-size: calc(12 * var(--review-pixel));
+  line-height: 1.42;
+  /* 길이가 사람마다 달라 4줄까지만 보이고 '…' (전체는 title). 어떤 페르소나도 한 화면에 맞춘다 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+
+/* 소제목을 본문 첫 줄에 붙여 줄 수를 아낀다 */
+.persona-spotlight-stories strong {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--color-sub-text);
 }
 
 .persona-spotlight-source,
@@ -197,6 +216,26 @@
 
 .persona-spotlight-hint {
   text-align: center;
+}
+
+@keyframes persona-spotlight-slide {
+  from {
+    transform: translateX(var(--spotlight-slide, 0px));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes persona-spotlight-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes persona-spotlight-in {
@@ -211,11 +250,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .persona-spotlight-stage,
-  .persona-spotlight-detail {
-    transition: none;
-  }
-  .persona-spotlight-card {
+  .persona-spotlight-card,
+  .persona-spotlight-stage[data-open] .persona-spotlight-card,
+  .persona-spotlight-stage[data-open] .persona-spotlight-detail {
     animation: none;
   }
 }
@@ -226,7 +263,15 @@
     flex-direction: column;
     align-items: center;
   }
+  .persona-spotlight-stage[data-open] {
+    align-items: stretch;
+  }
+  .persona-spotlight-stage[data-open] .persona-spotlight-card {
+    align-self: center;
+    animation: none;
+  }
   .persona-spotlight-stage[data-open] .persona-spotlight-detail {
-    max-width: 100%;
+    flex: none;
+    width: 100%;
   }
 }

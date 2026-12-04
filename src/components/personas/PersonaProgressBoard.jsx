@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { personaExperimentApi } from '@/api/personaExperiment';
 import profiles from '@/assets/persona-portraits/persona-profiles.json';
@@ -42,6 +42,7 @@ function PersonaDetail({ persona, done, onClose }) {
         <p className="font-semibold">프로필</p>
         <p className="persona-spotlight-source">출처: {profiles.source}</p>
         <button type="button" className="persona-spotlight-close" onClick={onClose}>
+          <span aria-hidden="true">✕</span>
           닫기
         </button>
       </div>
@@ -61,10 +62,10 @@ function PersonaDetail({ persona, done, onClose }) {
         <div className="persona-spotlight-stories">
           {stories.map(([label, key]) =>
             profile[key] ? (
-              <section key={key}>
-                <h3>{label}</h3>
-                <p>{profile[key]}</p>
-              </section>
+              <p key={key} title={profile[key]}>
+                <strong>{label}</strong>
+                {profile[key]}
+              </p>
             ) : null,
           )}
         </div>
@@ -87,6 +88,7 @@ export default function PersonaProgressBoard({ personaIds, completedPersonaIds }
   });
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
+  const stageRef = useRef(null);
   const people = catalog.data ? spotlightOrder(catalog.data, personaIds) : [];
   const count = people.length;
 
@@ -112,14 +114,22 @@ export default function PersonaProgressBoard({ personaIds, completedPersonaIds }
           {finished} / {total}명 풀이 완료
         </p>
       </div>
-      <div className="persona-spotlight-stage" data-open={open || undefined}>
+      <div ref={stageRef} className="persona-spotlight-stage" data-open={open || undefined}>
         <button
           key={persona.personaId}
           type="button"
           className="persona-spotlight-card"
           aria-expanded={open}
           aria-label={`${persona.name} 프로필 ${open ? '닫기' : '열기'}`}
-          onClick={() => setOpen((value) => !value)}
+          onClick={(event) => {
+            // 카드가 가운데에서 왼쪽 자리로 미끄러지도록 출발 거리를 잰다
+            const stage = stageRef.current;
+            if (!open && stage) {
+              const slide = (stage.clientWidth - event.currentTarget.offsetWidth) / 2;
+              stage.style.setProperty('--spotlight-slide', `${Math.max(0, slide)}px`);
+            }
+            setOpen((value) => !value);
+          }}
         >
           <PersonaPortrait persona={persona} className="persona-spotlight-portrait" />
           <span className="persona-spotlight-name">{persona.name}</span>
@@ -139,11 +149,12 @@ export default function PersonaProgressBoard({ personaIds, completedPersonaIds }
           {open && <PersonaDetail persona={persona} done={done} onClose={() => setOpen(false)} />}
         </div>
       </div>
-      <p className="persona-spotlight-hint" aria-live="polite">
-        {open
-          ? '닫으면 다음 고객으로 넘어가요.'
-          : `카드를 누르면 프로필을 볼 수 있어요 · ${(index % count) + 1} / ${count}`}
-      </p>
+      {/* 프로필이 열리면 안내 줄을 빼 한 화면에 들어오게 한다 */}
+      {!open && (
+        <p className="persona-spotlight-hint" aria-live="polite">
+          카드를 누르면 프로필을 볼 수 있어요 · {(index % count) + 1} / {count}
+        </p>
+      )}
     </section>
   );
 }
