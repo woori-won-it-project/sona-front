@@ -11,8 +11,6 @@ export const button = `${buttonBase} report-clay-mist px-[calc(14*var(--r))] tex
 export const primary = `${buttonBase} report-clay-primary px-[calc(16*var(--r))] text-[length:calc(14*var(--r))]`;
 export const linkText =
   'text-[length:calc(13*var(--r))] sona-link hover:underline focus-visible:outline-2 focus-visible:outline-(--color-primary)';
-export const select =
-  'h-[calc(36*var(--r))] rounded-[calc(8*var(--r))] border border-(--color-border) bg-(--color-surface) px-[calc(10*var(--r))] text-[length:calc(14*var(--r))] text-(color:--color-text) focus-visible:outline-2 focus-visible:outline-(--color-primary)';
 
 // 응답 분포와 범례에 쓰는 공통 색이다.
 export const COLORS = {

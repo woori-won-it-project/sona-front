@@ -54,13 +54,14 @@ export function Bar({ value, color = COLORS.blue, label }) {
   );
 }
 
-/** 정답 · 오답 · 치명적 오답 쌓인 막대 */
-export function ResultStack({ correct, wrong, critical, thin = false }) {
+/** 정답 · 일반 오답 · 치명적 오답 쌓인 막대 */
+export function ResultStack({ correct, wrong, critical, undetermined = 0, thin = false }) {
   const total = correct + wrong + critical || 1;
+  const undeterminedLabel = undetermined > 0 ? `, 판단 불가 ${undetermined}명` : '';
   return (
     <span
       role="img"
-      aria-label={`정답 ${correct}명, 일반 오답 ${wrong}명, 치명적 오답 ${critical}명`}
+      aria-label={`정답 ${correct}명, 일반 오답 ${wrong - undetermined}명, 치명적 오답 ${critical}명${undeterminedLabel}`}
       className={`flex overflow-hidden rounded-full bg-(--color-progress-track) ${thin ? 'h-[calc(8*var(--r))]' : 'h-[calc(12*var(--r))]'}`}
     >
       {[
@@ -74,15 +75,18 @@ export function ResultStack({ correct, wrong, critical, thin = false }) {
   );
 }
 
-export function ResultLegend({ compact = false, wrongLabel = resultLabel.wrong }) {
+export function ResultLegend({ compact = false }) {
   return (
     <span className="flex flex-wrap gap-x-[calc(14*var(--r))] gap-y-1 text-[length:calc(12*var(--r))] text-(color:--color-sub-text)">
       {[
-        ['정답', COLORS.correct],
-        [wrongLabel, COLORS.wrong],
-        [compact ? '치명적 오답' : '치명적 오답 (보장을 실제보다 크게 믿음)', COLORS.critical],
+        [resultLabel.correct, COLORS.correct],
+        [resultLabel.wrong, COLORS.wrong],
+        [
+          compact ? resultLabel.critical : `${resultLabel.critical} (보장을 실제보다 크게 믿음)`,
+          COLORS.critical,
+        ],
       ].map(([label, color]) => (
-        <span key={label} className="inline-flex items-center gap-[calc(5*var(--r))]">
+        <span key={label} className="inline-flex items-center gap-[calc(5*var(--r))] break-keep">
           <i
             className="inline-block size-[calc(9*var(--r))] rounded-full"
             style={{ background: color }}

@@ -55,7 +55,8 @@ describe('report question summary', () => {
     const markup = summaryMarkup();
     expect(markup).toContain('10명 중 6명</b>이 틀림 · 정답 120일 · ');
     expect(markup).toContain('3명이 가입 즉시 보장으로 이해');
-    expect(markup).toContain('정답 4명, 일반 오답 2명, 치명적 오답 4명');
+    expect(markup).toContain('정답 4명, 일반 오답 1명, 치명적 오답 4명, 판단 불가 1명');
+    expect(markup).toContain('width:20%;background:var(--report-result-wrong)');
     expect(markup).not.toContain('원인 ·');
     expect(markup).toContain('href="/questions/42"');
   });

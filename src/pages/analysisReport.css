@@ -200,75 +200,128 @@
 
 .report-version-select {
   width: calc(112 * var(--r));
-  max-width: 100%;
   min-height: calc(32 * var(--r));
+  --report-select-surface: var(--color-background);
+}
+
+.report-select {
+  max-width: 100%;
+  min-width: 0;
   appearance: none;
   border: 0;
   border-radius: var(--report-clay-radius);
-  background: #e8eff6 url('../assets/analysis-report/version-chevron.svg') no-repeat right
-    calc(12 * var(--r)) center;
+  background: var(--report-select-surface, var(--color-surface))
+    url('../assets/analysis-report/version-chevron.svg') no-repeat right calc(12 * var(--r)) center;
   background-size: calc(10 * var(--r)) calc(6 * var(--r));
   padding-inline: calc(12 * var(--r)) calc(30 * var(--r));
   box-shadow: var(--report-clay-shadow);
   color: #293f56;
+  cursor: pointer;
   font-size: calc(13 * var(--r));
   font-weight: 600;
   line-height: calc(18 * var(--r));
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.report-version-select:focus-visible {
+.report-select:is(:hover, :open) {
+  background-color: color-mix(
+    in srgb,
+    var(--report-select-surface, var(--color-surface)),
+    var(--color-secondary-hover) 38%
+  );
+}
+
+.report-select:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 /* Browsers with customizable selects can style the picker without replacing native controls. */
 @supports (appearance: base-select) {
-  .report-version-select,
-  .report-version-select::picker(select) {
+  .report-select,
+  .report-select::picker(select) {
     appearance: base-select;
   }
 
-  .report-version-select {
+  .report-select {
     align-items: center;
+    overflow: hidden;
   }
 
-  .report-version-select::picker-icon {
+  .report-select::picker-icon {
     display: none;
   }
 
-  .report-version-select::picker(select) {
+  .report-select::picker(select) {
     box-sizing: border-box;
-    inline-size: anchor-size(width);
+    inline-size: max-content;
+    min-inline-size: anchor-size(width);
+    max-inline-size: calc(100dvw - 24px);
     max-block-size: min(60dvh, calc(260 * var(--r)));
+    overflow: auto;
+    overscroll-behavior: contain;
     margin-block-start: calc(6 * var(--r));
     border: 0;
     border-radius: var(--report-clay-radius);
-    background: var(--report-surface);
+    background: var(--report-select-surface, var(--color-surface));
     padding: calc(6 * var(--r));
     box-shadow: var(--report-clay-shadow);
     color: #293f56;
   }
 
-  .report-version-select option {
+  .report-select option {
     min-height: calc(30 * var(--r));
     border-radius: calc(8 * var(--r));
     padding: calc(3 * var(--r)) calc(10 * var(--r));
+    cursor: pointer;
     font-size: calc(13 * var(--r));
     font-weight: 400;
     line-height: calc(18 * var(--r));
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
-  .report-version-select option + option {
+  .report-select option + option {
     margin-block-start: calc(2 * var(--r));
   }
 
-  .report-version-select option:is(:checked, :hover, :focus-visible) {
-    background: #e8eff6;
+  .report-select option:checked {
+    background: var(--color-secondary-hover);
+    font-weight: 600;
   }
 
-  .report-version-select option::checkmark {
+  .report-select option:not(:checked):is(:hover, :focus-visible) {
+    background: var(--color-selected);
+  }
+
+  .report-select option:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .report-select option::checkmark {
     display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .report-select::picker(select) {
+      opacity: 0;
+      transition:
+        opacity 120ms ease-out,
+        display 120ms allow-discrete,
+        overlay 120ms allow-discrete;
+    }
+
+    .report-select:open::picker(select) {
+      opacity: 1;
+    }
+
+    @starting-style {
+      .report-select:open::picker(select) {
+        opacity: 0;
+      }
+    }
   }
 }
 
@@ -386,7 +439,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: calc(8 * var(--r));
+  gap: calc(11 * var(--r));
   padding-top: calc(8 * var(--r));
 }
 
@@ -394,7 +447,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
-  gap: calc(10 * var(--r));
+  gap: calc(12 * var(--r));
   border: 1px solid #dce5e9;
   border-radius: calc(13 * var(--r));
   background: #faf8f3;
@@ -404,45 +457,28 @@
 .report-persona-field {
   display: grid;
   min-width: 0;
-  gap: calc(4 * var(--r));
+  gap: calc(6 * var(--r));
   color: #48647d;
-  font-size: calc(12 * var(--r));
+  font-size: calc(14 * var(--r));
   font-weight: 600;
   line-height: 1.32;
 }
 
-.report-persona-select {
-  position: relative;
-  display: block;
-  min-width: 0;
-}
-
-.report-persona-select img {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: calc(10 * var(--r));
-  translate: 0 -50%;
-  pointer-events: none;
-}
-
-.report-persona-field :is(input, select),
+.report-persona-field input,
 .report-persona-critical {
   min-width: 0;
-  min-height: calc(35 * var(--r));
   border: 1px solid #dce5e9;
   border-radius: calc(8 * var(--r));
   background: #fff;
   padding: calc(4 * var(--r)) calc(10 * var(--r));
   color: #293f56;
-  font-size: calc(13 * var(--r));
   font-weight: 500;
 }
 
-.report-persona-field select {
-  width: 100%;
-  appearance: none;
-  padding-inline-end: calc(28 * var(--r));
-  text-overflow: ellipsis;
+.report-persona-field :is(input, .report-select),
+.report-persona-critical {
+  min-height: calc(45 * var(--r));
+  font-size: calc(15 * var(--r));
 }
 
 .report-persona-field input::placeholder {
@@ -455,14 +491,14 @@
   align-items: center;
   gap: calc(8 * var(--r));
   background: #faf8f3;
-  font-size: calc(12 * var(--r));
+  font-size: calc(14 * var(--r));
   font-weight: 600;
   line-height: 1.32;
 }
 
 .report-persona-critical input {
-  width: max(13px, calc(15 * var(--r)));
-  height: max(13px, calc(15 * var(--r)));
+  width: max(13px, calc(17 * var(--r)));
+  height: max(13px, calc(17 * var(--r)));
   flex: none;
   appearance: none;
   border: 1px solid #577a9e;
@@ -484,7 +520,7 @@
 }
 
 .report-persona-critical input:focus-visible,
-.report-persona-field :is(input, select):focus-visible {
+.report-persona-field input:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -576,20 +612,22 @@
 
 .report-persona-grid {
   display: grid;
-  gap: calc(12 * var(--r)) calc(16 * var(--r));
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(14 * var(--r)) calc(8 * var(--r));
 }
 
 .report-persona-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: calc(11 * var(--r));
+  gap: calc(14 * var(--r));
   border: 1px solid #dfe6e8;
   border-radius: calc(14 * var(--r));
   background: #fff;
-  padding: calc(16 * var(--r)) calc(15 * var(--r)) calc(15 * var(--r));
+  padding: calc(20 * var(--r));
   color: #48647d;
-  font-size: calc(13 * var(--r));
+  font-size: calc(15 * var(--r));
   line-height: 1.32;
   overflow-wrap: anywhere;
   transition: border-color 160ms ease-out;
@@ -599,45 +637,44 @@
   border-color: #a2b8ce;
 }
 
-.report-persona-identity,
-.report-persona-name {
-  display: flex;
-  align-items: center;
-}
-
 .report-persona-identity {
-  gap: calc(12 * var(--r));
+  display: flex;
+  align-items: flex-start;
+  gap: calc(14 * var(--r));
 }
 
 .report-persona-info {
   display: grid;
   min-width: 0;
   flex: 1;
-  gap: calc(4 * var(--r));
+  align-self: center;
+  gap: calc(5 * var(--r));
 }
 
 .report-persona-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: calc(5 * var(--r));
+  gap: calc(3 * var(--r)) calc(8 * var(--r));
 }
 
 .report-persona-name strong {
   color: #293f56;
-  font-size: calc(18 * var(--r));
+  font-size: calc(20 * var(--r));
 }
 
 .report-persona-name span {
-  flex: none;
-  font-size: calc(12 * var(--r));
+  font-size: calc(14 * var(--r));
   font-weight: 500;
 }
 
 .report-persona-outcomes {
   display: grid;
-  gap: calc(6 * var(--r));
+  gap: calc(8 * var(--r));
   border-top: 1px solid #dfe6e8;
-  padding-top: calc(11 * var(--r));
-  font-size: calc(12 * var(--r));
+  padding-top: calc(12 * var(--r));
+  font-size: calc(14 * var(--r));
   font-weight: 600;
 }
 
@@ -648,9 +685,9 @@
 }
 
 .report-persona-card .report-persona-result {
-  min-width: calc(35 * var(--r));
-  min-height: calc(26 * var(--r));
-  font-size: calc(12 * var(--r));
+  min-width: calc(36 * var(--r));
+  min-height: calc(28 * var(--r));
+  font-size: calc(13 * var(--r));
 }
 
 .report-persona-footer,
@@ -664,12 +701,12 @@
 .report-persona-footer {
   justify-content: space-between;
   margin-top: auto;
-  font-size: calc(12 * var(--r));
+  font-size: calc(14 * var(--r));
   font-weight: 500;
 }
 
 .report-persona-footer strong {
-  font-size: calc(21 * var(--r));
+  font-size: calc(23 * var(--r));
 }
 
 .report-profile-action.sona-clay {
@@ -678,7 +715,7 @@
 
   display: inline-flex;
   min-width: calc(118 * var(--r));
-  min-height: calc(36 * var(--r));
+  min-height: calc(40 * var(--r));
   align-items: center;
   justify-content: center;
   gap: calc(4 * var(--r));
@@ -695,50 +732,6 @@
 
 .report-persona-card:hover .report-profile-action {
   background: #dce7f2;
-}
-
-.report-persona-card-compact {
-  gap: calc(4 * var(--r));
-  padding: calc(7.5 * var(--r)) calc(14 * var(--r));
-  font-size: calc(10 * var(--r));
-}
-
-.report-persona-card-compact .report-persona-info {
-  gap: calc(2 * var(--r));
-}
-
-.report-persona-card-compact .report-persona-name strong {
-  font-size: calc(13 * var(--r));
-}
-
-.report-persona-card-compact
-  :is(
-    .report-persona-name span,
-    .report-persona-outcomes,
-    .report-persona-result,
-    .report-persona-footer
-  ) {
-  font-size: inherit;
-}
-
-.report-persona-card-compact .report-persona-outcomes {
-  gap: calc(3 * var(--r));
-  padding-top: calc(5 * var(--r));
-}
-
-.report-persona-card-compact .report-persona-result {
-  min-width: calc(25 * var(--r));
-  min-height: calc(18 * var(--r));
-}
-
-.report-persona-card-compact .report-persona-footer strong {
-  font-size: calc(16 * var(--r));
-}
-
-.report-persona-card-compact .report-profile-action {
-  min-width: calc(91 * var(--r));
-  min-height: calc(23 * var(--r));
-  font-size: calc(11 * var(--r));
 }
 
 @media (width < 44rem) {
@@ -789,13 +782,14 @@
   }
 
   .report-persona-filters {
+    container-type: inline-size;
     grid-template-columns: repeat(4, minmax(0, 128fr)) minmax(0, 150fr) minmax(0, 259fr);
   }
 
   .report-persona-grid {
-    inline-size: 100cqi;
+    container-type: inline-size;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
+    margin-inline-end: calc(-8 * var(--r));
   }
 
   .report-workspace-shell .report-body-scroll:has(> .report-personas) {
@@ -818,14 +812,11 @@
     flex-shrink: 0;
   }
 
-  .report-personas {
-    container-type: inline-size;
-  }
-
   .report-persona-list {
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    margin-inline-end: calc(-32 * var(--r));
+    margin-inline-end: calc(-32 * var(--review-pixel));
+    padding-inline-end: calc(32 * var(--review-pixel));
     scrollbar-gutter: stable;
   }
 }

@@ -13,7 +13,7 @@ import {
   wrongTotal,
 } from '@/pages/experimentReportState';
 import { Bar, Pill, ResultLegend, ResultStack } from './ui';
-import { cardTitle, muted, panel } from './styles';
+import { cardTitle, muted, panel, resultLabel } from './styles';
 
 function directionParticle(text) {
   const last = text.at(-1);
@@ -72,7 +72,7 @@ export default function SummaryView({ report, paths }) {
   const { summary, questions, personas } = report;
   const [sort, setSort] = useState('critical');
   const top = topProblems(questions, summary.personaCount, 3, sort);
-  const rankingTitle = `가장 높은 ${{ correct: '정답률', wrong: '오답률', critical: '치명적 오답률' }[sort]} TOP3`;
+  const rankingTitle = `가장 높은 ${resultLabel[sort]}률 TOP3`;
   const weak = weakestCells(personas);
   return (
     <div className="report-summary mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
@@ -190,13 +190,15 @@ export default function SummaryView({ report, paths }) {
               aria-label="문항 순위 정렬 기준"
               value={sort}
               onChange={(event) => setSort(event.target.value)}
-              className="sona-clay report-clay-mist h-[calc(34*var(--r))] rounded-[calc(10*var(--r))] border-0 px-[calc(12*var(--r))] text-[length:calc(13*var(--r))] font-semibold text-(color:--color-text) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+              className="report-select h-[calc(34*var(--r))]"
             >
-              <option value="correct">정답</option>
-              <option value="wrong">오답</option>
-              <option value="critical">치명적 오답</option>
+              {Object.entries(resultLabel).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </select>
-            <ResultLegend compact wrongLabel="오답" />
+            <ResultLegend compact />
           </div>
         </div>
         <ol>
@@ -227,6 +229,7 @@ export default function SummaryView({ report, paths }) {
                   <ResultStack
                     correct={q.correctCount}
                     wrong={q.wrongCount + q.undeterminedCount}
+                    undetermined={q.undeterminedCount}
                     critical={q.criticalCount}
                     thin
                   />

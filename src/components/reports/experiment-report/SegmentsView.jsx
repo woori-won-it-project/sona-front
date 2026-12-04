@@ -11,7 +11,7 @@ import {
   writeSegmentState,
 } from '@/pages/experimentReportState';
 import { Bar } from './ui';
-import { cardTitle, muted, panel, select } from './styles';
+import { cardTitle, muted, panel } from './styles';
 import PersonaCard from './PersonaCard';
 
 const accuracyBands = [
@@ -79,7 +79,7 @@ export default function SegmentsView({
           </label>
           <select
             id="segment-metric"
-            className={select}
+            className="report-select h-[calc(36*var(--r))]"
             value={metric}
             onChange={(event) => setMetric(event.target.value)}
           >
@@ -180,19 +180,18 @@ export default function SegmentsView({
         </p>
       </section>
       {selectedCell && (
-        <section className={`${panel} grid gap-[calc(12*var(--r))] p-[calc(18*var(--r))]`}>
+        <section className="grid min-w-0 gap-[calc(12*var(--r))] py-[calc(10*var(--r))]">
           <h2 className={cardTitle}>
             {ageLabel(selectedCell.age)} · 금융지식 {literacyLabel(selectedCell.literacy)}
             {household && ` · ${HOUSEHOLDS.find(([k]) => k === household)[1]}`}
           </h2>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(calc(250*var(--r)),1fr))] gap-[calc(10*var(--r))]">
+          <div className="report-persona-grid">
             {selectedCell.people.map((p) => (
               <PersonaCard
                 key={p.reviewPersonaId}
                 persona={p}
                 questions={report.questions}
                 to={paths.segmentPersona(p.reviewPersonaId, segmentReturnSearch(search))}
-                compact
               />
             ))}
           </div>
