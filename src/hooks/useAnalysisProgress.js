@@ -10,6 +10,7 @@ import {
   isAnalysisFailedAfterAccept,
   isDefiniteAnalysisFailure,
 } from '@/pages/analysisProgressState';
+import { useResumeRefetch } from './useResumeRefetch';
 
 const activeWrites = new Set();
 
@@ -19,13 +20,18 @@ export function isAnalysisWriteActive(reviewId, mock) {
   );
 }
 
+/** 검수 상세(분석 상태) 캐시 키. 05 화면 가드(RequireAnalyzedReview)가 읽어 둔 상세를 다른 곳에서 꺼낼 때도 쓴다 */
+export function analysisReviewKey(reviewId, mock, scenario = null) {
+  return ['analysis-review', mock ? 'mock' : 'server', reviewId, scenario];
+}
+
 export function useAnalysisReview(reviewId, mock, scenario = null, enabled = true, poll = false) {
   const api = useMemo(
     () => (mock ? createMockAnalysisApi(scenario) : analysisProgressApi),
     [mock, scenario],
   );
   const scope = mock ? 'mock' : 'server';
-  const queryKey = ['analysis-review', scope, reviewId, scenario];
+  const queryKey = analysisReviewKey(reviewId, mock, scenario);
   const detail = useQuery({
     queryKey,
     queryFn: async ({ signal }) => {
@@ -40,6 +46,8 @@ export function useAnalysisReview(reviewId, mock, scenario = null, enabled = tru
     // 서버는 분석을 202 로 접수하고 뒤에서 돈다 (sona-server #108). 분석 중이면 3초마다 다시 읽는다
     refetchInterval: poll ? ({ state }) => analysisPollInterval(state.data, mock) : false,
   });
+  // 잠금·절전에서 돌아오면 3초를 기다리지 않고 바로 다시 읽는다 (폴링하는 04 화면에서만)
+  useResumeRefetch(poll && Boolean(analysisPollInterval(detail.data, mock)), detail.refetch);
   return { api, detail, scope };
 }
 

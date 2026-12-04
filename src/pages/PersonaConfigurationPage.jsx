@@ -19,7 +19,12 @@ import {
 import { getMockQuestionReview } from '@/api/mocks/questionSelection';
 import { reportRoute } from './analysisReportState';
 import { approvalFromPersonaRoute } from './questionApprovalState';
-import { reviewHomeRoute } from './reviewHomeState';
+import {
+  activeRerunHandoff,
+  activeRerunPath,
+  resumePath,
+  reviewHomeRoute,
+} from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
 import {
   getPersonaPanel,
@@ -90,6 +95,7 @@ function PersonaConfiguration({
     experiment,
     currentExperimentId,
     recovery,
+    serverRecovery,
     canExecute,
     executing,
     execute,
@@ -107,7 +113,9 @@ function PersonaConfiguration({
   const screen = experimenting ? 'experiment' : 'configure';
   const canConfigure =
     review.isSuccess && !review.isFetching && review.data?.currentStep === 'PERSONA_SELECT';
-  const restoring = mock && (!recovery.isSuccess || recovery.isFetching);
+  const restoring = mock
+    ? !recovery.isSuccess || recovery.isFetching
+    : experimentId == null && (!serverRecovery.isSuccess || serverRecovery.isFetching);
   const canEnter = !restoring && canConfigure && approved && !questions.isFetching;
   const personas = useMemo(() => getPersonaPanel(catalog.data), [catalog.data]);
   const selected = useMemo(
@@ -142,6 +150,25 @@ function PersonaConfiguration({
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
   }, [screen]);
+
+  // 뒤로 가기·직접 진입: 이미 다음 단계로 넘어갔거나 재실험이 진행 중이면 그 화면으로 바꿔 간다 (첫 실험은 이 화면에서 복원)
+  const latest =
+    !mock && !experimenting && review.isSuccess && !review.isFetching ? review.data : null;
+  const movedOn =
+    latest &&
+    latest.currentStep !== 'PERSONA_SELECT' &&
+    latest.activeExperiment?.experimentType !== 'INITIAL'
+      ? (activeRerunPath(latest) ?? resumePath(latest))
+      : null;
+  const movedPath = movedOn && movedOn !== '/personas/' + reviewId ? movedOn : null;
+  useEffect(() => {
+    if (!movedPath) return;
+    const handoff = activeRerunHandoff(latest);
+    navigate(movedPath, {
+      replace: true,
+      state: handoff && movedPath.includes('/rerun/') ? { handoff } : location.state,
+    });
+  }, [movedPath, latest, navigate, location.state]);
 
   useEffect(() => {
     if (!reportPath) return;

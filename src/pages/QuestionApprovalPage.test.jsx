@@ -50,7 +50,8 @@ describe('approval previous page navigation', () => {
     renderToStaticMarkup(<QuestionApprovalPage />);
     await state.previous.onClick();
     expect(state.navigate).toHaveBeenCalledWith('/questions/201', {
-      state: { resumedReviewId: '201' },
+      // 브라우저 뒤로 가기와 구분하려고 되돌리기 표시(stepBack)를 함께 넘긴다
+      state: { resumedReviewId: '201', stepBack: expect.any(String) },
     });
     expect(state.perform).not.toHaveBeenCalled();
   });
@@ -62,7 +63,9 @@ describe('approval previous page navigation', () => {
       renderToStaticMarkup(<QuestionApprovalPage />);
       expect(state.previous.disabled).toBeFalsy();
       await state.previous.onClick();
-      expect(state.navigate).toHaveBeenCalledWith('/questions/201');
+      expect(state.navigate).toHaveBeenCalledWith('/questions/201', {
+        state: { stepBack: expect.any(String) },
+      });
       expect(state.perform).not.toHaveBeenCalled();
     },
   );

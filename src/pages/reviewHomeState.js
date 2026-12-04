@@ -60,9 +60,46 @@ export function canDeleteReview(review) {
   );
 }
 
+const positiveId = (value) => Number.isSafeInteger(value) && value > 0;
+
+/**
+ * 검수 상세의 진행 중 재실험 화면 경로 (sona-server activeExperiment). 재실험이 아니거나 정보가 모자라면 null.
+ * 재실험은 수정본(버전 2 이상) 기준이라 문서 버전이 1 이하면 경로를 만들지 않는다.
+ */
+export function activeRerunPath({ reviewId, activeExperiment: active } = {}) {
+  if (
+    active?.experimentType !== 'RERUN' ||
+    !positiveId(reviewId) ||
+    !positiveId(active.experimentId) ||
+    !positiveId(active.parentExperimentId) ||
+    !(positiveId(active.documentVersion) && active.documentVersion > 1)
+  )
+    return null;
+  return `/reviews/${reviewId}/experiments/${active.experimentId}/rerun/${active.documentVersion}`;
+}
+
+/** 재실험 화면이 받는 인계 정보 (10 수정본 등록 화면이 넘기는 것과 같은 모양). 검수 상세로 만든다 */
+export function activeRerunHandoff({ reviewId, activeExperiment: active } = {}) {
+  if (!activeRerunPath({ reviewId, activeExperiment: active }) || !positiveId(active.documentId))
+    return null;
+  return {
+    experimentType: 'RERUN',
+    reviewId: String(reviewId),
+    experimentId: String(active.experimentId),
+    documentVersion: String(active.documentVersion),
+    documentId: active.documentId,
+    parentExperimentId: active.parentExperimentId,
+  };
+}
+
+/** 검수 홈 카드의 "진행 중": 서버가 뒤에서 작업하고 있는 단계 */
+export function isRunningStep(step) {
+  return step === 'ANALYZING' || step === 'EXPERIMENT';
+}
+
 export function resumePath(review) {
-  const { status, currentStep, reviewId } = review;
-  if (status !== 'IN_PROGRESS' || !Number.isSafeInteger(reviewId) || reviewId < 1) return null;
+  const { status, currentStep, reviewId } = review ?? {};
+  if (status !== 'IN_PROGRESS' || !positiveId(reviewId)) return null;
   if (currentStep === 'DOC_UPLOAD') {
     return (hasConfirmedAnalysisFailure(review) ? '/analysis/' : '/documents/') + reviewId;
   }
@@ -70,6 +107,8 @@ export function resumePath(review) {
   if (currentStep === 'QUESTION_SELECT') return '/questions/' + reviewId;
   if (currentStep === 'ANSWER_APPROVE') return '/approval/' + reviewId;
   if (currentStep === 'PERSONA_SELECT') return '/personas/' + reviewId;
+  // 실험 중: 재실험이면 재실험 진행 화면, 첫 실험이면 07 화면(진행 중 실험을 검수 상세로 복원한다)
+  if (currentStep === 'EXPERIMENT') return activeRerunPath(review) ?? '/personas/' + reviewId;
   // 실험 이후 단계는 이 검수의 최신 리포트로 (그 화면에서 수정 제안·수정본 등록으로 이어진다)
   if (['REPORT', 'REVISION', 'REUPLOAD'].includes(currentStep))
     return '/reviews/' + reviewId + '/report';

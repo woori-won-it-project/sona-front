@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loginLoader } from './loginRoute';
+import { loginDestination, loginLoader, loginPathFor, safeReturnPath } from './loginRoute';
 
 const request = (url) => new Request(url);
 
@@ -41,5 +41,52 @@ describe('login route (#113)', () => {
 
     expect(result.headers.get('Location')).toBe('/reviews?mock=1');
     expect(client.get).not.toHaveBeenCalled();
+  });
+});
+
+describe('return to the progress screen after a session expires', () => {
+  const origin = 'http://localhost:5173';
+
+  it('keeps only same-site paths other than the login screen', () => {
+    expect(safeReturnPath('/reviews/3/experiments/9/rerun/2?x=1#top', origin)).toBe(
+      '/reviews/3/experiments/9/rerun/2?x=1#top',
+    );
+    for (const unsafe of [
+      '//evil.example/x',
+      '/\\evil.example',
+      'https://evil.example/',
+      'javascript:alert(1)',
+      'personas/3',
+      '/login?returnTo=/x',
+      '/',
+      null,
+    ]) {
+      expect(safeReturnPath(unsafe, origin), String(unsafe)).toBeNull();
+    }
+  });
+
+  it('builds the login path with the current screen', () => {
+    expect(loginPathFor({ origin, pathname: '/personas/3', search: '?a=1', hash: '' })).toBe(
+      '/login?returnTo=%2Fpersonas%2F3%3Fa%3D1',
+    );
+    expect(loginPathFor({ origin, pathname: '/login', search: '', hash: '' })).toBe('/login');
+  });
+
+  it('goes back to returnTo after login, or to the review list', () => {
+    expect(loginDestination('?returnTo=%2Fanalysis%2F5')).toBe('/analysis/5');
+    expect(loginDestination('?returnTo=%2F%2Fevil.example')).toBe('/reviews');
+    expect(loginDestination('')).toBe('/reviews');
+    expect(loginDestination('?returnTo=%2Fanalysis%2F5', true)).toBe('/reviews?mock=1');
+  });
+
+  it('sends an already logged-in user straight to returnTo', async () => {
+    const client = { get: vi.fn().mockResolvedValue({ data: {} }) };
+    const result = await loginLoader({
+      request: request('http://localhost/login?returnTo=%2Fpersonas%2F3'),
+      dev: false,
+      client,
+      mockSession: vi.fn(),
+    });
+    expect(result.headers.get('Location')).toBe('/personas/3');
   });
 });

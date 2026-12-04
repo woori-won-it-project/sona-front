@@ -263,7 +263,8 @@ describe('authentication refresh', () => {
       '/questions/1',
       '/auth/refresh',
     ]);
-    expect(redirect).toHaveBeenCalledExactlyOnceWith('/login');
+    // 로그인 뒤 원래 화면으로 돌아오게 지금 경로를 returnTo 로 붙인다
+    expect(redirect).toHaveBeenCalledExactlyOnceWith('/login?returnTo=%2Fquestions%2F1');
   });
 
   it('calls logout using credentials and CSRF and returns the server message', async () => {

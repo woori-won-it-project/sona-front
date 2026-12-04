@@ -1,5 +1,6 @@
 import { clearCurrentMember } from '@/hooks/useCurrentMember';
 import FigmaImage from '@/components/FigmaImage';
+import { Spinner } from '@/components/LoadingSpinner';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { reviewHomeApi } from '@/api/reviewHome';
@@ -12,7 +13,9 @@ import clayLogout from '@/assets/figma-icons/logout.png';
 import clayLounge from '@/assets/review-home/clay-lounge.png';
 import { analysisWriteMarkers } from './analysisProgressState';
 import {
+  activeRerunHandoff,
   canDeleteReview,
+  isRunningStep,
   resumePath,
   reviewMeta,
   stageLabel,
@@ -41,8 +44,19 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
           {name}
         </p>
         <div className="mt-[calc(8*var(--u))] flex justify-between gap-2 pr-[calc(4*var(--u))] leading-[calc(16*var(--u))] text-[#526e88]">
-          <span>
-            최근 작업 · {review.analysisFailed ? '분석 미완료' : stageLabel(review.currentStep)}
+          <span className="flex min-w-0 items-center gap-[calc(6*var(--u))]">
+            <span className="truncate">
+              최근 작업 · {review.analysisFailed ? '분석 미완료' : stageLabel(review.currentStep)}
+            </span>
+            {!review.analysisFailed && isRunningStep(review.currentStep) && (
+              <span
+                data-review-running=""
+                className="inline-flex shrink-0 items-center gap-[calc(4*var(--u))] rounded-full bg-[#e4edf6] px-[calc(7*var(--u))] text-[length:calc(12*var(--u))] leading-[calc(18*var(--u))] font-semibold text-[#173657]"
+              >
+                <Spinner className="size-[calc(10*var(--u))] border-2" />
+                진행 중
+              </span>
+            )}
           </span>
           <span className="shrink-0 font-medium text-[#173657]">
             {review.progress == null ? '—' : review.progress + '%'}
@@ -371,8 +385,13 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
         );
         return;
       }
+      // 재실험 중이면 재실험 화면이 받는 인계 정보도 함께 넘긴다 (화면은 검수 상세로도 다시 만든다)
+      const handoff = mock ? null : activeRerunHandoff(detail);
       navigate(destination + suffix + (mock && detail.numeric ? '&scenario=numeric' : ''), {
-        state: { resumedReviewId: String(detail.reviewId) },
+        state: {
+          resumedReviewId: String(detail.reviewId),
+          ...(handoff && destination.includes('/rerun/') ? { handoff } : {}),
+        },
         viewTransition:
           /^\/(documents|analysis)(\/|$)/.test(destination) && workflowMotionAllowed(),
       });

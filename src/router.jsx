@@ -15,7 +15,7 @@ import AnalysisReportPage, { AnalysisReportEntryPage } from '@/pages/AnalysisRep
 import { analysisPath } from '@/pages/analysisProgressState';
 import { approvalRoute } from '@/pages/questionApprovalState';
 import { workflowMotionAllowed } from '@/pages/workflowMotion';
-import { loginLoader } from '@/pages/loginRoute';
+import { loginDestination, loginLoader } from '@/pages/loginRoute';
 import client from '@/api/client';
 import { RouteLoading } from '@/components/LoadingSpinner';
 
@@ -49,7 +49,7 @@ export const router = createBrowserRouter([
     element: (
       <LoginPage
         onLoginSuccess={(mock) =>
-          router.navigate(import.meta.env.DEV && mock ? '/reviews?mock=1' : '/reviews', {
+          router.navigate(loginDestination(window.location.search, import.meta.env.DEV && mock), {
             replace: true,
             viewTransition: workflowMotionAllowed(),
           })

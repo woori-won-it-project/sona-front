@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { loginPathFor } from '@/pages/loginRoute';
 
 const configuredBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '') || '/api/v1';
 const baseURL = configuredBase.endsWith('/api') ? configuredBase + '/v1' : configuredBase;
@@ -129,7 +130,8 @@ function refreshSession(requestVersion) {
         error.code === 'UNAUTHORIZED' &&
         location?.pathname !== '/login'
       ) {
-        location?.replace('/login');
+        // 갱신 토큰까지 만료: 로그인 뒤 지금 화면(진행 화면 등)으로 돌아오게 returnTo 를 붙인다
+        location?.replace(loginPathFor(location));
       }
       throw error;
     })

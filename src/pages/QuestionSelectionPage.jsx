@@ -90,6 +90,19 @@ function QuestionSelection({
     busy,
     canConfirm,
   } = selection;
+  // 다시 들어왔을 때 진행 중인 직접 작성 작업이 있으면 처리 중 팝업을 다시 연다 (작업마다 한 번).
+  // 렌더 중에 상태를 맞춘다 (effect 로 하면 한 번 더 그린다)
+  const [reopenedJob, setReopenedJob] = useState(null);
+  const reopenJobId = pendingManual?.jobId ?? null;
+  if (reopenJobId && !editor && reopenedJob !== reopenJobId) {
+    setReopenedJob(reopenJobId);
+    setEditor({
+      question: questions.find(({ id }) => id === pendingManual.questionId) ?? null,
+      restored: true,
+    });
+  }
+  // 다시 연 팝업은 작업이 성공하면 닫고, 실패하면 사유와 작성 내용을 남겨 고쳐 쓸 수 있게 둔다
+  if (editor?.restored && !pendingManual && !validating && !manualFeedback) setEditor(null);
   const saved = confirmation?.status === 'saved';
   const unconfirmed = confirmation?.status === 'unconfirmed';
   const savedWithoutDestination = saved && !getApprovalPath;
@@ -241,6 +254,8 @@ function QuestionSelection({
             questions={questions}
             validating={validating}
             pendingManual={pendingManual}
+            restoredText={editor.restored ? (pendingManual?.text ?? null) : undefined}
+            restoredFeedback={editor.restored ? manualFeedback : ''}
             jobStatus={selection.manualStatus}
             onCheck={selection.checkManualJob}
             onClose={() => setEditor(null)}
