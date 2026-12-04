@@ -1,4 +1,6 @@
 import { Link } from 'react-router';
+import guideIcon from '@/assets/analysis-report/clay-report-guide.png';
+import pdfIcon from '@/assets/analysis-report/clay-pdf-download.png';
 import ReviewWorkflowSteps from '@/components/layout/ReviewWorkflowSteps';
 
 /** 같은 검수에 완료된 실험이 둘 이상일 때 기존 버전 이동을 제공한다. */
@@ -40,7 +42,7 @@ export default function ReportHeader({
   downloading,
 }) {
   const version = report?.roundNumber;
-  const action = 'report-header-action sona-clay workflow-press';
+  const action = 'report-header-action sona-clay workflow-control workflow-press';
 
   return (
     <header className="report-heading">
@@ -64,39 +66,66 @@ export default function ReportHeader({
             <ReviewWorkflowSteps current={version > 1 ? '12' : '08'} />
           </div>
           <div className="report-header-actions">
-            <button type="button" className={action} data-action="guide" onClick={onHowTo}>
-              이 리포트 읽는 법
-            </button>
-            {revisionPath ? (
-              <Link className={action} data-action="revision" to={revisionPath}>
-                수정 제안 보기
-              </Link>
-            ) : (
+            <div className="report-header-guide">
               <button
                 type="button"
-                className={action}
-                data-action="revision"
-                disabled
-                title="오답 응답이 없어요."
+                className="report-header-action report-header-guide-button workflow-control"
+                aria-describedby="report-guide-tooltip"
+                onClick={onHowTo}
               >
-                수정 제안 보기
+                <span className="report-header-action-icon" aria-hidden="true">
+                  <img src={guideIcon} alt="" />
+                </span>
+                이 리포트 읽는 법
               </button>
-            )}
-            <Link className={action} data-action="upload" to={uploadPath}>
-              수정 문서 등록
-            </Link>
-            <button type="button" className={action} data-action="compare" onClick={onCompare}>
-              실험 결과 비교
-            </button>
-            <button
-              type="button"
-              className={action}
-              disabled={downloadDisabled}
-              aria-busy={downloading}
-              onClick={onDownload}
-            >
-              {downloading ? 'PDF 생성 중' : 'PDF 다운로드'}
-            </button>
+              <span
+                id="report-guide-tooltip"
+                className="report-header-guide-tooltip"
+                role="tooltip"
+              >
+                <span>클릭하면 리포트 이용 가이드가 열립니다.</span>
+              </span>
+            </div>
+            <div className="report-header-action-groups">
+              <div className="report-header-action-group">
+                {revisionPath ? (
+                  <Link className={action} data-action="revision" to={revisionPath}>
+                    수정 제안 보기
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className={action}
+                    data-action="revision"
+                    disabled
+                    title="오답 응답이 없어요."
+                  >
+                    수정 제안 보기
+                  </button>
+                )}
+                <Link className={action} data-action="upload" to={uploadPath}>
+                  수정 문서 등록
+                </Link>
+              </div>
+              <div className="report-header-action-group report-header-action-results">
+                <button type="button" className={action} data-action="compare" onClick={onCompare}>
+                  실험 결과 비교
+                </button>
+                <button
+                  type="button"
+                  className={action}
+                  data-action="pdf"
+                  disabled={downloadDisabled}
+                  aria-busy={downloading}
+                  onClick={onDownload}
+                >
+                  <span className="report-header-action-icon" aria-hidden="true">
+                    <img src={pdfIcon} alt="" />
+                  </span>
+                  {downloading ? 'PDF 생성 중' : 'PDF 다운로드'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
