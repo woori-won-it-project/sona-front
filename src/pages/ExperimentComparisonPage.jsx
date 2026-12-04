@@ -71,7 +71,13 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
       }
     >
       <div className="persona-motion persona-screen comparison-screen">
-        <h1 className="shrink-0 text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold">
+        <h1
+          className={
+            demoReport
+              ? 'shrink-0 text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold'
+              : 'report-page-title shrink-0'
+          }
+        >
           {demoReport ? '12 재실험 분석 리포트 목업' : '실험 비교'}
         </h1>
         <div

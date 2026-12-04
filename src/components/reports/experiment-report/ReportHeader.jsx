@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import guideIcon from '@/assets/analysis-report/clay-report-guide.png';
 import pdfIcon from '@/assets/analysis-report/clay-pdf-download.png';
-import ReviewWorkflowSteps from '@/components/layout/ReviewWorkflowSteps';
 
 /** 같은 검수에 완료된 실험이 둘 이상일 때 기존 버전 이동을 제공한다. */
 function VersionSelect({ versions, reviewId, experimentId, onSelect }) {
@@ -48,7 +47,7 @@ export default function ReportHeader({
     <header className="report-heading">
       <div className="report-context">
         <div className="report-title-row">
-          <h1 className="report-title">
+          <h1 className="report-title report-page-title">
             {version && <span className="sr-only">V{version} </span>}
             분석 리포트
             {version && (
@@ -77,9 +76,6 @@ export default function ReportHeader({
             <span id="report-guide-tooltip" className="report-header-guide-tooltip" role="tooltip">
               <span>클릭하면 리포트 이용 가이드가 열립니다.</span>
             </span>
-          </div>
-          <div className="report-steps">
-            <ReviewWorkflowSteps current={version > 1 ? '12' : '08'} />
           </div>
           <div className="report-header-actions">
             <div className="report-header-action-groups">

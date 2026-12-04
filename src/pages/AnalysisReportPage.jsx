@@ -375,9 +375,7 @@ function ReportList() {
   const rows = (reviews.data ?? []).filter(hasReport);
   return (
     <ReportEntryLayout history>
-      <p className="mt-2 shrink-0 text-(color:--color-sub-text)">
-        완료된 검수의 분석 결과를 확인하세요.
-      </p>
+      <p className="report-page-description shrink-0">완료된 검수의 분석 결과를 확인하세요.</p>
       {reviews.isPending ? (
         <p className="mt-6 text-(color:--color-sub-text)" role="status">
           검수 목록을 불러오고 있어요.
@@ -447,13 +445,7 @@ function ReportEntryLayout({ children, history = false }) {
         className={history ? 'flex min-h-0 flex-1 flex-col' : undefined}
         style={{ '--r': 'var(--review-pixel)' }}
       >
-        <h1
-          className={
-            history
-              ? 'shrink-0 text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold'
-              : title
-          }
-        >
+        <h1 className={history ? 'report-page-title shrink-0' : title}>
           {history ? '분석 내역' : '분석 리포트'}
         </h1>
         {children}

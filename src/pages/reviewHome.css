@@ -41,28 +41,6 @@
       gap: calc(8 * var(--review-pixel));
     }
 
-    & :is(.review-sidebar-selected, .review-sidebar-resting) {
-      justify-content: flex-start;
-    }
-
-    & .review-sidebar-selected {
-      padding-inline-start: calc(75 * var(--review-pixel));
-    }
-
-    & .review-sidebar-resting {
-      padding-inline-start: calc(64 * var(--review-pixel));
-    }
-
-    & .review-sidebar-selected .review-sidebar-icon {
-      inset-inline-start: calc(15 * var(--review-pixel));
-      width: calc(34 * var(--review-pixel));
-      height: calc(32 * var(--review-pixel));
-    }
-
-    & .review-sidebar-resting .review-sidebar-icon {
-      inset-inline-start: calc(17 * var(--review-pixel));
-    }
-
     & > img[width='292'] {
       left: calc(50% + 8 * var(--review-pixel));
     }

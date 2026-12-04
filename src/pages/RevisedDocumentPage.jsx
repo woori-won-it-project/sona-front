@@ -142,10 +142,8 @@ function Upload({ reviewId, experimentId, search }) {
       scrollContent
       contentClassName="workflow-swap"
     >
-      <h1 className="text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold lg:h-[calc(41*var(--review-pixel))]">
-        상품설명서 업로드
-      </h1>
-      <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))] text-(color:--color-sub-text)">
+      <h1 className="report-page-title">상품설명서 업로드</h1>
+      <p className="report-page-description">
         이전 단계에서 승인한 설명문을 반영한 상품설명서 PDF를 선택하세요.
       </p>
       <section
