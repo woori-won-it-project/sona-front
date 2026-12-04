@@ -62,15 +62,7 @@ function SelectedQuestions({ selected }) {
   );
 }
 
-function QuestionSelection({
-  reviewId,
-  mock,
-  scenario,
-  homePath,
-  reportPath,
-  getApprovalPath,
-  resumeState,
-}) {
+function QuestionSelection({ reviewId, mock, scenario, homePath, getApprovalPath, resumeState }) {
   const navigate = useNavigate();
   const [evidenceId, setEvidenceId] = useState(null);
   const [editor, setEditor] = useState(null);
@@ -139,7 +131,6 @@ function QuestionSelection({
   return (
     <ReviewWorkspaceLayout
       homePath={homePath}
-      reportPath={reportPath}
       waveSrc={wave}
       scrollContent
       sidebarStyle="clay"

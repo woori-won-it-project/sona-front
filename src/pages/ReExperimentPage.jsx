@@ -90,8 +90,16 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
 
   return (
     <ReviewWorkspaceLayout
-      homePath={scenario === 'numeric' ? reviewHomeRoute(mock, search) : mock ? demoHome : homePath}
-      reportPath={reportPath ?? false}
+      // 재실험 요청을 보내는 동안만 메뉴 이동을 막는다 (04·06과 같음)
+      homePath={
+        pending
+          ? undefined
+          : scenario === 'numeric'
+            ? reviewHomeRoute(mock, search)
+            : mock
+              ? demoHome
+              : homePath
+      }
       activeSection="report"
       workflowStep="11"
       scrollContent

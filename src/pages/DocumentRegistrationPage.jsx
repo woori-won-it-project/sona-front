@@ -153,7 +153,6 @@ function DocumentRegistration({
   scenario,
   search,
   homePath,
-  reportPath,
   getAnalysisPath,
   fromQuestionSelection,
 }) {
@@ -241,7 +240,6 @@ function DocumentRegistration({
   return (
     <ReviewWorkspaceLayout
       homePath={homePath}
-      reportPath={reportPath}
       viewTransition={workflowMotionAllowed()}
       contentClassName="document-registration"
       sidebarStyle="clay"

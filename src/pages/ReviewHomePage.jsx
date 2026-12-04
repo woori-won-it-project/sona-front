@@ -436,7 +436,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       navigate('/reviews/' + reviewId + '/experiments/1/report?mock=1&scenario=numeric');
       return;
     }
-    const destination = reviewId == null ? reportPath : resolveReportPath?.(reviewId);
+    const destination = resolveReportPath?.(reviewId);
     if (destination) navigate(destination);
     else setFeedback('분석 리포트 화면은 아직 연결되지 않았어요.');
   }
@@ -490,7 +490,6 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
         (mock && scenario ? '&scenario=' + encodeURIComponent(scenario) : '')
       }
       reportPath={reportPath}
-      onReport={() => showReport()}
       homeCurrent
       headerAction={false}
       contentClassName="review-home-content"
