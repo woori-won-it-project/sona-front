@@ -7,6 +7,28 @@
     inset 0 calc(-4 * var(--r)) calc(8 * var(--r)) #29405713;
 }
 
+.review-workspace-scroll > .review-workspace-body > .report-history {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (width < 64rem) {
+  .review-workspace-scroll:has(.report-history) {
+    display: flex;
+    height: 100dvh;
+    flex-direction: column;
+  }
+
+  .review-workspace-body:has(> .report-history) {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
 .report-workspace .report-panel.report-metric {
   background: var(--color-selected);
 }
@@ -464,6 +486,10 @@
   --clay-base: #c5d5e2;
 }
 
+.report-header-action[data-action='pdf'] {
+  padding-inline: calc(24 * var(--r));
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .report-header-action.sona-clay:is(a, button:enabled):hover:not(:active) {
     translate: 0 -1px;
@@ -514,7 +540,7 @@
   position: absolute;
   z-index: 2;
   inset-block-end: 100%;
-  inset-inline-start: 0;
+  inset-inline-end: 0;
   visibility: hidden;
   padding-block-end: calc(4 * var(--r));
   font-size: calc(12 * var(--r));
@@ -880,26 +906,6 @@
   font-size: calc(13 * var(--r));
 }
 
-.report-persona-list .report-persona-outcomes {
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
-  padding-top: calc(8 * var(--r));
-}
-
-.report-persona-list .report-persona-dots {
-  --result-width: calc(36 * var(--r));
-  --result-gap: calc(4 * var(--r));
-  max-width: calc(
-    var(--report-persona-result-columns) * (var(--result-width) + var(--result-gap)) -
-      var(--result-gap)
-  );
-  column-gap: var(--result-gap);
-}
-
-.report-persona-list .report-persona-dots .report-persona-result {
-  min-width: var(--result-width);
-}
-
 @supports (grid-template-rows: subgrid) {
   .report-persona-list .report-persona-grid > .report-persona-card {
     display: grid;
@@ -996,10 +1002,26 @@
   }
 
   .report-steps {
+    grid-area: 1 / 2;
     width: calc(444 * var(--r));
     justify-self: end;
     margin-block-start: calc(35 * var(--r));
     margin-inline-end: calc(-14.44 * var(--r));
+  }
+
+  .report-header-guide {
+    grid-area: 1 / 2;
+    align-self: start;
+    justify-self: end;
+    margin-block-start: calc(-7 * var(--r));
+  }
+
+  .report-header-guide-tooltip {
+    inset-block-end: 50%;
+    inset-inline-end: 100%;
+    padding-block-end: 0;
+    padding-inline-end: calc(4 * var(--r));
+    translate: 0 50%;
   }
 
   .report-header-actions {

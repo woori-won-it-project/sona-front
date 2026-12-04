@@ -142,7 +142,7 @@ function Upload({ reviewId, experimentId, search }) {
       scrollContent
       contentClassName="workflow-swap"
     >
-      <h1 className="text-[length:calc(35*var(--review-pixel))] leading-[calc(41*var(--review-pixel))] font-semibold">
+      <h1 className="text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold lg:h-[calc(41*var(--review-pixel))]">
         상품설명서 업로드
       </h1>
       <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(19*var(--review-pixel))] text-(color:--color-sub-text)">

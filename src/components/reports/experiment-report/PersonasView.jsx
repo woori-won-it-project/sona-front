@@ -12,9 +12,6 @@ import PersonaCard from './PersonaCard';
 export default function PersonasView({ report, search, setSearch, paths }) {
   const filters = readPersonaFilters(search);
   const people = filterPersonas(report.personas, filters);
-  const questionCount = report.questions.length;
-  const resultColumns =
-    questionCount > 7 && questionCount <= 14 ? Math.ceil(questionCount / 2) : undefined;
   const update = (key, value) => {
     const next = new URLSearchParams(search);
     if (value) next.set(key, value);
@@ -82,10 +79,7 @@ export default function PersonasView({ report, search, setSearch, paths }) {
       </div>
       {people.length ? (
         <div className="report-persona-list" role="region" aria-label="페르소나 목록" tabIndex={0}>
-          <div
-            className="report-persona-grid"
-            style={{ '--report-persona-result-columns': resultColumns }}
-          >
+          <div className="report-persona-grid">
             {people.map((p) => (
               <PersonaCard
                 key={p.reviewPersonaId}

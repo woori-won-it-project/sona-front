@@ -62,30 +62,26 @@ export default function ReportHeader({
       </div>
       {report && (
         <div className="report-header-tools">
+          <div className="report-header-guide">
+            <button
+              type="button"
+              className="report-header-action report-header-guide-button workflow-control"
+              aria-describedby="report-guide-tooltip"
+              onClick={onHowTo}
+            >
+              <span className="report-header-action-icon" aria-hidden="true">
+                <img src={guideIcon} alt="" />
+              </span>
+              이 리포트 읽는 법
+            </button>
+            <span id="report-guide-tooltip" className="report-header-guide-tooltip" role="tooltip">
+              <span>클릭하면 리포트 이용 가이드가 열립니다.</span>
+            </span>
+          </div>
           <div className="report-steps">
             <ReviewWorkflowSteps current={version > 1 ? '12' : '08'} />
           </div>
           <div className="report-header-actions">
-            <div className="report-header-guide">
-              <button
-                type="button"
-                className="report-header-action report-header-guide-button workflow-control"
-                aria-describedby="report-guide-tooltip"
-                onClick={onHowTo}
-              >
-                <span className="report-header-action-icon" aria-hidden="true">
-                  <img src={guideIcon} alt="" />
-                </span>
-                이 리포트 읽는 법
-              </button>
-              <span
-                id="report-guide-tooltip"
-                className="report-header-guide-tooltip"
-                role="tooltip"
-              >
-                <span>클릭하면 리포트 이용 가이드가 열립니다.</span>
-              </span>
-            </div>
             <div className="report-header-action-groups">
               <div className="report-header-action-group">
                 {revisionPath ? (
@@ -119,10 +115,12 @@ export default function ReportHeader({
                   aria-busy={downloading}
                   onClick={onDownload}
                 >
-                  <span className="report-header-action-icon" aria-hidden="true">
-                    <img src={pdfIcon} alt="" />
+                  <span className="inline-flex items-center gap-[calc(6*var(--r))]">
+                    <span className="report-header-action-icon" aria-hidden="true">
+                      <img src={pdfIcon} alt="" />
+                    </span>
+                    {downloading ? 'PDF 생성 중' : 'PDF 다운로드'}
                   </span>
-                  {downloading ? 'PDF 생성 중' : 'PDF 다운로드'}
                 </button>
               </div>
             </div>

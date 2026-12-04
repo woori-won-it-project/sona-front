@@ -34,7 +34,7 @@ function Destination({ to, className, children, current, onClick, viewTransition
 export default function ReviewWorkspaceLayout({
   children,
   homePath,
-  // 사이드바 "분석 리포트 목록" 목적지. 기본은 리포트 목록(/reports), homePath 가 없으면(요청 중) 비활성
+  // 사이드바 "분석 내역" 목적지. 기본은 /reports, homePath 가 없으면(요청 중) 비활성
   reportPath,
   activeSection = 'home',
   headerStart,
@@ -105,7 +105,7 @@ export default function ReviewWorkspaceLayout({
                 height={20}
                 className={clay ? 'review-sidebar-icon' : 'h-auto w-[calc(20*var(--review-pixel))]'}
               />
-              분석 리포트 목록
+              분석 내역
             </Destination>
           </nav>
           <FigmaImage
