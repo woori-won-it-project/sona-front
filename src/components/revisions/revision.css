@@ -16,16 +16,16 @@
 .revision-question-card {
   background: var(--color-background);
   box-shadow:
-    0 calc(8 * var(--review-pixel)) calc(18 * var(--review-pixel)) #2940571a,
-    inset 0 calc(2 * var(--review-pixel)) calc(4 * var(--review-pixel)) #ffffffd9,
-    inset 0 calc(-4 * var(--review-pixel)) calc(8 * var(--review-pixel)) #29405713;
+    0 calc(6 * var(--review-pixel)) calc(14 * var(--review-pixel)) #29405714,
+    inset 0 calc(1.5 * var(--review-pixel)) calc(3 * var(--review-pixel)) #ffffffad,
+    inset 0 calc(-3 * var(--review-pixel)) calc(6 * var(--review-pixel)) #2940570f;
 }
 
 .revision-suggestion-inset {
   background: var(--color-cream);
   box-shadow:
-    inset 0 calc(2 * var(--review-pixel)) calc(6 * var(--review-pixel)) #29405712,
-    inset 0 calc(-2 * var(--review-pixel)) calc(5 * var(--review-pixel)) #ffffffb3;
+    inset 0 calc(1.5 * var(--review-pixel)) calc(5 * var(--review-pixel)) #2940570e,
+    inset 0 calc(-1.5 * var(--review-pixel)) calc(4 * var(--review-pixel)) #ffffff8f;
 }
 
 .review-workspace-scroll > .review-workspace-body > .revision-detail-content {

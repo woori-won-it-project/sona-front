@@ -152,7 +152,7 @@ export default function QuestionList({
             data-question-action="select-all"
             className="workflow-control workflow-press sona-clay h-[calc(33*var(--q))] rounded-[calc(10*var(--q))] px-[calc(10*var(--q))] text-[length:calc(15*var(--q))] font-medium whitespace-nowrap"
           >
-            {allSelected ? '질문 선택 해지' : '질문 전체 선택'}
+            {allSelected ? '전체 선택 해지' : '질문 전체 선택'}
           </button>
         </div>
         <button
@@ -161,7 +161,7 @@ export default function QuestionList({
           onClick={onAdd}
           data-tone="primary"
           data-question-action="add"
-          className="workflow-control workflow-press sona-clay h-[calc(33*var(--q))] min-w-[calc(124*var(--q))] px-[calc(6*var(--q))] text-[length:calc(13.5*var(--q))] font-semibold whitespace-nowrap"
+          className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] min-w-[calc(134*var(--q))] px-[calc(6*var(--q))] text-[length:calc(15*var(--q))] font-semibold whitespace-nowrap"
         >
           {questions.some(({ type }) => type === 'MANUAL') ? '+ 질문 추가' : '+ 직접 질문 작성'}
         </button>

@@ -12,8 +12,8 @@
 
 @media (width >= 64rem) {
   .login-grid {
-    /* Fit the complete 1280 × 780 frame inside the visible viewport. */
-    --login-pixel: min(calc(100cqw / 1280), calc(100dvh / 780));
+    /* The panels fill the viewport. Limit the shared content scale on short screens. */
+    --login-pixel: min(calc(100cqw / 1280), calc(100dvh / 680), 2px);
   }
 
   .login-intro-copy {

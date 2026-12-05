@@ -2,9 +2,9 @@
   border-radius: calc(20 * var(--r));
   background: var(--color-background);
   box-shadow:
-    0 calc(8 * var(--r)) calc(18 * var(--r)) #2940571a,
-    inset 0 calc(2 * var(--r)) calc(4 * var(--r)) #ffffffd9,
-    inset 0 calc(-4 * var(--r)) calc(8 * var(--r)) #29405713;
+    0 calc(6 * var(--r)) calc(14 * var(--r)) #29405714,
+    inset 0 calc(1.5 * var(--r)) calc(3 * var(--r)) #ffffffad,
+    inset 0 calc(-3 * var(--r)) calc(6 * var(--r)) #2940570f;
 }
 
 .review-workspace-scroll > .review-workspace-body > .report-history {
@@ -36,9 +36,9 @@
 .report-workspace .report-panel.report-question-insights {
   background: #f1ebe2;
   box-shadow:
-    0 calc(10 * var(--r)) calc(22 * var(--r)) #29405729,
-    inset 0 calc(3 * var(--r)) calc(5 * var(--r)) #ffffffed,
-    inset 0 calc(-5 * var(--r)) calc(9 * var(--r)) #89755c24;
+    0 calc(7 * var(--r)) calc(15 * var(--r)) #2940571e,
+    inset 0 calc(2 * var(--r)) calc(4 * var(--r)) #ffffffc0,
+    inset 0 calc(-3 * var(--r)) calc(6 * var(--r)) #89755c1a;
 }
 
 .report-weakest [role='meter'],
@@ -59,8 +59,8 @@
   min-width: 0;
   max-width: 100%;
   box-shadow:
-    0 1px 3px #293f5614,
-    inset 0 1px 2px #ffffff66;
+    0 1px 2px #293f5610,
+    inset 0 1px 1.5px #ffffff52;
   font-weight: 500;
   overflow-wrap: anywhere;
   white-space: normal;
@@ -90,9 +90,9 @@
 .report-workspace-initial .report-clay-mist {
   --clay-ink: var(--color-link);
   box-shadow:
-    0 calc(2 * var(--r)) calc(5 * var(--r)) #29405714,
-    inset 0 calc(1 * var(--r)) calc(2 * var(--r)) #ffffff70,
-    inset 0 calc(-2 * var(--r)) calc(3 * var(--r)) #29405720;
+    0 calc(1.5 * var(--r)) calc(4 * var(--r)) #29405710,
+    inset 0 calc(1 * var(--r)) calc(1.5 * var(--r)) #ffffff59,
+    inset 0 calc(-1.5 * var(--r)) calc(2.5 * var(--r)) #2940571a;
 }
 
 @media (width >= 40rem) {
@@ -116,9 +116,9 @@
 .report-segment-cell {
   background-color: var(--report-segment-cell-bg);
   box-shadow:
-    0 calc(3 * var(--r)) calc(6 * var(--r)) #29405726,
-    inset calc(2 * var(--r)) calc(2 * var(--r)) calc(4 * var(--r)) #ffffff70,
-    inset calc(-2 * var(--r)) calc(-3 * var(--r)) calc(5 * var(--r)) #29405724;
+    0 calc(2.5 * var(--r)) calc(5 * var(--r)) #2940571e,
+    inset calc(1.5 * var(--r)) calc(1.5 * var(--r)) calc(3 * var(--r)) #ffffff59,
+    inset calc(-1.5 * var(--r)) calc(-2 * var(--r)) calc(4 * var(--r)) #2940571d;
   transition:
     background-color 200ms ease-out,
     box-shadow 200ms ease-out;
@@ -131,9 +131,9 @@
 @media (hover: hover) {
   .report-segment-cell:enabled[aria-pressed='false']:hover {
     box-shadow:
-      0 calc(4 * var(--r)) calc(8 * var(--r)) #29405730,
-      inset calc(2 * var(--r)) calc(2 * var(--r)) calc(4 * var(--r)) #ffffff70,
-      inset calc(-2 * var(--r)) calc(-3 * var(--r)) calc(5 * var(--r)) #29405724;
+      0 calc(3 * var(--r)) calc(6 * var(--r)) #29405726,
+      inset calc(1.5 * var(--r)) calc(1.5 * var(--r)) calc(3 * var(--r)) #ffffff59,
+      inset calc(-1.5 * var(--r)) calc(-2 * var(--r)) calc(4 * var(--r)) #2940571d;
   }
 
   .report-segment-cell:enabled[data-has-value='true']:hover {
@@ -146,20 +146,20 @@
 
   box-shadow:
     inset 0 0 0 2px var(--color-primary),
-    inset 0 calc(2 * var(--r)) calc(5 * var(--r)) #2940571a;
+    inset 0 calc(1.5 * var(--r)) calc(4 * var(--r)) #29405714;
 }
 
 .report-segment-cell[aria-pressed='true']:focus-visible {
   --report-segment-press-ring: transparent;
 
   outline-offset: -2px;
-  box-shadow: inset 0 calc(2 * var(--r)) calc(5 * var(--r)) #2940571a;
+  box-shadow: inset 0 calc(1.5 * var(--r)) calc(4 * var(--r)) #29405714;
 }
 
 .report-segment-cell:enabled[data-has-value='true']:active {
   box-shadow:
     inset 0 0 0 2px var(--report-segment-press-ring, transparent),
-    inset 0 calc(3 * var(--r)) calc(6 * var(--r)) #29405745;
+    inset 0 calc(2 * var(--r)) calc(5 * var(--r)) #29405736;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -222,9 +222,9 @@
 .report-workspace-shell {
   --report-clay-radius: calc(11 * var(--report-clay-pixel));
   --report-clay-shadow:
-    0 calc(2 * var(--report-clay-pixel)) calc(4 * var(--report-clay-pixel)) #293f561a,
-    inset 0 calc(-1 * var(--report-clay-pixel)) calc(2 * var(--report-clay-pixel)) #293f561a,
-    inset 0 calc(1 * var(--report-clay-pixel)) calc(2 * var(--report-clay-pixel)) #faf8f359;
+    0 calc(1.5 * var(--report-clay-pixel)) calc(3 * var(--report-clay-pixel)) #293f5614,
+    inset 0 calc(-1 * var(--report-clay-pixel)) calc(1.5 * var(--report-clay-pixel)) #293f5614,
+    inset 0 calc(1 * var(--report-clay-pixel)) calc(1.5 * var(--report-clay-pixel)) #faf8f347;
 }
 
 .report-heading {
@@ -278,9 +278,9 @@
   padding-inline: calc(12 * var(--r));
   background: linear-gradient(180deg, #ffffff12, #29405705), #f2ebe1;
   box-shadow:
-    0 2px 4px #293f5614,
-    inset 0 1px 2px #ffffff65,
-    inset 0 -2px 3px #293f5612;
+    0 1.5px 3px #293f5610,
+    inset 0 1px 1.5px #ffffff51,
+    inset 0 -1.5px 2.5px #293f560e;
   color: #293f56;
   font-size: calc(13 * var(--r) * var(--sona-font-scale));
   font-weight: 500;
@@ -301,7 +301,7 @@
 }
 
 .report-household-chip:active {
-  box-shadow: inset 0 2px 3px #293f5626;
+  box-shadow: inset 0 1.5px 2.5px #293f561e;
 }
 
 .report-household-chip:focus-visible {
@@ -654,9 +654,9 @@
   background-color: #c5d5e2;
   color: #173657;
   box-shadow:
-    0 2px 5px #293f561c,
-    inset 0 1px 2px #ffffff45,
-    inset 0 -2px 3px #293f5617;
+    0 1.5px 4px #293f5616,
+    inset 0 1px 1.5px #ffffff38,
+    inset 0 -1.5px 2.5px #293f5612;
 }
 
 .report-tab[aria-current='page']:hover {
@@ -918,9 +918,9 @@
   background: color-mix(in srgb, var(--color-surface) 72%, var(--color-background));
   padding: calc(20 * var(--r));
   box-shadow:
-    0 calc(5 * var(--r)) calc(6 * var(--r)) calc(-6 * var(--r)) #29405738,
-    inset 0 calc(1 * var(--r)) calc(2 * var(--r)) #fff,
-    inset 0 calc(-2 * var(--r)) calc(4 * var(--r)) #2940570d;
+    0 calc(4 * var(--r)) calc(5 * var(--r)) calc(-6 * var(--r)) #2940572d,
+    inset 0 calc(1 * var(--r)) calc(1.5 * var(--r)) #ffffffcc,
+    inset 0 calc(-1.5 * var(--r)) calc(3 * var(--r)) #2940570a;
   color: #48647d;
   font-size: calc(15 * var(--r) * var(--sona-font-scale));
   line-height: 1.32;
@@ -1027,9 +1027,9 @@
   background: var(--clay-base);
   padding: calc(3 * var(--r)) calc(8 * var(--r));
   box-shadow:
-    0 calc(3 * var(--r)) calc(2.5 * var(--r)) #293f5614,
-    inset 0 calc(-2 * var(--r)) calc(3 * var(--r)) #293f561f,
-    inset 0 calc(1.5 * var(--r)) calc(2.5 * var(--r)) #faf8f37a;
+    0 calc(2 * var(--r)) calc(2 * var(--r)) #293f5610,
+    inset 0 calc(-1.5 * var(--r)) calc(2.5 * var(--r)) #293f5619,
+    inset 0 calc(1 * var(--r)) calc(2 * var(--r)) #faf8f362;
   font-size: calc(14 * var(--r) * var(--sona-font-scale));
   font-weight: 600;
 }
