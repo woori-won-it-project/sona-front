@@ -26,11 +26,13 @@ const fields = [
     kind: 'summary',
     title: '상품요약서(설명서)',
     description: '상품요약서·설명서 PDF를 여기에 놓으세요.',
+    mismatch: '파일명에 ‘설명서’ 또는 ‘요약서’가 들어간 PDF를 첨부해 주세요.',
   },
   {
     kind: 'policy',
     title: '약관',
     description: '보험약관 PDF를 여기에 놓으세요.',
+    mismatch: '파일명에 ‘약관’이 들어간 PDF를 첨부해 주세요.',
   },
 ];
 
@@ -122,12 +124,11 @@ function UploadProgressDialog() {
   );
 }
 
-function UploadAlert({ id, error, onRetry, disabled, title, shake = false }) {
+function UploadAlert({ error, onRetry, disabled }) {
   return (
     <div
-      id={id}
       role="alert"
-      className={`workflow-feedback sona-clay${shake ? ' upload-alert-shake' : ''} flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-(--color-incorrect) px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]`}
+      className="workflow-feedback sona-clay flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-(--color-incorrect) px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]"
       data-tone="danger"
     >
       <img
@@ -137,7 +138,6 @@ function UploadAlert({ id, error, onRetry, disabled, title, shake = false }) {
         height={20}
         className="h-auto w-[calc(20*var(--review-pixel))]"
       />
-      {title && <span className="sr-only">{title}: </span>}
       <span className="min-w-0 flex-1">{error}</span>
       {onRetry && (
         <button
@@ -166,20 +166,6 @@ function DocumentRegistration({
   const registration = useDocumentRegistration({ reviewId, mock, scenario, fromQuestionSelection });
   const { detail, documents, errors, failure, uploading, locked, canRegister, hasSavedChanges } =
     registration;
-  // 같은 문구의 칸별 경고는 하나로 합친다 (두 칸 모두 잘못 올려도 경고는 하나)
-  const fileAlerts = [];
-  const alertIdOf = {};
-  for (const { kind, title } of fields) {
-    if (!errors[kind]) continue;
-    const message = fileErrors[errors[kind]];
-    let alert = fileAlerts.find((item) => item.message === message);
-    if (!alert) {
-      alert = { id: `${kind}-upload-error`, message, titles: [] };
-      fileAlerts.push(alert);
-    }
-    alert.titles.push(title);
-    alertIdOf[kind] = alert.id;
-  }
   useConfirmLeaving(uploading, registration.hasPendingWork, hasSavedChanges);
   const restored = Boolean(reviewId);
   const hasSavedDocuments = restored && detail.isSuccess && hasRequiredDocuments(documents);
@@ -219,7 +205,6 @@ function DocumentRegistration({
     });
   }
 
-  const hasErrors = fields.some(({ kind }) => errors[kind]);
   let statusText = '';
   if (hasSavedChanges) {
     statusText = hasRequiredDocuments(documents)
@@ -267,18 +252,8 @@ function DocumentRegistration({
       </div>
 
       <div>
-        {(hasErrors || failure || (restored && detail.isError)) && (
+        {(failure || (restored && detail.isError)) && (
           <div className="mb-[calc(16*var(--review-pixel))] grid gap-[calc(8*var(--review-pixel))]">
-            {fileAlerts.map((alert) => (
-              <UploadAlert
-                // 잘못 올릴 때마다 다시 그려서 새로 알린다. 두 번째부터는 흔들어 새로 감지했음을 보여 준다
-                key={`${alert.id}-${registration.errorAttempt}`}
-                id={alert.id}
-                error={alert.message}
-                title={alert.titles.join('·')}
-                shake={registration.errorAttempt > 1}
-              />
-            ))}
             {failure && <UploadAlert error={failure.message} />}
             {restored && detail.isError && (
               <UploadAlert
@@ -295,7 +270,7 @@ function DocumentRegistration({
         )}
 
         <div className="grid gap-[calc(16*var(--review-pixel))] md:grid-cols-2">
-          {fields.map(({ kind, ...field }) => (
+          {fields.map(({ kind, mismatch, ...field }) => (
             <DocumentUploadCard
               key={kind}
               kind={kind}
@@ -305,7 +280,7 @@ function DocumentRegistration({
               saved={registration.isSavedDocument(kind)}
               readOnly={restored && !fromQuestionSelection}
               disabled={locked}
-              errorId={alertIdOf[kind]}
+              error={errors[kind] === 'mismatch' ? mismatch : fileErrors[errors[kind]]}
               onAttach={(files) => registration.attach(kind, files)}
               onRemove={() => registration.remove(kind)}
             />

@@ -17,11 +17,12 @@ export default function DocumentUploadCard({
   saved,
   readOnly,
   disabled,
-  errorId,
+  error,
   onAttach,
   onRemove,
 }) {
   const headingId = useId();
+  const errorId = useId();
   const picker = useRef(null);
   const locked = disabled || readOnly || uploading;
   const dropZone = useDocumentDropZone({ locked, onDrop: onAttach });
@@ -36,7 +37,7 @@ export default function DocumentUploadCard({
   return (
     <section
       aria-labelledby={headingId}
-      aria-describedby={errorId}
+      aria-describedby={error ? errorId : undefined}
       aria-busy={uploading}
       {...dropZone}
       data-editable={!locked}
@@ -66,19 +67,40 @@ export default function DocumentUploadCard({
               <p className="text-[length:calc(17*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(24*var(--review-pixel))] font-medium break-all">
                 {document.name}
               </p>
-              <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)">
-                {documentSize(document.size)}
-              </p>
+              {!error && (
+                <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)">
+                  {documentSize(document.size)}
+                </p>
+              )}
             </>
           ) : (
             <>
-              <p className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-normal text-(color:--color-sub-text)">
-                {description}
-              </p>
+              {error ? (
+                <p
+                  id={errorId}
+                  role="alert"
+                  className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-normal break-keep text-(color:--color-incorrect-text)"
+                >
+                  {error}
+                </p>
+              ) : (
+                <p className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-normal text-(color:--color-sub-text)">
+                  {description}
+                </p>
+              )}
               <p className="mt-2 text-(color:--color-sub-text)">
                 PDF · 최대 {maxDocumentMegabytes}MB
               </p>
             </>
+          )}
+          {document && error && (
+            <p
+              id={errorId}
+              role="alert"
+              className="mt-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] break-keep text-(color:--color-incorrect-text)"
+            >
+              {error}
+            </p>
           )}
         </div>
         <FigmaImage
@@ -111,6 +133,7 @@ export default function DocumentUploadCard({
             className={action + ' document-primary-action'}
             data-tone="primary"
             aria-label={`${title} ${document ? '파일 교체' : '파일 선택'}`}
+            aria-describedby={error ? errorId : undefined}
           >
             {document ? '파일 교체' : '파일 선택'}
           </button>
