@@ -55,9 +55,9 @@ function LoginForm({ mock, onLoginSuccess }) {
   }
 
   return (
-    <main className="@container bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-dvh lg:place-items-center">
-      <div className="login-grid grid min-h-dvh lg:min-h-[calc(780*var(--login-pixel))] lg:w-[calc(1280*var(--login-pixel))] lg:grid-cols-2">
-        <section className="login-intro flex flex-col items-center px-6 py-5 text-center text-(color:--color-text) lg:px-[calc(30*var(--login-pixel))] lg:pt-[calc(191*var(--login-pixel))]">
+    <main className="@container bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text)">
+      <div className="login-grid grid min-h-dvh lg:grid-cols-2">
+        <section className="login-intro flex flex-col items-center px-6 py-5 text-center text-(color:--color-text) lg:justify-center lg:px-[calc(30*var(--login-pixel))] lg:py-[calc(24*var(--login-pixel))]">
           <h1 className="login-intro-copy text-[length:calc(clamp(26px,6.4vw,36px)*var(--sona-font-scale))] leading-[1.08] font-bold tracking-[-0.075em] lg:text-[length:calc(56*var(--login-pixel)*var(--sona-font-scale))]">
             한 문서,
             <br />
@@ -92,7 +92,7 @@ function LoginForm({ mock, onLoginSuccess }) {
           </div>
         </section>
 
-        <section className="login-panel flex min-w-0 justify-center bg-(--color-surface) px-6 py-6 lg:px-[calc(48*var(--login-pixel))] lg:pt-[calc(197*var(--login-pixel))]">
+        <section className="login-panel flex min-w-0 justify-center bg-(--color-surface) px-6 py-6 lg:items-center lg:px-[calc(48*var(--login-pixel))] lg:py-[calc(24*var(--login-pixel))]">
           <div className="w-full max-w-[calc(411*var(--login-pixel))]">
             <h2 className="text-[length:calc(32*var(--login-pixel)*var(--sona-font-scale))] leading-[calc(38*var(--login-pixel))] font-semibold lg:-ml-[var(--login-pixel)]">
               {import.meta.env.DEV && mock ? '개발용 목업 로그인' : '사번 로그인'}

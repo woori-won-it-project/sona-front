@@ -3,9 +3,9 @@
   border-radius: calc(20 * var(--review-pixel));
   background: var(--color-background);
   box-shadow:
-    0 calc(8 * var(--review-pixel)) calc(18 * var(--review-pixel)) #2940571a,
-    inset 0 calc(2 * var(--review-pixel)) calc(4 * var(--review-pixel)) #ffffffd9,
-    inset 0 calc(-4 * var(--review-pixel)) calc(8 * var(--review-pixel)) #29405713;
+    0 calc(6 * var(--review-pixel)) calc(14 * var(--review-pixel)) #29405714,
+    inset 0 calc(1.5 * var(--review-pixel)) calc(3 * var(--review-pixel)) #ffffffad,
+    inset 0 calc(-3 * var(--review-pixel)) calc(6 * var(--review-pixel)) #2940570f;
 }
 
 .experiment-progress-motion .persona-status-action {

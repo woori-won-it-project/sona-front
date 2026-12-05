@@ -7,6 +7,29 @@
   background-color: #f7fafd;
 }
 
+.review-workspace:is([data-section='report'], :has(.persona-status-card[data-state='completed'])) {
+  & .sona-clay {
+    --review-clay-shadow:
+      0 4px 6px color-mix(in srgb, var(--clay-lift) 80%, transparent),
+      inset 0 1.5px 2.5px color-mix(in srgb, var(--clay-light) 80%, transparent),
+      inset 0 -2px 3px color-mix(in srgb, var(--clay-shade) 80%, transparent);
+  }
+
+  & .sona-clay:is([data-tone='primary'], .report-clay-primary):not(:disabled) {
+    --review-clay-shadow:
+      0 2px 5px color-mix(in srgb, var(--clay-lift) 80%, transparent),
+      inset 0 1px 1.5px color-mix(in srgb, var(--clay-light) 80%, transparent),
+      inset 0 -1.5px 2.5px color-mix(in srgb, var(--clay-shade) 80%, transparent);
+  }
+
+  & .review-sidebar-selected {
+    box-shadow:
+      0 4px 6px #293f562b,
+      inset 0 1.5px 2.5px #ffffff49,
+      inset 0 -2px 3px #293f5639;
+  }
+}
+
 @media (width >= 64rem) {
   .review-workspace {
     --review-pixel: clamp(0.85px, calc(100cqw / 1280), 1px);
@@ -389,7 +412,7 @@
   align-items: center;
   padding-inline: calc(16 * var(--review-pixel));
   font-family: 'Pretendard', sans-serif;
-  font-size: calc(16 * var(--review-pixel) * var(--sona-font-scale));
+  font-size: calc((16 * var(--sona-font-scale) - 2) * var(--review-pixel));
   font-weight: 600;
   line-height: 1.5;
   text-align: center;

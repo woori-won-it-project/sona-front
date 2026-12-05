@@ -76,7 +76,7 @@ function HowToRead({ onClose, personaCount, hasReadingTrace }) {
         onClose();
       }}
       aria-labelledby="report-howto-title"
-      className="m-auto max-w-[calc(560*var(--r))] rounded-[calc(16*var(--r))] bg-(--color-background) p-[calc(24*var(--r))] text-(color:--color-text) shadow-lg backdrop:bg-(--color-text)/35"
+      className="m-auto max-w-[calc(560*var(--r))] rounded-[calc(16*var(--r))] bg-(--color-background) p-[calc(24*var(--r))] text-(color:--color-text) shadow-md backdrop:bg-(--color-text)/35"
     >
       <h2
         id="report-howto-title"
