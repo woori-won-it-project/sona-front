@@ -640,7 +640,7 @@
   border-radius: 11px;
   padding: 4px 20px;
   color: #48647d;
-  font-size: calc(16 * var(--r));
+  font-size: calc(17 * var(--r));
   font-weight: 600;
   line-height: 1.32;
 }
