@@ -152,7 +152,7 @@ export default function QuestionList({
             data-question-action="select-all"
             className="workflow-control workflow-press sona-clay h-[calc(33*var(--q))] rounded-[calc(10*var(--q))] px-[calc(10*var(--q))] text-[length:calc(15*var(--q))] font-medium whitespace-nowrap"
           >
-            {allSelected ? '전체 선택 해지' : '질문 전체 선택'}
+            {allSelected ? '전체 선택 해제' : '전체 선택'}
           </button>
         </div>
         <button
