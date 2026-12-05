@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { reconnectInterval } from './statusPolling';
 import { useResumeRefetch } from './useResumeRefetch';
 import { REVISION_POLL_MS, documentRevisionApi } from '@/api/documentRevision';
 
@@ -39,13 +40,15 @@ export function useDocumentRevision({
     ...queryOptions,
     queryKey: [...cacheKey, 'context'],
     queryFn: async ({ signal }) => (await getApi()).getContext({ ...scope, signal }),
-    // 목록의 "만드는 중" 표시 (sona-server #114 generationStatus) 가 끝날 때까지 다시 읽는다
-    refetchInterval: ({ state }) =>
-      state.data?.questions?.some(({ generating }) => generating)
-        ? useMock
-          ? 600
-          : REVISION_POLL_MS
-        : false,
+    // 목록의 "만드는 중" 표시 (sona-server #114 generationStatus) 가 끝날 때까지 다시 읽는다.
+    // 그동안(또는 아직 못 읽음) 난 일시 오류는 3초 → 6초 → 10초로 다시 읽고, 확정 오류나 2분을 넘기면 멈춘다 (statusPolling)
+    refetchInterval: (query) => {
+      const { state } = query;
+      const generating = state.data?.questions?.some(({ generating }) => generating);
+      if (state.status === 'error')
+        return state.data == null || generating ? reconnectInterval(query) : false;
+      return generating ? (useMock ? 600 : REVISION_POLL_MS) : false;
+    },
   });
   const queryClient = useQueryClient();
   const bulkRef = useRef(false);
@@ -107,7 +110,7 @@ export function useDocumentRevision({
 
   // 잠금·절전에서 돌아오면 폴링 간격을 기다리지 않고 바로 다시 읽는다 (refetchInterval 과 같은 조건, 목업 포함)
   useResumeRefetch(
-    Boolean(context.data?.questions?.some(({ generating }) => generating)),
+    context.isError || Boolean(context.data?.questions?.some(({ generating }) => generating)),
     context.refetch,
   );
   const bulkTargets = bulkInFlight ? (bulk.variables ?? []) : [];
@@ -149,11 +152,17 @@ export function useRevisionQuestion(revision, questionId) {
     queryFn: async ({ signal }) => (await getApi()).getDetail({ ...questionScope, signal }),
     enabled: canGenerate,
     refetchOnMount: 'always',
-    // 서버는 만들기를 202 로 접수하고 뒤에서 만든다 (sona-server #114). 만드는 중이면 2초마다 상세를 다시 읽는다
-    refetchInterval: ({ state }) =>
-      state.data?.state === 'processing' ? (useMock ? 600 : REVISION_POLL_MS) : false,
+    // 서버는 만들기를 202 로 접수하고 뒤에서 만든다 (sona-server #114). 만드는 중이면 2초마다 상세를 다시 읽는다.
+    // 만드는 중(또는 아직 못 읽음)에 난 일시 오류는 3초 → 6초 → 10초로 다시 읽는다 (statusPolling)
+    refetchInterval: (query) => {
+      const { state } = query;
+      const processing = state.data?.state === 'processing';
+      if (state.status === 'error')
+        return state.data == null || processing ? reconnectInterval(query) : false;
+      return processing ? (useMock ? 600 : REVISION_POLL_MS) : false;
+    },
   });
-  useResumeRefetch(detail.data?.state === 'processing', detail.refetch);
+  useResumeRefetch(detail.isError || detail.data?.state === 'processing', detail.refetch);
   const mutationFilter = { mutationKey: [...queryKey, 'generate'], exact: true };
   const inFlight = useIsMutating(mutationFilter) > 0;
   const generation = useMutation({

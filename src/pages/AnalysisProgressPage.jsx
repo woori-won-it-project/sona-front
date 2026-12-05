@@ -26,6 +26,7 @@ import {
   getVisibleAnalysisPhase,
 } from './analysisProgressState';
 import { resumePath } from './reviewHomeState';
+import { reconnectingMessage, useReconnecting } from '@/hooks/statusPolling';
 import { workflowMotionAllowed } from './workflowMotion';
 import './analysisProgress.css';
 
@@ -49,10 +50,15 @@ const advanceDelay = 2000;
 const actionClass =
   'workflow-control workflow-press inline-flex h-[calc(38*var(--review-pixel))] min-w-[calc(117*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] sona-clay px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white shadow-sm';
 
-function getCard({ detail, write, completion, review, pending, failed, unconfirmed }, mock) {
+function getCard(
+  { detail, write, completion, review, pending, failed, unconfirmed },
+  mock,
+  reconnecting = false,
+) {
   const timeoutCodes = ['ECONNABORTED', 'ETIMEDOUT'];
   const timedOut = analysisRequestTimedOut(write.data, review);
-  if (pending || (review?.currentStep === 'ANALYZING' && !detail.isError)) {
+  // 분석 중에 난 일시 오류(배포 중 서버 재시작 등)는 2분까지 진행 화면을 두고 다시 연결 안내만 보여 준다
+  if (pending || (review?.currentStep === 'ANALYZING' && (!detail.isError || reconnecting))) {
     const displayStage = mock
       ? (review?.displayStage ??
         (pending ? (review?.currentStep === 'QUESTION_SELECT' ? 4 : 0) : undefined))
@@ -64,6 +70,7 @@ function getCard({ detail, write, completion, review, pending, failed, unconfirm
       badge: '분석 중',
       message: getVisibleAnalysisPhase(review) ?? message ?? 'analyzing',
       timedOut: timedOut && !pending,
+      reconnecting: reconnecting && !pending,
       progress: determinate ? (review?.progress ?? 0) : undefined,
       startedAt: determinate ? review?.displayStartedAt : undefined,
       finishingAt: determinate ? review?.displayFinishingAt : undefined,
@@ -92,7 +99,11 @@ function getCard({ detail, write, completion, review, pending, failed, unconfirm
       kind: 'check',
       badge: '상태 확인',
       title: analysisLookupError,
-      description: timedOut || timeoutCodes.includes(detail.error?.code) ? timeoutNote : undefined,
+      description: reconnecting
+        ? reconnectingMessage
+        : timedOut || timeoutCodes.includes(detail.error?.code)
+          ? timeoutNote
+          : undefined,
       action: 'check',
     };
   }
@@ -229,6 +240,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
     finishingAt,
     message,
     timedOut,
+    reconnecting,
     action,
   } = card;
   const tone =
@@ -277,7 +289,18 @@ function AnalysisCard({ card, refreshing, onAction }) {
             </span>
           </p>
           {kind === 'running' ? (
-            <RunningCopy message={message} timedOut={timedOut} />
+            <>
+              <RunningCopy message={message} timedOut={timedOut} />
+              {reconnecting && (
+                <p
+                  role="status"
+                  data-reconnecting=""
+                  className="workflow-feedback mt-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] text-(color:--color-sub-text)"
+                >
+                  {reconnectingMessage}
+                </p>
+              )}
+            </>
           ) : title ? (
             <>
               <h2
@@ -333,7 +356,8 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent, resu
   const navigate = useNavigate();
   const state = useAnalysisProgress(reviewId, mock, scenario);
   const { detail, completion, pending, review, start, write } = state;
-  const card = getCard(state, mock);
+  const { reconnecting } = useReconnecting(detail);
+  const card = getCard(state, mock, reconnecting);
   const homeQuery = new URLSearchParams(mock ? { mock: '1' } : {});
   if (mock && homeScenario) homeQuery.set('scenario', homeScenario);
   const homePath = '/reviews' + (mock ? '?' + homeQuery : '');

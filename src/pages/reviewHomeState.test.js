@@ -3,6 +3,8 @@ import {
   canDeleteReview,
   hasReport,
   resumePath,
+  restartPath,
+  reviewStepPath,
   activeRerunHandoff,
   activeRerunPath,
   isRunningStep,
@@ -158,5 +160,68 @@ describe('검수 목록 구분 정보', () => {
 
   it('버전·시간이 없으면 검수 번호만 보여준다', () => {
     expect(reviewMeta({ reviewId: 3, latestVersion: null, updatedAt: null })).toBe('검수 #3');
+  });
+});
+
+describe('restartPath (이슈 #210)', () => {
+  const review = { reviewId: 7, status: 'IN_PROGRESS' };
+
+  it('stays on 07 when the failed first experiment sent the review back to persona selection', () => {
+    expect(restartPath({ ...review, currentStep: 'PERSONA_SELECT' })).toBeNull();
+  });
+
+  it('follows the review to another screen when it has moved on', () => {
+    expect(restartPath({ ...review, currentStep: 'REUPLOAD' })).toBe('/reviews/7/report');
+    expect(
+      restartPath({
+        ...review,
+        currentStep: 'EXPERIMENT',
+        activeExperiment: {
+          experimentType: 'RERUN',
+          experimentId: 12,
+          parentExperimentId: 9,
+          documentVersion: 2,
+        },
+      }),
+    ).toBe('/reviews/7/experiments/12/rerun/2');
+  });
+
+  it('keeps 07 for a first experiment that is already running again', () => {
+    expect(
+      restartPath({
+        ...review,
+        currentStep: 'EXPERIMENT',
+        activeExperiment: { experimentType: 'INITIAL', experimentId: 13 },
+      }),
+    ).toBeNull();
+  });
+});
+
+describe('reviewStepPath (이슈 #210: 07·11 진입 시 지금 단계 화면)', () => {
+  it('sends a completed review to its latest report', () => {
+    expect(reviewStepPath({ reviewId: 7, status: 'COMPLETED', currentStep: 'REPORT' })).toBe(
+      '/reviews/7/report',
+    );
+  });
+
+  it.each(['REPORT', 'REVISION', 'REUPLOAD'])('sends %s to the report', (currentStep) => {
+    expect(reviewStepPath({ reviewId: 7, status: 'IN_PROGRESS', currentStep })).toBe(
+      '/reviews/7/report',
+    );
+  });
+
+  it.each([
+    ['QUESTION_SELECT', '/questions/7'],
+    ['ANSWER_APPROVE', '/approval/7'],
+    ['ANALYZING', '/analysis/7'],
+  ])('sends an earlier step %s to its screen', (currentStep, path) => {
+    expect(reviewStepPath({ reviewId: 7, status: 'IN_PROGRESS', currentStep })).toBe(path);
+  });
+
+  it('returns null when the step cannot be judged', () => {
+    expect(reviewStepPath(null)).toBeNull();
+    expect(
+      reviewStepPath({ reviewId: 7, status: 'IN_PROGRESS', currentStep: 'UNKNOWN' }),
+    ).toBeNull();
   });
 });

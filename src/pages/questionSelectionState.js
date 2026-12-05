@@ -173,6 +173,8 @@ export const slowProcessingMs = 60_000;
 
 /** 처리 중 팝업 안내 문구. 작업 상태를 모르면(작업 번호를 받기 전) 대기 문구를 쓴다. */
 export function processingMessage(jobStatus, slow) {
+  // 작업 상태 조회가 일시 오류로 끊긴 동안 (manualQuestionJobs RECONNECTING)
+  if (jobStatus === 'RECONNECTING') return '서버와 다시 연결하고 있어요';
   if (slow) return '평소보다 오래 걸리고 있어요. 조금만 더 기다려 주세요';
   return jobStatus === 'RUNNING'
     ? '약관에서 근거를 찾고 보기를 만들고 있어요'

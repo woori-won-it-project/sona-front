@@ -11,7 +11,7 @@ import '@/components/personas/personaMotion.css';
 import './reExperimentMotion.css';
 import { useReExperiment } from '@/hooks/useReExperiment';
 import { hasSavedExperimentResults } from './personaConfigurationState';
-import { activeRerunHandoff, resumePath, reviewHomeRoute } from './reviewHomeState';
+import { activeRerunHandoff, reviewHomeRoute, reviewStepPath } from './reviewHomeState';
 import { reportRoute } from './analysisReportState';
 import { workflowMotionAllowed } from './workflowMotion';
 
@@ -206,10 +206,8 @@ export default function ReExperimentPage({ handoff: handoffProp, homePath, getRe
 
   if (recover && detail.isPending) return <RouteLoading />;
   if (recover && detail.isSuccess && !recoveredHandoff) {
-    // 이 재실험이 이미 끝났거나 다른 실험이 진행 중이다: 검수의 지금 단계 화면으로 보낸다
-    const path =
-      resumePath(detail.data) ??
-      (detail.data?.status === 'COMPLETED' ? `/reviews/${reviewId}/report` : null);
+    // 이 재실험이 이미 끝났거나 다른 실험이 진행 중이다: 검수의 지금 단계 화면으로 보낸다 (끝났으면 최신 리포트)
+    const path = reviewStepPath(detail.data);
     if (path) return <Navigate replace to={path} state={{ resumedReviewId: reviewId }} />;
   }
 

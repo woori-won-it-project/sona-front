@@ -6,9 +6,11 @@ import {
   RevisionComparison,
   RevisionNotice,
   RevisionQuestionList,
+  RevisionReconnecting,
 } from '@/components/revisions/DocumentRevisionContent';
 import '@/components/revisions/revision.css';
 import { useDocumentRevision } from '@/hooks/useDocumentRevision';
+import { useReconnecting } from '@/hooks/statusPolling';
 import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
 
@@ -32,6 +34,9 @@ function DocumentRevision({
     personaScenario: search.get('personaScenario'),
   });
   const { context } = revision;
+  // 만드는 중 목록 조회의 일시 오류: 2분까지 목록·비교 화면을 두고 다시 연결 안내만 보여 준다
+  const { reconnecting } = useReconnecting(context);
+  const contextLost = context.isError && !reconnecting;
   const heading = useRef(null);
   const basePath = `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(experimentId)}/revision`;
   const query = search.toString();
@@ -42,7 +47,7 @@ function DocumentRevision({
   const questions = context.data?.questions;
   const listPath = `${basePath}${suffix}`;
   const showComparison =
-    !context.isError &&
+    !contextLost &&
     context.data?.available &&
     questions?.some((question) => question.questionId === questionId);
 
@@ -72,8 +77,9 @@ function DocumentRevision({
           className={`mt-[calc(24*var(--review-pixel))] ${questionId ? (showComparison ? 'revision-detail-column' : 'revision-detail-scroll') : 'revision-detail-column'}`}
           tabIndex={questionId && !showComparison ? 0 : undefined}
         >
-          {context.isError || !context.data ? (
-            <RevisionNotice query={context} />
+          {reconnecting && context.data && <RevisionReconnecting />}
+          {contextLost || !context.data ? (
+            <RevisionNotice query={context} reconnecting={reconnecting} />
           ) : !context.data.available ? (
             <p role="status" className="text-(color:--color-sub-text)">
               이 실험의 수정 제안을 확인할 수 없어요.

@@ -21,9 +21,9 @@ import { reportRoute } from './analysisReportState';
 import { approvalFromPersonaRoute } from './questionApprovalState';
 import {
   activeRerunHandoff,
-  activeRerunPath,
-  resumePath,
+  restartPath,
   reviewHomeRoute,
+  reviewStepPath,
 } from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
 import {
@@ -86,8 +86,10 @@ function PersonaConfiguration({
   const [experimentId, setExperimentId] = useState(activeExperimentId ?? null);
   const [uncertain, setUncertain] = useState(null);
   const [startState, setStartState] = useState(null);
+  const [restartState, setRestartState] = useState(null);
   const {
     review,
+    reloadReview,
     questions,
     approved,
     catalog,
@@ -141,6 +143,9 @@ function PersonaConfiguration({
     experiment.isSuccess &&
     experiment.data?.status === 'FAILED' &&
     experiment.data.retryable === true;
+  // 실서버는 실패한 실험에 retryable 을 주지 않는다: 검수의 지금 단계 화면으로 돌아가 다시 실험한다 (이슈 #210)
+  const canRestart =
+    !canRetry && !uncertain && experiment.isSuccess && experiment.data?.status === 'FAILED';
   const completed =
     !uncertain && experiment.isSuccess && hasSavedExperimentResults(experiment.data);
   const reportPath = completed
@@ -151,14 +156,15 @@ function PersonaConfiguration({
     heading.current?.focus({ preventScroll: true });
   }, [screen]);
 
-  // 뒤로 가기·직접 진입: 이미 다음 단계로 넘어갔거나 재실험이 진행 중이면 그 화면으로 바꿔 간다 (첫 실험은 이 화면에서 복원)
+  // 뒤로 가기·직접 진입·새로고침: 검수가 다른 단계면 그 화면으로 바꿔 간다 (첫 실험 진행 중은 이 화면에서 복원).
+  // 실험이 끝나 검수가 완료(COMPLETED, REPORT)됐으면 방금 끝난 실험의 리포트, 앞 단계면 그 단계 화면 (이슈 #210)
   const latest =
     !mock && !experimenting && review.isSuccess && !review.isFetching ? review.data : null;
   const movedOn =
     latest &&
     latest.currentStep !== 'PERSONA_SELECT' &&
     latest.activeExperiment?.experimentType !== 'INITIAL'
-      ? (activeRerunPath(latest) ?? resumePath(latest))
+      ? reviewStepPath(latest)
       : null;
   const movedPath = movedOn && movedOn !== '/personas/' + reviewId ? movedOn : null;
   useEffect(() => {
@@ -233,6 +239,25 @@ function PersonaConfiguration({
     }
   }
 
+  async function restartExperiment() {
+    if (restartState === 'pending') return;
+    setRestartState('pending');
+    try {
+      const latest = await reloadReview();
+      const path = restartPath(latest);
+      if (path) {
+        navigate(path, { replace: true });
+        return;
+      }
+      // 페르소나 선택 단계: 진행 화면을 닫고 고른 페르소나가 남은 설정 화면으로 돌아간다
+      setExperimentId(null);
+      setStartState(null);
+      setRestartState(null);
+    } catch {
+      setRestartState('failed');
+    }
+  }
+
   const headerStart =
     screen === 'configure' ? (
       approvalPath ? (
@@ -274,6 +299,9 @@ function PersonaConfiguration({
               starting={starting}
               retrying={executing && !starting}
               onRetry={canRetry ? () => void runExperiment(currentExperimentId) : undefined}
+              restarting={restartState === 'pending'}
+              restartFailed={restartState === 'failed'}
+              onRestart={canRestart ? () => void restartExperiment() : undefined}
             />
           </div>
         </div>
@@ -293,7 +321,8 @@ function PersonaConfiguration({
             </div>
             {restoring && <QueryNotice query={recovery} label="실험 상태" />}
             <QueryNotice query={review} label="검수" />
-            {review.isSuccess && !review.isFetching && !canConfigure && (
+            {/* 단계를 판단할 수 없을 때만 (다른 단계 화면으로 옮기는 중이면 보이지 않는다) */}
+            {review.isSuccess && !review.isFetching && !canConfigure && !movedPath && (
               <p role="alert" className="mt-5 text-red-700">
                 현재 검수 단계에서는 페르소나를 구성할 수 없어요.
               </p>

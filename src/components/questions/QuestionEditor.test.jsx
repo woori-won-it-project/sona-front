@@ -44,6 +44,7 @@ describe('question editor while processing', () => {
 
   it('picks the message from the job status and the 60 second mark', () => {
     expect(processingMessage(null, false)).toBe('차례를 기다리고 있어요');
+    expect(processingMessage('RECONNECTING', true)).toBe('서버와 다시 연결하고 있어요');
     expect(processingMessage('PENDING', false)).toBe('차례를 기다리고 있어요');
     expect(processingMessage('QUEUED', false)).toBe('차례를 기다리고 있어요');
     expect(processingMessage('RUNNING', false)).toBe('약관에서 근거를 찾고 보기를 만들고 있어요');

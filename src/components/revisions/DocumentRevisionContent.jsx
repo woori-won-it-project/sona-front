@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import documentIcon from '@/assets/figma-icons/approval-document.png';
 import warningIcon from '@/assets/figma-icons/revision-warning.png';
 import { useRevisionQuestion } from '@/hooks/useDocumentRevision';
+import { reconnectingMessage, useReconnecting } from '@/hooks/statusPolling';
 import { changeLabel, diffText, evidenceLine } from '@/pages/documentRevisionState';
 
 const LEVEL_TONES = {
@@ -78,7 +79,21 @@ export function RevisionBackLink({
   );
 }
 
-export function RevisionNotice({ query }) {
+/** 다시 연결 중 안내 (일시 오류, statusPolling) */
+export function RevisionReconnecting() {
+  return (
+    <p
+      role="status"
+      data-reconnecting=""
+      className="workflow-feedback text-[length:calc(13*var(--review-pixel))] text-(color:--color-sub-text)"
+    >
+      {reconnectingMessage}
+    </p>
+  );
+}
+
+export function RevisionNotice({ query, reconnecting = false }) {
+  if (reconnecting) return <RevisionReconnecting />;
   if (query.isError) {
     return (
       <div className="workflow-swap my-3 flex flex-wrap items-center gap-3" role="alert">
@@ -432,6 +447,8 @@ function SuggestionView({ original, suggestion, generating, children }) {
 export function RevisionComparison({ revision, questionId }) {
   const { detail, generating, uncertain, ready, generate, check, failed, errorCode } =
     useRevisionQuestion(revision, questionId);
+  // 일시 오류는 2분까지 마지막으로 읽은 내용을 두고 다시 연결 안내만 보여 준다
+  const { reconnecting } = useReconnecting(detail);
   const { original, suggestion, nextVersion, personaCount } = detail.data ?? {};
   const panel = `${card} ${comparisonSize} flex flex-col gap-[calc(16*var(--review-pixel))] p-[calc(22*var(--review-pixel))]`;
   const failure =
@@ -512,10 +529,11 @@ export function RevisionComparison({ revision, questionId }) {
           <div
             className={`${comparisonInset} flex grow flex-col gap-[calc(16*var(--review-pixel))]`}
           >
-            {detail.isError || !detail.data ? (
-              <RevisionNotice query={detail} />
+            {(detail.isError && !reconnecting) || !detail.data ? (
+              <RevisionNotice query={detail} reconnecting={reconnecting} />
             ) : original ? (
               <>
+                {reconnecting && <RevisionReconnecting />}
                 <div className="grow text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap">
                   {original.text}
                 </div>

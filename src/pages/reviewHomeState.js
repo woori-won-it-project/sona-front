@@ -115,6 +115,28 @@ export function resumePath(review) {
   return null;
 }
 
+/**
+ * 07·11 실험 화면에 들어왔을 때 검수의 지금 단계 화면 (이슈 #210). resumePath 규칙에 더해, 실험이 끝나
+ * 검수가 완료(COMPLETED)된 경우도 이 검수의 최신 리포트(방금 끝난 실험)로 보낸다. 단계를 판단할 수 없으면 null
+ */
+export function reviewStepPath(review) {
+  if (!review) return null;
+  const path = activeRerunPath(review) ?? resumePath(review);
+  if (path) return path;
+  return hasReport(review) && positiveId(review.reviewId)
+    ? '/reviews/' + review.reviewId + '/report'
+    : null;
+}
+
+/**
+ * 실패한 첫 실험의 "다시 실험하기"가 갈 곳 (이슈 #210). 다시 읽은 검수 상세의 지금 단계로 정한다.
+ * 페르소나 선택(07) 단계면 null: 07 화면 안에서 설정 화면으로 돌아간다. 다른 단계면 그 화면 경로
+ */
+export function restartPath(review) {
+  const path = reviewStepPath(review);
+  return path === '/personas/' + review?.reviewId ? null : path;
+}
+
 /** 같은 상품을 여러 번 검수해도 구분되게: "검수 #12 · V2 · 12월 2일 18:05" */
 export function reviewMeta({ reviewId, latestVersion, updatedAt }) {
   const parts = [`검수 #${reviewId}`];
