@@ -209,7 +209,13 @@
 
 @media (width >= 64rem) {
   .review-home-lounge {
-    padding-block-end: calc(9 * var(--u) + var(--workspace-room));
+    --review-lounge-padding-end: calc(9 * var(--u) + var(--workspace-room));
+    padding-block-end: var(--review-lounge-padding-end);
+  }
+
+  .review-home-lounge > :first-child {
+    align-self: center;
+    margin-block-start: calc(var(--review-lounge-padding-end) - var(--review-lounge-padding-start));
   }
 
   .review-home-lounge img[width='296'] {

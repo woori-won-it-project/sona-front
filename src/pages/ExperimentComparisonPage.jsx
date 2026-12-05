@@ -55,6 +55,7 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
   return (
     <ReviewWorkspaceLayout
       homePath={reviewHomeRoute(mock, search)}
+      headerAction={false}
       activeSection="report"
       scrollContent
       workflowStep="13"

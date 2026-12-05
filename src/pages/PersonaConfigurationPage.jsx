@@ -280,6 +280,7 @@ function PersonaConfiguration({
       // 실험 시작 요청을 보내는 동안만 메뉴 이동을 막는다 (04·06과 같음)
       homePath={starting || executing ? undefined : homePath}
       headerStart={headerStart}
+      headerAction={completed ? false : undefined}
       contentClassName="persona-workspace"
       alignWorkflowHeading
     >

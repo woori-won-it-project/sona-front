@@ -226,6 +226,7 @@ export default function AnalysisReportPage() {
   return (
     <ReviewWorkspaceLayout
       homePath={reviewHomeRoute(mock, baseSearch)}
+      headerAction={false}
       activeSection="report"
       scrollContent
       waveSrc={wave}
@@ -440,6 +441,7 @@ function ReportEntryLayout({ children, history = false }) {
   return (
     <ReviewWorkspaceLayout
       homePath="/reviews"
+      headerAction={false}
       activeSection="report"
       scrollContent
       contentClassName={history ? 'report-history' : undefined}

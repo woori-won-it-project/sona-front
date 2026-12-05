@@ -58,6 +58,7 @@ function DocumentRevision({
   return (
     <ReviewWorkspaceLayout
       homePath={homePath}
+      headerAction={false}
       activeSection="report"
       workflowStep="09"
       contentClassName="revision-detail-content"
