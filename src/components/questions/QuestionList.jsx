@@ -67,13 +67,14 @@ function QuestionItem({
           </div>
           <p
             id={titleId}
-            className="mt-[calc(9*var(--q))] text-[length:calc(16*var(--q)*var(--sona-font-scale))] leading-[calc(24*var(--q))] font-semibold wrap-anywhere text-(color:--question-ink) lg:pr-[calc(104*var(--q))]"
+            className="mt-[calc(9*var(--q))] text-[length:calc(16*var(--q)*var(--sona-font-scale))] leading-[calc(24*var(--q))] font-semibold wrap-anywhere break-keep text-(color:--question-ink)"
           >
             {question.text}
           </p>
         </div>
       </div>
-      <div className="-mt-[calc(7*var(--q))] flex justify-end gap-[calc(12*var(--q))] pr-[calc(2*var(--q))] max-lg:mt-0">
+      {/* 버튼 줄은 질문 글 아래에 따로 둔다. 긴 질문이 수정/삭제 버튼과 겹치지 않게 */}
+      <div className="mt-[calc(8*var(--q))] flex justify-end gap-[calc(12*var(--q))] pr-[calc(2*var(--q))]">
         {canManageQuestion(question) && (
           <>
             <button

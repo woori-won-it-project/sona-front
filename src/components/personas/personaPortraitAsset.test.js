@@ -21,10 +21,23 @@ describe('persona portrait assets', () => {
     );
   });
 
-  it('requires a catalog ID and an exact profile rather than inferring a face', () => {
+  it('keeps the panel portrait when the server changes only the age', () => {
+    const changedAges = { 9: 32, 12: 31, 15: 33, 20: 30, 33: 53, 38: 52, 51: 54, 52: 51 };
+    for (const [personaId, age] of Object.entries(changedAges)) {
+      const persona = portraits.panel.find((entry) => entry.personaId === Number(personaId));
+      expect(persona.age).toBe(age);
+      expect(personaPortraitAsset(persona)).toBe(persona.asset);
+      expect(personaPortraitAsset({ ...persona, age: age - 4 })).toBe(persona.asset);
+      expect(personaPortraitAsset({ ...persona, age: age - 4, personaId: 300 })).toBe(
+        persona.asset,
+      );
+    }
+  });
+
+  it('requires a catalog ID and the same name and sex rather than inferring a face', () => {
     const persona = portraits.panel[0];
     expect(personaPortraitAsset({ ...persona, sex: '남성' })).toBeNull();
-    expect(personaPortraitAsset({ ...persona, age: 67 })).toBeNull();
+    expect(personaPortraitAsset({ ...persona, name: '다른사람' })).toBeNull();
     expect(
       personaPortraitAsset({ ...persona, personaId: undefined, reviewPersonaId: 1 }),
     ).toBeNull();
@@ -36,5 +49,15 @@ describe('persona portrait assets', () => {
       persona.asset,
     );
     expect(persona.name).not.toBe(portraits.panel[0].name);
+  });
+
+  it('keeps a report demo profile that shares a name with a panel member', () => {
+    for (const demo of portraits.reportDemo.filter(({ name }) =>
+      portraits.panel.some((entry) => entry.name === name),
+    )) {
+      const panel = portraits.panel.find(({ name }) => name === demo.name);
+      expect(demo.asset).not.toBe(panel.asset);
+      expect(personaPortraitAsset(demo)).toBe(demo.asset);
+    }
   });
 });

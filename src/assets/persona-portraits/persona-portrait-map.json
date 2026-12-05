@@ -59,7 +59,7 @@
     {
       "personaId": 9,
       "name": "임승규",
-      "age": 28,
+      "age": 32,
       "sex": "남성",
       "asset": "kr-2-54.png"
     },
@@ -80,7 +80,7 @@
     {
       "personaId": 12,
       "name": "한의현",
-      "age": 28,
+      "age": 31,
       "sex": "남성",
       "asset": "kr-4-55.png"
     },
@@ -101,7 +101,7 @@
     {
       "personaId": 15,
       "name": "안성희",
-      "age": 29,
+      "age": 33,
       "sex": "여성",
       "asset": "kr-2-51.png"
     },
@@ -136,7 +136,7 @@
     {
       "personaId": 20,
       "name": "김다영",
-      "age": 26,
+      "age": 30,
       "sex": "여성",
       "asset": "kr-2-12.png"
     },
@@ -227,7 +227,7 @@
     {
       "personaId": 33,
       "name": "이성훈",
-      "age": 49,
+      "age": 53,
       "sex": "남성",
       "asset": "kr-4-15.png"
     },
@@ -262,7 +262,7 @@
     {
       "personaId": 38,
       "name": "정경수",
-      "age": 47,
+      "age": 52,
       "sex": "남성",
       "asset": "kr-1-15.png"
     },
@@ -353,14 +353,14 @@
     {
       "personaId": 51,
       "name": "이채원",
-      "age": 45,
+      "age": 54,
       "sex": "여성",
       "asset": "kr-5-21.png"
     },
     {
       "personaId": 52,
       "name": "신민아",
-      "age": 48,
+      "age": 51,
       "sex": "여성",
       "asset": "kr-4-34.png"
     },

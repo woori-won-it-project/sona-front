@@ -28,6 +28,7 @@ import {
   toggleQuestionSelection,
   verifyQuestionSelection,
 } from '@/pages/questionSelectionState';
+import { manualQuestionFailureMessage } from '@/utils/manualQuestionFailure';
 
 // 서버가 질문 내용 때문에 거절한 경우: 화면에 서버 문구(사유별 안내)를 그대로 띄운다
 const serverQuestionIssues = [
@@ -231,7 +232,9 @@ export function useQuestionSelection({ reviewId, mock, scenario, evidenceId }) {
           ? 'status'
           : 'request';
     const serverMessage =
-      jobFailed || serverQuestionIssues.includes(error?.code) ? error?.message : undefined;
+      jobFailed || serverQuestionIssues.includes(error?.code)
+        ? (manualQuestionFailureMessage(error) ?? error?.message)
+        : undefined;
     return { status: 'invalid', reason, message: mockIssue?.message ?? serverMessage };
   }
 

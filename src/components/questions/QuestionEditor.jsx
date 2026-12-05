@@ -138,103 +138,118 @@ export default function QuestionEditor({
         event.preventDefault();
         if (!busy) dismiss();
       }}
-      className="question-editor workflow-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(520*var(--q))] max-w-[calc(100%-2rem)] overflow-auto p-[calc(22*var(--q))] text-(color:--color-text) backdrop:bg-(--color-text)/20"
+      className="question-editor workflow-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(520*var(--q))] max-w-[calc(100%-2rem)] overflow-hidden p-[calc(22*var(--q))] text-(color:--color-text) backdrop:bg-(--color-text)/20"
     >
-      <form onSubmit={submit} aria-busy={busy}>
+      {/* 긴 입력·오류 문구에도 제목과 버튼은 보이고 본문만 스크롤된다 (팝업 위아래 여백 22 x 2 제외) */}
+      <form
+        onSubmit={submit}
+        aria-busy={busy}
+        className="flex max-h-[calc(100dvh-2rem-44*var(--q))] flex-col"
+      >
         <h2
           id={titleId}
           className="text-[length:calc(18*var(--q)*var(--sona-font-scale))] leading-[calc(27*var(--q))] font-semibold text-(color:--question-ink)"
         >
           {question ? '질문 수정' : '질문 직접 작성'}
         </h2>
-        <label
-          htmlFor={fieldId}
-          className="mt-[calc(14*var(--q))] block text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] font-medium text-(color:--color-sub-text)"
+        <div
+          data-question-editor-body=""
+          className="-mx-[calc(4*var(--q))] min-h-0 flex-1 overflow-y-auto px-[calc(4*var(--q))] pb-[calc(2*var(--q))]"
         >
-          검증 질문
-        </label>
-        <textarea
-          id={fieldId}
-          ref={field}
-          rows={3}
-          value={value}
-          disabled={busy || Boolean(pendingManual)}
-          aria-invalid={Boolean(errorMessage)}
-          aria-describedby={[
-            !errorMessage && !busy && fieldId + '-guide',
-            fieldId + '-count',
-            message && fieldId + '-error',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          placeholder={
-            restoredText === null && pendingManual
-              ? '작성한 질문을 처리하고 있어요'
-              : mock
-                ? '보험상품의 보장 기간, 횟수 또는 금액을 묻는 질문을 입력하세요.'
-                : '검증하고 싶은 질문을 입력하세요.'
-          }
-          onChange={(event) => {
-            setValue(event.target.value);
-            setFeedbackSeen(true);
-            setServerFailure(null);
-            setAdvisory('');
-            setWarning(null);
-            setShowInputError(false);
-          }}
-          onBlur={() => setShowInputError(true)}
-          className="mt-[calc(6*var(--q))] block h-[calc(96*var(--q))] w-full resize-none rounded-[calc(10*var(--q))] border border-(--color-border) px-[calc(12*var(--q))] py-[calc(9*var(--q))] text-[length:calc(15*var(--q)*var(--sona-font-scale))] leading-[calc(22*var(--q))] text-(color:--question-ink) placeholder:text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60 aria-invalid:border-red-600"
-        />
-        <div className="mt-[calc(6*var(--q))] flex min-h-[calc(17*var(--q))] justify-between gap-[calc(8*var(--q))] text-[length:calc(12*var(--q)*var(--sona-font-scale))] leading-[calc(17*var(--q))]">
-          <p
-            id={fieldId + '-error'}
-            role="alert"
-            className={`flex min-w-0 items-start gap-[calc(4*var(--q))] ${errorMessage ? 'text-red-700' : 'text-amber-800'}`}
+          <label
+            htmlFor={fieldId}
+            className="mt-[calc(14*var(--q))] block text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] font-medium text-(color:--color-sub-text)"
           >
-            {message && (
-              <>
-                {errorMessage && (
-                  <img src={alertIcon} alt="" className="mt-px size-[calc(14*var(--q))] shrink-0" />
-                )}
-                <span className="min-w-0 wrap-anywhere">
-                  {message}
-                  {match && (
-                    <span className="mt-[calc(3*var(--q))] block text-(color:--color-sub-text)">
-                      {errorMessage ? '기존 등록 문항' : '가장 유사한 문항'} · Q{match.id}.{' '}
-                      {match.text}
-                    </span>
+            검증 질문
+          </label>
+          <textarea
+            id={fieldId}
+            ref={field}
+            rows={3}
+            value={value}
+            disabled={busy || Boolean(pendingManual)}
+            aria-invalid={Boolean(errorMessage)}
+            aria-describedby={[
+              !errorMessage && !busy && fieldId + '-guide',
+              fieldId + '-count',
+              message && fieldId + '-error',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            placeholder={
+              restoredText === null && pendingManual
+                ? '작성한 질문을 처리하고 있어요'
+                : mock
+                  ? '보험상품의 보장 기간, 횟수 또는 금액을 묻는 질문을 입력하세요.'
+                  : '검증하고 싶은 질문을 입력하세요.'
+            }
+            onChange={(event) => {
+              setValue(event.target.value);
+              setFeedbackSeen(true);
+              setServerFailure(null);
+              setAdvisory('');
+              setWarning(null);
+              setShowInputError(false);
+            }}
+            // 빈 칸에서 포커스만 옮긴 것은 오류로 보지 않는다. 한 글자라도 있으면 바로 검사 문구를 보인다
+            onBlur={() => setShowInputError(inputError !== 'empty')}
+            className="mt-[calc(6*var(--q))] block h-[calc(96*var(--q))] w-full resize-none rounded-[calc(10*var(--q))] border border-(--color-border) px-[calc(12*var(--q))] py-[calc(9*var(--q))] text-[length:calc(15*var(--q)*var(--sona-font-scale))] leading-[calc(22*var(--q))] wrap-anywhere break-keep text-(color:--question-ink) placeholder:text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60 aria-invalid:border-red-600"
+          />
+          <div className="mt-[calc(6*var(--q))] flex min-h-[calc(17*var(--q))] justify-between gap-[calc(8*var(--q))] text-[length:calc(12*var(--q)*var(--sona-font-scale))] leading-[calc(17*var(--q))]">
+            <p
+              id={fieldId + '-error'}
+              role="alert"
+              className={`flex min-w-0 items-start gap-[calc(4*var(--q))] ${errorMessage ? 'text-red-700' : 'text-amber-800'}`}
+            >
+              {message && (
+                <>
+                  {errorMessage && (
+                    <img
+                      src={alertIcon}
+                      alt=""
+                      className="mt-px size-[calc(14*var(--q))] shrink-0"
+                    />
                   )}
-                </span>
-              </>
-            )}
-          </p>
-          <span
-            id={fieldId + '-count'}
-            className="shrink-0 text-(color:--color-sub-text) tabular-nums"
-          >
-            {[...value.trim()].length}/{maxQuestionLength}
-          </span>
+                  <span className="min-w-0 wrap-anywhere break-keep">
+                    {message}
+                    {match && (
+                      <span className="mt-[calc(3*var(--q))] block text-(color:--color-sub-text)">
+                        {errorMessage ? '기존 등록 문항' : '가장 유사한 문항'} · Q{match.id}.{' '}
+                        {match.text}
+                      </span>
+                    )}
+                  </span>
+                </>
+              )}
+            </p>
+            <span
+              id={fieldId + '-count'}
+              className="shrink-0 text-(color:--color-sub-text) tabular-nums"
+            >
+              {[...value.trim()].length}/{maxQuestionLength}
+            </span>
+          </div>
+          {!errorMessage && !busy && (
+            <p
+              id={fieldId + '-guide'}
+              className="text-[length:calc(12*var(--q)*var(--sona-font-scale))] leading-[calc(17*var(--q))] text-(color:--color-sub-text)"
+            >
+              {mock
+                ? '개발용 목업 예시예요.'
+                : '금액, 기간, 횟수 등 숫자 하나로 답할 수 있는 질문을 입력해 주세요.'}
+            </p>
+          )}
+          {busy && !(pendingManual && !pendingManual.jobId) && (
+            <p
+              role="status"
+              data-question-processing=""
+              className="mt-[calc(10*var(--q))] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] text-(color:--question-ink)"
+            >
+              {processingMessage(jobStatus, slow)}
+            </p>
+          )}
         </div>
-        {!errorMessage && !busy && (
-          <p
-            id={fieldId + '-guide'}
-            className="text-[length:calc(12*var(--q)*var(--sona-font-scale))] leading-[calc(17*var(--q))] text-(color:--color-sub-text)"
-          >
-            {mock
-              ? '개발용 목업 예시예요.'
-              : '금액, 기간, 횟수 등 숫자 하나로 답할 수 있는 질문을 입력해 주세요.'}
-          </p>
-        )}
-        {busy && !(pendingManual && !pendingManual.jobId) && (
-          <p
-            role="status"
-            data-question-processing=""
-            className="mt-[calc(10*var(--q))] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] text-(color:--question-ink)"
-          >
-            {processingMessage(jobStatus, slow)}
-          </p>
-        )}
-        <div className="mt-[calc(12*var(--q))] flex flex-wrap justify-end gap-[calc(8*var(--q))] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] font-medium">
+        <div className="mt-[calc(12*var(--q))] flex shrink-0 flex-wrap justify-end gap-[calc(8*var(--q))] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] font-medium">
           <button
             type="button"
             disabled={busy}
@@ -273,7 +288,7 @@ export default function QuestionEditor({
             ) : question ? (
               '수정 저장'
             ) : (
-              '추가하고 선택'
+              '검증 질문 추가'
             )}
           </button>
         </div>
