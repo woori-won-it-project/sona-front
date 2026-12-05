@@ -11,8 +11,8 @@ import {
   memoKeys,
   memoLines,
 } from '@/pages/experimentReportState';
-import { Avatar, Bar, Pill, ResultDots, ResultPill } from './ui';
-import { button, cardTitle, muted, panel } from './styles';
+import { Avatar, Bar, Pill, ResultDots } from './ui';
+import { button, cardTitle, muted, panel, resultLabel } from './styles';
 
 function Fact({ label, children, emphasized = false }) {
   return (
@@ -295,6 +295,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
             <tbody>
               {questions.map((q) => {
                 const a = p.answers.find((x) => String(x.questionId) === String(q.questionId));
+                const result = a && answerResult(a);
                 return (
                   <tr
                     key={q.questionId}
@@ -317,8 +318,17 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                     <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))]">
                       {q.correctAnswer ?? '—'}
                     </td>
-                    <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] whitespace-nowrap">
-                      {a ? <ResultPill result={answerResult(a)} /> : '—'}
+                    <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] whitespace-nowrap [&>span]:rounded-[calc(7*var(--r))]">
+                      {result ? (
+                        <Pill
+                          tone={`result-${result}`}
+                          className={`report-answer-badge result-${result}`}
+                        >
+                          {resultLabel[result]}
+                        </Pill>
+                      ) : (
+                        '—'
+                      )}
                     </td>
                     <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))] leading-relaxed">
                       {a?.cause ? CAUSES[a.cause]?.title : '—'}
