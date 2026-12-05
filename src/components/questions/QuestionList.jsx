@@ -159,9 +159,9 @@ export default function QuestionList({
           type="button"
           disabled={disabled || !ready}
           onClick={onAdd}
-          data-tone="mist"
+          data-tone="primary"
           data-question-action="add"
-          className="workflow-control workflow-press sona-clay h-[calc(33*var(--q))] min-w-[calc(124*var(--q))] rounded-[calc(10*var(--q))] px-[calc(6*var(--q))] text-[length:calc(13.5*var(--q))] font-normal whitespace-nowrap"
+          className="workflow-control workflow-press sona-clay h-[calc(33*var(--q))] min-w-[calc(124*var(--q))] px-[calc(6*var(--q))] text-[length:calc(13.5*var(--q))] font-semibold whitespace-nowrap"
         >
           {questions.some(({ type }) => type === 'MANUAL') ? '+ 질문 추가' : '+ 직접 질문 작성'}
         </button>

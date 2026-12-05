@@ -47,6 +47,7 @@ export default function ReviewWorkspaceLayout({
   sidebarStyle = 'clay',
   sidebarFooter,
   workflowStep,
+  alignWorkflowHeading = false,
 }) {
   const [search] = useSearchParams();
   const mock = import.meta.env.DEV && search.get('mock') === '1';
@@ -62,6 +63,7 @@ export default function ReviewWorkspaceLayout({
     <div className="@container min-h-dvh bg-(--color-background)">
       <div
         data-surface={clay ? 'clay' : undefined}
+        data-workflow-heading={alignWorkflowHeading || undefined}
         className={`review-workspace min-h-dvh w-full bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid ${scrollContent ? ' review-workspace-scroll' : ''}`}
       >
         <aside

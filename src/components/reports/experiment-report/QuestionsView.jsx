@@ -51,7 +51,7 @@ function QuestionBody({ question, personaCount }) {
               </span>
               <span className="flex flex-wrap items-center gap-[calc(6*var(--r))] [&>span+span]:rounded-[calc(7*var(--r))]">
                 <span className="font-semibold">{o.text}</span>
-                <Pill tone={tone}>
+                <Pill tone={tone} className={`report-answer-badge ${tone}`}>
                   {o.correct ? '정답' : o.critical ? resultLabel.critical : resultLabel.wrong}
                 </Pill>
               </span>
@@ -193,7 +193,7 @@ export default function QuestionsView({ report, openId, paths }) {
   }, [openId, report]);
 
   return (
-    <div className="mt-[calc(14*var(--r))] grid gap-[calc(10*var(--r))]">
+    <div className="mt-[calc(14*var(--r))] grid gap-[calc(10*var(--r))] [&>span]:justify-end">
       <ResultLegend />
       <section
         aria-label="문항별 상세 목록"
@@ -218,7 +218,7 @@ export default function QuestionsView({ report, openId, paths }) {
                 replace
                 preventScrollReset
                 aria-expanded={open}
-                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_minmax(0,calc(240*var(--r)))_calc(20*var(--r))]"
+                className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(17*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_minmax(0,calc(240*var(--r)))_calc(20*var(--r))]"
               >
                 <span className="text-[length:calc(18*var(--r)*var(--sona-font-scale))] font-bold text-(color:--color-link)">
                   Q{q.number}

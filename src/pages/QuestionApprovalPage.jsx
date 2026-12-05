@@ -720,6 +720,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         />
       }
       contentClassName="question-approval workflow-enter"
+      alignWorkflowHeading
       headerStart={
         <ReviewPreviousStep
           destination="검증 질문 선택"
@@ -728,16 +729,16 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
         />
       }
     >
-      <div className="approval-heading flex flex-wrap items-start justify-between gap-2">
+      <div className="approval-heading review-design-heading">
         <div>
           <h1 className="text-[length:calc(32*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(45*var(--review-pixel))] font-semibold">
             검증 문항 승인
           </h1>
-          <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
+          <p className="text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
             AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.
           </p>
         </div>
-        <div className="mt-[calc(8*var(--review-pixel))]">
+        <div className="review-design-steps">
           <ReviewSteps clay steps={steps} current="06 검증 문항 승인" />
         </div>
       </div>

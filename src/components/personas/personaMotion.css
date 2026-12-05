@@ -125,10 +125,9 @@
 }
 
 section.persona-status-card[data-state='completed'] {
-  --color-processing: #344f70;
   --color-processing-text: #344f70;
   --color-processing-bg: #ccd8e5;
-  background: #e3eaf2;
+  background: #e8edf0;
   outline: 1px solid #ccd8e5;
   outline-offset: -1px;
 }

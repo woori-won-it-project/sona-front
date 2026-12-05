@@ -46,7 +46,7 @@ export default function ApprovalLogout({ mock, disabled, onBeforeLogout, onLogou
           alt=""
           className="size-[calc(23*var(--review-pixel))] shrink-0 object-contain"
         />
-        {signOut.isPending ? '로그아웃 중…' : '로그아웃'}
+        <span>{signOut.isPending ? '로그아웃 중…' : '로그아웃'}</span>
       </button>
     </div>
   );

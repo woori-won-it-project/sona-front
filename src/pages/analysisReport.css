@@ -55,6 +55,32 @@
   margin-bottom: calc(16 * var(--r));
 }
 
+.report-answer-badge {
+  min-width: 0;
+  max-width: 100%;
+  box-shadow:
+    0 1px 3px #293f5614,
+    inset 0 1px 2px #ffffff66;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.report-answer-badge.result-correct {
+  background-color: #ddece0;
+  color: #386f49;
+}
+
+.report-answer-badge.result-wrong {
+  background-color: #f6ebcd;
+  color: #836322;
+}
+
+.report-answer-badge.result-critical {
+  background-color: #f4dcd7;
+  color: #99463f;
+}
+
 .report-clay-mist.sona-clay {
   --clay-base: var(--color-selected);
   --clay-hover: var(--color-secondary-hover);
@@ -245,43 +271,33 @@
 }
 
 .report-household-chip {
-  --household-chip-surface: var(--color-surface);
-  --household-chip-shade: #f3f2ee;
-
   display: inline-flex;
   min-height: calc(32 * var(--r));
   align-items: center;
-  border: 1px solid var(--color-border);
   border-radius: 999px;
-  padding-inline: calc(11 * var(--r));
-  background: linear-gradient(var(--household-chip-surface), var(--household-chip-shade));
-  box-shadow: 0 1px 2px #293f5614;
-  color: var(--color-text);
+  padding-inline: calc(12 * var(--r));
+  background: linear-gradient(180deg, #ffffff12, #29405705), #f2ebe1;
+  box-shadow:
+    0 2px 4px #293f5614,
+    inset 0 1px 2px #ffffff65,
+    inset 0 -2px 3px #293f5612;
+  color: #293f56;
   font-size: calc(13 * var(--r) * var(--sona-font-scale));
   font-weight: 500;
   white-space: nowrap;
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    box-shadow 150ms ease-out;
 }
 
 .report-household-chip[aria-pressed='true'] {
-  --household-chip-surface: #e9f1f8;
-  --household-chip-shade: #cedfef;
-
-  border-color: #b6ccdf;
-  box-shadow:
-    0 1px 2px #293f561a,
-    inset 0 1px 2px #ffffffa6;
-  text-shadow: 0.25px 0 currentColor;
+  background-color: #ccdbe7;
+  color: #173657;
 }
 
-.report-household-chip:hover {
-  --household-chip-shade: var(--color-selected);
+.report-household-chip[aria-pressed='false']:hover {
+  background-color: #ece3d5;
+}
 
-  border-color: var(--color-control-border);
-  box-shadow: 0 2px 4px #293f5620;
+.report-household-chip[aria-pressed='true']:hover {
+  background-color: #c2d3e0;
 }
 
 .report-household-chip:active {
@@ -293,9 +309,17 @@
   outline-offset: 2px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .report-household-chip {
+    transition:
+      background-color 150ms ease-out,
+      color 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+}
+
 @media (forced-colors: active) {
   .report-household-chip[aria-pressed='true'] {
-    border-color: Highlight;
     outline: 1px solid Highlight;
     outline-offset: -2px;
   }
@@ -603,7 +627,7 @@
 .report-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(3 * var(--r));
+  gap: 6px 14px;
   margin-top: calc(8 * var(--r));
   border-bottom: 1px solid #dce5e9;
   padding: calc(2 * var(--r)) 0 calc(4 * var(--r));
@@ -611,10 +635,10 @@
 
 .report-tab {
   display: inline-grid;
-  min-height: calc(32 * var(--r));
+  min-height: 36px;
   place-items: center;
-  border-radius: calc(7 * var(--r));
-  padding-inline: calc(14 * var(--r));
+  border-radius: 11px;
+  padding: 4px 20px;
   color: #48647d;
   font-size: calc(16 * var(--r));
   font-weight: 600;
@@ -627,12 +651,25 @@
 }
 
 .report-tab[aria-current='page'] {
-  background: var(--color-primary-button);
-  color: #ffffff;
+  background-color: #c5d5e2;
+  color: #173657;
   box-shadow:
-    0 calc(3 * var(--r)) calc(6 * var(--r)) #293f5630,
-    inset 0 calc(2 * var(--r)) calc(3 * var(--r)) #ffffff5c,
-    inset 0 calc(-3 * var(--r)) calc(4 * var(--r)) #293f5647;
+    0 2px 5px #293f561c,
+    inset 0 1px 2px #ffffff45,
+    inset 0 -2px 3px #293f5617;
+}
+
+.report-tab[aria-current='page']:hover {
+  background-color: #bdcfdd;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .report-tab {
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out,
+      box-shadow 160ms ease-out;
+  }
 }
 
 .report-tab:focus-visible,
@@ -949,7 +986,7 @@
 }
 
 @supports (grid-template-rows: subgrid) {
-  .report-persona-list .report-persona-grid > .report-persona-card {
+  :is(.report-persona-list, .report-segment-personas) .report-persona-grid > .report-persona-card {
     display: grid;
     grid-row: span 3;
     grid-template-rows: subgrid;
@@ -1001,7 +1038,11 @@
   background: #dce7f2;
 }
 
-.report-persona-list {
+.report-segment-personas > .report-persona-grid {
+  --sona-font-scale: 1;
+}
+
+:is(.report-persona-list, .report-segment-personas) {
   .report-persona-grid {
     container-type: normal;
     gap: calc(10 * var(--r));

@@ -11,13 +11,6 @@
     inset 0 calc(-2 * var(--p)) calc(4 * var(--p)) #293f5609;
 }
 
-.persona-page-heading {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: calc(8 * var(--p));
-}
-
 .persona-page-heading h1 {
   font-size: calc(38 * var(--p) * var(--sona-font-scale));
   font-weight: 700;
@@ -25,7 +18,6 @@
 }
 
 .persona-page-heading p {
-  margin-top: calc(4 * var(--p));
   color: var(--persona-muted);
   font-size: calc(14 * var(--p) * var(--sona-font-scale));
   line-height: calc(18 * var(--p));
@@ -36,17 +28,12 @@
     padding-bottom: calc(36 * var(--p));
   }
 
-  .persona-page-heading {
-    padding-inline-start: calc(32 * var(--p));
-  }
-
   .persona-page-heading .clay-review-steps {
     display: grid;
-    width: calc(444 * var(--p));
     min-height: calc(32 * var(--p));
     grid-template-columns:
       calc(127 * var(--p)) calc(26 * var(--p)) calc(127 * var(--p))
-      calc(26 * var(--p)) minmax(0, 1fr);
+      calc(26 * var(--p)) max-content;
     align-self: start;
     gap: 0;
   }
@@ -58,6 +45,10 @@
   gap: calc(16 * var(--p));
   margin-top: calc(14 * var(--p));
   font-size: calc(14 * var(--p) * var(--sona-font-scale));
+}
+
+.persona-workspace :is(.persona-selection, .review-design-heading + .persona-status-card) {
+  margin-top: 0;
 }
 
 .persona-surface,
@@ -75,8 +66,14 @@
 }
 
 .persona-filters {
+  display: flex;
   min-width: 0;
-  padding: calc(16 * var(--p)) calc(18 * var(--p));
+  flex-direction: column;
+  padding: calc(16 * var(--p)) calc(18 * var(--p)) calc(21 * var(--p));
+}
+
+.persona-filters > * {
+  flex-shrink: 0;
 }
 
 .persona-filter-fields {
@@ -117,12 +114,13 @@
 .persona-filter-reset {
   width: 100%;
   margin-top: calc(23 * var(--p));
+  margin-bottom: calc(6 * var(--p));
 }
 
 .persona-filter-note {
   min-width: 0;
-  margin-top: calc(16 * var(--p));
-  padding: calc(10 * var(--p));
+  margin-top: auto;
+  padding: calc(16 * var(--p)) calc(10 * var(--p));
   border: 1px solid var(--color-border);
   border-radius: calc(12 * var(--p));
   background: var(--color-selected);
@@ -130,6 +128,7 @@
   color: var(--persona-muted);
   font-size: calc(13 * var(--p) * var(--sona-font-scale));
   line-height: calc(18 * var(--p));
+  overflow-wrap: anywhere;
   word-break: keep-all;
 }
 
@@ -256,7 +255,7 @@
 
 @media (width >= 64rem) and (height < 48rem) {
   .persona-configure .persona-filters {
-    padding-block: calc(14 * var(--p));
+    padding-block: calc(14 * var(--p)) calc(20 * var(--p));
   }
 
   .persona-configure .persona-filter-fields {
@@ -266,10 +265,6 @@
 
   .persona-configure .persona-filter-reset {
     margin-top: calc(17 * var(--p));
-  }
-
-  .persona-configure .persona-filter-note {
-    margin-top: calc(12 * var(--p));
   }
 }
 
@@ -288,8 +283,7 @@
   }
 
   .persona-configure .persona-filter-note {
-    margin-top: calc(8 * var(--p));
-    padding-block: calc(8 * var(--p));
+    padding-block: calc(9 * var(--p));
     line-height: calc(16 * var(--p));
   }
 }
@@ -555,6 +549,39 @@
   border: 0;
   background: var(--persona-ivory);
   box-shadow: var(--persona-shadow);
+}
+
+.persona-experiment-progress:has(.persona-status-card:not([data-state]) [role='progressbar']) {
+  --persona-experiment-room: clamp(
+    calc(10 * var(--p)),
+    calc(14 * var(--p) + (100dvh - 780px) / 30),
+    calc(18 * var(--p))
+  );
+
+  .review-design-heading {
+    margin-block-end: calc(var(--review-heading-content-gap) + var(--persona-experiment-room));
+  }
+
+  .persona-status-card:not([data-state]) {
+    min-height: calc(226 * var(--p));
+    padding-block: calc(26 * var(--p) + var(--persona-experiment-room))
+      calc(36 * var(--p) + var(--persona-experiment-room));
+
+    &:has(.persona-spotlight) {
+      > div[role='status'] h2 {
+        margin-top: calc(27 * var(--p));
+      }
+
+      > :has(> [role='progressbar']) {
+        margin-top: calc(25 * var(--p));
+      }
+
+      .persona-spotlight {
+        margin-top: calc(26 * var(--p));
+        row-gap: calc(15 * var(--p));
+      }
+    }
+  }
 }
 
 .persona-workspace .persona-status-card > :has(> [role='progressbar']) {
