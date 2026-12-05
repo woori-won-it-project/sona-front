@@ -9,10 +9,12 @@ import {
 } from 'react-router';
 import alertIcon from '@/assets/document-registration/alert.svg';
 import DocumentUploadCard from '@/components/documents/DocumentUploadCard';
+import ReviewFilenameDialog from '@/components/documents/ReviewFilenameDialog';
 import ReviewSidebarLogout from '@/components/layout/ReviewSidebarLogout';
 import ReviewSteps from '@/components/layout/ReviewSteps';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { useDocumentRegistration } from '@/hooks/useDocumentRegistration';
+import { useReviewFilenameConfirmation } from '@/hooks/useReviewFilenameConfirmation';
 import { createAnalysisIntent } from './analysisProgressState';
 import { documentReviewPath, fileErrors, hasRequiredDocuments } from './documentRegistrationState';
 import { resumePath } from './reviewHomeState';
@@ -157,12 +159,14 @@ function DocumentRegistration({
   reviewId,
   mock,
   scenario,
+  homeScenario,
   search,
   homePath,
   getAnalysisPath,
   fromQuestionSelection,
 }) {
   const navigate = useNavigate();
+  const { key: locationKey } = useLocation();
   const registration = useDocumentRegistration({ reviewId, mock, scenario, fromQuestionSelection });
   const { detail, documents, errors, failure, uploading, locked, canRegister, hasSavedChanges } =
     registration;
@@ -199,8 +203,18 @@ function DocumentRegistration({
       ? getAnalysisPath?.({ reviewId: detail.data.reviewId, search })
       : null;
   const canProceed = restored ? Boolean(questionsPath || analysisPath) : canRegister;
+  const filenameCheck = useReviewFilenameConfirmation({
+    mock,
+    homeScenario,
+    locationKey,
+    documents,
+    canRegister,
+    checkPendingRegistration: registration.checkPendingRegistration,
+    reportRegistrationFailure: registration.reportRegistrationFailure,
+    register: registerAndNavigate,
+  });
 
-  async function beginAnalysis() {
+  function beginAnalysis() {
     if (restored) {
       if (questionsPath) {
         navigate(questionsPath);
@@ -209,6 +223,10 @@ function DocumentRegistration({
       }
       return;
     }
+    void filenameCheck.start();
+  }
+
+  async function registerAndNavigate() {
     const result = await registration.register();
     if (!result) return;
     const destination = getAnalysisPath?.({ reviewId: result.reviewId, search });
@@ -250,7 +268,7 @@ function DocumentRegistration({
       contentClassName="document-registration"
       alignWorkflowHeading
       sidebarStyle="clay"
-      sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={uploading} />}
+      sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={uploading || filenameCheck.busy} />}
     >
       <div className="review-design-heading">
         <div>
@@ -323,8 +341,8 @@ function DocumentRegistration({
           </p>
           <button
             type="button"
-            disabled={!canProceed}
-            aria-busy={uploading}
+            disabled={!canProceed || filenameCheck.busy}
+            aria-busy={uploading || filenameCheck.busy}
             onClick={beginAnalysis}
             className="workflow-control workflow-press sona-action sona-clay document-primary-action"
             data-tone="primary"
@@ -341,6 +359,9 @@ function DocumentRegistration({
           </button>
         </footer>
       </div>
+      {filenameCheck.confirming && (
+        <ReviewFilenameDialog onCancel={filenameCheck.cancel} onConfirm={filenameCheck.confirm} />
+      )}
       {uploading && <UploadProgressDialog />}
     </ReviewWorkspaceLayout>
   );
@@ -360,6 +381,7 @@ export default function DocumentRegistrationPage(props) {
       reviewId={reviewId}
       mock={mock}
       scenario={scenario}
+      homeScenario={homeScenario}
       search={query ? '?' + query : ''}
       {...props}
       fromQuestionSelection={Boolean(reviewId && state?.fromQuestionSelection === true)}
