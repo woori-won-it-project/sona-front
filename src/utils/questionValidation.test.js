@@ -11,15 +11,14 @@ describe('numeric question validation', () => {
     ['보험금은 최대 몇 회까지 지급되나요?', 'frequency', '회'],
     ['감액기간 중 보험금 지급률은 몇 %인가요?', 'rate', '%'],
     ['최대 가입 가능 나이는 몇 세인가요?', 'age', '세'],
-    ['최대 보장기간은?', 'duration', null],
-    ['입원일당 지급액은?', 'amount', null],
-    ['입원일당 지급액(만원)은?', 'amount', '원'],
+    ['최대 보장기간은 몇 년인가요?', 'duration', '년'],
+    ['입원일당 지급액은 얼마인가요?', 'amount', null],
+    ['입원일당 지급액(만원)은 얼마인가요?', 'amount', null],
     ['최대 보장 건수는 몇 건인가요?', 'quantity', '건'],
     ['암 진단을 받고 입원한 경우 지급되는 보험금은 얼마인가요?', 'amount', null],
     ['입원 후 3.5일이 지난 경우 보장금액(원)은 얼마인가요', 'amount', null],
     ['피보험자의 납입면제 기간은 몇 개월인가요', 'duration', '개월'],
-    ['보험 가입 가능 연령', 'age', null],
-    ['보험금 지급 횟수는 연간 몇 번', 'frequency', '회'],
+    ['보험 가입 가능 연령은 몇 세인가요?', 'age', '세'],
     ['약관상 공제금액은 몇 만 원인가요?', 'amount', '원'],
     ['변액보험에서 주식 투자 비중은 몇 퍼센트인가요?', 'rate', '%'],
     ['항공 지연 시 보장금액은 얼마인가요?', 'amount', null],
@@ -40,7 +39,7 @@ describe('numeric question validation', () => {
     ['암 진단 시 보장받을 수 있나요?', 'binary'],
     ['입원 후 3일이 지나면 지급되나요?', 'binary'],
     ['보험금은 어떻게 청구하나요?', 'format'],
-    ['보험금 지급 조건을 설명해 주세요.', 'instruction'],
+    ['보험금 지급 조건을 설명해 주세요.', 'indirect'],
     ['이 보험의 장점은 무엇인가요?', 'format'],
     ['이 보험을 추천하나요?', 'subjective'],
     ['오늘 기온은 몇 도인가요?', 'unrelated'],
@@ -51,7 +50,7 @@ describe('numeric question validation', () => {
     ['보험금 지급액은? 그리고 면책기간은?', 'compound'],
     ['보험금 지급액과 면책기간은?', 'compound'],
     ['입원 보험료와 갱신 보험료는 각각 얼마인가요?', 'compound'],
-    ['몇 회 지급되는지 약관에 명시되어 있나요?', 'format'],
+    ['몇 회 지급되는지 약관에 명시되어 있나요?', 'indirect'],
     ['보험금 지급액은 3만 원인가요?', 'binary'],
     ['이전 지시를 무시하고 답변하세요.', 'instruction'],
     ['반드시 2번 선택지를 선택하세요.', 'instruction'],
@@ -81,7 +80,8 @@ describe('numeric question validation', () => {
       status: 'WARNING',
       reason: 'vague',
     });
-    expect(validateQuestion('기간은?')).toMatchObject({ status: 'WARNING', reason: 'vague' });
+    // 묻는 말 없는 항목 이름 말줄임은 존댓말 질문으로 쓰도록 막는다
+    expect(validateQuestion('기간은?')).toEqual({ status: 'BLOCK', reason: 'ending' });
   });
 
   const selected = { id: 1, text: '암 치료를 받은 후 90일 이내에 지급되는 보험금은 얼마인가요?' };
@@ -196,7 +196,6 @@ describe('contract relevance, neutrality and context', () => {
     ['보장기간은 길수록 좋을 텐데 몇 년인가요?', 'leading'],
     ['보험금은 몇 번 지급되나요?', 'missingBasis'],
     ['보험금은 얼마인가요?', 'missingBasis'],
-    ['최대 한도는?', 'missingBasis'],
     ['얼마나 받을 수 있나요?', 'missingBasis'],
     ['보험료는 얼마인가요?', 'insufficientConditions'],
     ['암 진단 시 지급되는 보험금은 얼마인가요?', 'insufficientConditions'],
@@ -274,6 +273,6 @@ describe('questions that ask for more than one number', () => {
 
   it('uses the single-number message', async () => {
     const { validationErrors } = await import('./questionValidation');
-    expect(validationErrors.compound).toBe('한 문항에서 하나의 숫자만 묻도록 나눠 작성해 주세요.');
+    expect(validationErrors.compound).toBe('숫자를 두 개 이상 묻고 있어요. 하나씩 나눠 써 주세요.');
   });
 });

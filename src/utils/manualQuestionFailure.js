@@ -38,10 +38,21 @@ const messages = {
     TERMS_SIZE_LIMIT: '약관 파일을 읽지 못해 검증할 수 없어요.',
     TERMS_DOCUMENT_MISSING: '약관 파일을 읽지 못해 검증할 수 없어요.',
   },
+  // 서버 규칙 검사(RuleBasedManualQuestionValidator)와 AI 검증의 막는 사유. 프론트 검사와 같은 문구를 쓴다
   QUESTION_VALIDATION_FAILED: {
     INSUFFICIENT_TERMS_BASIS: notFound,
-    NOT_NUMERIC_ANSWERABLE: validationErrors.format,
     AMBIGUOUS_WORDING: validationErrors.vague,
+    EMPTY_QUESTION: validationErrors.empty,
+    QUESTION_TOO_LONG: validationErrors.length,
+    MEANINGLESS_INPUT: validationErrors.unsuitable,
+    DUPLICATE_QUESTION: validationErrors.duplicate,
+    PRODUCT_UNRELATED: validationErrors.unrelated,
+    SUBJECTIVE_QUESTION: validationErrors.subjective,
+    MULTIPLE_NUMERIC_ANSWERS: validationErrors.compound,
+    INSTRUCTION_LIKE_INPUT: validationErrors.instruction,
+    YES_NO_ANSWER: validationErrors.format,
+    NOT_NUMERIC_ANSWERABLE: validationErrors.format,
+    DESCRIPTIVE_ANSWER: validationErrors.format,
   },
 };
 

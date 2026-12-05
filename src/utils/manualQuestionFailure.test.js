@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { manualQuestionFailureMessage } from './manualQuestionFailure';
 import { validateQuestion, validationErrors } from './questionValidation';
 
-const numberWords = "'얼마', '몇 %', '몇 번', '며칠'처럼 숫자를 묻는 말을 넣어 주세요.";
+const numberWords = "알고 싶은 값을 '몇 %인가요?', '얼마인가요?'처럼 물어봐 주세요.";
 
 describe('questions without a number word', () => {
   it.each([
@@ -63,6 +63,17 @@ describe('manual question failure messages', () => {
     ['QUESTION_VALIDATION_FAILED', 'INSUFFICIENT_TERMS_BASIS', notFound],
     ['QUESTION_VALIDATION_FAILED', 'NOT_NUMERIC_ANSWERABLE', numberWords],
     ['QUESTION_VALIDATION_FAILED', 'AMBIGUOUS_WORDING', validationErrors.vague],
+    // 서버 규칙 검사 사유는 프론트 검사와 같은 문구
+    ['QUESTION_VALIDATION_FAILED', 'EMPTY_QUESTION', validationErrors.empty],
+    ['QUESTION_VALIDATION_FAILED', 'QUESTION_TOO_LONG', validationErrors.length],
+    ['QUESTION_VALIDATION_FAILED', 'MEANINGLESS_INPUT', validationErrors.unsuitable],
+    ['QUESTION_VALIDATION_FAILED', 'DUPLICATE_QUESTION', validationErrors.duplicate],
+    ['QUESTION_VALIDATION_FAILED', 'PRODUCT_UNRELATED', validationErrors.unrelated],
+    ['QUESTION_VALIDATION_FAILED', 'SUBJECTIVE_QUESTION', validationErrors.subjective],
+    ['QUESTION_VALIDATION_FAILED', 'MULTIPLE_NUMERIC_ANSWERS', validationErrors.compound],
+    ['QUESTION_VALIDATION_FAILED', 'INSTRUCTION_LIKE_INPUT', validationErrors.instruction],
+    ['QUESTION_VALIDATION_FAILED', 'YES_NO_ANSWER', numberWords],
+    ['QUESTION_VALIDATION_FAILED', 'DESCRIPTIVE_ANSWER', numberWords],
   ])('%s / %s', (code, reason, message) => {
     expect(manualQuestionFailureMessage({ code, message: '서버 문구', details: { reason } })).toBe(
       message,
@@ -71,7 +82,7 @@ describe('manual question failure messages', () => {
 
   it('leaves server-worded and reasonless failures to the server message', () => {
     for (const failure of [
-      { code: 'QUESTION_VALIDATION_FAILED', details: { reason: 'PRODUCT_UNRELATED' } },
+      { code: 'QUESTION_VALIDATION_FAILED', details: { reason: 'SOMETHING_NEW' } },
       { code: 'QUESTION_VALIDATION_CONFLICT', details: { reason: 'TERMS_CHANGED' } },
       { code: 'AI_CALL_FAILED', details: { reason: 'SOMETHING_NEW' } },
       { code: 'AI_CALL_FAILED', details: { reason: 'toString' } },
