@@ -11,6 +11,7 @@ import {
   readAnalysisReview,
   submitAnalysis,
 } from '@/pages/analysisProgressState';
+import { reconnectInterval } from './statusPolling';
 import { useResumeRefetch } from './useResumeRefetch';
 
 const activeWrites = new Set();
@@ -39,11 +40,23 @@ export function useAnalysisReview(reviewId, mock, scenario = null, enabled = tru
       readAnalysisReview(api, { reviewId, signal }, analysisWriteMarkers(reviewId, mock)),
     enabled: enabled && Number.isSafeInteger(Number(reviewId)) && /^[1-9]\d*$/.test(reviewId ?? ''),
     retry: false,
-    // 서버는 분석을 202 로 접수하고 뒤에서 돈다 (sona-server #108). 분석 중이면 3초마다 다시 읽는다
-    refetchInterval: poll ? ({ state }) => analysisPollInterval(state.data, mock) : false,
+    // 서버는 분석을 202 로 접수하고 뒤에서 돈다 (sona-server #108). 분석 중이면 3초마다 다시 읽는다.
+    // 분석 중(또는 아직 못 읽음)에 난 일시 오류는 3초 → 6초 → 10초로 다시 읽고, 확정 오류나 2분을 넘기면 멈춘다 (statusPolling)
+    refetchInterval: poll
+      ? (query) => {
+          const { state } = query;
+          if (state.status !== 'error') return analysisPollInterval(state.data, mock);
+          return !mock && (state.data == null || analysisPollInterval(state.data, mock))
+            ? reconnectInterval(query)
+            : false;
+        }
+      : false,
   });
   // 잠금·절전에서 돌아오면 3초를 기다리지 않고 바로 다시 읽는다 (폴링하는 04 화면에서만)
-  useResumeRefetch(poll && Boolean(analysisPollInterval(detail.data, mock)), detail.refetch);
+  useResumeRefetch(
+    poll && (detail.isError || Boolean(analysisPollInterval(detail.data, mock))),
+    detail.refetch,
+  );
   return { api, detail, scope };
 }
 

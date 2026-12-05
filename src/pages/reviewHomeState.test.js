@@ -4,6 +4,7 @@ import {
   hasReport,
   resumePath,
   restartPath,
+  reviewStepPath,
   activeRerunHandoff,
   activeRerunPath,
   isRunningStep,
@@ -192,6 +193,35 @@ describe('restartPath (이슈 #210)', () => {
         currentStep: 'EXPERIMENT',
         activeExperiment: { experimentType: 'INITIAL', experimentId: 13 },
       }),
+    ).toBeNull();
+  });
+});
+
+describe('reviewStepPath (이슈 #210: 07·11 진입 시 지금 단계 화면)', () => {
+  it('sends a completed review to its latest report', () => {
+    expect(reviewStepPath({ reviewId: 7, status: 'COMPLETED', currentStep: 'REPORT' })).toBe(
+      '/reviews/7/report',
+    );
+  });
+
+  it.each(['REPORT', 'REVISION', 'REUPLOAD'])('sends %s to the report', (currentStep) => {
+    expect(reviewStepPath({ reviewId: 7, status: 'IN_PROGRESS', currentStep })).toBe(
+      '/reviews/7/report',
+    );
+  });
+
+  it.each([
+    ['QUESTION_SELECT', '/questions/7'],
+    ['ANSWER_APPROVE', '/approval/7'],
+    ['ANALYZING', '/analysis/7'],
+  ])('sends an earlier step %s to its screen', (currentStep, path) => {
+    expect(reviewStepPath({ reviewId: 7, status: 'IN_PROGRESS', currentStep })).toBe(path);
+  });
+
+  it('returns null when the step cannot be judged', () => {
+    expect(reviewStepPath(null)).toBeNull();
+    expect(
+      reviewStepPath({ reviewId: 7, status: 'IN_PROGRESS', currentStep: 'UNKNOWN' }),
     ).toBeNull();
   });
 });

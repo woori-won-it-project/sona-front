@@ -21,10 +21,9 @@ import { reportRoute } from './analysisReportState';
 import { approvalFromPersonaRoute } from './questionApprovalState';
 import {
   activeRerunHandoff,
-  activeRerunPath,
   restartPath,
-  resumePath,
   reviewHomeRoute,
+  reviewStepPath,
 } from './reviewHomeState';
 import { workflowMotionAllowed } from './workflowMotion';
 import {
@@ -157,14 +156,15 @@ function PersonaConfiguration({
     heading.current?.focus({ preventScroll: true });
   }, [screen]);
 
-  // 뒤로 가기·직접 진입: 이미 다음 단계로 넘어갔거나 재실험이 진행 중이면 그 화면으로 바꿔 간다 (첫 실험은 이 화면에서 복원)
+  // 뒤로 가기·직접 진입·새로고침: 검수가 다른 단계면 그 화면으로 바꿔 간다 (첫 실험 진행 중은 이 화면에서 복원).
+  // 실험이 끝나 검수가 완료(COMPLETED, REPORT)됐으면 방금 끝난 실험의 리포트, 앞 단계면 그 단계 화면 (이슈 #210)
   const latest =
     !mock && !experimenting && review.isSuccess && !review.isFetching ? review.data : null;
   const movedOn =
     latest &&
     latest.currentStep !== 'PERSONA_SELECT' &&
     latest.activeExperiment?.experimentType !== 'INITIAL'
-      ? (activeRerunPath(latest) ?? resumePath(latest))
+      ? reviewStepPath(latest)
       : null;
   const movedPath = movedOn && movedOn !== '/personas/' + reviewId ? movedOn : null;
   useEffect(() => {
@@ -321,7 +321,8 @@ function PersonaConfiguration({
             </div>
             {restoring && <QueryNotice query={recovery} label="실험 상태" />}
             <QueryNotice query={review} label="검수" />
-            {review.isSuccess && !review.isFetching && !canConfigure && (
+            {/* 단계를 판단할 수 없을 때만 (다른 단계 화면으로 옮기는 중이면 보이지 않는다) */}
+            {review.isSuccess && !review.isFetching && !canConfigure && !movedPath && (
               <p role="alert" className="mt-5 text-red-700">
                 현재 검수 단계에서는 페르소나를 구성할 수 없어요.
               </p>

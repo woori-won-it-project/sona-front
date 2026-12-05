@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { resolveManualJob } from './manualQuestionJobs';
+import { RECONNECTING_JOB_STATUS, resolveManualJob } from './manualQuestionJobs';
 
 describe('resolveManualJob status updates', () => {
   it('reports each waiting status before the job finishes', async () => {
@@ -105,5 +105,80 @@ describe('resolveManualJob without a time limit', () => {
       resolveManualJob({ api, jobId: 'j1', questionId: null, signal: controller.signal }),
     ).rejects.toBeTruthy();
     expect(api.getJob).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('resolveManualJob reconnect (이슈 #210, 07·11 과 같은 기준)', () => {
+  const finished = { jobId: 'j1', status: 'SUCCEEDED', questionId: 5 };
+  const question = { questionId: 5, questionText: '질문' };
+
+  it('announces reconnecting, backs off 3s → 6s and returns to the job status', async () => {
+    vi.useFakeTimers();
+    try {
+      const calls = [];
+      const api = {
+        getJob: vi
+          .fn()
+          .mockImplementationOnce(async () => {
+            calls.push(Date.now());
+            return { jobId: 'j1', status: 'RUNNING' };
+          })
+          .mockImplementationOnce(async () => {
+            calls.push(Date.now());
+            throw { status: 503 };
+          })
+          .mockImplementationOnce(async () => {
+            calls.push(Date.now());
+            throw { status: null, code: 'ERR_NETWORK' };
+          })
+          .mockImplementationOnce(async () => {
+            calls.push(Date.now());
+            return { jobId: 'j1', status: 'RUNNING' };
+          })
+          .mockResolvedValueOnce(finished),
+        evidence: vi.fn(async () => question),
+      };
+      const onStatus = vi.fn();
+      const result = resolveManualJob({
+        api,
+        jobId: 'j1',
+        questionId: null,
+        signal: new AbortController().signal,
+        onStatus,
+      });
+      await vi.runAllTimersAsync();
+      await expect(result).resolves.toEqual({ question });
+      expect(onStatus.mock.calls.flat()).toEqual([
+        'RUNNING',
+        RECONNECTING_JOB_STATUS,
+        RECONNECTING_JOB_STATUS,
+        'RUNNING',
+      ]);
+      expect(calls[2] - calls[1]).toBe(3000);
+      expect(calls[3] - calls[2]).toBe(6000);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('gives up only after two minutes of consecutive failures', async () => {
+    vi.useFakeTimers();
+    try {
+      const start = Date.now();
+      const api = { getJob: vi.fn().mockRejectedValue({ status: 502 }), evidence: vi.fn() };
+      const result = resolveManualJob({
+        api,
+        jobId: 'j1',
+        questionId: null,
+        signal: new AbortController().signal,
+      });
+      const settled = expect(result).rejects.toEqual({ status: 502 });
+      await vi.runAllTimersAsync();
+      await settled;
+      expect(Date.now() - start).toBeGreaterThanOrEqual(120_000);
+      expect(Date.now() - start).toBeLessThan(135_000);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

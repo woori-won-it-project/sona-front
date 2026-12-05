@@ -1,3 +1,4 @@
+import { RECONNECT_LIMIT_MS, isTransientError, reconnectDelay } from './statusPolling';
 import { onResume } from './useResumeRefetch';
 
 const attempts = new Map();
@@ -53,14 +54,11 @@ export function isUncertainManualWrite(error) {
   return !error?.status || error.status === 408 || error.status >= 500;
 }
 
-// 응답이 없거나(연결 끊김) 서버가 잠시 못 받는 경우: 작업은 서버에 그대로 있으니 계속 확인한다
-function isTransientJobError(error) {
-  const status = error?.status;
-  return status == null || status === 408 || status === 429 || status >= 500;
-}
+/** 작업 상태 조회가 일시 오류일 때 onStatus 로 알리는 값 (처리 중 팝업이 다시 연결 안내를 보여 준다) */
+export const RECONNECTING_JOB_STATUS = 'RECONNECTING';
 
 /** 다음 확인까지 기다린다. 잠금·절전에서 돌아오거나 네트워크가 다시 연결되면 바로 깨운다 */
-function pause(signal) {
+function pause(signal, delay = pollInterval) {
   signal.throwIfAborted();
   return new Promise((resolve, reject) => {
     let stopResume = () => {};
@@ -76,7 +74,7 @@ function pause(signal) {
     const timer = setTimeout(() => {
       finish();
       resolve();
-    }, pollInterval);
+    }, delay);
     stopResume = onResume(() => {
       finish();
       resolve();
@@ -86,11 +84,14 @@ function pause(signal) {
 }
 
 /**
- * 직접 작성 질문 작업을 끝날 때까지 확인한다. 시간 한도로 끊지 않는다:
- * 서버가 PENDING·QUEUED·RUNNING 이라고 하는 동안, 또는 응답을 못 받는 동안(연결 끊김·5xx)은 계속 확인하고,
+ * 직접 작성 질문 작업을 끝날 때까지 확인한다. 서버가 PENDING·QUEUED·RUNNING 이라고 하는 동안은 시간 한도 없이 확인하고,
  * 완료·실패이거나 작업이 없어졌을 때(404)만 멈춘다.
+ * 응답을 못 받는 동안(연결 끊김·5xx·시간 초과)은 07·11 실험 진행 화면과 같은 기준으로 3초 → 6초 → 10초 간격으로 다시 확인하고,
+ * 2분 넘게 이어질 때만 오류로 끝낸다 (statusPolling). 작업은 서버에 그대로 있어 상태 확인으로 이어 볼 수 있다.
  */
 export async function resolveManualJob({ api, jobId, questionId, signal, onStatus }) {
+  let outageSince = null;
+  let failures = 0;
   for (;;) {
     signal.throwIfAborted();
     let job;
@@ -99,10 +100,16 @@ export async function resolveManualJob({ api, jobId, questionId, signal, onStatu
     } catch (error) {
       if (signal.aborted) throw error;
       if (error?.status === 404) return { missing: true };
-      if (!isTransientJobError(error)) throw error;
-      await pause(signal);
+      if (!isTransientError(error)) throw error;
+      outageSince ??= Date.now();
+      failures += 1;
+      if (Date.now() - outageSince >= RECONNECT_LIMIT_MS) throw error;
+      onStatus?.(RECONNECTING_JOB_STATUS);
+      await pause(signal, reconnectDelay(failures));
       continue;
     }
+    outageSince = null;
+    failures = 0;
     if (job?.jobId !== jobId) throw new Error(manualJobCheckMessage);
     if (waitingStates.includes(job.status)) onStatus?.(job.status);
     if (job.status === 'FAILED') return { failure: job.failure ?? {} };

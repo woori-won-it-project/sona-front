@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getReExperiment, restartRerun } from '@/api/reExperiment';
 import { hasSavedExperimentResults } from '@/pages/personaConfigurationState';
+import { reconnectInterval } from './statusPolling';
 import { useResumeRefetch } from './useResumeRefetch';
 
 export function useReExperiment({ scope, handoff, mock, scenario, mode }) {
@@ -40,19 +41,23 @@ export function useReExperiment({ scope, handoff, mock, scenario, mode }) {
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnMount: 'always',
-    refetchInterval: ({ state }) =>
-      state.status === 'success' &&
-      (state.data?.status === 'RUNNING' ||
-        (state.data?.status === 'COMPLETED' && !hasSavedExperimentResults(state.data)))
+    // 일시 오류는 끊지 않고 3초 → 6초 → 10초로 다시 읽는다. 확정 오류나 2분을 넘기면 멈춘다 (statusPolling)
+    refetchInterval: (query) => {
+      const { state } = query;
+      if (state.status === 'error') return reconnectInterval(query);
+      return state.data?.status === 'RUNNING' ||
+        (state.data?.status === 'COMPLETED' && !hasSavedExperimentResults(state.data))
         ? mock
           ? 450
           : 2000
-        : false,
+        : false;
+    },
   });
 
   // 잠금·절전에서 돌아오면 폴링 간격을 기다리지 않고 바로 다시 읽는다
   useResumeRefetch(
-    experiment.data?.status === 'RUNNING' ||
+    experiment.isError ||
+      experiment.data?.status === 'RUNNING' ||
       (experiment.data?.status === 'COMPLETED' && !hasSavedExperimentResults(experiment.data)),
     experiment.refetch,
   );

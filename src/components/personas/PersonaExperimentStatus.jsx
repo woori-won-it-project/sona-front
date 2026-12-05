@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ReviewProgressBar, ReviewProgressCopy } from '@/components/progress/ReviewProgress';
+import { reconnectingMessage, useReconnecting } from '@/hooks/statusPolling';
 import PersonaProgressBoard from './PersonaProgressBoard';
 import {
   experimentActivity,
@@ -80,10 +81,12 @@ export default function PersonaExperimentStatus({
   starting,
   rerun = false,
 }) {
+  // 일시 오류(배포 중 서버 재시작 등)는 2분까지 실패로 보지 않는다: 마지막으로 읽은 진행 상태를 두고 다시 연결 안내만 보여 준다
+  const { reconnecting, lost } = useReconnecting(experiment);
   const result = experiment.data;
-  const completed = !uncertain && !experiment.isError && hasSavedExperimentResults(result);
-  const failed = !uncertain && !experiment.isError && result?.status === 'FAILED';
-  const disconnected = experiment.isError;
+  const completed = !uncertain && !lost && hasSavedExperimentResults(result);
+  const failed = !uncertain && !lost && result?.status === 'FAILED';
+  const disconnected = lost;
   const copy = rerun ? experimentCopy.rerun : experimentCopy.initial;
   const activity = experimentActivity(result, starting);
   const timeline = mock ? result?.progressTimeline : null;
@@ -130,7 +133,7 @@ export default function PersonaExperimentStatus({
   } else if (disconnected) {
     label = '실험 상태 조회 실패';
     title = '실험 상태를 확인하지 못했어요.';
-    description = onCheck ? '실험 상태를 다시 확인해 주세요.' : '잠시 후 다시 확인해 주세요.';
+    description = onCheck ? '실험 상태를 다시 확인해 주세요.' : '잠시 후 다시 시도해 주세요.';
   } else if (activity !== 'loading') {
     label = rerun ? '재실험 진행 중' : '실험 진행 중';
     title = activity === 'responding' ? respondingTitle : copy[activity];
@@ -162,6 +165,15 @@ export default function PersonaExperimentStatus({
           waiting={!hasError && !completed}
         />
       </div>
+      {reconnecting && !hasError && (
+        <p
+          role="status"
+          data-reconnecting=""
+          className="workflow-feedback mt-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] text-(color:--color-sub-text)"
+        >
+          {reconnectingMessage}
+        </p>
+      )}
       {showProgress && (
         <ReviewProgressBar
           value={progress}
@@ -186,6 +198,18 @@ export default function PersonaExperimentStatus({
           disabled={retrying || checking}
         >
           {retrying ? '다시 시도 중…' : '다시 시도'}
+        </button>
+      )}
+      {/* 2분 넘게 연결하지 못했거나 확정 오류: 상태를 다시 읽는다 (실험은 서버에서 계속 돈다) */}
+      {disconnected && !uncertain && !onCheck && (
+        <button
+          type="button"
+          data-tone="primary"
+          className={recheckButton + ' workflow-control workflow-press workflow-swap'}
+          onClick={() => void experiment.refetch()}
+          disabled={experiment.isFetching}
+        >
+          {experiment.isFetching ? '확인 중…' : '다시 시도'}
         </button>
       )}
       {/* 실패한 실험: 검수의 지금 단계(실험 전 단계)에 맞는 화면으로 돌아가 다시 실험한다 (이슈 #210) */}

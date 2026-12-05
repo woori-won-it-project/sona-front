@@ -49,3 +49,44 @@ describe('07 실험 실패 화면 다시 실험하기 (이슈 #210)', () => {
     expect(markup).not.toContain('다시 실험하기');
   });
 });
+
+describe('07·11 실험 상태 일시 오류 (이슈 #210)', () => {
+  const at = Date.now();
+  const refetch = () => {};
+
+  it('keeps the progress and shows a reconnect note on a transient error', () => {
+    const markup = renderToStaticMarkup(
+      <PersonaExperimentStatus
+        mock
+        experiment={{
+          ...running,
+          isSuccess: false,
+          isError: true,
+          error: { status: 503 },
+          errorUpdatedAt: at,
+          refetch,
+        }}
+      />,
+    );
+    expect(markup).toContain('서버와 다시 연결하고 있어요.');
+    expect(markup).toContain('실험 진행 중');
+    expect(markup).not.toContain('실험 상태 조회 실패');
+  });
+
+  it('shows the failure and a retry button on a definite error', () => {
+    const markup = renderToStaticMarkup(
+      <PersonaExperimentStatus
+        experiment={{
+          isSuccess: false,
+          isError: true,
+          error: { status: 403 },
+          errorUpdatedAt: at,
+          refetch,
+        }}
+      />,
+    );
+    expect(markup).toContain('실험 상태 조회 실패');
+    expect(markup).toMatch(/<button[^>]*>다시 시도<\/button>/);
+    expect(markup).not.toContain('서버와 다시 연결하고 있어요.');
+  });
+});

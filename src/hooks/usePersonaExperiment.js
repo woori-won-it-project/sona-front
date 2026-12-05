@@ -5,6 +5,7 @@ import {
   personaExperimentApi,
   readApprovedQuestions,
 } from '@/api/personaExperiment';
+import { reconnectInterval } from './statusPolling';
 import { useResumeRefetch } from './useResumeRefetch';
 
 export function usePersonaExperiment({
@@ -126,19 +127,13 @@ export function usePersonaExperiment({
       return read({ reviewId, experimentId: currentExperimentId, signal });
     },
     enabled: currentExperimentId != null,
-    refetchInterval: ({ state }) => {
-      const errorStatus = state.error?.status;
-      const transientError =
-        state.status === 'error' &&
-        state.error?.code !== 'EXPERIMENT_CONTEXT_MISMATCH' &&
-        (errorStatus == null || errorStatus === 408 || errorStatus === 429 || errorStatus >= 500);
+    // 일시 오류(연결 끊김·5xx·시간 초과)는 3초 → 6초 → 10초로 계속 다시 읽고, 확정 오류나 2분을 넘기면 멈춘다 (statusPolling)
+    refetchInterval: (query) => {
+      const { state } = query;
+      if (state.status === 'error') return reconnectInterval(query);
       const awaitingResults =
         state.data?.status === 'COMPLETED' && state.data.resultsSaved !== true;
-      const shouldPoll =
-        state.status === 'error'
-          ? transientError
-          : state.data?.status === 'RUNNING' || awaitingResults;
-      return shouldPoll ? (mock ? 450 : 2000) : false;
+      return state.data?.status === 'RUNNING' || awaitingResults ? (mock ? 450 : 2000) : false;
     },
   });
   // 잠금·절전에서 돌아오면 폴링 간격을 기다리지 않고 바로 다시 읽는다
