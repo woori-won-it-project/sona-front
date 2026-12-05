@@ -3,6 +3,7 @@ import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/
 import { reconnectInterval } from './statusPolling';
 import { useResumeRefetch } from './useResumeRefetch';
 import { REVISION_POLL_MS, documentRevisionApi } from '@/api/documentRevision';
+import { canSelectRevisionQuestion } from '@/pages/documentRevisionState';
 
 const queryOptions = { retry: false, refetchOnWindowFocus: false };
 
@@ -54,20 +55,25 @@ export function useDocumentRevision({
   const bulkRef = useRef(false);
   const bulkKey = [...cacheKey, 'bulk'];
   const bulkInFlight = useIsMutating({ mutationKey: bulkKey, exact: true }) > 0;
-  const individualInFlight =
-    useIsMutating({
-      mutationKey: [...cacheKey, 'question'],
-      predicate: ({ options }) => options.mutationKey?.at(-1) === 'generate',
-    }) > 0;
+  const individualFilter = {
+    mutationKey: [...cacheKey, 'question'],
+    predicate: ({ options }) => options.mutationKey?.at(-1) === 'generate',
+  };
+  const individualInFlight = useIsMutating(individualFilter) > 0;
   const bulk = useMutation({
     mutationKey: bulkKey,
     retry: false,
     networkMode: 'always',
     mutationFn: async (questions) => {
       const api = await getApi();
+      const latest = await api.getContext(scope);
+      const selectedIds = new Set(questions.map(({ questionId }) => questionId));
+      const targets = latest.questions.filter(
+        (question) => selectedIds.has(question.questionId) && canSelectRevisionQuestion(question),
+      );
       const items = [];
       const excluded = [];
-      for (const { questionId, generationStatus } of questions) {
+      for (const { questionId, generationStatus } of targets) {
         if (generationStatus !== 'FAILED') {
           items.push({ questionId: Number(questionId) });
           continue;
@@ -91,7 +97,13 @@ export function useDocumentRevision({
   });
 
   async function generateBulk(questions) {
-    if (!questions.length || bulkRef.current || bulkInFlight || individualInFlight || bulk.isError)
+    if (
+      !questions.length ||
+      bulkRef.current ||
+      queryClient.isMutating({ mutationKey: bulkKey, exact: true }) ||
+      queryClient.isMutating(individualFilter) ||
+      bulk.isError
+    )
       return;
     bulkRef.current = true;
     try {
