@@ -493,6 +493,9 @@ export default function NumericMockWorkflow({ section }) {
   return (
     <ReviewWorkspaceLayout
       homePath="/reviews?mock=1"
+      headerAction={
+        section === 'personas' && review.runs[1]?.status === 'COMPLETED' ? false : undefined
+      }
       headerStart={
         previous && (
           <ReviewPreviousStep

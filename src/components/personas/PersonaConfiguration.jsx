@@ -65,7 +65,6 @@ export function PersonaDetail({ persona, open, onDismiss }) {
         ['학력', persona.education],
         ['직업', persona.occupation],
         ['읽기 방식', persona.readingBehavior],
-        ['프로필', persona.description],
       ].filter(([, value]) => typeof value === 'string' && value.trim())
     : [];
   return (

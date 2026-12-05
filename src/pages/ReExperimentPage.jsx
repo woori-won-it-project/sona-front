@@ -100,6 +100,7 @@ function ReExperiment({ scope, mock, scenario, mode, handoff, homePath, getRepor
               ? demoHome
               : homePath
       }
+      headerAction={false}
       activeSection="report"
       workflowStep="11"
       scrollContent
@@ -215,6 +216,7 @@ export default function ReExperimentPage({ handoff: handoffProp, homePath, getRe
     return (
       <ReviewWorkspaceLayout
         homePath={mock ? reviewHomeRoute(mock, search) : homePath}
+        headerAction={false}
         workflowStep="11"
         activeSection="report"
         scrollContent

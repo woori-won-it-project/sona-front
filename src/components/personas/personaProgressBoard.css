@@ -218,6 +218,91 @@
   text-align: center;
 }
 
+@media (width >= 64rem) and (height < 910px) {
+  /* 진행 카드가 실제로 표시될 때만 가용 높이에 맞춰 세로 공간을 줄인다. */
+  main:has(.persona-status-card .persona-spotlight) {
+    --persona-progress-tighten: clamp(0px, calc((910px - 100dvh) / 12), 28px);
+    --persona-progress-short-space: clamp(0px, calc((650px - 100dvh) / 5), 12px);
+    padding-block-end: max(12px, calc(32 * var(--review-pixel) - var(--persona-progress-tighten)));
+  }
+
+  main:has(.persona-status-card [data-reconnecting] ~ .persona-spotlight) {
+    --persona-progress-tighten: clamp(0px, calc((957px - 100dvh) / 12), 28px);
+    --persona-progress-notice-space: 16px;
+  }
+
+  .persona-status-card:has(.persona-spotlight) > [data-reconnecting] {
+    margin-top: max(4px, calc(8 * var(--review-pixel) - 0.2 * var(--persona-progress-tighten)));
+  }
+
+  .persona-status-card:has(.persona-spotlight) > [role='status'] h2 + p {
+    margin-top: max(6px, calc(16 * var(--review-pixel) - 0.55 * var(--persona-progress-tighten)));
+  }
+
+  .experiment-progress-motion .persona-status-card:has(.persona-spotlight) {
+    padding-block: max(16px, calc(26 * var(--review-pixel) - var(--persona-progress-tighten)))
+      max(16px, calc(36 * var(--review-pixel) - var(--persona-progress-tighten)));
+
+    > [role='status'] h2 {
+      margin-top: max(8px, calc(18 * var(--review-pixel) - 0.5 * var(--persona-progress-tighten)));
+    }
+
+    > :has(> [role='progressbar']) {
+      margin-top: max(8px, calc(24 * var(--review-pixel) - 0.55 * var(--persona-progress-tighten)));
+    }
+
+    .persona-spotlight {
+      margin-top: max(8px, calc(16 * var(--review-pixel) - 0.5 * var(--persona-progress-tighten)));
+      row-gap: max(6px, calc(10 * var(--review-pixel) - 0.25 * var(--persona-progress-tighten)));
+    }
+  }
+
+  .persona-spotlight-card {
+    gap: max(3px, calc(6 * var(--review-pixel) - 0.15 * var(--persona-progress-tighten)));
+    padding-block: max(
+      9px,
+      calc(20 * var(--review-pixel) - 0.45 * var(--persona-progress-tighten))
+    );
+  }
+
+  .persona-spotlight-portrait {
+    --persona-progress-portrait-size: calc(
+      max(58px, calc(112 * var(--review-pixel) - 2.4 * var(--persona-progress-tighten))) -
+        var(--persona-progress-short-space)
+    );
+    width: var(--persona-progress-portrait-size);
+    height: var(--persona-progress-portrait-size);
+    margin-bottom: max(2px, calc(6 * var(--review-pixel) - 0.18 * var(--persona-progress-tighten)));
+  }
+
+  .persona-spotlight-badge {
+    margin-top: max(2px, calc(6 * var(--review-pixel) - 0.15 * var(--persona-progress-tighten)));
+  }
+
+  .persona-spotlight-detail-inner {
+    padding-block: max(
+      7px,
+      calc(14 * var(--review-pixel) - 0.45 * var(--persona-progress-tighten))
+    );
+  }
+
+  .persona-spotlight-facts {
+    margin-top: max(5px, calc(10px - 0.35 * var(--persona-progress-tighten)));
+  }
+
+  .persona-spotlight-stories {
+    margin-top: max(3px, calc(8px - 0.35 * var(--persona-progress-tighten)));
+    padding-top: max(3px, calc(8px - 0.35 * var(--persona-progress-tighten)));
+  }
+}
+
+@media (width >= 64rem) and (height < 720px) {
+  .persona-spotlight-stories {
+    max-block-size: max(48px, calc(100dvh - 526px - var(--persona-progress-notice-space, 0px)));
+    overflow-y: auto;
+  }
+}
+
 @keyframes persona-spotlight-slide {
   from {
     transform: translateX(var(--spotlight-slide, 0px));
