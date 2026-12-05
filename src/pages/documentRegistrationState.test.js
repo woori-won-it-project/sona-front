@@ -102,14 +102,16 @@ describe('document registration state', () => {
 
     await expect(submission.submit(request)).rejects.toMatchObject({ code: 'FILE_TOO_LARGE' });
     await expect(submission.submit(request)).rejects.toMatchObject({ code: 'ERR_NETWORK' });
-    await expect(submission.submit(request)).rejects.toMatchObject({
-      code: 'REGISTRATION_UNCONFIRMED',
+    await expect(submission.submit(request).catch(registrationFailure)).resolves.toEqual({
+      uncertain: true,
+      message:
+        '앞서 이 파일로 보낸 등록 요청의 응답을 확인하지 못했어요. 검수 목록에서 새 검수가 생겼는지 확인해 주세요.',
     });
     vi.resetModules();
     const reloaded = await import('./documentRegistrationState');
     const reopened = reloaded.createRegistrationSubmission('response-loss-test');
     await expect(reopened.submit(request)).rejects.toMatchObject({
-      code: 'REGISTRATION_UNCONFIRMED',
+      code: 'REGISTRATION_PREVIOUS_ATTEMPT_UNCONFIRMED',
     });
     expect(createReview).toHaveBeenCalledTimes(2);
     expect(storage.size).toBe(1);
@@ -122,6 +124,19 @@ describe('document registration state', () => {
       }),
     ).resolves.toEqual({ reviewId: 501 });
     expect(storage.size).toBe(1);
+  });
+
+  it.each([
+    { code: 'ERR_NETWORK' },
+    { code: 'ECONNABORTED' },
+    { code: 'REGISTRATION_UNCONFIRMED' },
+    { status: 500, code: 'INTERNAL_ERROR' },
+  ])('shows the initial unconfirmed result for $code', (error) => {
+    expect(registrationFailure(error)).toEqual({
+      uncertain: true,
+      message:
+        '파일 등록 응답을 확인하지 못했어요. 검수 목록에서 새 검수가 생겼는지 확인해 주세요.',
+    });
   });
 
   it.each(['FILE_TOO_LARGE', 'INVALID_FILE_TYPE', 'REQUIRED_DOCUMENT_MISSING'])(
