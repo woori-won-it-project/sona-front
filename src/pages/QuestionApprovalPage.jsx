@@ -842,7 +842,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
                   : '이 문항의 기준답안이 승인되었습니다.'
                 : hasDraft
                   ? '응답과 근거를 확인하셨나요? 선택한 답변을 검토한 뒤 승인해 주세요.'
-                  : 'AI가 생성한 답안을 확인하고, 필요하면 변경한 뒤 승인해 주세요.'}
+                  : 'AI가 추천한 답안과 근거를 검토하고, 필요시 수정한 후 승인해 주세요.'}
           </p>
           {feedback && (
             <p role="alert" className="mt-1 text-[#dc2626]">

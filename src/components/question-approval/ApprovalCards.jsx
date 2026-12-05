@@ -48,7 +48,7 @@ export function ApprovalAnswerOptions({ options, answer, recommended, disabled, 
             </span>
             {aiAnswer && (
               <span id={recommendationId} className="approval-recommendation">
-                AI 생성 응답
+                AI 추천 답안
               </span>
             )}
           </label>
