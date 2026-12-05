@@ -88,10 +88,6 @@
     inset 0 -4px 5px #293f560d;
 }
 
-.approval-heading {
-  margin-bottom: calc(21 * var(--review-pixel));
-}
-
 .approval-heading h1 {
   font-weight: 700;
   color: var(--color-text);
@@ -108,10 +104,6 @@
 .approval-heading .clay-review-steps {
   flex-wrap: wrap;
   gap: calc(12 * var(--review-pixel));
-}
-
-.approval-heading > div:has(.clay-review-steps) {
-  margin-top: calc(4 * var(--review-pixel));
 }
 
 .review-workspace:has(.question-approval) > div > header .sona-clay {
@@ -335,10 +327,6 @@
     grid-template-rows: minmax(0, 1fr);
   }
 
-  .approval-heading > div:first-child {
-    padding-inline-start: calc(32 * var(--review-pixel));
-  }
-
   .approval-heading .clay-review-steps {
     width: calc(451 * var(--review-pixel));
     justify-content: space-between;
@@ -368,11 +356,7 @@
   }
 
   .question-approval {
-    padding-block: 12px;
-  }
-
-  .approval-heading {
-    margin-bottom: 12px;
+    padding-block-end: 12px;
   }
 
   .approval-heading h1 {
@@ -435,7 +419,7 @@
     font-size: calc(12px * var(--sona-font-scale));
   }
 
-  .review-workspace:has(.question-approval) > aside img {
+  .review-workspace:has(.question-approval) > aside img:where(:not(.document-sidebar-logout img)) {
     display: none;
   }
 
@@ -456,11 +440,7 @@
 
 @media (width < 64rem) and (height < 500px) {
   .question-approval {
-    padding-block: 8px;
-  }
-
-  .approval-heading {
-    margin-bottom: 8px;
+    padding-block-end: 8px;
   }
 
   .approval-heading .clay-review-steps {

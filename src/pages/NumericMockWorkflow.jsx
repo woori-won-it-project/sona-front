@@ -506,6 +506,7 @@ export default function NumericMockWorkflow({ section }) {
       }
       sidebarStyle={section === 'approval' ? 'clay' : undefined}
       sidebarFooter={section === 'approval' ? <ApprovalLogout mock /> : undefined}
+      alignWorkflowHeading
       contentClassName={
         section === 'approval'
           ? 'question-approval workflow-enter'
@@ -515,8 +516,8 @@ export default function NumericMockWorkflow({ section }) {
       <header
         className={
           section === 'approval'
-            ? 'approval-heading flex flex-wrap items-start justify-between gap-2'
-            : 'persona-page-heading'
+            ? 'approval-heading review-design-heading'
+            : 'persona-page-heading review-design-heading'
         }
       >
         <div>
@@ -524,18 +525,18 @@ export default function NumericMockWorkflow({ section }) {
             {heading}
           </h1>
           {description && (
-            <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
+            <p className="text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
               {description}
             </p>
           )}
         </div>
-        {section === 'approval' ? (
-          <div className="mt-[calc(8*var(--review-pixel))]">
-            <ReviewSteps steps={steps} current={approvalStep} clay />
-          </div>
-        ) : (
-          <ReviewSteps steps={steps} current={personaStep} clay />
-        )}
+        <div className="review-design-steps">
+          <ReviewSteps
+            steps={steps}
+            current={section === 'approval' ? approvalStep : personaStep}
+            clay
+          />
+        </div>
       </header>
       <div
         className={'flex min-w-0 flex-col ' + (section === 'approval' ? 'approval-workarea' : '')}

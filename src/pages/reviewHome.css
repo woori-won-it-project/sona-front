@@ -4,6 +4,10 @@
   font-size: calc(13 * var(--u) * var(--sona-font-scale));
 }
 
+.review-home-active {
+  --review-active-card-height: calc(156 * var(--u));
+}
+
 @media (width >= 64rem) {
   .review-workspace.review-workspace-scroll > .review-workspace-body > .review-home-content {
     overflow: hidden;
@@ -32,7 +36,13 @@
     flex-direction: column;
   }
 
+  .review-home-history {
+    margin-top: calc(24 * var(--u) + 4 * var(--workspace-room));
+  }
+
+  .review-history-panel > [role='table']:only-child,
   .review-home-history .review-history-scroll {
+    flex: 1;
     min-height: 0;
   }
 
@@ -44,6 +54,25 @@
     & > img[width='292'] {
       left: calc(50% + 8 * var(--review-pixel));
     }
+  }
+}
+
+@media (width >= 64rem) and (height < 720px) {
+  .review-home-active {
+    margin-top: calc(15 * var(--u));
+  }
+
+  .review-home-active .review-home-list,
+  .review-home-history .review-history-panel {
+    margin-top: calc(8 * var(--u));
+  }
+
+  .review-home-history {
+    margin-top: calc(12 * var(--u));
+  }
+
+  .review-home-history .review-history-panel {
+    padding-block: calc(8 * var(--u));
   }
 }
 
@@ -99,15 +128,11 @@
   padding-inline-start: calc(27 * var(--review-pixel));
 }
 
-.review-home-sidebar-footer .document-logout-icon {
-  position: absolute;
-  inset-inline-start: calc(16 * var(--review-pixel));
-}
-
 .history-grid {
   display: grid;
   grid-template-columns: minmax(0, 415fr) minmax(0, 246fr) minmax(calc(111 * var(--u)), 238fr);
   padding-inline: calc(17 * var(--u)) calc(24 * var(--u));
+  font-size: calc(14 * var(--u) * var(--sona-font-scale));
 }
 
 .review-history-header,
@@ -160,14 +185,21 @@
     inset 0 -2px 3px var(--clay-shade);
 }
 .review-home-lounge {
+  --review-lounge-padding-start: calc(22 * var(--u) + var(--workspace-room));
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: calc(16 * var(--u));
   min-height: calc(198 * var(--u) + 6 * var(--workspace-room));
-  padding: calc(22 * var(--u)) calc(32 * var(--u));
+  padding: var(--review-lounge-padding-start) var(--review-heading-inset) calc(22 * var(--u));
   border-radius: calc(22 * var(--u));
   background: var(--color-selected);
+}
+
+.review-home-lounge > :first-child {
+  align-self: start;
+  margin-block-start: calc(var(--review-heading-offset) - var(--review-lounge-padding-start));
 }
 
 .review-home-lounge img[width='296'] {
@@ -177,13 +209,7 @@
 
 @media (width >= 64rem) {
   .review-home-lounge {
-    padding-block: calc(22 * var(--u) + var(--workspace-room))
-      calc(9 * var(--u) + var(--workspace-room));
-  }
-
-  .review-home-lounge > :first-child {
-    align-self: start;
-    margin-block-start: calc(10 * var(--u));
+    padding-block-end: calc(9 * var(--u) + var(--workspace-room));
   }
 
   .review-home-lounge img[width='296'] {

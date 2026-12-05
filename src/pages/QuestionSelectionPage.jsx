@@ -115,24 +115,25 @@ function QuestionSelection({ reviewId, mock, scenario, homePath, getApprovalPath
       sidebarStyle="clay"
       sidebarFooter={<ApprovalLogout mock={mock} disabled={busy} />}
       contentClassName="question-selection workflow-enter"
+      alignWorkflowHeading
     >
       <div className="[--q:var(--review-pixel)] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:pl-[calc(32*var(--q))]">
+        <div className="review-design-heading">
           <div className="min-w-0">
             <h1 className="text-[length:calc(38*var(--q)*var(--sona-font-scale))] leading-[calc(45*var(--q))] font-bold">
               검증 질문 선택
             </h1>
-            <p className="mt-[calc(4*var(--q))] text-[length:calc(14*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] text-(color:--color-sub-text)">
+            <p className="text-[length:calc(14*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] text-(color:--color-sub-text)">
               {mock && scenario === 'numeric'
                 ? '상품의 보장 기간, 횟수, 금액 등 숫자로 답하는 검증 질문을 선택해 주세요.'
                 : '분석 결과를 바탕으로 실험에 사용할 검증 질문을 선택해 주세요.'}
             </p>
           </div>
-          <div className="lg:w-[calc(444*var(--q))]">
+          <div className="review-design-steps">
             <ReviewSteps clay steps={steps} current="05 검증 질문 선택" />
           </div>
         </div>
-        <div className="mt-[calc(20*var(--q))] grid gap-[calc(20*var(--q))] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,564fr)_minmax(0,396fr)] lg:grid-rows-[minmax(0,1fr)]">
+        <div className="grid gap-[calc(20*var(--q))] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,564fr)_minmax(0,396fr)] lg:grid-rows-[minmax(0,1fr)]">
           <QuestionList
             list={list}
             ready={selection.ready}

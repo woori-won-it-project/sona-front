@@ -105,7 +105,7 @@ export default function SegmentsView({
             >
               가구 형태
             </span>
-            <div className="flex min-w-0 flex-wrap gap-[calc(6*var(--r))]">
+            <div className="flex min-w-0 flex-wrap gap-x-[11px] gap-y-[calc(6*var(--r))]">
               {[[null, '전체'], ...HOUSEHOLDS].map(([key, label]) => (
                 <button
                   key={label}
@@ -149,7 +149,7 @@ export default function SegmentsView({
             {grid.map((row) => [
               <span
                 key={row.age}
-                className={`flex items-center justify-center text-[length:calc(13*var(--r)*var(--sona-font-scale))] font-semibold ${muted}`}
+                className={`flex items-center justify-center text-[length:calc(13*var(--r)*var(--sona-font-scale))] font-semibold whitespace-nowrap ${muted}`}
               >
                 {ageLabel(row.age)}
               </span>,
@@ -165,7 +165,7 @@ export default function SegmentsView({
                     onClick={() =>
                       setSelected(pressed ? null : { age: cell.age, literacy: cell.literacy })
                     }
-                    className="report-segment-cell grid content-center justify-items-center gap-px rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(13*var(--r))] leading-tight focus-visible:outline-2 focus-visible:-outline-offset-5 focus-visible:outline-(--color-text)"
+                    className="report-segment-cell grid content-center justify-items-center gap-px rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(17.5*var(--r))] leading-tight focus-visible:outline-2 focus-visible:-outline-offset-5 focus-visible:outline-(--color-text)"
                     style={heat(cell.value, bands, countMetric)}
                   >
                     <span className="text-[length:calc(max(16px,calc(20*var(--r)))*var(--sona-font-scale))] font-bold tabular-nums">
@@ -189,7 +189,7 @@ export default function SegmentsView({
         </p>
       </section>
       {selectedCell && (
-        <section className="grid min-w-0 gap-[calc(12*var(--r))] py-[calc(10*var(--r))]">
+        <section className="report-segment-personas grid min-w-0 gap-[calc(12*var(--r))] py-[calc(10*var(--r))]">
           <div className="flex flex-wrap items-center gap-x-[calc(12*var(--r))] gap-y-[calc(6*var(--r))]">
             <h2 className={cardTitle}>
               {ageLabel(selectedCell.age)} · 금융지식 {literacyLabel(selectedCell.literacy)}
@@ -204,6 +204,7 @@ export default function SegmentsView({
               <PersonaCard
                 key={p.reviewPersonaId}
                 persona={p}
+                portraitSize={64}
                 questions={report.questions}
                 to={paths.segmentPersona(p.reviewPersonaId, segmentReturnSearch(search))}
               />
@@ -223,7 +224,7 @@ export default function SegmentsView({
         ].map(([label, field, pairs]) => (
           <section
             key={field}
-            className={`${panel} grid gap-[calc(5*var(--r))] px-[calc(18*var(--r))] py-[calc(12*var(--r))]`}
+            className={`${panel} grid content-start gap-[calc(9*var(--r))] px-[calc(18*var(--r))] py-[calc(13*var(--r))]`}
           >
             <h2 className="text-[length:calc(15*var(--r)*var(--sona-font-scale))] font-semibold">
               {label}

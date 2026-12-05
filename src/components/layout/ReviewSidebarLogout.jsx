@@ -48,7 +48,7 @@ export default function ReviewSidebarLogout({ mock, disabled, onBeforeLogout, on
         <span aria-hidden="true" className="document-logout-icon">
           <FigmaImage src={clayLogout} alt="" />
         </span>
-        {signOut.isPending ? '로그아웃 중…' : '로그아웃'}
+        <span>{signOut.isPending ? '로그아웃 중…' : '로그아웃'}</span>
       </button>
     </div>
   );

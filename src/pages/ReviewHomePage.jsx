@@ -34,7 +34,7 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
   return (
     <li
       data-review-position={review.reviewId}
-      className="workflow-control review-home-hover flex min-h-[calc(140*var(--u))] min-w-0 flex-col gap-[calc(11*var(--u))] rounded-[calc(16*var(--u))] bg-(--color-surface) py-[calc(15*var(--u))] pr-[calc(22*var(--u))] pl-[calc(20*var(--u))]"
+      className="workflow-control review-home-hover flex min-h-(--review-active-card-height) min-w-0 flex-col gap-[calc(14*var(--u))] rounded-[calc(16*var(--u))] bg-(--color-surface) py-[calc(19*var(--u))] pr-[calc(22*var(--u))] pl-[calc(20*var(--u))]"
     >
       <div className="min-w-0 pr-[calc(6*var(--u))]">
         <p
@@ -43,7 +43,7 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
         >
           {name}
         </p>
-        <div className="mt-[calc(8*var(--u))] flex justify-between gap-2 pr-[calc(4*var(--u))] leading-[calc(16*var(--u))] text-[#526e88]">
+        <div className="mt-[calc(9*var(--u))] flex justify-between gap-2 pr-[calc(4*var(--u))] leading-[calc(16*var(--u))] text-[#526e88]">
           <span className="flex min-w-0 items-center gap-[calc(6*var(--u))]">
             <span className="truncate">
               최근 작업 · {review.analysisFailed ? '분석 미완료' : stageLabel(review.currentStep)}
@@ -63,7 +63,7 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
           </span>
         </div>
         <div
-          className="mt-[calc(10*var(--u))] h-[calc(6*var(--u))] overflow-hidden rounded-full bg-[#e4edf6]"
+          className="mt-[calc(12*var(--u))] h-[calc(6*var(--u))] overflow-hidden rounded-full bg-[#e4edf6]"
           role={review.progress == null ? undefined : 'progressbar'}
           aria-label={name + ' 검수 진행률'}
           aria-valuenow={review.progress}
@@ -196,9 +196,9 @@ function ReviewHistory({ reviews, onReport, busy }) {
           <div role="rowgroup" className="review-history-header shrink-0 overflow-hidden">
             <div
               role="row"
-              className="history-grid h-[calc(32*var(--u))] items-center rounded-[calc(8*var(--u))] bg-(--color-selected) font-medium"
+              className="history-grid min-h-[calc(35*var(--u))] items-center rounded-[calc(8*var(--u))] bg-(--color-selected) font-medium"
             >
-              <span role="columnheader" className="lg:pl-[calc(64*var(--u))]">
+              <span role="columnheader" className="pl-[calc(32*var(--u))]">
                 파일명
               </span>
               <span role="columnheader" className="text-center">
@@ -212,17 +212,17 @@ function ReviewHistory({ reviews, onReport, busy }) {
           <div
             role="rowgroup"
             tabIndex={0}
-            className="review-history-scroll max-h-[calc(168*var(--u))] min-w-0 overflow-y-auto overscroll-y-contain lg:max-h-none"
+            className="review-history-scroll max-h-[calc(189*var(--u))] min-w-0 overflow-y-auto overscroll-y-contain lg:max-h-none"
           >
             {reviews.map((review) => (
               <div
                 key={review.reviewId}
                 role="row"
-                className="history-grid workflow-control review-home-hover min-h-[calc(56*var(--u))] items-center border-b border-(--color-selected)"
+                className="history-grid workflow-control review-home-hover min-h-[calc(63*var(--u))] items-center border-b border-(--color-selected) py-[calc(4*var(--u))]"
               >
                 <span
                   role="cell"
-                  className="flex min-w-0 items-center gap-[calc(12*var(--u))] text-[length:calc(14*var(--u)*var(--sona-font-scale))] text-[#173657]"
+                  className="flex min-w-0 items-center gap-[calc(12*var(--u))] text-[length:calc(15*var(--u)*var(--sona-font-scale))] text-[#173657]"
                 >
                   <FigmaImage
                     src={documentIcon}
@@ -231,11 +231,11 @@ function ReviewHistory({ reviews, onReport, busy }) {
                     height={20}
                     className="size-[calc(20*var(--u))] shrink-0 object-contain"
                   />
-                  <span className="grid min-w-0">
+                  <span className="grid min-w-0 flex-1">
                     <span className="truncate" title={filename(review)}>
                       {filename(review)}
                     </span>
-                    <span className="truncate text-[length:calc(12*var(--u)*var(--sona-font-scale))] text-(color:--color-sub-text)">
+                    <span className="truncate text-[length:calc(12.6*var(--u)*var(--sona-font-scale))] text-(color:--color-sub-text)">
                       {reviewMeta(review).replace(/ \d{2}:\d{2}$/, '')}
                     </span>
                   </span>
@@ -481,7 +481,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       <span aria-hidden="true">＋</span> 새 문서 등록하기
     </>
   );
-  const createClass = action + ' mt-[calc(24*var(--u))] min-w-[calc(163*var(--u))]';
+  const createClass = action + ' mt-(--review-heading-content-gap) min-w-[calc(163*var(--u))]';
 
   return (
     <ReviewWorkspaceLayout
@@ -494,6 +494,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       homeCurrent
       headerAction={false}
       contentClassName="review-home-content"
+      alignWorkflowHeading
       scrollContent
       sidebarStyle="clay"
       sidebarFooter={
@@ -506,7 +507,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
             <h1 className="text-[length:calc(38*var(--u)*var(--sona-font-scale))] leading-[calc(45*var(--u))] font-bold">
               검수 홈
             </h1>
-            <p className="mt-[calc(4*var(--u))] text-[length:calc(15*var(--u)*var(--sona-font-scale))] leading-[calc(18*var(--u))] text-(color:--color-text)">
+            <p className="mt-(--review-heading-copy-gap) text-[length:calc(15*var(--u)*var(--sona-font-scale))] leading-[calc(18*var(--u))] text-(color:--color-text)">
               진행 중인 검수와 이전 검수 결과를 확인하세요.
             </p>
             {replacement ? (
@@ -579,7 +580,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
                 <div
                   tabIndex={active.length > 2 ? 0 : undefined}
                   data-scrollable={active.length > 2}
-                  className="review-home-list mt-[calc(14*var(--u))] overflow-y-auto sm:max-h-[calc(140*var(--u)+clamp(0px,(100dvh-780px)/5,140px))]"
+                  className="review-home-list mt-[calc(14*var(--u))] overflow-y-auto sm:max-h-[calc(var(--review-active-card-height)+clamp(0px,(100dvh-780px)/5,140px))]"
                 >
                   <ul className="grid gap-[calc(16*var(--u))] sm:grid-cols-2">
                     {active.map((review) => (

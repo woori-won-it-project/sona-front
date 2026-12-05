@@ -251,7 +251,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
         : 'text-(color:--color-processing-text)';
   return (
     <section
-      className="workflow-control analysis-motion mt-[calc(20*var(--review-pixel))] grid overflow-hidden rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) sm:grid-cols-[minmax(0,1fr)_calc(296*var(--review-pixel))] lg:min-h-[calc(224*var(--review-pixel))]"
+      className="workflow-control analysis-motion grid overflow-hidden rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) sm:grid-cols-[minmax(0,1fr)_calc(296*var(--review-pixel))] lg:min-h-[calc(224*var(--review-pixel))]"
       aria-label="문서 분석 상태"
       data-state={kind}
       data-progress={kind === 'complete' ? progress : undefined}
@@ -444,6 +444,7 @@ function AnalysisProgress({ reviewId, mock, scenario, homeScenario, intent, resu
       homePath={busy ? undefined : homePath}
       sidebarStyle="clay"
       contentClassName="analysis-progress-content"
+      alignWorkflowHeading
       sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={busy} />}
       headerAction={false}
     >

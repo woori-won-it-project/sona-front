@@ -233,7 +233,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
         </div>
       )}
       <ol
-        className={`${scroll} workflow-swap revision-question-list -m-1 grid gap-[calc(12*var(--review-pixel))] p-1`}
+        className={`${scroll} workflow-swap revision-question-list -m-1 grid auto-rows-max gap-[calc(12*var(--review-pixel))] p-1`}
       >
         {questions.map(
           ({
@@ -250,7 +250,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
           }) => (
             <li
               key={questionId}
-              className="revision-question-card workflow-control relative flex min-h-[calc(86*var(--review-pixel))] min-w-0 items-center gap-[calc(18*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(23*var(--review-pixel))] py-3"
+              className="revision-question-card workflow-control relative grid min-h-[calc(98*var(--review-pixel))] min-w-0 grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-[calc(18*var(--review-pixel))] gap-y-3 rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(23*var(--review-pixel))] py-5 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto]"
             >
               <RevisionCheckbox
                 aria-label={`Q${number} 선택`}
@@ -263,11 +263,11 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
                   );
                 }}
               />
-              <span className="shrink-0 rounded-xl bg-(--color-selected) px-3 py-2 text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] font-medium text-(color:--color-link)">
+              <span className="rounded-xl bg-(--color-selected) px-3 py-2 text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] font-medium whitespace-nowrap text-(color:--color-link)">
                 Q{number}
               </span>
-              <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] font-medium wrap-anywhere text-(color:--color-hover)">
-                {questionText}
+              <span className="min-w-0 text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] font-medium wrap-anywhere break-keep text-(color:--color-hover)">
+                <span className="block">{questionText}</span>
                 {(level ||
                   suggested ||
                   generating ||
@@ -276,7 +276,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
                   outcomes.has(questionId) ||
                   pendingIds.has(questionId) ||
                   eligibleIds.has(questionId)) && (
-                  <span className="mt-1 flex flex-wrap items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] font-normal text-(color:--color-sub-text)">
+                  <span className="mt-[calc(6*var(--review-pixel))] flex flex-wrap items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] font-normal text-(color:--color-sub-text) [&>span]:max-w-full [&>span]:min-w-0">
                     {LEVEL_TONES[level] && (
                       <span
                         className={`rounded px-1.5 py-0.5 font-semibold ${LEVEL_TONES[level][1]}`}
@@ -321,7 +321,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
               </span>
               <Link
                 data-tone="primary"
-                className="workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(134*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold after:absolute after:inset-0"
+                className="workflow-control workflow-press sona-clay col-span-full inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(134*var(--review-pixel))] items-center justify-center justify-self-end rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold after:absolute after:inset-0 sm:col-auto"
                 to={getQuestionPath(questionId)}
                 aria-label={`Q${number} 수정 문구 보기`}
               >

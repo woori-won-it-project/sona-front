@@ -281,15 +281,18 @@ function PersonaConfiguration({
       homePath={starting || executing ? undefined : homePath}
       headerStart={headerStart}
       contentClassName="persona-workspace"
+      alignWorkflowHeading
     >
       {screen === 'experiment' ? (
-        <div className="workflow-enter">
+        <div className="persona-experiment-progress workflow-enter">
           <div>
-            <div className="persona-page-heading">
+            <div className="persona-page-heading review-design-heading">
               <div>
                 <PersonaExperimentHeading headingRef={heading} />
               </div>
-              <ReviewSteps clay steps={steps} current={currentStep} />
+              <div className="review-design-steps">
+                <ReviewSteps clay steps={steps} current={currentStep} />
+              </div>
             </div>
             <PersonaExperimentStatus
               experiment={experiment}
@@ -308,16 +311,18 @@ function PersonaConfiguration({
       ) : (
         <div className="persona-configure workflow-enter">
           <div className="persona-configure-content min-h-0">
-            <div className="persona-page-heading">
+            <div className="persona-page-heading review-design-heading">
               <div>
                 <h1 ref={heading} tabIndex={-1} className="review-design-title focus:outline-none">
                   실험 페르소나 선택
                 </h1>
-                <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
+                <p className="text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
                   보험상품 이해도 검증에 참여할 페르소나를 선택해 주세요.
                 </p>
               </div>
-              <ReviewSteps clay steps={steps} current={currentStep} />
+              <div className="review-design-steps">
+                <ReviewSteps clay steps={steps} current={currentStep} />
+              </div>
             </div>
             {restoring && <QueryNotice query={recovery} label="실험 상태" />}
             <QueryNotice query={review} label="검수" />

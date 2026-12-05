@@ -18,10 +18,10 @@ const resultTone = {
   critical: 'result-critical',
 };
 
-export function Pill({ tone = 'gray', children }) {
+export function Pill({ tone = 'gray', className = '', children }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-[calc(9*var(--r))] py-[calc(2*var(--r))] text-[length:calc(12*var(--r)*var(--sona-font-scale))] leading-tight font-semibold whitespace-nowrap ${tones[tone]}`}
+      className={`inline-flex items-center rounded-full px-[calc(9*var(--r))] py-[calc(2*var(--r))] text-[length:calc(12*var(--r)*var(--sona-font-scale))] leading-tight font-semibold whitespace-nowrap ${tones[tone]} ${className}`}
     >
       {children}
     </span>

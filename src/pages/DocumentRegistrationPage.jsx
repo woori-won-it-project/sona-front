@@ -248,6 +248,7 @@ function DocumentRegistration({
       homePath={homePath}
       viewTransition={workflowMotionAllowed()}
       contentClassName="document-registration"
+      alignWorkflowHeading
       sidebarStyle="clay"
       sidebarFooter={<ReviewSidebarLogout mock={mock} disabled={uploading} />}
     >
@@ -265,7 +266,7 @@ function DocumentRegistration({
         </div>
       </div>
 
-      <div className="mt-[calc(20*var(--review-pixel))]">
+      <div>
         {(hasErrors || failure || (restored && detail.isError)) && (
           <div className="mb-[calc(16*var(--review-pixel))] grid gap-[calc(8*var(--review-pixel))]">
             {fileAlerts.map((alert) => (
