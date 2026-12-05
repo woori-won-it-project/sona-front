@@ -1,5 +1,28 @@
 /** 09 수정 제안 화면 계산 (이슈 #47). 화면 컴포넌트와 나눠 두어 테스트한다 */
 
+export function canSelectRevisionQuestion(question) {
+  return (
+    !question.suggested &&
+    !question.generating &&
+    !question.sourceUnavailableReason &&
+    question.generationStatus !== 'SUCCEEDED'
+  );
+}
+
+export function revisionProgressLabel(questions) {
+  const generating = questions.filter((question) => question.generating).length;
+  const completed = questions.filter(
+    ({ suggested, generating, generationStatus }) =>
+      !generating &&
+      generationStatus !== 'FAILED' &&
+      (suggested || generationStatus === 'SUCCEEDED'),
+  ).length;
+
+  if (!generating) return `수정 문구 생성 완료 ${completed} / ${questions.length}개`;
+  if (!completed) return `수정 문구 생성 중 ${generating}개`;
+  return `생성 완료 ${completed}개 · 생성 중 ${generating}개`;
+}
+
 /** 서버 change_type (sona-server SPEC 7.7) → 화면 라벨 */
 export const CHANGE_LABELS = {
   WARNING_FIRST: '경고 먼저',

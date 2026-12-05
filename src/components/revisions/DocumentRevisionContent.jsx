@@ -6,7 +6,13 @@ import documentIcon from '@/assets/figma-icons/approval-document.png';
 import warningIcon from '@/assets/figma-icons/revision-warning.png';
 import { useRevisionQuestion } from '@/hooks/useDocumentRevision';
 import { reconnectingMessage, useReconnecting } from '@/hooks/statusPolling';
-import { changeLabel, diffText, evidenceLine } from '@/pages/documentRevisionState';
+import {
+  canSelectRevisionQuestion,
+  changeLabel,
+  diffText,
+  evidenceLine,
+  revisionProgressLabel,
+} from '@/pages/documentRevisionState';
 
 const LEVEL_TONES = {
   RISK: ['위험', 'bg-[#fdecec] text-[#c62828]'],
@@ -148,27 +154,19 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
   const outcomes = new Map(bulk.data?.map(({ questionId, outcome }) => [questionId, outcome]));
   const pendingIds = new Set(revision.bulkTargets.map(({ questionId }) => questionId));
   const eligible = questions.filter(
-    ({ suggested, generating, sourceUnavailableReason, generationStatus, questionId }) =>
-      !suggested &&
-      !generating &&
-      !sourceUnavailableReason &&
-      generationStatus !== 'SUCCEEDED' &&
-      outcomes.get(questionId) !== 'NO_SOURCE',
+    (question) =>
+      canSelectRevisionQuestion(question) && outcomes.get(question.questionId) !== 'NO_SOURCE',
   );
   const eligibleIds = new Set(eligible.map(({ questionId }) => questionId));
-  const selected = questions.filter(({ questionId }) => selectedIds.includes(questionId));
-  const allSelected = questions.length > 0 && selected.length === questions.length;
+  const selected = eligible.filter(({ questionId }) => selectedIds.includes(questionId));
+  const allSelected = eligible.length > 0 && selected.length === eligible.length;
   const blocked = bulkInFlight || individualInFlight || bulk.isError;
 
-  function submit(targets) {
-    setSelectedIds((current) =>
-      current.filter((id) => !targets.some(({ questionId }) => questionId === id)),
-    );
-    void generateBulk(targets);
+  function submit() {
+    if (blocked || !selected.length) return;
+    setSelectedIds([]);
+    void generateBulk(selected);
   }
-
-  const accepted = bulk.data?.filter(({ outcome }) => outcome === 'ACCEPTED').length ?? 0;
-  const excluded = (bulk.data?.length ?? 0) - accepted;
 
   if (!questions.length)
     return (
@@ -184,38 +182,27 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
           className={clayAction}
           data-tone="mist"
           aria-pressed={allSelected}
-          disabled={blocked}
+          disabled={blocked || !eligible.length}
           onClick={() =>
-            setSelectedIds(allSelected ? [] : questions.map(({ questionId }) => questionId))
+            setSelectedIds(allSelected ? [] : eligible.map(({ questionId }) => questionId))
           }
         >
           {allSelected ? '전체 선택 해제' : '전체 선택'}
         </button>
         <button
           type="button"
-          className={clayAction}
+          className={clayAction + ' shrink-0 whitespace-nowrap'}
           data-tone="mist"
           disabled={blocked || !selected.length}
-          onClick={() => submit(selected)}
+          onClick={submit}
         >
-          선택 문항 생성 ({selected.length})
-        </button>
-        <button
-          type="button"
-          className={clayAction}
-          data-tone="primary"
-          disabled={blocked || !eligible.length}
-          onClick={() => submit(eligible)}
-        >
-          전체 수정 제안 생성
+          선택 문항 수정 문구 생성 ({selected.length})
         </button>
         <span
           role="status"
           className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)"
         >
-          {bulkInFlight
-            ? '수정 제안 요청을 접수하고 있어요.'
-            : bulk.data && `접수 ${accepted}개 · 제외 ${excluded}개`}
+          {revisionProgressLabel(questions)}
         </span>
       </div>
       {bulk.isError && (
@@ -254,9 +241,10 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
             >
               <RevisionCheckbox
                 aria-label={`Q${number} 선택`}
-                checked={selectedIds.includes(questionId)}
-                disabled={blocked}
+                checked={eligibleIds.has(questionId) && selectedIds.includes(questionId)}
+                disabled={blocked || !eligibleIds.has(questionId)}
                 onChange={(event) => {
+                  if (blocked || !eligibleIds.has(questionId)) return;
                   const checked = event.target.checked;
                   setSelectedIds((current) =>
                     checked ? [...current, questionId] : current.filter((id) => id !== questionId),

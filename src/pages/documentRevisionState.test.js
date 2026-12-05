@@ -1,8 +1,49 @@
 import { describe, expect, it, vi } from 'vitest';
 import { toRevisionDetail, toRevisionQuestion } from '../api/documentRevision';
-import { changeLabel, diffText, evidenceLine } from './documentRevisionState';
+import {
+  canSelectRevisionQuestion,
+  changeLabel,
+  diffText,
+  evidenceLine,
+  revisionProgressLabel,
+} from './documentRevisionState';
 
 const join = (segments) => segments.map((s) => s.text).join('');
+
+describe('09 수정 문구 일괄 선택', () => {
+  it('미생성 문항과 재시도 가능한 실패 문항만 선택할 수 있다', () => {
+    const questions = [
+      { questionId: '1' },
+      { questionId: '2', suggested: true },
+      { questionId: '3', generating: true },
+      { questionId: '4', generationStatus: 'SUCCEEDED' },
+      { questionId: '5', generationStatus: 'FAILED' },
+      { questionId: '6', generationStatus: 'FAILED', suggested: true },
+      { questionId: '7', sourceUnavailableReason: 'EXCERPT_UNAVAILABLE' },
+    ];
+
+    expect(questions.filter(canSelectRevisionQuestion).map(({ questionId }) => questionId)).toEqual(
+      ['1', '5'],
+    );
+  });
+
+  it('접수 건수와 무관하게 전체 목록의 생성 중·완료 상태를 집계한다', () => {
+    const pending = {};
+    const generating = { generating: true };
+    const completed = { suggested: true, generationStatus: 'SUCCEEDED' };
+    const failed = { suggested: true, generationStatus: 'FAILED' };
+
+    expect(revisionProgressLabel(Array(7).fill(pending))).toBe('수정 문구 생성 완료 0 / 7개');
+    expect(revisionProgressLabel([generating, generating, pending, failed])).toBe(
+      '수정 문구 생성 중 2개',
+    );
+    expect(revisionProgressLabel([completed, completed, generating, failed])).toBe(
+      '생성 완료 2개 · 생성 중 1개',
+    );
+    expect(revisionProgressLabel([completed, failed, pending])).toBe('수정 문구 생성 완료 1 / 3개');
+    expect(revisionProgressLabel(Array(7).fill(completed))).toBe('수정 문구 생성 완료 7 / 7개');
+  });
+});
 
 describe('09 수정 제안 화면 계산 (이슈 #47)', () => {
   it('바꾸기 전/후를 이으면 원문·수정문이 그대로 나온다', () => {
