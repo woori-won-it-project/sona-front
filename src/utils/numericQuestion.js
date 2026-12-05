@@ -11,6 +11,9 @@
 // Match the interrogative slot and its unit together. Fixed numbers are conditions.
 const slots =
   /얼마(?:나)?|며칠(?:째)?|몇\s*(만\s*원|천\s*원|억\s*원|원|개월|달|일|년|주|시간|분|회|차례|번|%|퍼센트(?:포인트)?|프로|세|살|개|건|명|종)(?=$|[\s?!.,;]|째|부터|까지|인가|입니까|이에|이야|이니|예요|인지|이고|이며|을|를|씩|당)/gu;
+// 묻는 말의 단위 뒤에 서술어가 띄어쓰기 없이 붙은 경우 ("몇번지급되나요"). 실험 문장으로 쓰이니 띄어 쓰게 한다
+const gluedSlot =
+  /몇\s*(?:만\s*원|천\s*원|억\s*원|원|개월|달|일|년|주|시간|분|회|차례|번|%|퍼센트|프로|세|살|개|건|명|종)(?:지급|받|나오|나와|보장|되|돼)/u;
 const units = {
   원: ['amount', '원'],
   천원: ['amount', '원'],
@@ -60,8 +63,9 @@ function metric(text) {
   return result?.type ?? null;
 }
 
+// 묻는 말 뒤에 '~인지/~는지'를 붙여 돌려 묻는 질문 ("몇 번 지급되는지 궁금합니다", "~인지 알 수 있을까요?")
 const metaInquiry =
-  /(?:얼마|며칠|몇\s*(?:일|개월|년|회|번|%|퍼센트|세|개|건)).{0,10}(?:인지|는지|하는지).{0,25}(?:안내되|명시되|기재되|확인할\s*수\s*있|알\s*수\s*있)/u;
+  /(?:얼마|며칠|몇\s*(?:일|개월|년|회|번|%|퍼센트|세|개|건)).{0,10}(?:인지|는지|하는지).{0,25}(?:안내되|명시되|기재되|확인할\s*수\s*있|알\s*수\s*있|궁금|알고\s*싶)/u;
 const shortEnding = /(?:은|는|이|가|을|를)(?:요)?$/u;
 const endingMetric = new RegExp(
   '(?:' +
@@ -71,8 +75,11 @@ const endingMetric = new RegExp(
     ')$',
   'u',
 );
-const questionEnding =
-  /(?:나요|가요|까요|니까|습니까|죠|는가|인가|돼요|있어요|없어요|예요|이에요|이야|이니)$/u;
+// 묻는 말(몇·얼마·며칠)이 있을 때 질문으로 인정하는 어미: 존댓말(~요, ~죠, ~니까)과 ~는가/~인가.
+// 반말(~야, ~니, ~나), 말줄임(~임), 어미 없음, '~는지요'는 ending 으로 막는다.
+// 묻는 말이 없는 확인형("1000만원이겠죠?", "91일째 맞나요?")은 이 검사까지 오지 않는다
+const questionEnding = /(?:요|죠|니까|습니까|는가|인가)$/u;
+const indirectEnding = /(?:는|인|은|던)지요$/u;
 
 function shortMetric(text) {
   const trimmed = text.trim();
@@ -119,20 +126,21 @@ export function classifyNumericQuestion(text) {
   )
     return { issue: 'compound' };
 
-  if (metaInquiry.test(sentence)) return { issue: 'format' };
+  if (metaInquiry.test(sentence)) return { issue: 'indirect' };
   if (!matches.length) {
-    return shortMetric(sentence) ?? { issue: 'format' };
+    if (gluedSlot.test(sentence)) return { issue: 'spacing' };
+    // 묻는 말 없이 항목 이름으로 끝나는 말줄임("최대 보장기간은?")도 리포트 문장이 되도록 존댓말 질문을 요구한다
+    return shortMetric(sentence) ? { issue: 'ending' } : { issue: 'format' };
   }
 
   const [slot] = matches;
   const before = sentence.slice(0, slot.index);
   const after = sentence.slice(slot.index + slot[0].length);
   // A slot can stand alone or govern the question, including a relative start day.
-  if (
-    (!questionEnding.test(sentence) && !/^\s*(?:까지|부터|이상|이하)?\s*$/u.test(after)) ||
-    /^\s*(?:라는|인\s|인지를|인지도|인지에)/u.test(after)
-  )
-    return { issue: 'format' };
+  if (/^\s*(?:라는|인\s|인지를|인지도|인지에)/u.test(after)) return { issue: 'format' };
+  // 묻는 말은 있는데 질문 어미 없이 끝난 경우 ("몇 % 지급?", "얼마 지급?")
+  // 묻는 말로 끝나는 말줄임("얼마?", "몇 번까지?")도 리포트에 그대로 쓰이니 존댓말 어미를 요구한다
+  if (!questionEnding.test(sentence) || indirectEnding.test(sentence)) return { issue: 'ending' };
   if (slot[1]) return numericUnit(slot[1]);
   if (slot[0].startsWith('며칠')) return numericUnit('일');
   const type = metric(before);

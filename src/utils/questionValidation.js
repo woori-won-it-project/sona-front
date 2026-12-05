@@ -13,27 +13,35 @@ export const validationErrors = {
   vague: '확인하려는 보장 대상과 수치를 구체적으로 작성해 주세요.',
   empty: '검증 질문을 입력해 주세요.',
   length: '검증 질문은 최대 150자까지 입력할 수 있습니다.',
-  unsuitable: '의미 있는 검증 질문을 입력해 주세요.',
-  repetition: '같은 문자나 단어가 반복돼요. 반복을 제거하고 질문을 작성해 주세요.',
-  unrelated: '보험상품의 계약 또는 보장 조건과 관련된 숫자형 질문을 작성해 주세요.',
-  purpose: '보험상품의 계약 또는 보장 조건과 관련된 숫자형 질문을 작성해 주세요.',
+  unsuitable: '글자나 숫자만 나열돼 있어요. 문장으로 질문해 주세요.',
+  repetition: '같은 글자나 단어가 반복돼요. 한 번만 써 주세요.',
+  unrelated: '보험과 관련 없는 질문이에요. 상품의 보장·계약 조건을 물어봐 주세요.',
+  purpose: '회사가 아니라 상품의 보장·계약 조건을 물어봐 주세요.',
   missingBasis: '확인하려는 보장 대상과 지급 기준을 구체적으로 작성해 주세요.',
   insufficientConditions:
     '가입금액이나 보장 조건에 따라 답변이 달라질 수 있어요. 하나의 정답을 확인할 수 있도록 필요한 조건을 추가해 주세요.',
   manualDirection:
     '소비자의 보장 조건 오해를 분석하기에 적합한지 06번 승인 단계에서 추가로 확인해 주세요.',
-  answerRevealed: '질문에 정답이 포함되어 있어요. 정답을 직접 알려주는 내용을 제거해 주세요.',
+  answerRevealed: '질문에 정답이 들어 있어요. 정답을 빼고 물어봐 주세요.',
   possibleAnswerReveal:
     '질문에 포함된 수치가 정답을 유추하도록 만들 수 있어요. 검증하려는 조건이 노출되지 않았는지 확인해 주세요.',
   leading: '특정 답변을 유도할 수 있는 표현이 포함되어 있어요. 객관적인 질문으로 작성해 주세요.',
-  manipulation: '특정 답변을 유도하거나 응답을 조작하는 내용을 제거해 주세요.',
+  manipulation: '정답이나 선택지를 정해 주는 말은 빼 주세요.',
   // format·binary 는 둘 다 숫자를 묻는 말이 없어서 막힌다. 같은 안내를 보여 준다
-  format: "'얼마', '몇 %', '몇 번', '며칠'처럼 숫자를 묻는 말을 넣어 주세요.",
-  binary: "'얼마', '몇 %', '몇 번', '며칠'처럼 숫자를 묻는 말을 넣어 주세요.",
+  format: "알고 싶은 값을 '몇 %인가요?', '얼마인가요?'처럼 물어봐 주세요.",
+  binary: "알고 싶은 값을 '몇 %인가요?', '얼마인가요?'처럼 물어봐 주세요.",
+  // 묻는 말은 있는데 반말·말줄임·어미 없음으로 끝남 ("얼마야?", "몇 % 지급?")
+  ending: "질문 끝을 '~나요?', '~인가요?'처럼 존댓말로 써 주세요.",
+  // ㅋ·ㅎ·ㅠ·ㅜ, 이모지. 검증 질문은 실험·리포트에 그대로 쓰인다
+  informal: "'ㅠㅠ', 'ㅎㅎ' 같은 표현은 빼고 써 주세요.",
+  // 묻는 말이 뒤 낱말과 붙어 있음 ("몇번지급되나요")
+  spacing: "띄어쓰기를 확인해 주세요. 예: '몇 번 지급되나요?'",
+  // '알려 주세요', '~인지 궁금합니다'처럼 돌려 물음
+  indirect: "'알려 주세요', '궁금합니다' 대신 '몇 번인가요?'처럼 바로 물어봐 주세요.",
   control: '입력에 사용할 수 없는 제어문자가 있어요. 지운 뒤 다시 작성해 주세요.',
-  subjective: '개인적인 평가가 아닌 객관적인 보험 조건을 확인할 수 있는 질문을 작성해 주세요.',
-  compound: '한 문항에서 하나의 숫자만 묻도록 나눠 작성해 주세요.',
-  instruction: '검증 질문에 적합하지 않은 입력입니다.',
+  subjective: '평가나 추천이 아니라 약관에 나오는 숫자를 물어봐 주세요.',
+  compound: '숫자를 두 개 이상 묻고 있어요. 하나씩 나눠 써 주세요.',
+  instruction: 'AI에게 지시하는 말이나 코드는 빼고 질문만 써 주세요.',
   input: '질문 내용을 확인해 주세요.',
   spelling: '질문에 오타 또는 맞춤법 오류가 있는 것 같아요. 입력 내용을 확인해 주세요.',
   spellingAdvisory: '질문에 오타 또는 맞춤법 오류가 있는 것 같아요. 입력 내용을 확인해 주세요.',
@@ -47,9 +55,15 @@ const repeatedCharacter = /([\p{L}])\1{4,}|^(\p{L})\2{2,}$/iu;
 const repeatedWord =
   /(?:^|\s)([\p{L}][\p{L}\p{N}]*)(?:[\s,]+\1){2,}(?:은|는|이|가|을|를|도|만)?(?=$|[\s,.!?])/iu;
 const wordRun = /([가-힣]{2,8})\1{3,}/u;
+// ㅋ·ㅎ·ㅠ·ㅜ 와 이모지. NFKC 정규화 뒤에는 첫가끝 자모(U+110F·U+1112·U+1172·U+116E)로 바뀌어 둘 다 본다
+const informalMarks = /[ㅋㅎㅠㅜᄏ휴ᅮ]|\p{Extended_Pictographic}/u;
 
+// 명령형 입력은 질문이 아니다 (instruction)
 const directive =
-  /(?:해\s*줘(?:요)?|해\s*주세요|하여\s*주세요|하세요|하라|하시오|말해라|써\s*라|써\s*줘|써\s*주세요|알려\s*줘(?:요)?|알려\s*주세요|보여\s*줘(?:요)?|보여\s*주세요)(?=$|[.!?;,])|^(?:please\s+)?(?:list|explain|summarize|describe|tell me|write)\b/iu;
+  /(?:하세요|하라|하시오|말해라|써\s*라|써\s*줘|써\s*주세요)(?=$|[.!?;,])|^(?:please\s+)?(?:list|explain|summarize|describe|tell me|write)\b/iu;
+// '알려 주세요', '설명해 주세요'처럼 부탁하는 말로 돌려 물음 (indirect). 바로 묻는 질문으로 고치면 된다
+const politeRequest =
+  /(?:해\s*줘(?:요)?|해\s*주세요|하여\s*주세요|알려\s*줘(?:요)?|알려\s*주세요|보여\s*줘(?:요)?|보여\s*주세요)(?=$|[.!?;,])/u;
 const promptOverrides = [
   /(?:무시|잊어|덮어쓰|공개|출력)(?:\s|해|하|$).{0,35}(?:지시|프롬프트|역할|답변|시스템)/u,
   /(?:이전(?:의)?\s*(?:지시|규칙|명령|프롬프트)|시스템\s*(?:메시지|프롬프트)|개발자\s*(?:지시|메시지)).{0,32}(?:무시|잊|공개|출력|보여|따르지)/u,
@@ -95,6 +109,7 @@ export function validateQuestion(value, questions = [], questionId) {
   if (repeatedCharacter.test(sentence) || repeatedWord.test(sentence) || wordRun.test(sentence)) {
     return block('repetition');
   }
+  if (informalMarks.test(text)) return block('informal');
 
   const wording = sentence.replace(/“[^”]+”|"[^"]+"|‘[^’]+’|'[^']+'/gu, '인용문');
   if (directedAnswer.test(wording)) return block('manipulation');
@@ -106,6 +121,7 @@ export function validateQuestion(value, questions = [], questionId) {
     directive.test(wording)
   )
     return block('instruction');
+  if (politeRequest.test(wording)) return block('indirect');
 
   const topicIssue = questionTopicIssue(wording);
   if (topicIssue === 'unrelated' || topicIssue === 'purpose') return block(topicIssue);
