@@ -209,7 +209,7 @@ function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
                 ? '기준답안이 변경되었습니다. 변경된 답안을 다시 승인해 주세요.'
                 : current.correctOptionId !== current.recommendedOptionId
                   ? '응답과 근거를 확인하셨나요? 선택한 답변을 검토한 뒤 승인해 주세요.'
-                  : '세 가지 숫자형 답안 중 하나를 선택하고 승인해 주세요.'}
+                  : 'AI가 추천한 답안과 근거를 검토한 후 적절한 답안을 선택하여 승인해 주세요.'}
         </p>
         {allApproved ? (
           <button
