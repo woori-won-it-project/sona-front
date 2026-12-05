@@ -452,7 +452,7 @@ export function ApprovalDetail({
                 )}
                 {item.aiReferenceAnswer === value && (
                   <span className="approval-option-recommendation approval-meta-text col-span-full row-start-2 self-end justify-self-end rounded-[calc(6*var(--review-pixel))] bg-(--approval-ivory) px-[calc(8*var(--review-pixel))] py-[calc(2*var(--review-pixel))] text-center">
-                    AI 생성 응답
+                    AI 추천 답안
                   </span>
                 )}
               </label>
