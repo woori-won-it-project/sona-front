@@ -73,7 +73,7 @@ export function ReviewProgressBar({ value, label, smooth = false, timeline }) {
       </div>
       <span
         aria-hidden="true"
-        className="min-w-[4ch] text-right text-[length:calc(13*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] font-medium text-(color:--color-processing-text) tabular-nums"
+        className="min-w-[4ch] text-right text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(18*var(--review-pixel))] font-medium text-(color:--color-processing-text) tabular-nums"
       >
         {percent == null ? null : `${percent}%`}
       </span>
@@ -84,14 +84,14 @@ export function ReviewProgressBar({ value, label, smooth = false, timeline }) {
 export function ReviewProgressCopy({ activeTitle, activeDescription, titles, descriptions }) {
   return (
     <>
-      <h2 className="mt-[calc(18*var(--review-pixel))] grid min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel))] leading-[1.22] font-semibold break-keep text-(color:--color-processing-text)">
+      <h2 className="mt-[calc(18*var(--review-pixel))] grid min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel)*var(--sona-font-scale))] leading-[1.22] font-semibold break-keep text-(color:--color-processing-text)">
         {titles.map((title) => (
           <span key={title} className="analysis-copy-layer" aria-hidden={title !== activeTitle}>
             {title}
           </span>
         ))}
       </h2>
-      <p className="mt-[calc(16*var(--review-pixel))] grid min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-(color:--color-sub-text)">
+      <p className="mt-[calc(16*var(--review-pixel))] grid min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))] leading-[1.4] break-keep text-(color:--color-sub-text)">
         {descriptions.map((description) => (
           <span
             key={description}

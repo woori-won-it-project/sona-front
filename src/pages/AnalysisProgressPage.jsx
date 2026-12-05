@@ -48,7 +48,7 @@ const mockProgressBeforeFinishing = 80;
 
 const advanceDelay = 2000;
 const actionClass =
-  'workflow-control workflow-press inline-flex h-[calc(38*var(--review-pixel))] min-w-[calc(117*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] sona-clay px-4 text-[length:calc(15*var(--review-pixel))] font-semibold text-white shadow-sm';
+  'workflow-control workflow-press inline-flex h-[calc(38*var(--review-pixel))] min-w-[calc(117*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] sona-clay px-4 text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))] font-semibold text-white shadow-sm';
 
 function getCard(
   { detail, write, completion, review, pending, failed, unconfirmed },
@@ -263,7 +263,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
         >
           <p
             className={
-              'analysis-status sona-clay flex h-[calc(34*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ' +
+              'analysis-status sona-clay flex h-[calc(34*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-medium ' +
               tone
             }
           >
@@ -295,7 +295,7 @@ function AnalysisCard({ card, refreshing, onAction }) {
                 <p
                   role="status"
                   data-reconnecting=""
-                  className="workflow-feedback mt-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] text-(color:--color-sub-text)"
+                  className="workflow-feedback mt-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)"
                 >
                   {reconnectingMessage}
                 </p>
@@ -305,14 +305,14 @@ function AnalysisCard({ card, refreshing, onAction }) {
             <>
               <h2
                 key={title}
-                className="workflow-enter mt-[calc(18*var(--review-pixel))] flex min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel))] leading-[1.22] font-semibold break-keep text-(color:--color-processing-text)"
+                className="workflow-enter mt-[calc(18*var(--review-pixel))] flex min-h-[calc(44*var(--review-pixel))] items-center text-[length:calc(30*var(--review-pixel)*var(--sona-font-scale))] leading-[1.22] font-semibold break-keep text-(color:--color-processing-text)"
               >
                 {title}
               </h2>
               {description && (
                 <p
                   key={description}
-                  className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel))] leading-[1.4] break-keep text-(color:--color-sub-text)"
+                  className="workflow-enter mt-[calc(16*var(--review-pixel))] flex min-h-[calc(24*var(--review-pixel))] items-center text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))] leading-[1.4] break-keep text-(color:--color-sub-text)"
                 >
                   {description}
                 </p>

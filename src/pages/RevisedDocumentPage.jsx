@@ -16,14 +16,14 @@ import backArrow from '@/assets/figma-icons/arrow-right.png';
 
 const card =
   'revised-document-panel rounded-[calc(20*var(--review-pixel))] p-[calc(21*var(--review-pixel))]';
-const heading = 'text-[length:calc(18*var(--review-pixel))] font-semibold';
+const heading = 'text-[length:calc(18*var(--review-pixel)*var(--sona-font-scale))] font-semibold';
 const buttonBase =
-  'workflow-control workflow-press sona-clay inline-flex min-h-[calc(40*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(16*var(--review-pixel))] text-center text-[length:calc(14*var(--review-pixel))] font-semibold disabled:cursor-not-allowed';
+  'workflow-control workflow-press sona-clay inline-flex min-h-[calc(40*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(16*var(--review-pixel))] text-center text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold disabled:cursor-not-allowed';
 
 function FileRow({ name, size, version }) {
   const format = fileFormat(name);
   return (
-    <div className="mt-[calc(12*var(--review-pixel))] grid min-h-[calc(52*var(--review-pixel))] grid-cols-[auto_minmax(0,1fr)] items-center gap-[calc(10*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] bg-(--color-selected) px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto]">
+    <div className="mt-[calc(12*var(--review-pixel))] grid min-h-[calc(52*var(--review-pixel))] grid-cols-[auto_minmax(0,1fr)] items-center gap-[calc(10*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] bg-(--color-selected) px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto]">
       <span className="flex items-center gap-[calc(6*var(--review-pixel))]">
         <FigmaImage
           src={documentIcon}
@@ -178,7 +178,7 @@ function Upload({ reviewId, experimentId, search }) {
             다시 시도
           </button>
         )}
-        <p className="mt-[calc(7*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] leading-[calc(16*var(--review-pixel))] text-(color:--color-sub-text)">
+        <p className="mt-[calc(7*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(16*var(--review-pixel))] text-(color:--color-sub-text)">
           최초 실험과 동일한 검증 질문과 페르소나로 수정 문서를 재실험해요.
         </p>
       </section>
@@ -191,7 +191,7 @@ function Upload({ reviewId, experimentId, search }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className={heading}>수정 상품설명서 등록</h2>
           {version && (
-            <span className="rounded-md bg-(--color-selected) px-2 py-1 text-[length:calc(13*var(--review-pixel))] font-medium text-(color:--color-link)">
+            <span className="rounded-md bg-(--color-selected) px-2 py-1 text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] font-medium text-(color:--color-link)">
               V{version} · 수정본
             </span>
           )}
@@ -227,7 +227,7 @@ function Upload({ reviewId, experimentId, search }) {
                   id="revised-file-validation"
                   key={validationMessage}
                   role={invalid ? 'alert' : 'status'}
-                  className={`workflow-feedback min-w-0 flex-1 text-[length:calc(13*var(--review-pixel))] ${invalid ? 'text-[#b91c1c]' : 'text-(color:--color-sub-text)'}`}
+                  className={`workflow-feedback min-w-0 flex-1 text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] ${invalid ? 'text-[#b91c1c]' : 'text-(color:--color-sub-text)'}`}
                 >
                   {validationMessage}
                 </p>
@@ -256,7 +256,7 @@ function Upload({ reviewId, experimentId, search }) {
               height={24}
               className="size-[calc(24*var(--review-pixel))]"
             />
-            <p className="text-[length:calc(15*var(--review-pixel))] text-(color:--color-sub-text)">
+            <p className="text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)">
               승인 문구를 반영한 PDF를 선택해 주세요.
             </p>
             <button
@@ -271,7 +271,7 @@ function Upload({ reviewId, experimentId, search }) {
               <p
                 id="revised-file-validation"
                 role="alert"
-                className="workflow-feedback text-[length:calc(13*var(--review-pixel))] text-[#b91c1c]"
+                className="workflow-feedback text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] text-[#b91c1c]"
               >
                 {dropError}
               </p>

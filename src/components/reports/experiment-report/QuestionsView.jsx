@@ -31,7 +31,9 @@ function QuestionBody({ question, personaCount }) {
   return (
     <div className="grid gap-[calc(18*var(--r))] px-[calc(18*var(--r))] pt-[calc(4*var(--r))] pb-[calc(22*var(--r))] lg:pl-[calc(76*var(--r))]">
       <section className="grid gap-[calc(8*var(--r))]">
-        <h3 className="text-[length:calc(14*var(--r))] font-bold">선택지별 응답 분포</h3>
+        <h3 className="text-[length:calc(14*var(--r)*var(--sona-font-scale))] font-bold">
+          선택지별 응답 분포
+        </h3>
         {question.options.map((o) => {
           const tone = o.correct
             ? 'result-correct'
@@ -42,7 +44,7 @@ function QuestionBody({ question, personaCount }) {
           return (
             <div
               key={o.key}
-              className="grid grid-cols-[calc(60*var(--r))_minmax(0,calc(204*var(--r)))_minmax(0,1fr)_calc(54*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(14*var(--r))] font-medium"
+              className="grid grid-cols-[calc(60*var(--r))_minmax(0,calc(204*var(--r)))_minmax(0,1fr)_calc(54*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(14*var(--r)*var(--sona-font-scale))] font-medium"
             >
               <span className="rounded-[calc(6*var(--r))] bg-(--color-selected) px-[calc(7*var(--r))] py-[calc(4*var(--r))] text-center font-semibold whitespace-nowrap text-(color:--color-link)">
                 보기 {o.key}
@@ -66,9 +68,11 @@ function QuestionBody({ question, personaCount }) {
       <div className="report-panel report-question-insights grid gap-[calc(20*var(--r))] p-[calc(20*var(--r))]">
         {wrong > 0 && (
           <section className="grid gap-[calc(8*var(--r))]">
-            <h3 className="text-[length:calc(14*var(--r))] font-bold">
+            <h3 className="text-[length:calc(14*var(--r)*var(--sona-font-scale))] font-bold">
               왜 틀렸을까?{' '}
-              <span className={`text-[length:calc(13*var(--r))] font-normal ${muted}`}>
+              <span
+                className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] font-normal ${muted}`}
+              >
                 틀린 {wrong}명을 원인별로 나눴어요
               </span>
             </h3>
@@ -85,36 +89,42 @@ function QuestionBody({ question, personaCount }) {
                     height={27.67}
                     className="h-[calc(27.67*var(--r))] w-auto object-contain"
                   />
-                  <strong className="text-[length:calc(22*var(--r))] tabular-nums">
+                  <strong className="text-[length:calc(22*var(--r)*var(--sona-font-scale))] tabular-nums">
                     {causeCount(question, key)}
-                    <small className={`text-[length:calc(13*var(--r))] font-medium ${muted}`}>
+                    <small
+                      className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] font-medium ${muted}`}
+                    >
                       명
                     </small>
                   </strong>
-                  <span className="text-[length:calc(14*var(--r))] font-semibold">
+                  <span className="text-[length:calc(14*var(--r)*var(--sona-font-scale))] font-semibold">
                     {CAUSES[key].title}
                   </span>
-                  <span className={`text-[length:calc(13*var(--r))] ${muted}`}>
+                  <span
+                    className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
+                  >
                     {CAUSES[key].detail}
                   </span>
                 </div>
               ))}
             </div>
             {question.causes?.unknown > 0 && (
-              <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
+              <p className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}>
                 {question.causes.unknown}명은 읽기 기록이 없어 원인을 나누지 못했어요.
               </p>
             )}
           </section>
         )}
         <section className="grid gap-[calc(8*var(--r))]">
-          <h3 className="text-[length:calc(14*var(--r))] font-bold">금융지식별 정답률</h3>
+          <h3 className="text-[length:calc(14*var(--r)*var(--sona-font-scale))] font-bold">
+            금융지식별 정답률
+          </h3>
           {LITERACY.map(([key, label]) => {
             const value = question.accuracyByLiteracy?.[key];
             return value == null ? null : (
               <div
                 key={key}
-                className="grid grid-cols-[calc(90*var(--r))_minmax(0,1fr)_calc(50*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r))]"
+                className="grid grid-cols-[calc(90*var(--r))_minmax(0,1fr)_calc(50*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r)*var(--sona-font-scale))]"
               >
                 <span>금융지식 {label}</span>
                 <Bar value={value} label={`금융지식 ${label} ${value}%`} />
@@ -126,11 +136,13 @@ function QuestionBody({ question, personaCount }) {
       </div>
       {evidence && (
         <section className="grid gap-[calc(8*var(--r))]">
-          <h3 className="text-[length:calc(14*var(--r))] font-bold">정답 근거 문장</h3>
-          <div className="grid gap-[calc(4*var(--r))] border-l-[3px] border-(--color-border) py-[calc(6*var(--r))] pl-[calc(12*var(--r))] text-[length:calc(14*var(--r))]">
+          <h3 className="text-[length:calc(14*var(--r)*var(--sona-font-scale))] font-bold">
+            정답 근거 문장
+          </h3>
+          <div className="grid gap-[calc(4*var(--r))] border-l-[3px] border-(--color-border) py-[calc(6*var(--r))] pl-[calc(12*var(--r))] text-[length:calc(14*var(--r)*var(--sona-font-scale))]">
             <p className="break-words">{evidence.text}</p>
             <p
-              className={`flex flex-wrap items-center gap-[calc(6*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}
+              className={`flex flex-wrap items-center gap-[calc(6*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
             >
               {evidence.readCount != null ? (
                 <span>
@@ -208,7 +220,7 @@ export default function QuestionsView({ report, openId, paths }) {
                 aria-expanded={open}
                 className="grid grid-cols-[calc(44*var(--r))_minmax(0,1fr)_calc(20*var(--r))] items-center gap-[calc(14*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] hover:bg-(--color-background) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(44*var(--r))_minmax(0,1fr)_minmax(0,calc(240*var(--r)))_calc(20*var(--r))]"
               >
-                <span className="text-[length:calc(18*var(--r))] font-bold text-(color:--color-link)">
+                <span className="text-[length:calc(18*var(--r)*var(--sona-font-scale))] font-bold text-(color:--color-link)">
                   Q{q.number}
                 </span>
                 <span className="grid min-w-0 gap-[calc(2*var(--r))]">
@@ -217,7 +229,7 @@ export default function QuestionsView({ report, openId, paths }) {
                     <Pill tone={LEVELS[q.level]?.tone}>{LEVELS[q.level]?.label}</Pill>
                   </b>
                   <span
-                    className={`text-[length:calc(13*var(--r))] wrap-anywhere break-keep ${muted} ${open ? '' : 'line-clamp-2'}`}
+                    className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] wrap-anywhere break-keep ${muted} ${open ? '' : 'line-clamp-2'}`}
                   >
                     {q.questionText}
                   </span>
@@ -235,7 +247,7 @@ export default function QuestionsView({ report, openId, paths }) {
                     critical={q.criticalCount}
                   />
                   <span
-                    className={`text-[length:calc(12.5*var(--r))] break-keep tabular-nums ${muted}`}
+                    className={`text-[length:calc(12.5*var(--r)*var(--sona-font-scale))] break-keep tabular-nums ${muted}`}
                   >
                     정답 {q.correctCount} · 일반 오답 {q.wrongCount}
                     {q.undeterminedCount > 0 ? ` · 판단 불가 ${q.undeterminedCount}` : ''} ·{' '}

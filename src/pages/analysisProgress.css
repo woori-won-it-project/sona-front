@@ -77,12 +77,12 @@
 .analysis-motion h2 {
   min-height: calc(30 * var(--review-pixel));
   margin-top: calc(10 * var(--review-pixel));
-  font-size: calc(21 * var(--review-pixel));
+  font-size: calc(21 * var(--review-pixel) * var(--sona-font-scale));
 }
 
 .analysis-motion h2 + p {
   margin-top: calc(6 * var(--review-pixel));
-  font-size: calc(14 * var(--review-pixel));
+  font-size: calc(14 * var(--review-pixel) * var(--sona-font-scale));
 }
 
 .analysis-magnifier {

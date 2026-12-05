@@ -57,12 +57,12 @@ export default function ReviewWorkspaceLayout({
   const account = useCurrentMember(mock, Boolean(footer));
   const member = account.isSuccess ? account.data : null;
   const logoClass =
-    'block px-[calc(12*var(--review-pixel))] pt-[calc(30*var(--review-pixel))] text-[length:calc(25*var(--review-pixel))] leading-[calc(30*var(--review-pixel))] font-bold';
+    'block px-[calc(12*var(--review-pixel))] pt-[calc(30*var(--review-pixel))] text-[length:calc(25*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(30*var(--review-pixel))] font-bold';
   return (
-    <div className="@container bg-(--color-surface) lg:grid lg:min-h-dvh lg:place-items-center">
+    <div className="@container min-h-dvh bg-(--color-background)">
       <div
         data-surface={clay ? 'clay' : undefined}
-        className={`review-workspace min-h-dvh bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid lg:min-h-[calc(780*var(--review-pixel))] lg:w-[calc(1280*var(--review-pixel))] ${scrollContent ? ' review-workspace-scroll' : ''}`}
+        className={`review-workspace min-h-dvh w-full bg-(--color-background) font-['Pretendard',sans-serif] text-(color:--color-text) lg:grid ${scrollContent ? ' review-workspace-scroll' : ''}`}
       >
         <aside
           className={`relative overflow-hidden px-[calc(12*var(--review-pixel))] ${clay ? 'review-sidebar-clay' : 'bg-(--color-navigation) text-white'}`}
@@ -82,7 +82,7 @@ export default function ReviewWorkspaceLayout({
               to={homePath}
               current={homeCurrent}
               viewTransition={viewTransition}
-              className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${clay ? (activeSection === 'home' ? 'review-sidebar-selected' : 'review-sidebar-resting') : activeSection === 'home' ? 'bg-white/12 font-bold' : 'font-medium text-(color:--color-border)'}`}
+              className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] ${clay ? (activeSection === 'home' ? 'review-sidebar-selected' : 'review-sidebar-resting') : activeSection === 'home' ? 'bg-white/12 font-bold' : 'font-medium text-(color:--color-border)'}`}
             >
               <FigmaImage
                 src={clay ? clayHome : homeWhite}
@@ -96,7 +96,7 @@ export default function ReviewWorkspaceLayout({
             <Destination
               to={reportDestination}
               viewTransition={viewTransition}
-              className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel))] ${clay ? (activeSection === 'report' ? 'review-sidebar-selected' : 'review-sidebar-resting') : activeSection === 'report' ? 'bg-white/12 font-bold' : 'font-medium text-(color:--color-border)'}`}
+              className={`flex min-h-[calc(46*var(--review-pixel))] items-center gap-[calc(14*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] text-left text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] ${clay ? (activeSection === 'report' ? 'review-sidebar-selected' : 'review-sidebar-resting') : activeSection === 'report' ? 'bg-white/12 font-bold' : 'font-medium text-(color:--color-border)'}`}
             >
               <FigmaImage
                 src={clay ? clayReport : reportIcon}
@@ -154,10 +154,10 @@ export default function ReviewWorkspaceLayout({
           </header>
           <main
             data-workflow-step={workflowStep}
-            className={`relative px-4 pt-[calc(19*var(--review-pixel))] pb-[calc(32*var(--review-pixel))] sm:px-6 lg:pr-[calc(48*var(--review-pixel))] lg:pl-[calc(40*var(--review-pixel))] ${contentClassName ?? ''}`}
+            className={`relative px-4 pt-[calc(19*var(--review-pixel)+var(--workspace-room))] pb-[calc(32*var(--review-pixel))] sm:px-6 ${contentClassName ?? ''}`}
           >
             {workflowStep && Number(workflowStep) < 8 && (
-              <div className="mb-4 overflow-x-auto pb-1 lg:absolute lg:top-[calc(48*var(--review-pixel))] lg:right-[calc(48*var(--review-pixel))] lg:mb-0 lg:flex lg:h-[calc(34*var(--review-pixel))] lg:w-[calc(444*var(--review-pixel))] lg:items-center lg:justify-center lg:pb-0">
+              <div className="mb-4 overflow-x-auto pb-1 lg:absolute lg:top-[calc(48*var(--review-pixel)+var(--workspace-room))] lg:right-(--workspace-scroll-gap) lg:mb-0 lg:flex lg:h-[calc(34*var(--review-pixel))] lg:w-[calc(444*var(--review-pixel))] lg:items-center lg:justify-center lg:pb-0">
                 <ReviewWorkflowSteps current={workflowStep} />
               </div>
             )}

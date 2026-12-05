@@ -1,7 +1,19 @@
 @import 'tailwindcss';
 @import './styles/workflowMotion.css';
 
+@theme inline {
+  --text-sm: calc(0.875rem * var(--sona-font-scale));
+  --text-lg: calc(1.125rem * var(--sona-font-scale));
+  --text-xl: calc(1.25rem * var(--sona-font-scale));
+  --text-2xl: calc(1.5rem * var(--sona-font-scale));
+  --text-5xl: calc(3rem * var(--sona-font-scale));
+}
+
 :root {
+  --sona-font-scale: 1.1;
+  --sona-scroll-gap: 8px;
+  --sona-scroll-gap-compact: 6px;
+
   --color-primary: #577a9e;
   --color-primary-button: #56799d;
   --color-hover: #496b8d;
@@ -57,6 +69,7 @@
   body {
     background: var(--color-background);
     color: var(--color-body);
+    font-size: calc(1rem * var(--sona-font-scale));
   }
 
   :is(input, select, textarea) {
@@ -76,7 +89,7 @@
   gap: calc(10 * var(--sona-action-unit, 1px));
   padding-inline: calc(16 * var(--sona-action-unit, 1px));
   border-radius: calc(10 * var(--sona-action-unit, 1px));
-  font-size: calc(14 * var(--sona-action-unit, 1px));
+  font-size: calc(14 * var(--sona-action-unit, 1px) * var(--sona-font-scale));
 }
 
 .sona-action:disabled {
@@ -162,8 +175,10 @@
 .sona-scrollbar {
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-accent) var(--color-selected);
+}
+
+:where(dialog.overflow-auto, dialog.overflow-y-auto) {
+  scrollbar-gutter: stable;
 }
 
 .sona-scrollbar:focus-visible {
@@ -171,29 +186,71 @@
   outline-offset: -2px;
 }
 
+:root {
+  --scrollbar-thumb: #a1b7cb;
+  --scrollbar-track: #e7edf3;
+  --scrollbar-thumb-hover: #89a4bd;
+  --scrollbar-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 6.5 5 3.5l3 3' fill='none' stroke='%23A1B7CB' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --scrollbar-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5 5 6.5l3-3' fill='none' stroke='%23A1B7CB' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
 @supports selector(::-webkit-scrollbar) {
-  .sona-scrollbar {
-    scrollbar-width: auto;
-    scrollbar-color: auto;
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
   }
 
-  .sona-scrollbar::-webkit-scrollbar {
-    width: 6px;
+  :where(
+    .sona-scrollbar,
+    .question-scroll,
+    .approval-list-scroll,
+    .review-home-list,
+    .review-history-header,
+    .review-history-scroll,
+    .persona-catalog-scroll,
+    .revision-scroll
+  )::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
   }
 
-  .sona-scrollbar::-webkit-scrollbar-track {
-    background: var(--color-selected);
-    border-radius: 6px;
-    margin-block: 4px;
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: var(--scrollbar-track);
+    border-radius: 999px;
   }
 
-  .sona-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--color-accent);
-    border-radius: 6px;
+  ::-webkit-scrollbar-thumb {
+    min-height: 18px;
+    min-width: 18px;
+    border-radius: 999px;
+    background: var(--scrollbar-thumb);
   }
 
-  .sona-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--color-primary);
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-button:single-button:vertical {
+    display: block;
+    height: 12px;
+    background: var(--scrollbar-track) center / 8px no-repeat;
+  }
+
+  ::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: var(--scrollbar-up);
+  }
+
+  ::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: var(--scrollbar-down);
   }
 }
 
@@ -213,14 +270,20 @@
     inset 0 -3px 4px var(--clay-shade);
 }
 
-.sona-clay[data-tone='primary'] {
+.sona-clay:is([data-tone='primary'], .report-clay-primary) {
   --clay-base: var(--color-primary-button);
   --clay-ink: var(--color-surface);
   --clay-hover: var(--color-hover);
   --clay-active: var(--color-active);
-  --clay-lift: #29405738;
-  --clay-shade: #29405747;
-  --clay-light: #ffffff5c;
+  --clay-lift: #2940572b;
+  --clay-shade: #29405730;
+  --clay-light: #ffffff2e;
+  border-radius: calc(13 * var(--login-pixel, var(--review-pixel, 1px)));
+  background-image: linear-gradient(180deg, #ffffff12, #ffffff04 48%, #2940570c);
+  box-shadow:
+    0 3px 7px var(--clay-lift),
+    inset 0 1px 2px var(--clay-light),
+    inset 0 -2px 3px var(--clay-shade);
 }
 
 .sona-clay[data-tone='danger'] {

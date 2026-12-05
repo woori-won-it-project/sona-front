@@ -17,7 +17,7 @@ export default function ReviewWorkflowSteps({ current }) {
   return (
     <ol
       aria-label="검수 단계"
-      className="flex items-center gap-[calc(14*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] whitespace-nowrap text-[#577a9e]"
+      className="flex items-center gap-[calc(14*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] whitespace-nowrap text-[#577a9e]"
     >
       {stages.slice(start, start + 3).map(([number, label], position) => (
         <Fragment key={number}>

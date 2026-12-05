@@ -39,7 +39,7 @@ const discardMessage = '저장하지 않은 답안 변경이 있어요. 변경 �
 export const approvalPanel = 'approval-panel';
 export const approvalGrid = 'approval-grid';
 export const approvalAction =
-  'workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(10*var(--review-pixel))] px-[calc(10*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium';
+  'workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(10*var(--review-pixel))] px-[calc(10*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-medium';
 export const approvalFooter =
   'approval-panel approval-footer flex min-h-[calc(94*var(--review-pixel))] flex-wrap items-start justify-end gap-[calc(8*var(--review-pixel))] px-[calc(24*var(--review-pixel))] pt-[calc(23*var(--review-pixel))] pb-[calc(18*var(--review-pixel))]';
 const titleOf = (question) => question.title || question.questionText;
@@ -78,7 +78,7 @@ export function ApprovalQuestionList({ questions, currentId, disabled, onSelect 
     >
       <h2
         id="selected-questions"
-        className="shrink-0 text-[length:calc(19*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] font-semibold"
+        className="shrink-0 text-[length:calc(19*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] font-semibold"
       >
         선택한 문항
       </h2>
@@ -100,7 +100,7 @@ export function ApprovalQuestionList({ questions, currentId, disabled, onSelect 
               >
                 <span className="approval-body-text w-full">{titleOf(question)}</span>
                 <span
-                  className="approval-status sona-clay grid min-h-[calc(24*var(--review-pixel))] w-[calc(68*var(--review-pixel))] place-items-center self-start rounded-[calc(8*var(--review-pixel))] px-[calc(6*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] leading-none font-semibold whitespace-nowrap"
+                  className="approval-status sona-clay grid min-h-[calc(24*var(--review-pixel))] w-[calc(68*var(--review-pixel))] place-items-center self-start rounded-[calc(8*var(--review-pixel))] px-[calc(6*var(--review-pixel))] text-[length:calc(12*var(--review-pixel)*var(--sona-font-scale))] leading-none font-semibold whitespace-nowrap"
                   data-tone={approved ? 'success' : undefined}
                 >
                   <span key={String(approved)} className="workflow-feedback">
@@ -379,7 +379,7 @@ export function ApprovalDetail({
           ' px-[calc(10*var(--review-pixel))] pt-[calc(13*var(--review-pixel))] pb-[calc(10*var(--review-pixel))]'
         }
       >
-        <p className="mx-[calc(10*var(--review-pixel))] flex items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] leading-[calc(22*var(--review-pixel))] text-(color:--color-sub-text)">
+        <p className="mx-[calc(10*var(--review-pixel))] flex items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(12*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(22*var(--review-pixel))] text-(color:--color-sub-text)">
           <span
             aria-hidden="true"
             className="h-[calc(12*var(--review-pixel))] w-[calc(3*var(--review-pixel))] shrink-0 rounded-[calc(1*var(--review-pixel))] bg-(--color-primary)"
@@ -434,7 +434,7 @@ export function ApprovalDetail({
                       )}
                     </span>
                     {number && (
-                      <span className="approval-option-number text-[length:calc(16*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] font-semibold">
+                      <span className="approval-option-number text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(20*var(--review-pixel))] font-semibold">
                         {number}
                       </span>
                     )}
@@ -485,11 +485,11 @@ export function MissingApprovalDialog({ missing, questions, onClose, onSelect })
     >
       <h2
         id="missing-title"
-        className="text-[length:calc(24*var(--review-pixel))] font-semibold text-(color:--color-hover)"
+        className="text-[length:calc(24*var(--review-pixel)*var(--sona-font-scale))] font-semibold text-(color:--color-hover)"
       >
         아직 승인하지 않은 문항이 있어요
       </h2>
-      <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-(color:--color-sub-text)">
+      <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)">
         아래 문항을 선택해 답안을 확인하고 승인해 주세요.
       </p>
       <ul className="mt-[calc(20*var(--review-pixel))] space-y-[calc(8*var(--review-pixel))]">
@@ -503,11 +503,13 @@ export function MissingApprovalDialog({ missing, questions, onClose, onSelect })
               }}
               className="approval-panel flex min-h-[calc(48*var(--review-pixel))] w-full items-center justify-between gap-[calc(12*var(--review-pixel))] rounded-[calc(8*var(--review-pixel))] px-[calc(14*var(--review-pixel))] py-2 text-left text-(color:--color-link)"
             >
-              <span className="min-w-0 text-[length:calc(14*var(--review-pixel))] leading-[calc(20*var(--review-pixel))] font-medium wrap-anywhere">
+              <span className="min-w-0 text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(20*var(--review-pixel))] font-medium wrap-anywhere">
                 문항 {questions.findIndex((item) => item.questionId === question.questionId) + 1} ·{' '}
                 {titleOf(question)}
               </span>
-              <span className="shrink-0 text-[length:calc(14*var(--review-pixel))]">검토하기</span>
+              <span className="shrink-0 text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]">
+                검토하기
+              </span>
             </button>
           </li>
         ))}
@@ -728,10 +730,10 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
     >
       <div className="approval-heading flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold">
+          <h1 className="text-[length:calc(32*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(45*var(--review-pixel))] font-semibold">
             검증 문항 승인
           </h1>
-          <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
+          <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
             AI가 제안한 기준답안과 약관 근거를 확인한 뒤 문항별로 승인하세요.
           </p>
         </div>
@@ -785,16 +787,16 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
             </p>
           ) : completedPanel ? (
             <div className="workflow-swap px-[calc(26*var(--review-pixel))] py-[calc(34*var(--review-pixel))] leading-[normal]">
-              <p className="text-[length:calc(15*var(--review-pixel))] text-(color:--color-correct-text)">
+              <p className="text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-correct-text)">
                 승인 완료
               </p>
-              <h2 className="mt-[calc(34*var(--review-pixel))] text-[length:calc(28*var(--review-pixel))] font-semibold">
+              <h2 className="mt-[calc(34*var(--review-pixel))] text-[length:calc(28*var(--review-pixel)*var(--sona-font-scale))] font-semibold">
                 선택한 문항을 모두 승인했어요.
               </h2>
-              <p className="mt-[calc(44*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-(color:--color-sub-text)">
+              <p className="mt-[calc(44*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)">
                 승인한 기준답안으로 페르소나의 응답을 채점해요.
               </p>
-              <p className="mt-[calc(23*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] text-(color:--color-sub-text)">
+              <p className="mt-[calc(23*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)">
                 다음 단계에서 실험에 참여할 페르소나를 선택하세요.
               </p>
             </div>
@@ -825,7 +827,7 @@ function QuestionApproval({ reviewId, mockContext, homeScenario, personaScenario
 
       <footer className={approvalFooter}>
         <div
-          className={`flex min-h-[calc(44*var(--review-pixel))] min-w-0 basis-full flex-col justify-center text-center leading-[normal] text-(color:--color-sub-text) sm:flex-1 ${allApproved ? 'text-[length:calc(15*var(--review-pixel))]' : 'text-[length:calc(14*var(--review-pixel))]'}`}
+          className={`flex min-h-[calc(44*var(--review-pixel))] min-w-0 basis-full flex-col justify-center text-center leading-[normal] text-(color:--color-sub-text) sm:flex-1 ${allApproved ? 'text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))]' : 'text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]'}`}
         >
           <p
             key={JSON.stringify([completedPanel, savedApproval, hasDraft])}

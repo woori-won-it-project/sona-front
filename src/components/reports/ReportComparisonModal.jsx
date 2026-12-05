@@ -95,10 +95,13 @@ export default function ReportComparisonModal({
       className={`${motion ? 'workflow-dialog' : ''} ${panel} m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[calc(440*var(--r))] overflow-y-auto p-[calc(22*var(--r))] text-(color:--color-text) backdrop:bg-(--color-text)/40`}
     >
       <form onSubmit={compare} className="flex min-h-[calc(210*var(--r))] flex-col">
-        <h2 id="report-comparison-title" className="text-[length:calc(20*var(--r))] font-semibold">
+        <h2
+          id="report-comparison-title"
+          className="text-[length:calc(20*var(--r)*var(--sona-font-scale))] font-semibold"
+        >
           실험 비교할 버전 선택
         </h2>
-        <div className="mt-[calc(22*var(--r))] grid grid-cols-2 gap-[calc(12*var(--r))] text-[length:calc(14*var(--r))]">
+        <div className="mt-[calc(22*var(--r))] grid grid-cols-2 gap-[calc(12*var(--r))] text-[length:calc(14*var(--r)*var(--sona-font-scale))]">
           <div>
             <p className={`${muted} font-medium`}>현재 버전</p>
             <p
@@ -133,7 +136,7 @@ export default function ReportComparisonModal({
           </label>
         </div>
         <p
-          className={`${muted} my-[calc(12*var(--r))] text-[length:calc(14*var(--r))]`}
+          className={`${muted} my-[calc(12*var(--r))] text-[length:calc(14*var(--r)*var(--sona-font-scale))]`}
           role={list.isError ? 'alert' : 'status'}
         >
           {list.isPending

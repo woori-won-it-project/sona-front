@@ -45,7 +45,7 @@ function QuestionSummary({ question }) {
   if (!hasCounts && !answer && !misconceptionText) return null;
 
   return (
-    <span className="text-[length:calc(13.5*var(--r))] leading-relaxed wrap-anywhere">
+    <span className="text-[length:calc(13.5*var(--r)*var(--sona-font-scale))] leading-relaxed wrap-anywhere">
       {hasCounts && (
         <>
           <b className="tabular-nums">
@@ -81,7 +81,7 @@ export default function SummaryView({ report, paths }) {
   const rankingTitle = `가장 높은 ${resultLabel[sort]}률 TOP3`;
   const weak = weakestCells(personas);
   return (
-    <div className="report-summary mt-[calc(14*var(--r))] grid gap-[calc(12*var(--r))] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
+    <div className="report-summary mt-[calc(14*var(--r)+var(--workspace-room))] grid gap-x-[calc(12*var(--r))] gap-y-[calc(12*var(--r)+var(--workspace-room)/2)] lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]">
       <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-3 lg:col-span-2">
         {[
           ['승인 문항', questions.length, '개', approvedIcon, 'questions'],
@@ -100,7 +100,7 @@ export default function SummaryView({ report, paths }) {
           <Link
             key={label}
             to={paths.view(view)}
-            className={`${panel} flex min-w-0 items-center justify-between gap-[calc(12*var(--r))] px-[calc(18*var(--r))] py-[calc(12*var(--r))] hover:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary)`}
+            className={`${panel} flex min-w-0 items-center justify-between gap-[calc(12*var(--r))] px-[calc(18*var(--r))] py-[calc(12*var(--r)+var(--workspace-room))] hover:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary)`}
           >
             <span className="flex min-w-0 items-center gap-[calc(8*var(--r))]">
               <FigmaImage
@@ -110,22 +110,26 @@ export default function SummaryView({ report, paths }) {
                 height={40}
                 className="size-[calc(40*var(--r))] shrink-0 object-contain"
               />
-              <span className="text-[length:calc(14*var(--r))] font-medium wrap-anywhere break-keep">
+              <span className="text-[length:calc(14*var(--r)*var(--sona-font-scale))] font-medium wrap-anywhere break-keep">
                 {label}
               </span>
             </span>
-            <strong className="max-w-[55%] min-w-0 text-right text-[length:calc(24*var(--r))] leading-tight wrap-anywhere tabular-nums">
+            <strong className="max-w-[55%] min-w-0 text-right text-[length:calc(24*var(--r)*var(--sona-font-scale))] leading-tight wrap-anywhere tabular-nums">
               {count}
-              <small className="ml-1 text-[length:calc(14*var(--r))] font-normal">{unit}</small>
+              <small className="ml-1 text-[length:calc(14*var(--r)*var(--sona-font-scale))] font-normal">
+                {unit}
+              </small>
             </strong>
           </Link>
         ))}
       </div>
       <section
         aria-label="핵심 지표"
-        className="report-panel report-metric grid content-center gap-[calc(10*var(--r))] rounded-[calc(22*var(--r))] bg-(--color-selected) px-[calc(22*var(--r))] pt-[calc(16*var(--r))] pb-[calc(12*var(--r))] lg:min-h-[calc(172*var(--r))]"
+        className="report-panel report-metric grid content-center gap-[calc(10*var(--r))] rounded-[calc(22*var(--r))] bg-(--color-selected) px-[calc(22*var(--r))] pt-[calc(16*var(--r))] pb-[calc(12*var(--r))] lg:min-h-[calc(172*var(--r)+6*var(--workspace-room))]"
       >
-        <h2 className="text-[length:calc(20*var(--r))] font-semibold">핵심 지표</h2>
+        <h2 className="text-[length:calc(20*var(--r)*var(--sona-font-scale))] font-semibold">
+          핵심 지표
+        </h2>
         <div className="grid gap-[calc(12*var(--r))] sm:grid-cols-2">
           {[
             [
@@ -139,13 +143,13 @@ export default function SummaryView({ report, paths }) {
               key={label}
               className="report-metric-value grid min-w-0 content-start gap-[calc(6*var(--r))]"
             >
-              <strong className="flex flex-wrap items-baseline gap-x-[calc(4*var(--r))] text-[length:calc(40*var(--r))] leading-tight font-bold tabular-nums">
+              <strong className="flex flex-wrap items-baseline gap-x-[calc(4*var(--r))] text-[length:calc(40*var(--r)*var(--sona-font-scale))] leading-tight font-bold tabular-nums">
                 {value}
-                <small className="text-[length:calc(17*var(--r))] font-medium whitespace-nowrap text-(color:--color-link)">
+                <small className="text-[length:calc(17*var(--r)*var(--sona-font-scale))] font-medium whitespace-nowrap text-(color:--color-link)">
                   {unit}
                 </small>
               </strong>
-              <span className="text-[length:calc(15*var(--r))] wrap-anywhere break-keep text-(color:--color-body)">
+              <span className="text-[length:calc(15*var(--r)*var(--sona-font-scale))] wrap-anywhere break-keep text-(color:--color-body)">
                 {label}
               </span>
             </div>
@@ -154,7 +158,7 @@ export default function SummaryView({ report, paths }) {
       </section>
       <section
         aria-label="가장 오해가 많은 고객"
-        className={`${panel} report-weakest grid min-w-0 grid-cols-[minmax(0,max-content)_minmax(calc(48*var(--r)),1fr)_max-content] content-start gap-[calc(8*var(--r))] px-[calc(18*var(--r))] py-[calc(14*var(--r))] text-[length:calc(13*var(--r))]`}
+        className={`${panel} report-weakest grid min-w-0 grid-cols-[minmax(0,max-content)_minmax(calc(48*var(--r)),1fr)_max-content] content-start gap-x-[calc(8*var(--r))] gap-y-[calc(8*var(--r)+var(--workspace-room)/2)] px-[calc(18*var(--r))] py-[calc(14*var(--r)+var(--workspace-room))] text-[length:calc(13*var(--r)*var(--sona-font-scale))]`}
       >
         <h2 className={`${cardTitle} col-span-full lg:mb-[calc(8*var(--r))]`}>
           가장 오해가 많은 고객
@@ -185,7 +189,7 @@ export default function SummaryView({ report, paths }) {
       </section>
       <section
         aria-label={rankingTitle}
-        className={`${panel} report-problems px-[calc(18*var(--r))] py-[calc(14*var(--r))] lg:col-span-2`}
+        className={`${panel} report-problems px-[calc(18*var(--r))] py-[calc(14*var(--r)+var(--workspace-room))] lg:col-span-2`}
       >
         <div className="mb-[calc(10*var(--r))] flex flex-wrap items-center justify-between gap-x-[calc(16*var(--r))] gap-y-2">
           <h2 className={cardTitle} aria-live="polite">
@@ -221,11 +225,11 @@ export default function SummaryView({ report, paths }) {
                   to={paths.question(q.questionId)}
                   className="group grid grid-cols-[calc(26*var(--r))_minmax(0,1fr)] items-start gap-x-[calc(12*var(--r))] gap-y-[calc(8*var(--r))] rounded-[calc(16*var(--r))] px-[calc(7*var(--r))] py-[calc(9*var(--r))] hover:bg-(--color-selected) focus-visible:bg-(--color-selected) focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:grid-cols-[calc(26*var(--r))_minmax(0,3fr)_minmax(0,2fr)]"
                 >
-                  <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">
+                  <span className="grid size-[calc(26*var(--r))] place-items-center self-start rounded-full bg-(--color-selected) text-[length:calc(13*var(--r)*var(--sona-font-scale))] font-bold text-(color:--color-link) group-hover:bg-(--color-secondary-hover) group-focus-visible:bg-(--color-secondary-hover)">
                     {i + 1}
                   </span>
                   <span className="grid min-w-0 gap-[calc(3*var(--r))] wrap-anywhere">
-                    <span className="flex min-h-[calc(26*var(--r))] flex-wrap items-center gap-x-[calc(8*var(--r))] text-[length:calc(15*var(--r))] font-bold group-hover:text-(color:--color-link)">
+                    <span className="flex min-h-[calc(26*var(--r))] flex-wrap items-center gap-x-[calc(8*var(--r))] text-[length:calc(15*var(--r)*var(--sona-font-scale))] font-bold group-hover:text-(color:--color-link)">
                       <span
                         className="tabular-nums"
                         style={{ minWidth: `${questionNumberWidth}ch` }}
@@ -238,7 +242,7 @@ export default function SummaryView({ report, paths }) {
                       {q.title && q.title !== q.questionText && <span>{q.title}</span>}
                     </span>
                     {q.questionText && (
-                      <span className="text-[length:calc(14*var(--r))] break-keep">
+                      <span className="text-[length:calc(14*var(--r)*var(--sona-font-scale))] break-keep">
                         {q.questionText}
                       </span>
                     )}
@@ -246,7 +250,7 @@ export default function SummaryView({ report, paths }) {
                   </span>
                   <span className="col-start-2 grid min-w-0 gap-[calc(5*var(--r))] self-center lg:col-start-3">
                     <span
-                      className={`text-right text-[length:calc(13*var(--r))] font-semibold tabular-nums ${sort === 'critical' ? 'text-(color:--report-result-critical-text)' : muted}`}
+                      className={`text-right text-[length:calc(13*var(--r)*var(--sona-font-scale))] font-semibold tabular-nums ${sort === 'critical' ? 'text-(color:--report-result-critical-text)' : muted}`}
                     >
                       {resultLabel[sort]}률{' '}
                       {total ? percentFormat.format(counts[sort] / total) : '–'}

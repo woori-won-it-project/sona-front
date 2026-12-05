@@ -5,14 +5,14 @@ import disputeIcon from '@/assets/figma-icons/approval-scales.png';
 import { canManageQuestion, questionTypes } from '@/pages/questionSelectionState';
 
 const action =
-  'workflow-control workflow-press sona-clay h-[calc(32*var(--q))] min-w-[calc(60*var(--q))] rounded-[calc(8*var(--q))] px-[calc(14*var(--q))] text-[length:calc(14*var(--q))] font-semibold';
+  'workflow-control workflow-press sona-clay h-[calc(32*var(--q))] min-w-[calc(60*var(--q))] rounded-[calc(8*var(--q))] px-[calc(14*var(--q))] text-[length:calc(14*var(--q)*var(--sona-font-scale))] font-semibold';
 const heading =
-  'text-[length:calc(18*var(--q))] leading-[calc(27*var(--q))] font-semibold text-(color:--question-ink)';
+  'text-[length:calc(18*var(--q)*var(--sona-font-scale))] leading-[calc(27*var(--q))] font-semibold text-(color:--question-ink)';
 const evidenceCard = 'question-card p-[calc(8*var(--q))]';
 const evidenceCardTitle =
-  'text-[length:calc(14*var(--q))] leading-[calc(23*var(--q))] font-semibold';
+  'text-[length:calc(14*var(--q)*var(--sona-font-scale))] leading-[calc(23*var(--q))] font-semibold';
 const evidenceCardBody =
-  'text-[length:calc(13*var(--q))] leading-[calc(22*var(--q))] text-[#48647d] not-first:mt-[calc(4*var(--q))]';
+  'text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(22*var(--q))] text-[#48647d] not-first:mt-[calc(4*var(--q))]';
 
 function QuestionItem({
   question,
@@ -51,7 +51,7 @@ function QuestionItem({
         </label>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <p className="flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(22*var(--q))]">
+            <p className="flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(22*var(--q))]">
               <span
                 aria-hidden="true"
                 className="h-[calc(12*var(--q))] w-[calc(3*var(--q))] shrink-0 rounded-xs bg-(--color-primary)"
@@ -60,14 +60,14 @@ function QuestionItem({
             </p>
             <span
               aria-hidden="true"
-              className="mr-[calc(2*var(--q))] text-[length:calc(12*var(--q))] text-(color:--color-sub-text) tabular-nums"
+              className="mr-[calc(2*var(--q))] text-[length:calc(12*var(--q)*var(--sona-font-scale))] text-(color:--color-sub-text) tabular-nums"
             >
               {String(number).padStart(2, '0')}
             </span>
           </div>
           <p
             id={titleId}
-            className="mt-[calc(9*var(--q))] text-[length:calc(16*var(--q))] leading-[calc(24*var(--q))] font-semibold wrap-anywhere text-(color:--question-ink) lg:pr-[calc(104*var(--q))]"
+            className="mt-[calc(9*var(--q))] text-[length:calc(16*var(--q)*var(--sona-font-scale))] leading-[calc(24*var(--q))] font-semibold wrap-anywhere text-(color:--question-ink) lg:pr-[calc(104*var(--q))]"
           >
             {question.text}
           </p>
@@ -136,7 +136,12 @@ export default function QuestionList({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pr-[calc(4*var(--q))] pl-[calc(5*var(--q))]">
         <div className="flex shrink-0 items-center gap-[calc(12*var(--q))]">
-          <h2 id="question-list-title" className={heading + ' whitespace-nowrap'}>
+          <h2
+            id="question-list-title"
+            className={
+              'text-[length:calc(21*var(--q))] leading-[calc(27*var(--q))] font-semibold whitespace-nowrap text-(color:--question-ink)'
+            }
+          >
             검증 질문
           </h2>
           <button
@@ -145,7 +150,7 @@ export default function QuestionList({
             aria-pressed={allSelected}
             onClick={onSelectAll}
             data-question-action="select-all"
-            className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] rounded-[calc(8*var(--q))] px-[calc(12*var(--q))] text-[length:calc(15*var(--q))] font-semibold whitespace-nowrap"
+            className="workflow-control workflow-press sona-clay h-[calc(33*var(--q))] rounded-[calc(10*var(--q))] px-[calc(10*var(--q))] text-[length:calc(15*var(--q))] font-medium whitespace-nowrap"
           >
             {allSelected ? '질문 선택 해지' : '질문 전체 선택'}
           </button>
@@ -156,13 +161,13 @@ export default function QuestionList({
           onClick={onAdd}
           data-tone="mist"
           data-question-action="add"
-          className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] min-w-[calc(128*var(--q))] rounded-[calc(8*var(--q))] px-2 text-[length:calc(15*var(--q))] font-semibold whitespace-nowrap"
+          className="workflow-control workflow-press sona-clay h-[calc(33*var(--q))] min-w-[calc(124*var(--q))] rounded-[calc(10*var(--q))] px-[calc(6*var(--q))] text-[length:calc(13.5*var(--q))] font-normal whitespace-nowrap"
         >
           {questions.some(({ type }) => type === 'MANUAL') ? '+ 질문 추가' : '+ 직접 질문 작성'}
         </button>
       </div>
       <div
-        className="question-scroll mt-[calc(10*var(--q))] min-h-0 overflow-y-auto px-[calc(4*var(--q))] pt-[calc(2*var(--q))] pb-[calc(5*var(--q))]"
+        className="question-scroll mt-[calc(10*var(--q))] min-h-0 overflow-y-auto pt-[calc(2*var(--q))] pr-(--sona-scroll-gap-compact) pb-[calc(5*var(--q))] pl-[calc(4*var(--q))]"
         aria-busy={list.isFetching}
       >
         {!ready && list.isFetching && (
@@ -184,7 +189,7 @@ export default function QuestionList({
           </div>
         )}
         {ready && questions.length === 0 && (
-          <p className="text-[length:calc(15*var(--q))] text-(color:--color-sub-text)">
+          <p className="text-[length:calc(15*var(--q)*var(--sona-font-scale))] text-(color:--color-sub-text)">
             자동으로 추천할 질문을 찾지 못했어요. 직접 질문을 작성해 주세요.
           </p>
         )}
@@ -208,7 +213,7 @@ export default function QuestionList({
 
 // 출처 줄: 본문보다 작고 연하게
 const evidenceSource =
-  'text-[length:calc(12*var(--q))] leading-[calc(18*var(--q))] text-(color:--color-sub-text) not-first:mt-[calc(4*var(--q))]';
+  'text-[length:calc(12*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] text-(color:--color-sub-text) not-first:mt-[calc(4*var(--q))]';
 
 // 참고 자료 영역 안의 드래그·클릭이 바깥(카드 선택·펼치기)으로 번지지 않게 한다
 const keepInside = (event) => event.stopPropagation();
@@ -245,7 +250,7 @@ export function ReferenceItem({ url }) {
     <li className="min-w-0 not-first:mt-[calc(10*var(--q))]">
       <p
         id={urlId}
-        className="text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] break-all text-(color:--question-ink) select-text"
+        className="text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(20*var(--q))] break-all text-(color:--question-ink) select-text"
       >
         {url}
       </p>
@@ -290,7 +295,7 @@ function EvidenceDetails({ details }) {
   const referencesTitleId = useId();
   const references = details.references ?? [];
   return (
-    <div className="workflow-swap text-[length:calc(14*var(--q))] leading-[calc(22*var(--q))] wrap-anywhere">
+    <div className="workflow-swap text-[length:calc(14*var(--q)*var(--sona-font-scale))] leading-[calc(22*var(--q))] wrap-anywhere">
       {details.sections.length > 0 && (
         <div className="not-first:mt-[calc(15*var(--q))]">
           {details.sections.map(({ label, entries }) => (
@@ -299,7 +304,7 @@ function EvidenceDetails({ details }) {
               data-document={label === '관련 문서'}
               className="question-evidence-section"
             >
-              <h3 className="question-evidence-heading text-[length:calc(16*var(--q))] font-semibold text-(color:--question-ink)">
+              <h3 className="question-evidence-heading text-[length:calc(16*var(--q)*var(--sona-font-scale))] font-semibold text-(color:--question-ink)">
                 <FigmaImage
                   src={label === '관련 문서' ? documentIcon : disputeIcon}
                   alt=""
@@ -311,7 +316,7 @@ function EvidenceDetails({ details }) {
                 {entries.map(({ id, title, text, metadata, source }) => (
                   <li key={id}>
                     {metadata?.length > 0 && (
-                      <dl className="question-card question-evidence-metadata text-[length:calc(13*var(--q))] leading-[calc(17*var(--q))] text-(color:--question-ink)">
+                      <dl className="question-card question-evidence-metadata text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(17*var(--q))] text-(color:--question-ink)">
                         {metadata.map(([key, value]) => (
                           <div key={key} className="contents">
                             <dt className="text-(color:--color-sub-text)">{key}</dt>
@@ -352,7 +357,7 @@ function EvidenceDetails({ details }) {
           {details.reason && (
             <div className="question-card p-[18px]">
               <h3 className={evidenceCardTitle + ' text-[#004c80]'}>추천 이유</h3>
-              <p className="mt-[11px] text-[length:calc(13*var(--q))] leading-[1.65] whitespace-pre-line text-[#48647d]">
+              <p className="mt-[11px] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[1.65] whitespace-pre-line text-[#48647d]">
                 {details.reason}
               </p>
             </div>
@@ -396,14 +401,14 @@ export function QuestionEvidence({ question, evidence }) {
           질문 추천 근거
         </h2>
         {question && evidence.data?.mock && (
-          <span className="text-[length:calc(12*var(--q))] text-(color:--color-sub-text)">
+          <span className="text-[length:calc(12*var(--q)*var(--sona-font-scale))] text-(color:--color-sub-text)">
             목업 예시
           </span>
         )}
       </div>
       <div
         key={question?.id}
-        className={`question-scroll mt-[calc(17*var(--q))] min-h-0 overflow-y-auto pb-[calc(6*var(--q))] text-[length:calc(14*var(--q))] ${question ? 'pr-[calc(15*var(--q))]' : ''}`}
+        className="question-scroll mt-[calc(17*var(--q))] min-h-0 overflow-y-auto pr-(--sona-scroll-gap) pb-[calc(6*var(--q))] text-[length:calc(14*var(--q)*var(--sona-font-scale))]"
         aria-live="polite"
         aria-busy={Boolean(question && evidence.isFetching)}
       >

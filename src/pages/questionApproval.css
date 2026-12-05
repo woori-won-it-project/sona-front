@@ -61,16 +61,15 @@
   min-inline-size: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-primary) var(--color-selected);
-}
-
-.approval-content-scroll {
   scrollbar-gutter: stable;
 }
 
+.approval-list-scroll {
+  padding-inline-end: var(--sona-scroll-gap-compact);
+}
+
 .approval-content-scroll:not(.approval-panel) {
-  padding: calc(2 * var(--review-pixel)) calc(8 * var(--review-pixel)) calc(8 * var(--review-pixel))
+  padding: calc(2 * var(--review-pixel)) var(--sona-scroll-gap) calc(8 * var(--review-pixel))
     calc(2 * var(--review-pixel));
 }
 
@@ -96,13 +95,13 @@
 .approval-heading h1 {
   font-weight: 700;
   color: var(--color-text);
-  font-size: calc(38 * var(--review-pixel));
+  font-size: calc(38 * var(--review-pixel) * var(--sona-font-scale));
   line-height: calc(45 * var(--review-pixel));
 }
 
 .approval-heading p {
   color: var(--color-link);
-  font-size: calc(14 * var(--review-pixel));
+  font-size: calc(14 * var(--review-pixel) * var(--sona-font-scale));
   line-height: calc(19 * var(--review-pixel));
 }
 
@@ -207,7 +206,7 @@
 
 .approval-question-text {
   @apply font-semibold;
-  font-size: calc(18 * var(--review-pixel));
+  font-size: calc(18 * var(--review-pixel) * var(--sona-font-scale));
   line-height: calc(28 * var(--review-pixel));
   letter-spacing: -0.015em;
 }
@@ -218,12 +217,12 @@
 }
 
 .approval-option-text {
-  font-size: calc(16 * var(--review-pixel));
+  font-size: calc(16 * var(--review-pixel) * var(--sona-font-scale));
   line-height: 1.5;
 }
 
 .approval-answer[data-numbered] :is(.approval-option-text, .approval-option-measure) {
-  font-size: calc(14.5 * var(--review-pixel));
+  font-size: calc(14.5 * var(--review-pixel) * var(--sona-font-scale));
   line-height: 1.55;
 }
 
@@ -234,20 +233,20 @@
 }
 
 .approval-body-text {
-  font-size: var(--approval-body-size);
+  font-size: calc(var(--approval-body-size) * var(--sona-font-scale));
   line-height: 1.6;
 }
 
 .approval-meta-text {
   color: var(--color-sub-text);
-  font-size: var(--approval-meta-size);
+  font-size: calc(var(--approval-meta-size) * var(--sona-font-scale));
   line-height: 1.4;
 }
 
 .approval-section-title {
   @apply font-semibold;
   color: var(--color-text);
-  font-size: calc(17 * var(--review-pixel));
+  font-size: calc(17 * var(--review-pixel) * var(--sona-font-scale));
   line-height: 1.4;
 }
 
@@ -268,7 +267,7 @@
 
 .approval-source .approval-section-title {
   @apply font-medium;
-  font-size: calc(14 * var(--review-pixel));
+  font-size: calc(14 * var(--review-pixel) * var(--sona-font-scale));
 }
 
 .approval-source-fields {
@@ -289,7 +288,7 @@
 }
 
 .approval-source-value {
-  font-size: calc(13 * var(--review-pixel));
+  font-size: calc(13 * var(--review-pixel) * var(--sona-font-scale));
   line-height: 1.5;
 }
 
@@ -318,7 +317,7 @@
   color: var(--color-link);
   outline-color: var(--color-focus);
   min-height: calc(32 * var(--review-pixel));
-  font-size: calc(13 * var(--review-pixel));
+  font-size: calc(13 * var(--review-pixel) * var(--sona-font-scale));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -334,7 +333,6 @@
 @media (width >= 64rem) {
   .review-workspace:has(.question-approval) {
     grid-template-rows: minmax(0, 1fr);
-    block-size: calc(780 * var(--approval-pixel));
   }
 
   .approval-heading > div:first-child {
@@ -378,7 +376,7 @@
   }
 
   .approval-heading h1 {
-    font-size: 28px;
+    font-size: calc(28px * var(--sona-font-scale));
     line-height: 1.2;
   }
 
@@ -426,7 +424,7 @@
 
   .review-workspace:has(.question-approval) > aside > :is(a, p) {
     padding-inline: 0;
-    font-size: 20px;
+    font-size: calc(20px * var(--sona-font-scale));
   }
 
   .review-workspace:has(.question-approval)
@@ -434,7 +432,7 @@
     :is(nav a, nav button, .approval-sidebar-logout) {
     min-block-size: 36px;
     padding-inline: 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--sona-font-scale));
   }
 
   .review-workspace:has(.question-approval) > aside img {
@@ -443,7 +441,7 @@
 
   .approval-heading .clay-review-steps {
     gap: 6px;
-    font-size: 11px;
+    font-size: calc(11px * var(--sona-font-scale));
   }
 
   .approval-heading .clay-review-steps li {

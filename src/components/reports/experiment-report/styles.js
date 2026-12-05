@@ -4,13 +4,14 @@ import '../reportResultColors.css';
 export const panelBase = 'report-panel rounded-[calc(16*var(--r))]';
 export const panel = `${panelBase} bg-(--color-surface)`;
 export const muted = 'text-(color:--color-sub-text)';
-export const cardTitle = 'text-[length:calc(17*var(--r))] leading-tight font-semibold';
+export const cardTitle =
+  'text-[length:calc(17*var(--r)*var(--sona-font-scale))] leading-tight font-semibold';
 const buttonBase =
   'sona-clay inline-flex min-h-[calc(38*var(--r))] items-center justify-center gap-2 rounded-[calc(12*var(--r))] font-semibold disabled:cursor-not-allowed';
-export const button = `${buttonBase} report-clay-mist px-[calc(14*var(--r))] text-[length:calc(14*var(--r))]`;
-export const primary = `${buttonBase} report-clay-primary px-[calc(16*var(--r))] text-[length:calc(14*var(--r))]`;
+export const button = `${buttonBase} report-clay-mist px-[calc(14*var(--r))] text-[length:calc(14*var(--r)*var(--sona-font-scale))]`;
+export const primary = `${buttonBase} report-clay-primary px-[calc(16*var(--r))] text-[length:calc(14*var(--r)*var(--sona-font-scale))]`;
 export const linkText =
-  'text-[length:calc(13*var(--r))] sona-link hover:underline focus-visible:outline-2 focus-visible:outline-(--color-primary)';
+  'text-[length:calc(13*var(--r)*var(--sona-font-scale))] sona-link hover:underline focus-visible:outline-2 focus-visible:outline-(--color-primary)';
 
 // 응답 분포와 범례에 쓰는 공통 색이다.
 export const COLORS = {

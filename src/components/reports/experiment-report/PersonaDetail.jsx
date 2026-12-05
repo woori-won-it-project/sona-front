@@ -20,12 +20,12 @@ function Fact({ label, children, emphasized = false }) {
       className={`grid min-w-0 content-start gap-[calc(2*var(--r))] ${emphasized ? 'rounded-[calc(10*var(--r))] bg-(--color-selected) px-[calc(10*var(--r))] py-[calc(9*var(--r))]' : ''}`}
     >
       <span
-        className={`text-[length:max(11px,calc(12*var(--r)))] ${emphasized ? 'text-(color:--color-link)' : muted}`}
+        className={`text-[length:calc(max(11px,calc(12*var(--r)))*var(--sona-font-scale))] ${emphasized ? 'text-(color:--color-link)' : muted}`}
       >
         {label}
       </span>
       <span
-        className={`wrap-anywhere break-keep ${emphasized ? 'text-[length:max(14px,calc(17*var(--r)))] leading-snug font-bold tabular-nums' : 'text-[length:max(12px,calc(14*var(--r)))] font-semibold'}`}
+        className={`wrap-anywhere break-keep ${emphasized ? 'text-[length:calc(max(14px,calc(17*var(--r)))*var(--sona-font-scale))] leading-snug font-bold tabular-nums' : 'text-[length:calc(max(12px,calc(14*var(--r)))*var(--sona-font-scale))] font-semibold'}`}
       >
         {children}
       </span>
@@ -53,7 +53,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
           <div className="grid min-w-0 flex-[1_1_14rem] grid-cols-[auto_minmax(0,1fr)] items-center gap-[calc(12*var(--r))]">
             <Avatar persona={p} size={68} />
             <div>
-              <h2 className="text-[length:max(18px,calc(22*var(--r)))] leading-tight font-bold wrap-anywhere break-keep">
+              <h2 className="text-[length:calc(max(18px,calc(22*var(--r)))*var(--sona-font-scale))] leading-tight font-bold wrap-anywhere break-keep">
                 {p.name}
               </h2>
               <p className={muted}>
@@ -68,7 +68,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
               </Fact>
             </div>
             <div className="min-w-max shrink-0 text-right">
-              <strong className="text-[length:max(22px,calc(30*var(--r)))] leading-tight text-(color:--color-link) tabular-nums">
+              <strong className="text-[length:calc(max(22px,calc(30*var(--r)))*var(--sona-font-scale))] leading-tight text-(color:--color-link) tabular-nums">
                 {p.correctCount}
               </strong>
               <span className={muted}> / {questions.length}문항 정답</span>
@@ -103,7 +103,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
       </section>
       <div className="grid gap-[calc(12*var(--r))] lg:grid-cols-2">
         <section className={`${panel} p-[calc(18*var(--r))]`}>
-          <h2 className="mb-[calc(8*var(--r))] text-[length:calc(15*var(--r))] font-semibold">
+          <h2 className="mb-[calc(8*var(--r))] text-[length:calc(15*var(--r)*var(--sona-font-scale))] font-semibold">
             읽다가 통째로 놓친 내용
           </h2>
           {missed.length ? (
@@ -120,7 +120,9 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                   </li>
                 ))}
               </ul>
-              <p className={`mt-[calc(6*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}>
+              <p
+                className={`mt-[calc(6*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
+              >
                 이 내용이 나온 문장을 아예 보지 못했어요.
               </p>
             </>
@@ -133,7 +135,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
           )}
         </section>
         <section className={`${panel} p-[calc(18*var(--r))]`}>
-          <h2 className="mb-[calc(8*var(--r))] text-[length:calc(15*var(--r))] font-semibold">
+          <h2 className="mb-[calc(8*var(--r))] text-[length:calc(15*var(--r)*var(--sona-font-scale))] font-semibold">
             어려워서 가려진 용어
           </h2>
           {p.maskedTerms?.length ? (
@@ -142,13 +144,15 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                 {p.maskedTerms.map((t) => (
                   <span
                     key={t}
-                    className="rounded-[calc(7*var(--r))] bg-(--color-disabled-bg) px-[calc(10*var(--r))] py-[calc(3*var(--r))] text-[length:calc(13*var(--r))]"
+                    className="rounded-[calc(7*var(--r))] bg-(--color-disabled-bg) px-[calc(10*var(--r))] py-[calc(3*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))]"
                   >
                     {t}
                   </span>
                 ))}
               </div>
-              <p className={`mt-[calc(8*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}>
+              <p
+                className={`mt-[calc(8*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
+              >
                 금융지식 수준에 따라 이해하기 어려운 용어는 마스킹(□□) 처리돼요.
               </p>
             </>
@@ -164,7 +168,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
       <section className={`${panel} grid gap-[calc(12*var(--r))] p-[calc(18*var(--r))]`}>
         <h2 className={cardTitle}>이 사람이 설명서를 읽고 남긴 메모</h2>
         <ol
-          className={`flex flex-wrap items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r))] ${muted}`}
+          className={`flex flex-wrap items-center gap-[calc(8*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
           aria-label="메모가 쓰이는 순서"
         >
           {[
@@ -183,7 +187,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
           ))}
         </ol>
         {budget != null && (
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[calc(10*var(--r))] text-[length:calc(13*var(--r))]">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[calc(10*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))]">
             <Bar value={(p.memo.length / budget) * 100} label="기억할 수 있는 양 중 사용한 비율" />
             <span className={`tabular-nums ${muted}`}>
               기억할 수 있는 양 {budget.toLocaleString()}자 중 {p.memo.length.toLocaleString()}자
@@ -192,7 +196,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
           </div>
         )}
         <div
-          className="relative rounded-[calc(12*var(--r))] border border-[#efe3a6] bg-[#fff9db] py-[calc(12*var(--r))] pr-[calc(18*var(--r))] pl-[calc(44*var(--r))] text-[length:calc(14.5*var(--r))] leading-[calc(30*var(--r))] before:absolute before:inset-y-0 before:left-[calc(30*var(--r))] before:w-px before:bg-[#f2b8b5]"
+          className="relative rounded-[calc(12*var(--r))] border border-[#efe3a6] bg-[#fff9db] py-[calc(12*var(--r))] pr-[calc(18*var(--r))] pl-[calc(44*var(--r))] text-[length:calc(14.5*var(--r)*var(--sona-font-scale))] leading-[calc(30*var(--r))] before:absolute before:inset-y-0 before:left-[calc(30*var(--r))] before:w-px before:bg-[#f2b8b5]"
           style={{
             backgroundImage:
               'repeating-linear-gradient(transparent 0 calc(29*var(--r)), #efe3a6 calc(29*var(--r)) calc(30*var(--r)))',
@@ -211,7 +215,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute -left-[calc(36*var(--r))] w-[calc(22*var(--r))] text-right text-[length:calc(12*var(--r))] text-[#c9a227]"
+                      className="absolute -left-[calc(36*var(--r))] w-[calc(22*var(--r))] text-right text-[length:calc(12*var(--r)*var(--sona-font-scale))] text-[#c9a227]"
                     >
                       {i + 1}
                     </span>
@@ -228,7 +232,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                       ),
                     )}
                     {used.length > 0 && (
-                      <span className="ml-[calc(6*var(--r))] inline-block rounded-[calc(4*var(--r))] bg-[#c9a227] px-[calc(5*var(--r))] align-middle text-[length:calc(11*var(--r))] leading-[calc(18*var(--r))] font-semibold text-white">
+                      <span className="ml-[calc(6*var(--r))] inline-block rounded-[calc(4*var(--r))] bg-[#c9a227] px-[calc(5*var(--r))] align-middle text-[length:calc(11*var(--r)*var(--sona-font-scale))] leading-[calc(18*var(--r))] font-semibold text-white">
                         문항 {used.map((q) => q.number).join('·')}
                       </span>
                     )}
@@ -240,7 +244,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
             <p className={muted}>메모가 없어요.</p>
           )}
         </div>
-        <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
+        <p className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}>
           {evidence ? (
             <>
               <span className="rounded-[3px] bg-[#fff1a6] px-[3px] text-(color:--color-text)">
@@ -257,7 +261,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
           )}
         </p>
         {p.memo?.firstImpression && (
-          <p className="text-[length:calc(14*var(--r))]">
+          <p className="text-[length:calc(14*var(--r)*var(--sona-font-scale))]">
             <b>첫인상</b> <span className={muted}>“{p.memo.firstImpression}”</span>
           </p>
         )}
@@ -265,7 +269,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
       <section className={`${panel} min-w-0 p-[calc(18*var(--r))]`}>
         <h2 className={`${cardTitle} mb-[calc(8*var(--r))]`}>문항별 답</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[calc(720*var(--r))] table-fixed border-collapse text-left text-[length:calc(14*var(--r))]">
+          <table className="w-full min-w-[calc(720*var(--r))] table-fixed border-collapse text-left text-[length:calc(14*var(--r)*var(--sona-font-scale))]">
             <colgroup>
               <col className="w-[9%]" />
               <col className="w-[13%]" />
@@ -273,7 +277,9 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
               <col className="w-[15%]" />
               <col />
             </colgroup>
-            <thead className={`bg-(--color-background) text-[length:calc(13*var(--r))] ${muted}`}>
+            <thead
+              className={`bg-(--color-background) text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
+            >
               <tr>
                 {['문항', '고른 답', '정답', '결과', '이유'].map((h) => (
                   <th
@@ -314,7 +320,7 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
                     <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] whitespace-nowrap">
                       {a ? <ResultPill result={answerResult(a)} /> : '—'}
                     </td>
-                    <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] text-[length:calc(13*var(--r))] leading-relaxed">
+                    <td className="px-[calc(12*var(--r))] py-[calc(10*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))] leading-relaxed">
                       {a?.cause ? CAUSES[a.cause]?.title : '—'}
                       {a?.reason && <span className={`block ${muted}`}>“{a.reason}”</span>}
                     </td>

@@ -45,12 +45,12 @@ export default function DocumentUploadCard({
       <div className="document-card-heading flex items-center justify-between gap-[calc(8*var(--review-pixel))]">
         <h2
           id={headingId}
-          className="text-[length:calc(20*var(--review-pixel))] leading-[calc(28*var(--review-pixel))] font-medium"
+          className="text-[length:calc(20*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(28*var(--review-pixel))] font-medium"
         >
           {title}
         </h2>
         <span
-          className="document-status sona-clay grid h-[calc(34*var(--review-pixel))] w-[calc(94*var(--review-pixel))] shrink-0 place-items-center rounded-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
+          className="document-status sona-clay grid h-[calc(34*var(--review-pixel))] w-[calc(94*var(--review-pixel))] shrink-0 place-items-center rounded-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold"
           data-tone={uploading ? 'uploading' : document ? 'success' : undefined}
           role="status"
         >
@@ -63,16 +63,16 @@ export default function DocumentUploadCard({
         <div key={document?.name ?? 'empty'} className="workflow-feedback min-w-0">
           {document ? (
             <>
-              <p className="text-[length:calc(17*var(--review-pixel))] leading-[calc(24*var(--review-pixel))] font-medium break-all">
+              <p className="text-[length:calc(17*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(24*var(--review-pixel))] font-medium break-all">
                 {document.name}
               </p>
-              <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] text-(color:--color-sub-text)">
+              <p className="mt-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)">
                 {documentSize(document.size)}
               </p>
             </>
           ) : (
             <>
-              <p className="text-[length:calc(14*var(--review-pixel))] leading-normal text-(color:--color-sub-text)">
+              <p className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-normal text-(color:--color-sub-text)">
                 {description}
               </p>
               <p className="mt-2 text-(color:--color-sub-text)">

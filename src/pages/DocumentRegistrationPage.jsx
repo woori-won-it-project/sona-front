@@ -105,10 +105,16 @@ function UploadProgressDialog() {
           aria-hidden="true"
           className="size-12 shrink-0 rounded-full border-4 border-(--color-progress-track) border-t-(--color-primary) motion-safe:animate-spin"
         />
-        <h2 id={titleId} className="mt-5 text-[22px] leading-7 font-semibold break-keep">
+        <h2
+          id={titleId}
+          className="mt-5 text-[length:calc(22px*var(--sona-font-scale))] leading-7 font-semibold break-keep"
+        >
           첨부 파일을 업로드하고 있어요.
         </h2>
-        <p id={descriptionId} className="mt-2 text-[15px] leading-6 text-(color:--color-sub-text)">
+        <p
+          id={descriptionId}
+          className="mt-2 text-[length:calc(15px*var(--sona-font-scale))] leading-6 text-(color:--color-sub-text)"
+        >
           잠시만 기다려 주세요.
         </p>
       </div>
@@ -121,7 +127,7 @@ function UploadAlert({ id, error, onRetry, disabled, title, shake = false }) {
     <div
       id={id}
       role="alert"
-      className={`workflow-feedback sona-clay${shake ? ' upload-alert-shake' : ''} flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-(--color-incorrect) px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))]`}
+      className={`workflow-feedback sona-clay${shake ? ' upload-alert-shake' : ''} flex min-h-[calc(52*var(--review-pixel))] flex-wrap items-center gap-[calc(12*var(--review-pixel))] rounded-[calc(10*var(--review-pixel))] border border-(--color-incorrect) px-[calc(16*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]`}
       data-tone="danger"
     >
       <img
@@ -307,7 +313,7 @@ function DocumentRegistration({
 
         <footer className="mt-[calc(27*var(--review-pixel))] flex flex-wrap items-center justify-between gap-4 border-t border-(--color-border) pt-[calc(17*var(--review-pixel))]">
           <p
-            className={`workflow-control text-[length:calc(14*var(--review-pixel))] ${canProceed ? 'text-(color:--color-link)' : 'text-(color:--color-sub-text)'}`}
+            className={`workflow-control text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] ${canProceed ? 'text-(color:--color-link)' : 'text-(color:--color-sub-text)'}`}
             aria-live="polite"
           >
             <span key={statusText} className="workflow-feedback inline-block">
