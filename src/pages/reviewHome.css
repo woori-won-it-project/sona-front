@@ -1,7 +1,7 @@
 ﻿.review-home {
   --u: var(--review-pixel);
   --sona-action-unit: var(--u);
-  font-size: calc(13 * var(--u));
+  font-size: calc(13 * var(--u) * var(--sona-font-scale));
 }
 
 @media (width >= 64rem) {
@@ -71,14 +71,9 @@
   padding-inline: calc(26 * var(--u));
   border-radius: calc(16 * var(--u));
   background: var(--color-surface);
-  font-size: calc(17 * var(--u));
+  font-size: calc(17 * var(--u) * var(--sona-font-scale));
   font-weight: 600;
   line-height: calc(20 * var(--u));
-}
-
-:is(.review-home-list, .review-history-scroll) {
-  scrollbar-color: var(--color-primary) var(--color-selected);
-  scrollbar-width: thin;
 }
 
 .review-home-list:focus-visible {
@@ -92,40 +87,9 @@
 }
 
 @media (width >= 40rem) {
-  .review-home-list[data-scrollable='true'] {
-    margin-inline-end: calc(-14 * var(--u));
-    padding-inline-end: calc(8 * var(--u));
-  }
-
-  :is(.review-home-list[data-scrollable='true'], .review-history-scroll) {
-    scrollbar-color: auto;
-    scrollbar-width: auto;
-  }
-
-  :is(.review-home-list[data-scrollable='true'], .review-history-scroll)::-webkit-scrollbar {
-    width: calc(6 * var(--u));
-  }
-
-  :is(.review-home-list[data-scrollable='true'], .review-history-scroll)::-webkit-scrollbar-track {
-    border-radius: calc(3 * var(--u));
-    background: var(--color-selected);
-  }
-
-  :is(.review-home-list[data-scrollable='true'], .review-history-scroll)::-webkit-scrollbar-thumb {
-    border-radius: calc(3 * var(--u));
-    background: var(--color-primary);
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    .review-home-list[data-scrollable='true'] {
-      margin-inline-end: 0;
-      padding-inline-end: 0;
-    }
-
-    :is(.review-home-list[data-scrollable='true'], .review-history-scroll) {
-      scrollbar-color: var(--color-primary) var(--color-selected);
-      scrollbar-width: thin;
-    }
+  .review-home-list {
+    padding-inline-end: var(--sona-scroll-gap-compact);
+    scrollbar-gutter: stable;
   }
 }
 
@@ -142,9 +106,15 @@
 
 .history-grid {
   display: grid;
-  /* The sticky header and body rows resolve these tracks inside the same scrollport. */
   grid-template-columns: minmax(0, 415fr) minmax(0, 246fr) minmax(calc(111 * var(--u)), 238fr);
   padding-inline: calc(17 * var(--u)) calc(24 * var(--u));
+}
+
+.review-history-header,
+.review-history-scroll {
+  /* Match column widths regardless of whether the list overflows. */
+  padding-inline-end: var(--sona-scroll-gap-compact);
+  scrollbar-gutter: stable;
 }
 
 .review-history-panel {
@@ -182,7 +152,7 @@
   padding-block: 0;
   padding-inline: calc(8 * var(--u));
   border-radius: calc(8 * var(--u));
-  font-size: calc(14 * var(--u));
+  font-size: calc(14 * var(--u) * var(--sona-font-scale));
   white-space: nowrap;
   box-shadow:
     0 2px 4px var(--clay-lift),
@@ -194,7 +164,7 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(16 * var(--u));
-  min-height: calc(198 * var(--u));
+  min-height: calc(198 * var(--u) + 6 * var(--workspace-room));
   padding: calc(22 * var(--u)) calc(32 * var(--u));
   border-radius: calc(22 * var(--u));
   background: var(--color-selected);
@@ -207,7 +177,8 @@
 
 @media (width >= 64rem) {
   .review-home-lounge {
-    padding-block: calc(22 * var(--u)) calc(9 * var(--u));
+    padding-block: calc(22 * var(--u) + var(--workspace-room))
+      calc(9 * var(--u) + var(--workspace-room));
   }
 
   .review-home-lounge > :first-child {

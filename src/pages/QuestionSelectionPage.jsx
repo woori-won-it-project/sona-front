@@ -18,18 +18,18 @@ function SelectedQuestions({ selected }) {
   return (
     <section
       aria-label="선택한 질문"
-      className="min-w-0 flex-1 text-[length:calc(15*var(--q))] leading-[calc(20*var(--q))]"
+      className="min-w-0 flex-1 text-[length:calc(15*var(--q)*var(--sona-font-scale))] leading-[calc(20*var(--q))]"
     >
       <p aria-live="polite" className="flex items-baseline gap-[calc(12*var(--q))] font-medium">
         선택한 질문{' '}
         <span
           key={selected.length}
-          className="workflow-feedback inline-block text-[length:calc(30*var(--q))] leading-tight font-bold text-(color:--color-primary) tabular-nums"
+          className="workflow-feedback inline-block text-[length:calc(30*var(--q)*var(--sona-font-scale))] leading-tight font-bold text-(color:--color-primary) tabular-nums"
         >
           {selected.length}개
         </span>
       </p>
-      <p className="mt-[calc(6*var(--q))] flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(20*var(--q))] text-[#80551f]">
+      <p className="mt-[calc(6*var(--q))] flex items-center gap-[calc(6*var(--q))] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(20*var(--q))] text-[#80551f]">
         <img
           src={selectionWarning}
           alt=""
@@ -119,10 +119,10 @@ function QuestionSelection({ reviewId, mock, scenario, homePath, getApprovalPath
       <div className="[--q:var(--review-pixel)] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between lg:pl-[calc(32*var(--q))]">
           <div className="min-w-0">
-            <h1 className="text-[length:calc(38*var(--q))] leading-[calc(45*var(--q))] font-bold">
+            <h1 className="text-[length:calc(38*var(--q)*var(--sona-font-scale))] leading-[calc(45*var(--q))] font-bold">
               검증 질문 선택
             </h1>
-            <p className="mt-[calc(4*var(--q))] text-[length:calc(14*var(--q))] leading-[calc(18*var(--q))] text-(color:--color-sub-text)">
+            <p className="mt-[calc(4*var(--q))] text-[length:calc(14*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] text-(color:--color-sub-text)">
               {mock && scenario === 'numeric'
                 ? '상품의 보장 기간, 횟수, 금액 등 숫자로 답하는 검증 질문을 선택해 주세요.'
                 : '분석 결과를 바탕으로 실험에 사용할 검증 질문을 선택해 주세요.'}
@@ -165,7 +165,7 @@ function QuestionSelection({ reviewId, mock, scenario, homePath, getApprovalPath
           <div className="min-w-0">
             <SelectedQuestions selected={selected} />
             {!editor && (pendingManual || manualFeedback) && (
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-[length:calc(14*var(--q))]">
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-[length:calc(14*var(--q)*var(--sona-font-scale))]">
                 <p role="status">
                   {validating
                     ? '질문 처리 상태를 확인하는 중이에요.'
@@ -183,22 +183,34 @@ function QuestionSelection({ reviewId, mock, scenario, homePath, getApprovalPath
               </div>
             )}
             {limitError && (
-              <p role="alert" className="mt-1 text-[length:calc(14*var(--q))] text-red-700">
+              <p
+                role="alert"
+                className="mt-1 text-[length:calc(14*var(--q)*var(--sona-font-scale))] text-red-700"
+              >
                 {limitError}
               </p>
             )}
             {confirmation?.status === 'retry' && (
-              <p role="alert" className="mt-1 text-[length:calc(14*var(--q))] text-red-700">
+              <p
+                role="alert"
+                className="mt-1 text-[length:calc(14*var(--q)*var(--sona-font-scale))] text-red-700"
+              >
                 검증 질문을 저장하지 못했어요. 다시 시도해 주세요.
               </p>
             )}
             {unconfirmed && (
-              <p role="alert" className="mt-1 text-[length:calc(14*var(--q))] text-red-700">
+              <p
+                role="alert"
+                className="mt-1 text-[length:calc(14*var(--q)*var(--sona-font-scale))] text-red-700"
+              >
                 이전 확정의 처리 상태를 확인하지 못했어요. 검수 상태를 확인해 주세요.
               </p>
             )}
             {selection.removeFailed && (
-              <p role="alert" className="mt-1 text-[length:calc(14*var(--q))] text-red-700">
+              <p
+                role="alert"
+                className="mt-1 text-[length:calc(14*var(--q)*var(--sona-font-scale))] text-red-700"
+              >
                 질문을 삭제하지 못했어요. 다시 시도해 주세요.
               </p>
             )}
@@ -209,7 +221,7 @@ function QuestionSelection({ reviewId, mock, scenario, homePath, getApprovalPath
             onClick={confirm}
             data-tone="primary"
             data-question-action="next"
-            className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] w-[calc(188*var(--q))] max-w-full justify-self-end rounded-[calc(12*var(--q))] text-[length:calc(14*var(--q))] font-semibold"
+            className="workflow-control workflow-press sona-clay h-[calc(38*var(--q))] w-[calc(188*var(--q))] max-w-full justify-self-end rounded-[calc(12*var(--q))] text-[length:calc(14*var(--q)*var(--sona-font-scale))] font-semibold"
             aria-busy={saving || verifying}
           >
             <span key={nextLabel} className="workflow-feedback inline-block">

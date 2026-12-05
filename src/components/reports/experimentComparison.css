@@ -28,6 +28,20 @@
   .comparison-clause-panel > h2 {
     flex-shrink: 0;
   }
+
+  .comparison-screen:has(.comparison-clause-panel),
+  .comparison-results:has(.comparison-clause-panel),
+  .comparison-clause-panel,
+  .comparison-clause-region,
+  .comparison-clause-table {
+    flex: 1;
+  }
+
+  .comparison-clause-table .comparison-clause-body {
+    flex: 1;
+    min-height: calc(112 * var(--review-pixel));
+    max-height: none;
+  }
 }
 
 .comparison-clause-table {
@@ -46,7 +60,7 @@
   position: relative;
   z-index: 1;
   flex-shrink: 0;
-  overflow-y: auto;
+  overflow: hidden;
   margin-bottom: calc(-5 * var(--review-pixel));
   padding-bottom: calc(5 * var(--review-pixel));
 }
@@ -55,6 +69,11 @@
   min-height: 0;
   max-height: calc(223 * var(--review-pixel));
   overflow-y: auto;
+}
+
+.comparison-clause-head,
+.comparison-clause-body {
+  padding-inline-end: var(--sona-scroll-gap);
 }
 
 .comparison-clause-body tr > :not(:last-child) {

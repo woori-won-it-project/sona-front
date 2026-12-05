@@ -1,5 +1,6 @@
 .review-workspace {
   --review-pixel: 1px;
+  --workspace-room: 0px;
 }
 
 .review-workspace:where(:has(> .review-sidebar-clay)) {
@@ -8,39 +9,42 @@
 
 @media (width >= 64rem) {
   .review-workspace {
-    /* Keep the Figma frame's scale while fitting the available width and height. */
-    --review-pixel: min(calc(100cqw / 1280), calc(100dvh / 780));
-    grid-template-columns: calc(212 * var(--review-pixel)) minmax(0, 1fr);
+    --review-pixel: clamp(0.85px, calc(100cqw / 1280), 1px);
+    --sidebar-extra-gutter: 8px;
+    --sidebar-width: calc(clamp(176px, 16.5625cqw, 212px) + 2 * var(--sidebar-extra-gutter));
+    --workspace-content-max: clamp(1248px, calc(35cqw + 740px), 1504px);
+    --workspace-gutter: clamp(26px, 1.6cqw, 28px);
+    --workspace-inset: max(
+      var(--workspace-gutter),
+      calc(
+        (100cqw - var(--sidebar-width) - var(--workspace-content-max)) / 2 + var(--workspace-gutter)
+      )
+    );
+    --workspace-scroll-gap: var(--sona-scroll-gap);
+    --workspace-room: clamp(0px, calc((100dvh - 720px) / 48), 2px);
+
+    height: 100dvh;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .review-workspace.review-workspace-scroll {
-    height: calc(780 * var(--review-pixel));
+  .review-workspace > aside {
+    padding-inline: calc(12 * var(--review-pixel) + var(--sidebar-extra-gutter));
   }
 
-  .review-workspace-scroll > .review-workspace-body {
+  .review-workspace > .review-workspace-body {
     display: grid;
     min-height: 0;
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .review-workspace-scroll > .review-workspace-body > main {
+  .review-workspace > .review-workspace-body > main {
+    min-width: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-  }
-
-  .review-workspace.review-workspace-scroll {
-    height: calc(780 * var(--review-pixel));
-  }
-
-  .review-workspace-scroll > .review-workspace-body {
-    display: grid;
-    min-height: 0;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .review-workspace-scroll > .review-workspace-body > main {
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    margin-inline: calc(var(--workspace-inset) - var(--workspace-scroll-gap));
+    padding-inline: var(--workspace-scroll-gap);
   }
 }
 
@@ -93,7 +97,7 @@
   display: flex;
   align-items: center;
   gap: calc(18 * var(--review-pixel));
-  font-size: calc(13 * var(--review-pixel));
+  font-size: calc(13 * var(--review-pixel) * var(--sona-font-scale));
   color: var(--color-sub-text);
 }
 
@@ -154,12 +158,12 @@
   min-height: calc(50 * var(--review-pixel));
   padding-inline-end: calc(5 * var(--review-pixel));
   color: var(--color-text);
-  font-size: calc(13 * var(--review-pixel));
+  font-size: calc(13 * var(--review-pixel) * var(--sona-font-scale));
   line-height: 1.35;
 }
 
 .review-sidebar-profile p:first-child {
-  font-size: calc(16 * var(--review-pixel));
+  font-size: calc(16 * var(--review-pixel) * var(--sona-font-scale));
   line-height: 1.35;
 }
 
@@ -203,7 +207,7 @@
 @media (width >= 64rem) {
   .review-sidebar-footer {
     position: absolute;
-    inset-inline: calc(14 * var(--review-pixel));
+    inset-inline: calc(14 * var(--review-pixel) + var(--sidebar-extra-gutter));
     bottom: calc(17 * var(--review-pixel));
   }
 
@@ -237,7 +241,7 @@
   gap: calc(2 * var(--review-pixel, 1px));
   border-radius: calc(11 * var(--review-pixel, 1px));
   padding-inline-start: calc(4 * var(--review-pixel, 1px));
-  font-size: calc(12 * var(--review-pixel, 1px));
+  font-size: calc(12 * var(--review-pixel, 1px) * var(--sona-font-scale));
   font-weight: 500;
   white-space: nowrap;
   box-shadow:
@@ -269,15 +273,15 @@
 }
 
 .review-design-title {
-  font-size: calc(38 * var(--review-pixel));
+  font-size: calc(38 * var(--review-pixel) * var(--sona-font-scale));
   line-height: calc(45 * var(--review-pixel));
   font-weight: 700;
 }
 
 .review-design-description {
-  margin-top: calc(4 * var(--review-pixel));
+  margin-top: calc(4 * var(--review-pixel) + var(--workspace-room));
   color: var(--color-sub-text);
-  font-size: calc(14 * var(--review-pixel));
+  font-size: calc(14 * var(--review-pixel) * var(--sona-font-scale));
   line-height: calc(18 * var(--review-pixel));
 }
 
@@ -295,7 +299,11 @@
 
 @media (width >= 64rem) {
   .review-workspace-header {
-    padding-inline: calc(40 * var(--review-pixel)) calc(27 * var(--review-pixel));
+    padding-inline: var(--workspace-inset);
+  }
+
+  .review-workspace-header:has(> .review-header-previous) {
+    padding-inline-start: clamp(24px, 2.1875cqw, 32px);
   }
 
   .review-design-heading {
@@ -338,7 +346,7 @@
   align-items: center;
   padding-inline: calc(16 * var(--review-pixel));
   font-family: 'Pretendard', sans-serif;
-  font-size: calc(16 * var(--review-pixel));
+  font-size: calc(16 * var(--review-pixel) * var(--sona-font-scale));
   font-weight: 600;
   line-height: 1.5;
   text-align: center;

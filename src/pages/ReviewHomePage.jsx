@@ -26,7 +26,7 @@ import './reviewHome.css';
 
 const action = 'workflow-control workflow-press sona-action sona-clay';
 const sectionTitle =
-  'text-[length:calc(21*var(--u))] leading-[calc(25*var(--u))] font-semibold text-[#173657]';
+  'text-[length:calc(21*var(--u)*var(--sona-font-scale))] leading-[calc(25*var(--u))] font-semibold text-[#173657]';
 const filename = (review) => review.filename ?? '파일명 없음';
 
 function ReviewCard({ review, busy, onResume, onDelete }) {
@@ -38,7 +38,7 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
     >
       <div className="min-w-0 pr-[calc(6*var(--u))]">
         <p
-          className="truncate text-[length:calc(18*var(--u))] leading-[calc(21*var(--u))] font-semibold text-[#173657]"
+          className="truncate text-[length:calc(18*var(--u)*var(--sona-font-scale))] leading-[calc(21*var(--u))] font-semibold text-[#173657]"
           title={name}
         >
           {name}
@@ -51,7 +51,7 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
             {!review.analysisFailed && isRunningStep(review.currentStep) && (
               <span
                 data-review-running=""
-                className="inline-flex shrink-0 items-center gap-[calc(4*var(--u))] rounded-full bg-[#e4edf6] px-[calc(7*var(--u))] text-[length:calc(12*var(--u))] leading-[calc(18*var(--u))] font-semibold text-[#173657]"
+                className="inline-flex shrink-0 items-center gap-[calc(4*var(--u))] rounded-full bg-[#e4edf6] px-[calc(7*var(--u))] text-[length:calc(12*var(--u)*var(--sona-font-scale))] leading-[calc(18*var(--u))] font-semibold text-[#173657]"
               >
                 <Spinner className="size-[calc(10*var(--u))] border-2" />
                 진행 중
@@ -124,19 +124,19 @@ function DeleteDialog({ open, target, pending, error, onCancel, onConfirm }) {
     >
       <h2
         id="delete-title"
-        className="text-[length:calc(23*var(--u))] leading-[calc(27*var(--u))] font-bold"
+        className="text-[length:calc(23*var(--u)*var(--sona-font-scale))] leading-[calc(27*var(--u))] font-bold"
       >
         진행 중인 검수를 삭제할까요?
       </h2>
       <p
         id="delete-filename"
-        className="mt-[calc(11*var(--u))] text-[length:calc(16*var(--u))] leading-[calc(19*var(--u))] wrap-anywhere"
+        className="mt-[calc(11*var(--u))] text-[length:calc(16*var(--u)*var(--sona-font-scale))] leading-[calc(19*var(--u))] wrap-anywhere"
       >
         {filename(target.review)}
       </p>
       <p
         id="delete-description"
-        className="mt-[calc(13*var(--u))] rounded-[calc(8*var(--u))] bg-[#faeae7] px-[calc(12*var(--u))] py-[calc(9*var(--u))] text-[length:calc(14*var(--u))] leading-[calc(18*var(--u))] text-[#913936]"
+        className="mt-[calc(13*var(--u))] rounded-[calc(8*var(--u))] bg-[#faeae7] px-[calc(12*var(--u))] py-[calc(9*var(--u))] text-[length:calc(14*var(--u)*var(--sona-font-scale))] leading-[calc(18*var(--u))] text-[#913936]"
       >
         {target.replace
           ? '새 문서를 등록하면 이 검수의 진행 내용이 삭제돼요.'
@@ -145,7 +145,7 @@ function DeleteDialog({ open, target, pending, error, onCancel, onConfirm }) {
       {error && (
         <p
           role="alert"
-          className="mt-[calc(7*var(--u))] text-[length:calc(14*var(--u))] leading-[calc(17*var(--u))] font-medium text-[#883f3b]"
+          className="mt-[calc(7*var(--u))] text-[length:calc(14*var(--u)*var(--sona-font-scale))] leading-[calc(17*var(--u))] font-medium text-[#883f3b]"
         >
           {error}
         </p>
@@ -192,27 +192,28 @@ function ReviewHistory({ reviews, onReport, busy }) {
         이전 검수 내역 <span aria-live="polite">{reviews.length}건</span>
       </h2>
       <div className="review-history-panel mt-[calc(12*var(--u))] min-w-0 bg-(--color-surface)">
-        <div
-          role="table"
-          aria-labelledby="history-title"
-          tabIndex={reviews.length > 3 ? 0 : undefined}
-          className="review-history-scroll box-border max-h-[calc(200*var(--u))] w-full max-w-full min-w-0 scroll-pt-[calc(32*var(--u))] overflow-y-auto overscroll-y-contain"
-        >
-          <div
-            role="row"
-            className="history-grid sticky top-0 z-10 h-[calc(32*var(--u))] items-center rounded-[calc(8*var(--u))] bg-(--color-selected) font-medium"
-          >
-            <span role="columnheader" className="lg:pl-[calc(64*var(--u))]">
-              파일명
-            </span>
-            <span role="columnheader" className="text-center">
-              문서 종류
-            </span>
-            <span role="columnheader" className="text-center">
-              분석 결과
-            </span>
+        <div role="table" aria-labelledby="history-title" className="flex min-h-0 min-w-0 flex-col">
+          <div role="rowgroup" className="review-history-header shrink-0 overflow-hidden">
+            <div
+              role="row"
+              className="history-grid h-[calc(32*var(--u))] items-center rounded-[calc(8*var(--u))] bg-(--color-selected) font-medium"
+            >
+              <span role="columnheader" className="lg:pl-[calc(64*var(--u))]">
+                파일명
+              </span>
+              <span role="columnheader" className="text-center">
+                문서 종류
+              </span>
+              <span role="columnheader" className="text-center">
+                분석 결과
+              </span>
+            </div>
           </div>
-          <div role="rowgroup">
+          <div
+            role="rowgroup"
+            tabIndex={0}
+            className="review-history-scroll max-h-[calc(168*var(--u))] min-w-0 overflow-y-auto overscroll-y-contain lg:max-h-none"
+          >
             {reviews.map((review) => (
               <div
                 key={review.reviewId}
@@ -221,7 +222,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
               >
                 <span
                   role="cell"
-                  className="flex min-w-0 items-center gap-[calc(12*var(--u))] text-[length:calc(14*var(--u))] text-[#173657]"
+                  className="flex min-w-0 items-center gap-[calc(12*var(--u))] text-[length:calc(14*var(--u)*var(--sona-font-scale))] text-[#173657]"
                 >
                   <FigmaImage
                     src={documentIcon}
@@ -234,7 +235,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
                     <span className="truncate" title={filename(review)}>
                       {filename(review)}
                     </span>
-                    <span className="truncate text-[length:calc(12*var(--u))] text-(color:--color-sub-text)">
+                    <span className="truncate text-[length:calc(12*var(--u)*var(--sona-font-scale))] text-(color:--color-sub-text)">
                       {reviewMeta(review).replace(/ \d{2}:\d{2}$/, '')}
                     </span>
                   </span>
@@ -502,10 +503,10 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
       <div className="review-home">
         <div className="review-home-lounge">
           <div>
-            <h1 className="text-[length:calc(38*var(--u))] leading-[calc(45*var(--u))] font-bold">
+            <h1 className="text-[length:calc(38*var(--u)*var(--sona-font-scale))] leading-[calc(45*var(--u))] font-bold">
               검수 홈
             </h1>
-            <p className="mt-[calc(4*var(--u))] text-[length:calc(15*var(--u))] leading-[calc(18*var(--u))] text-(color:--color-text)">
+            <p className="mt-[calc(4*var(--u))] text-[length:calc(15*var(--u)*var(--sona-font-scale))] leading-[calc(18*var(--u))] text-(color:--color-text)">
               진행 중인 검수와 이전 검수 결과를 확인하세요.
             </p>
             {replacement ? (
@@ -578,7 +579,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
                 <div
                   tabIndex={active.length > 2 ? 0 : undefined}
                   data-scrollable={active.length > 2}
-                  className="review-home-list mt-[calc(14*var(--u))] overflow-y-auto sm:max-h-[calc(140*var(--u))]"
+                  className="review-home-list mt-[calc(14*var(--u))] overflow-y-auto sm:max-h-[calc(140*var(--u)+clamp(0px,(100dvh-780px)/5,140px))]"
                 >
                   <ul className="grid gap-[calc(16*var(--u))] sm:grid-cols-2">
                     {active.map((review) => (
@@ -594,10 +595,10 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
                 </div>
               ) : (
                 <div className="mt-[calc(14*var(--u))] flex min-h-[calc(140*var(--u))] flex-col items-start gap-[calc(12*var(--u))] rounded-[calc(16*var(--u))] bg-(--color-surface) px-[calc(28*var(--u))] pt-[calc(37*var(--u))] pb-[calc(20*var(--u))]">
-                  <p className="text-[length:calc(19*var(--u))] leading-[calc(23*var(--u))] font-semibold">
+                  <p className="text-[length:calc(19*var(--u)*var(--sona-font-scale))] leading-[calc(23*var(--u))] font-semibold">
                     진행 중인 검수가 없어요.
                   </p>
-                  <p className="text-[length:calc(14*var(--u))] leading-[calc(18*var(--u))] text-[#526e88]">
+                  <p className="text-[length:calc(14*var(--u)*var(--sona-font-scale))] leading-[calc(18*var(--u))] text-[#526e88]">
                     새 문서를 등록해 검수를 시작해 보세요.
                   </p>
                 </div>

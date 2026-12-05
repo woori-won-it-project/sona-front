@@ -25,14 +25,14 @@ export default function ReviewSteps({ steps, current, clay = false }) {
   return (
     <ol
       aria-label="검수 단계"
-      className="flex items-center text-[length:calc(13*var(--review-pixel,1px))] text-nowrap text-(color:--color-sub-text)"
+      className="flex items-center text-[length:calc(13*var(--review-pixel,1px)*var(--sona-font-scale))] text-nowrap text-(color:--color-sub-text)"
     >
       {steps.map((step, index) => (
         <Fragment key={step}>
           {index > 0 && (
             <li
               aria-hidden="true"
-              className="w-4 shrink-0 text-center text-[length:calc(14*var(--review-pixel,1px))] lg:w-[calc(18*var(--review-pixel,1px))]"
+              className="w-4 shrink-0 text-center text-[length:calc(14*var(--review-pixel,1px)*var(--sona-font-scale))] lg:w-[calc(18*var(--review-pixel,1px))]"
             >
               →
             </li>

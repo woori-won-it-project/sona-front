@@ -4,7 +4,7 @@ import './experimentComparison.css';
 import { reportResultColorVariables } from './reportResultColors';
 
 const card = 'comparison-panel min-w-0';
-const heading = 'text-[length:calc(18*var(--review-pixel))] font-semibold';
+const heading = 'text-[length:calc(18*var(--review-pixel)*var(--sona-font-scale))] font-semibold';
 const responseTypes = [
   { key: 'correctCount', label: '정답', dot: 'bg-(--report-result-correct)' },
   { key: 'incorrectCount', label: '오답', dot: 'bg-(--report-result-wrong)' },
@@ -41,12 +41,12 @@ export function ComparisonSummary({ baseline, target }) {
         <div className="mt-[calc(24*var(--review-pixel))] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[calc(24*var(--review-pixel))]">
           {[baseline, target].map(({ roundNumber, incorrectCount, criticalCount }, index) => (
             <div key={roundNumber} className={index ? 'col-start-3 row-start-1' : ''}>
-              <p className="text-[length:calc(14*var(--review-pixel))]">
+              <p className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]">
                 V{roundNumber} {metric} 수
               </p>
               <p className="mt-1 font-bold">
                 {count(numeric ? criticalCount : incorrectCount) ? (
-                  <span className="text-[length:calc(44*var(--review-pixel))] leading-tight wrap-anywhere tabular-nums">
+                  <span className="text-[length:calc(44*var(--review-pixel)*var(--sona-font-scale))] leading-tight wrap-anywhere tabular-nums">
                     {count(numeric ? criticalCount : incorrectCount)}
                   </span>
                 ) : (
@@ -63,9 +63,9 @@ export function ComparisonSummary({ baseline, target }) {
         </div>
         {numeric && (
           <div className="mt-auto flex justify-end pt-2">
-            <p className="rounded-full bg-(--color-secondary-hover) px-[calc(9*var(--review-pixel))] text-[length:calc(12*var(--review-pixel))] leading-[calc(21*var(--review-pixel))] text-(color:--color-body) shadow-[0_1px_2px_#29405712,inset_0_1px_0_#ffffffa6]">
+            <p className="rounded-full bg-(--color-secondary-hover) px-[calc(9*var(--review-pixel))] text-[length:calc(12*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(21*var(--review-pixel))] text-(color:--color-body) shadow-[0_1px_2px_#29405712,inset_0_1px_0_#ffffffa6]">
               차이{' '}
-              <strong className="text-[length:calc(14*var(--review-pixel))] font-bold tabular-nums">
+              <strong className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-bold tabular-nums">
                 {target.criticalCount - baseline.criticalCount}건
               </strong>
             </p>
@@ -80,9 +80,9 @@ export function ComparisonSummary({ baseline, target }) {
         </h2>
         <table
           aria-labelledby="response-distribution"
-          className="mt-[calc(6*var(--review-pixel))] w-full table-fixed text-[length:calc(14*var(--review-pixel))] text-(color:--color-sub-text)"
+          className="mt-[calc(6*var(--review-pixel))] w-full table-fixed text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)"
         >
-          <thead className="border-b border-(--color-selected) text-[length:calc(13*var(--review-pixel))]">
+          <thead className="border-b border-(--color-selected) text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))]">
             <tr>
               <th
                 scope="col"
@@ -116,10 +116,10 @@ export function ComparisonSummary({ baseline, target }) {
                   />
                   {label}
                 </th>
-                <td className="text-center text-[length:calc(16*var(--review-pixel))] font-semibold">
+                <td className="text-center text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] font-semibold">
                   {count(baseline[key]) ?? '집계 없음'}
                 </td>
-                <td className="text-center text-[length:calc(16*var(--review-pixel))] font-semibold text-(color:--color-link)">
+                <td className="text-center text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] font-semibold text-(color:--color-link)">
                   {count(target[key]) ?? '집계 없음'}
                 </td>
                 {numeric && (
@@ -171,7 +171,7 @@ function RowResult({ result }) {
         {Number.isFinite(before) && Number.isFinite(after) ? (
           <>
             {/* 정답률인지 오답률인지 화면에서 바로 알 수 있게 (이슈 #121) */}
-            <span className="block text-[length:calc(13*var(--review-pixel))] font-normal text-(color:--color-sub-text)">
+            <span className="block text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] font-normal text-(color:--color-sub-text)">
               오답률
             </span>
             {`${before}% → ${after}%`}
@@ -208,7 +208,7 @@ export function ClauseComparison({ baseline, target, rows }) {
         <table
           aria-labelledby="clause-comparison"
           role="table"
-          className="comparison-clause-table w-full min-w-[550px] text-[length:calc(14*var(--review-pixel))] leading-[1.5] text-(color:--color-sub-text) lg:min-w-0"
+          className="comparison-clause-table w-full min-w-[550px] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-[1.5] text-(color:--color-sub-text) lg:min-w-0"
         >
           <thead role="rowgroup" className="comparison-clause-head sona-scrollbar">
             <tr role="row">

@@ -9,7 +9,7 @@ import {
 } from '@/pages/personaConfigurationState';
 
 const recheckButton =
-  'persona-status-action persona-action--secondary sona-clay mt-4 min-h-[calc(38*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-4 text-[length:calc(14*var(--review-pixel))] font-semibold';
+  'persona-status-action persona-action--secondary sona-clay mt-4 min-h-[calc(38*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] px-4 text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold';
 
 const experimentCopy = {
   initial: {
@@ -56,11 +56,11 @@ export function PersonaExperimentHeading({ headingRef }) {
       <h1
         ref={headingRef}
         tabIndex={headingRef ? -1 : undefined}
-        className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold focus:outline-none"
+        className="text-[length:calc(32*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(45*var(--review-pixel))] font-semibold focus:outline-none"
       >
         페르소나 실험 진행
       </h1>
-      <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
+      <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
         선택한 페르소나별 응답을 생성하고 담당자 기준답안과 비교해요.
       </p>
     </>
@@ -147,7 +147,7 @@ export default function PersonaExperimentStatus({
     >
       <div role={hasError ? 'alert' : 'status'}>
         <p
-          className={`workflow-control flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-medium ${completed ? 'text-(color:--color-correct-text)' : hasError ? 'text-[#dc2626]' : 'text-(color:--color-processing-text)'}`}
+          className={`workflow-control flex h-[calc(24*var(--review-pixel))] items-center gap-[calc(7*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-medium ${hasError ? 'text-[#dc2626]' : 'text-(color:--color-processing-text)'}`}
         >
           <span
             aria-hidden="true"
@@ -169,7 +169,7 @@ export default function PersonaExperimentStatus({
         <p
           role="status"
           data-reconnecting=""
-          className="workflow-feedback mt-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] text-(color:--color-sub-text)"
+          className="workflow-feedback mt-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)"
         >
           {reconnectingMessage}
         </p>

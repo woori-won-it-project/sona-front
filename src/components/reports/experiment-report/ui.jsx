@@ -21,7 +21,7 @@ const resultTone = {
 export function Pill({ tone = 'gray', children }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-[calc(9*var(--r))] py-[calc(2*var(--r))] text-[length:calc(12*var(--r))] leading-tight font-semibold whitespace-nowrap ${tones[tone]}`}
+      className={`inline-flex items-center rounded-full px-[calc(9*var(--r))] py-[calc(2*var(--r))] text-[length:calc(12*var(--r)*var(--sona-font-scale))] leading-tight font-semibold whitespace-nowrap ${tones[tone]}`}
     >
       {children}
     </span>
@@ -74,7 +74,7 @@ export function ResultStack({ correct, wrong, critical, undetermined = 0, thin =
 
 export function ResultLegend({ compact = false }) {
   return (
-    <span className="flex flex-wrap gap-x-[calc(14*var(--r))] gap-y-1 text-[length:calc(12*var(--r))] text-(color:--color-sub-text)">
+    <span className="flex flex-wrap gap-x-[calc(14*var(--r))] gap-y-1 text-[length:calc(12*var(--r)*var(--sona-font-scale))] text-(color:--color-sub-text)">
       {[
         [resultLabel.correct, COLORS.correct],
         [resultLabel.wrong, COLORS.wrong],
@@ -147,7 +147,7 @@ export function ResultDots({ answers, questions, withSymbols = false }) {
           <span
             key={q.questionId}
             title={description}
-            className="grid size-[calc(20*var(--r))] place-items-center rounded-[calc(6*var(--r))] text-[length:calc(11*var(--r))] font-bold text-(color:--report-result-ink)"
+            className="grid size-[calc(20*var(--r))] place-items-center rounded-[calc(6*var(--r))] text-[length:calc(11*var(--r)*var(--sona-font-scale))] font-bold text-(color:--report-result-ink)"
             style={{
               background: result ? COLORS[result] : '#cbd5e1',
             }}

@@ -28,11 +28,11 @@ const ERROR_MESSAGES = {
 
 const card = 'revision-panel min-w-0 rounded-[calc(20*var(--review-pixel))]';
 const clayAction =
-  'workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(18*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold';
+  'workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(18*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold';
 const secondary =
-  'inline-flex items-center justify-center rounded-md border border-(--color-border) bg-(--color-surface) px-[calc(20*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-medium text-(color:--color-sub-text) hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-60';
+  'inline-flex items-center justify-center rounded-md border border-(--color-border) bg-(--color-surface) px-[calc(20*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] font-medium text-(color:--color-sub-text) hover:bg-(--color-surface-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) disabled:opacity-60';
 const badge =
-  'self-start rounded-md bg-(--color-selected) px-[calc(12*var(--review-pixel))] py-[calc(4*var(--review-pixel))] text-[length:calc(15*var(--review-pixel))] font-medium';
+  'self-start rounded-md bg-(--color-selected) px-[calc(12*var(--review-pixel))] py-[calc(4*var(--review-pixel))] text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))] font-medium';
 const scroll =
   'revision-scroll min-h-0 overflow-y-auto rounded-sm focus-visible:outline-2 focus-visible:outline-(--color-primary)';
 const comparisonGrid =
@@ -70,7 +70,7 @@ export function RevisionBackLink({
       <RevisionLink
         to={to}
         tone={tone}
-        className="workflow-control workflow-press sona-clay inline-flex h-[calc(38*var(--review-pixel))] w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold"
+        className="workflow-control workflow-press sona-clay inline-flex h-[calc(38*var(--review-pixel))] w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(12*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold"
       >
         <NavigationArrow onDark={tone === 'primary'} />
         {typeof children === 'string' ? children.replace(/^←\s*/, '') : children}
@@ -85,7 +85,7 @@ export function RevisionReconnecting() {
     <p
       role="status"
       data-reconnecting=""
-      className="workflow-feedback text-[length:calc(13*var(--review-pixel))] text-(color:--color-sub-text)"
+      className="workflow-feedback text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)"
     >
       {reconnectingMessage}
     </p>
@@ -134,7 +134,7 @@ function RevisionCheckbox(props) {
       />
       <span
         aria-hidden="true"
-        className="workflow-control pointer-events-none absolute text-[length:calc(17*var(--review-pixel))] text-white opacity-0 peer-checked:opacity-100"
+        className="workflow-control pointer-events-none absolute text-[length:calc(17*var(--review-pixel)*var(--sona-font-scale))] text-white opacity-0 peer-checked:opacity-100"
       >
         ✓
       </span>
@@ -211,7 +211,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
         </button>
         <span
           role="status"
-          className="text-[length:calc(14*var(--review-pixel))] text-(color:--color-sub-text)"
+          className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)"
         >
           {bulkInFlight
             ? '수정 제안 요청을 접수하고 있어요.'
@@ -263,10 +263,10 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
                   );
                 }}
               />
-              <span className="shrink-0 rounded-xl bg-(--color-selected) px-3 py-2 text-[length:calc(16*var(--review-pixel))] font-medium text-(color:--color-link)">
+              <span className="shrink-0 rounded-xl bg-(--color-selected) px-3 py-2 text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] font-medium text-(color:--color-link)">
                 Q{number}
               </span>
-              <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel))] font-medium wrap-anywhere text-(color:--color-hover)">
+              <span className="min-w-0 flex-1 text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] font-medium wrap-anywhere text-(color:--color-hover)">
                 {questionText}
                 {(level ||
                   suggested ||
@@ -276,7 +276,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
                   outcomes.has(questionId) ||
                   pendingIds.has(questionId) ||
                   eligibleIds.has(questionId)) && (
-                  <span className="mt-1 flex flex-wrap items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] font-normal text-(color:--color-sub-text)">
+                  <span className="mt-1 flex flex-wrap items-center gap-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] font-normal text-(color:--color-sub-text)">
                     {LEVEL_TONES[level] && (
                       <span
                         className={`rounded px-1.5 py-0.5 font-semibold ${LEVEL_TONES[level][1]}`}
@@ -321,7 +321,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
               </span>
               <Link
                 data-tone="primary"
-                className="workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(134*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] font-semibold after:absolute after:inset-0"
+                className="workflow-control workflow-press sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(134*var(--review-pixel))] shrink-0 items-center justify-center rounded-[calc(12*var(--review-pixel))] px-[calc(13*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold after:absolute after:inset-0"
                 to={getQuestionPath(questionId)}
                 aria-label={`Q${number} 수정 문구 보기`}
               >
@@ -338,7 +338,7 @@ export function RevisionQuestionList({ questions, getQuestionPath, revision }) {
 function Source({ original }) {
   if (!original.filename && original.page == null) return null;
   return (
-    <div className="flex min-h-[calc(64*var(--review-pixel))] items-center gap-3 rounded-[calc(10*var(--review-pixel))] border border-(--color-border) bg-(--color-background) px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))]">
+    <div className="flex min-h-[calc(64*var(--review-pixel))] items-center gap-3 rounded-[calc(10*var(--review-pixel))] border border-(--color-border) bg-(--color-background) px-[calc(14*var(--review-pixel))] py-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))]">
       <FigmaImage
         src={documentIcon}
         alt=""
@@ -362,12 +362,12 @@ function Source({ original }) {
 function RevisionNote({ title, children, className = '' }) {
   return (
     <section
-      className={`${card} workflow-swap flex flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))] leading-[calc(18*var(--review-pixel))] text-(color:--color-sub-text) ${className}`}
+      className={`${card} workflow-swap flex flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(18*var(--review-pixel))] text-(color:--color-sub-text) ${className}`}
     >
       <h2 className="shrink-0 border-b border-(--color-control-border) pb-[calc(6*var(--review-pixel))] font-medium text-(color:--color-text)">
         {title}
       </h2>
-      <div className="flex-1 text-[length:calc(13*var(--review-pixel))] leading-normal wrap-anywhere whitespace-pre-line">
+      <div className="flex-1 text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] leading-normal wrap-anywhere whitespace-pre-line">
         {children}
       </div>
     </section>
@@ -381,7 +381,7 @@ function DiffBox({ label, segments, tone, original }) {
       : 'text-[#c62828] line-through decoration-[calc(2*var(--review-pixel))]';
   const text = (
     <p
-      className={`grow text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-(color:--color-text) ${tone === 'after' ? comparisonInset : ''}`}
+      className={`grow text-[length:calc(18*var(--review-pixel)*var(--sona-font-scale))] leading-[1.75] wrap-anywhere whitespace-pre-wrap text-(color:--color-text) ${tone === 'after' ? comparisonInset : ''}`}
     >
       {segments.map((segment, index) =>
         segment.type === 'same' ? (
@@ -501,11 +501,11 @@ export function RevisionComparison({ revision, questionId }) {
         </div>
         {failure && <div className="mt-[calc(14*var(--review-pixel))]">{failure}</div>}
         <div className="mt-[calc(16*var(--review-pixel))] grid gap-[calc(4*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] bg-[#f5f0e7] px-[calc(12*var(--review-pixel))] py-[calc(8*var(--review-pixel))] sm:px-[calc(16*var(--review-pixel))] sm:py-[calc(10*var(--review-pixel))]">
-          <p className="text-[length:calc(12*var(--review-pixel))] leading-snug wrap-anywhere text-(color:--color-sub-text) sm:text-[length:calc(13*var(--review-pixel))]">
+          <p className="text-[length:calc(12*var(--review-pixel)*var(--sona-font-scale))] leading-snug wrap-anywhere text-(color:--color-sub-text) sm:text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))]">
             제안은 원본 문서를 바꾸지 않아요. 제안을 참고해 상품설명서를 직접 고친 뒤 수정 문서를
             등록하면 같은 조건으로 재실험할 수 있어요.
           </p>
-          <p className="flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel))] leading-snug font-semibold text-[#a34439] sm:text-[length:calc(14*var(--review-pixel))]">
+          <p className="flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] leading-snug font-semibold text-[#a34439] sm:text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]">
             <FigmaImage
               src={warningIcon}
               className="size-[calc(26*var(--review-pixel))] shrink-0"
@@ -534,11 +534,11 @@ export function RevisionComparison({ revision, questionId }) {
             ) : original ? (
               <>
                 {reconnecting && <RevisionReconnecting />}
-                <div className="grow text-[length:calc(18*var(--review-pixel))] leading-[1.75] wrap-anywhere whitespace-pre-wrap">
+                <div className="grow text-[length:calc(18*var(--review-pixel)*var(--sona-font-scale))] leading-[1.75] wrap-anywhere whitespace-pre-wrap">
                   {original.text}
                 </div>
                 {original.readCount != null && personaCount ? (
-                  <p className="text-[length:calc(13*var(--review-pixel))] text-(color:--color-sub-text)">
+                  <p className="text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-sub-text)">
                     {evidenceLine({
                       readCount: original.readCount,
                       personaCount,
@@ -562,7 +562,7 @@ export function RevisionComparison({ revision, questionId }) {
             수정 설명문{nextVersion != null ? `(V${nextVersion})` : ''}
           </h2>
           <div
-            className={`${comparisonInset} grid grow content-center justify-items-center gap-2 text-center text-[length:calc(14*var(--review-pixel))]`}
+            className={`${comparisonInset} grid grow content-center justify-items-center gap-2 text-center text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]`}
           >
             {uncertain ? (
               <>

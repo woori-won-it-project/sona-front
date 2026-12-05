@@ -84,6 +84,7 @@ export default function PersonasView({ report, search, setSearch, paths }) {
               <PersonaCard
                 key={p.reviewPersonaId}
                 persona={p}
+                portraitSize={64}
                 questions={report.questions}
                 to={paths.persona(p.reviewPersonaId)}
               />

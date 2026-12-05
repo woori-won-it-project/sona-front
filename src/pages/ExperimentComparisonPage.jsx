@@ -12,9 +12,9 @@ import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
 
 const reportButton =
-  'sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(14*var(--review-pixel))] px-3 text-[length:calc(14*var(--review-pixel))] font-semibold';
+  'sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(14*var(--review-pixel))] px-3 text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold';
 const notice =
-  'rounded-[calc(12*var(--review-pixel))] bg-(--color-cream) px-[calc(20*var(--review-pixel))] py-[calc(18*var(--review-pixel))] text-[length:calc(14*var(--review-pixel))]';
+  'rounded-[calc(12*var(--review-pixel))] bg-(--color-cream) px-[calc(20*var(--review-pixel))] py-[calc(18*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]';
 
 function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) {
   const valid = isComparisonSelectionValid(scope);
@@ -63,7 +63,7 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
         demoReport && (
           <RevisionLink
             to={`?${returnToComparison}`}
-            className="review-header-previous mr-auto inline-flex items-center text-left text-[length:calc(14*var(--review-pixel))] font-semibold text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60"
+            className="review-header-previous mr-auto inline-flex items-center text-left text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60"
           >
             <NavigationArrow /> 이전 단계 · 재실험 분석 리포트
           </RevisionLink>
@@ -74,7 +74,7 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
         <h1
           className={
             demoReport
-              ? 'shrink-0 text-[length:calc(38*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-bold'
+              ? 'shrink-0 text-[length:calc(38*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(45*var(--review-pixel))] font-bold'
               : 'report-page-title shrink-0'
           }
         >

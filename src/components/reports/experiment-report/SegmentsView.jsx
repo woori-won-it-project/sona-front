@@ -74,7 +74,10 @@ export default function SegmentsView({
         className={`${panel} grid gap-[calc(8*var(--r))] px-[calc(18*var(--r))] py-[calc(12*var(--r))]`}
       >
         <div className="flex flex-wrap items-center gap-[calc(8*var(--r))]">
-          <label className={`text-[length:calc(13*var(--r))] ${muted}`} htmlFor="segment-metric">
+          <label
+            className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
+            htmlFor="segment-metric"
+          >
             보는 값
           </label>
           <select
@@ -98,7 +101,7 @@ export default function SegmentsView({
           >
             <span
               id="segment-household-label"
-              className={`text-[length:calc(13*var(--r))] ${muted}`}
+              className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
             >
               가구 형태
             </span>
@@ -118,7 +121,7 @@ export default function SegmentsView({
           </div>
           <ul
             aria-label={legendLabel}
-            className={`ml-auto flex flex-wrap gap-x-[calc(8*var(--r))] gap-y-1 text-[length:calc(11*var(--r))] ${muted}`}
+            className={`ml-auto flex flex-wrap gap-x-[calc(8*var(--r))] gap-y-1 text-[length:calc(11*var(--r)*var(--sona-font-scale))] ${muted}`}
           >
             {bands.map(({ label, color }) => (
               <li key={label} className="flex items-center gap-1 whitespace-nowrap">
@@ -138,7 +141,7 @@ export default function SegmentsView({
             {LITERACY.map(([, label]) => (
               <span
                 key={label}
-                className={`text-center text-[length:calc(13*var(--r))] font-semibold ${muted}`}
+                className={`text-center text-[length:calc(13*var(--r)*var(--sona-font-scale))] font-semibold ${muted}`}
               >
                 금융지식 {label}
               </span>
@@ -146,7 +149,7 @@ export default function SegmentsView({
             {grid.map((row) => [
               <span
                 key={row.age}
-                className={`flex items-center justify-center text-[length:calc(13*var(--r))] font-semibold ${muted}`}
+                className={`flex items-center justify-center text-[length:calc(13*var(--r)*var(--sona-font-scale))] font-semibold ${muted}`}
               >
                 {ageLabel(row.age)}
               </span>,
@@ -165,13 +168,13 @@ export default function SegmentsView({
                     className="report-segment-cell grid content-center justify-items-center gap-px rounded-[calc(10*var(--r))] px-[calc(6*var(--r))] py-[calc(13*var(--r))] leading-tight focus-visible:outline-2 focus-visible:-outline-offset-5 focus-visible:outline-(--color-text)"
                     style={heat(cell.value, bands, countMetric)}
                   >
-                    <span className="text-[length:max(16px,calc(20*var(--r)))] font-bold tabular-nums">
+                    <span className="text-[length:calc(max(16px,calc(20*var(--r)))*var(--sona-font-scale))] font-bold tabular-nums">
                       {cell.value ?? '–'}
-                      <small className="text-[length:max(11px,calc(13*var(--r)))] font-medium">
+                      <small className="text-[length:calc(max(11px,calc(13*var(--r)))*var(--sona-font-scale))] font-medium">
                         {cell.value != null ? unit : ''}
                       </small>
                     </span>
-                    <span className="text-[length:max(11px,calc(12*var(--r)))]">
+                    <span className="text-[length:calc(max(11px,calc(12*var(--r)))*var(--sona-font-scale))]">
                       {cell.people.length}명
                     </span>
                   </button>
@@ -180,7 +183,7 @@ export default function SegmentsView({
             ])}
           </div>
         </div>
-        <p className={`text-[length:calc(13*var(--r))] ${muted}`}>
+        <p className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}>
           셀 선택 시 고객군별 상세 정보가 표시됩니다. 셀별 표본 수가 적어 결과 해석에 유의해 주세요.
           읽기 규칙에는 연령과 금융지식 수준만 반영됩니다.
         </p>
@@ -222,11 +225,13 @@ export default function SegmentsView({
             key={field}
             className={`${panel} grid gap-[calc(5*var(--r))] px-[calc(18*var(--r))] py-[calc(12*var(--r))]`}
           >
-            <h2 className="text-[length:calc(15*var(--r))] font-semibold">{label}</h2>
+            <h2 className="text-[length:calc(15*var(--r)*var(--sona-font-scale))] font-semibold">
+              {label}
+            </h2>
             {axisAverages(report.personas, field, pairs).map((row) => (
               <div
                 key={row.key}
-                className="grid grid-cols-[calc(120*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r))]"
+                className="grid grid-cols-[calc(120*var(--r))_minmax(0,1fr)_calc(48*var(--r))] items-center gap-[calc(10*var(--r))] text-[length:calc(13.5*var(--r)*var(--sona-font-scale))]"
               >
                 <span>{row.label}</span>
                 <Bar

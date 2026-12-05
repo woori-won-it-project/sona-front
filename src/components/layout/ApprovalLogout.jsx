@@ -35,7 +35,7 @@ export default function ApprovalLogout({ mock, disabled, onBeforeLogout, onLogou
       )}
       <button
         type="button"
-        className="approval-sidebar-logout document-sidebar-logout workflow-control workflow-press sona-clay font-['Pretendard',sans-serif] text-[length:calc(16*var(--review-pixel))]"
+        className="approval-sidebar-logout document-sidebar-logout workflow-control workflow-press sona-clay font-['Pretendard',sans-serif] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))]"
         disabled={disabled || signOut.isPending}
         onClick={() => {
           if (!onBeforeLogout || onBeforeLogout()) signOut.mutate();

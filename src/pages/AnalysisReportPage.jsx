@@ -31,7 +31,8 @@ import './analysisReport.css';
 import { reportResultColorVariables } from '@/components/reports/reportResultColors';
 import ReportHeader, { ReportTabs } from '@/components/reports/experiment-report/ReportHeader';
 
-const title = 'text-[length:calc(28*var(--r))] leading-[calc(33*var(--r))] font-bold break-words';
+const title =
+  'text-[length:calc(28*var(--r)*var(--sona-font-scale))] leading-[calc(33*var(--r))] font-bold break-words';
 const VIEWS = ['questions', 'segments', 'personas', 'responses'];
 
 function ReportNotice({ children, retry, pending }) {
@@ -77,11 +78,14 @@ function HowToRead({ onClose, personaCount, hasReadingTrace }) {
       aria-labelledby="report-howto-title"
       className="m-auto max-w-[calc(560*var(--r))] rounded-[calc(16*var(--r))] bg-(--color-background) p-[calc(24*var(--r))] text-(color:--color-text) shadow-lg backdrop:bg-(--color-text)/35"
     >
-      <h2 id="report-howto-title" className="text-[length:calc(18*var(--r))] font-bold">
+      <h2
+        id="report-howto-title"
+        className="text-[length:calc(18*var(--r)*var(--sona-font-scale))] font-bold"
+      >
         이 리포트 읽는 법
       </h2>
       <ul
-        className={`my-[calc(12*var(--r))] grid list-disc gap-[calc(4*var(--r))] pl-[calc(18*var(--r))] text-[length:calc(14*var(--r))] ${muted}`}
+        className={`my-[calc(12*var(--r))] grid list-disc gap-[calc(4*var(--r))] pl-[calc(18*var(--r))] text-[length:calc(14*var(--r)*var(--sona-font-scale))] ${muted}`}
       >
         <li>
           {hasReadingTrace === false
@@ -228,7 +232,7 @@ export default function AnalysisReportPage() {
       contentClassName={`report-workspace report-workspace-shell${version > 1 ? ' report-workspace-rerun' : ' report-workspace-initial'}`}
     >
       <div
-        className="report-page text-[length:calc(15*var(--r))]"
+        className="report-page text-[length:calc(15*var(--r)*var(--sona-font-scale))]"
         style={{ '--r': 'var(--review-pixel)', ...reportResultColorVariables }}
       >
         <ReportHeader
@@ -393,7 +397,7 @@ function ReportList() {
         <ul
           aria-label="완료된 검수"
           tabIndex={0}
-          className="-mx-2 mt-4 grid min-h-0 flex-1 content-start gap-3 overflow-x-hidden overflow-y-auto overscroll-contain px-2 pt-2 pb-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-focus)"
+          className="-mx-2 mt-4 grid min-h-0 flex-1 [scrollbar-gutter:stable] content-start gap-3 overflow-x-hidden overflow-y-auto overscroll-contain pt-2 pr-(--sona-scroll-gap) pb-3 pl-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-focus)"
         >
           {rows.map((review) => (
             <li

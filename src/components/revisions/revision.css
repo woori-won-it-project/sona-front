@@ -1,13 +1,11 @@
 .revision-scroll {
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-control-border) transparent;
   overscroll-behavior: contain;
 }
 
 .revision-question-list {
-  scrollbar-gutter: auto;
   padding: calc(8 * var(--review-pixel));
+  padding-inline-end: var(--sona-scroll-gap);
   margin: calc(-8 * var(--review-pixel));
   margin-bottom: 0;
   gap: calc(18 * var(--review-pixel));
@@ -52,7 +50,7 @@
 }
 
 .revision-detail-scroll {
-  --revision-scroll-bleed: calc(14 * var(--review-pixel));
+  --revision-scroll-bleed: var(--sona-scroll-gap);
 
   flex: 1;
   min-height: 0;
@@ -60,8 +58,6 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-control-border) transparent;
   margin-inline: calc(-1 * var(--revision-scroll-bleed));
   margin-top: calc(-8 * var(--review-pixel));
   padding-inline: var(--revision-scroll-bleed);

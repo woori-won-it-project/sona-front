@@ -3,12 +3,12 @@ import { householdLabel, literacyLabel } from '@/pages/experimentReportState';
 import { Avatar, ResultDots } from './ui';
 
 /** 가상 고객 카드 (페르소나 목록 · 고객 유형별 칸 선택) */
-export default function PersonaCard({ persona: p, questions, to }) {
+export default function PersonaCard({ persona: p, questions, to, portraitSize = 80 }) {
   const demographics = [p.age != null ? `${p.age}세` : null, p.sex].filter(Boolean).join(' · ');
   return (
     <Link to={to} className="report-persona-card" aria-label={`${p.name} 프로필 보기`}>
       <div className="report-persona-identity">
-        <Avatar persona={p} size={80} lazy />
+        <Avatar persona={p} size={portraitSize} lazy />
         <div className="report-persona-info">
           <div className="report-persona-name">
             <strong>{p.name}</strong>

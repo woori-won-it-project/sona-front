@@ -143,13 +143,13 @@ export default function QuestionEditor({
       <form onSubmit={submit} aria-busy={busy}>
         <h2
           id={titleId}
-          className="text-[length:calc(18*var(--q))] leading-[calc(27*var(--q))] font-semibold text-(color:--question-ink)"
+          className="text-[length:calc(18*var(--q)*var(--sona-font-scale))] leading-[calc(27*var(--q))] font-semibold text-(color:--question-ink)"
         >
           {question ? '질문 수정' : '질문 직접 작성'}
         </h2>
         <label
           htmlFor={fieldId}
-          className="mt-[calc(14*var(--q))] block text-[length:calc(13*var(--q))] leading-[calc(18*var(--q))] font-medium text-(color:--color-sub-text)"
+          className="mt-[calc(14*var(--q))] block text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] font-medium text-(color:--color-sub-text)"
         >
           검증 질문
         </label>
@@ -183,9 +183,9 @@ export default function QuestionEditor({
             setShowInputError(false);
           }}
           onBlur={() => setShowInputError(true)}
-          className="mt-[calc(6*var(--q))] block h-[calc(96*var(--q))] w-full resize-none rounded-[calc(10*var(--q))] border border-(--color-border) px-[calc(12*var(--q))] py-[calc(9*var(--q))] text-[length:calc(15*var(--q))] leading-[calc(22*var(--q))] text-(color:--question-ink) placeholder:text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60 aria-invalid:border-red-600"
+          className="mt-[calc(6*var(--q))] block h-[calc(96*var(--q))] w-full resize-none rounded-[calc(10*var(--q))] border border-(--color-border) px-[calc(12*var(--q))] py-[calc(9*var(--q))] text-[length:calc(15*var(--q)*var(--sona-font-scale))] leading-[calc(22*var(--q))] text-(color:--question-ink) placeholder:text-(color:--color-sub-text) focus-visible:outline-2 focus-visible:outline-(--color-primary) disabled:opacity-60 aria-invalid:border-red-600"
         />
-        <div className="mt-[calc(6*var(--q))] flex min-h-[calc(17*var(--q))] justify-between gap-[calc(8*var(--q))] text-[length:calc(12*var(--q))] leading-[calc(17*var(--q))]">
+        <div className="mt-[calc(6*var(--q))] flex min-h-[calc(17*var(--q))] justify-between gap-[calc(8*var(--q))] text-[length:calc(12*var(--q)*var(--sona-font-scale))] leading-[calc(17*var(--q))]">
           <p
             id={fieldId + '-error'}
             role="alert"
@@ -218,7 +218,7 @@ export default function QuestionEditor({
         {!errorMessage && !busy && (
           <p
             id={fieldId + '-guide'}
-            className="text-[length:calc(12*var(--q))] leading-[calc(17*var(--q))] text-(color:--color-sub-text)"
+            className="text-[length:calc(12*var(--q)*var(--sona-font-scale))] leading-[calc(17*var(--q))] text-(color:--color-sub-text)"
           >
             {mock
               ? '개발용 목업 예시예요.'
@@ -229,12 +229,12 @@ export default function QuestionEditor({
           <p
             role="status"
             data-question-processing=""
-            className="mt-[calc(10*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(18*var(--q))] text-(color:--question-ink)"
+            className="mt-[calc(10*var(--q))] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] text-(color:--question-ink)"
           >
             {processingMessage(jobStatus, slow)}
           </p>
         )}
-        <div className="mt-[calc(12*var(--q))] flex flex-wrap justify-end gap-[calc(8*var(--q))] text-[length:calc(13*var(--q))] leading-[calc(18*var(--q))] font-medium">
+        <div className="mt-[calc(12*var(--q))] flex flex-wrap justify-end gap-[calc(8*var(--q))] text-[length:calc(13*var(--q)*var(--sona-font-scale))] leading-[calc(18*var(--q))] font-medium">
           <button
             type="button"
             disabled={busy}

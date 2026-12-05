@@ -142,7 +142,7 @@ function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
           {showCompletion ? (
             <div className="workflow-swap px-[calc(4*var(--review-pixel))] py-[calc(10*var(--review-pixel))]">
               <p className="text-sm font-medium text-(color:--color-correct-text)">승인 완료</p>
-              <h2 className="mt-[calc(34*var(--review-pixel))] text-[length:calc(28*var(--review-pixel))] font-semibold">
+              <h2 className="mt-[calc(34*var(--review-pixel))] text-[length:calc(28*var(--review-pixel)*var(--sona-font-scale))] font-semibold">
                 선택한 문항을 모두 승인했어요.
               </h2>
               <p className="mt-[calc(36*var(--review-pixel))] text-(color:--color-sub-text)">
@@ -187,7 +187,7 @@ function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
           ) : (
             <>
               {item.questionText && (
-                <h2 className="text-[length:calc(19*var(--review-pixel))] font-medium wrap-anywhere">
+                <h2 className="text-[length:calc(19*var(--review-pixel)*var(--sona-font-scale))] font-medium wrap-anywhere">
                   {item.questionText}
                 </h2>
               )}
@@ -200,7 +200,7 @@ function Approval({ review, reviewId, paths, refresh, navigate, hideCases }) {
         </section>
       </div>
       <footer className={approvalFooter}>
-        <p className="flex min-h-[calc(38*var(--review-pixel))] min-w-0 basis-full items-center justify-center text-center text-[length:calc(14*var(--review-pixel))] text-(color:--color-link) sm:flex-1">
+        <p className="flex min-h-[calc(38*var(--review-pixel))] min-w-0 basis-full items-center justify-center text-center text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] text-(color:--color-link) sm:flex-1">
           {showCompletion
             ? '모든 문항의 기준답안이 승인되었습니다.'
             : current.approved
@@ -321,7 +321,7 @@ function PersonaSelection({ review, reviewId, paths, params, refresh }) {
         onDismiss={() => setConfirm(false)}
         onStart={begin}
       >
-        <ol className="mb-4 max-h-32 list-decimal space-y-1 overflow-y-auto pl-5">
+        <ol className="mb-4 max-h-32 [scrollbar-gutter:stable] list-decimal space-y-1 overflow-y-auto pr-(--sona-scroll-gap-compact) pl-5">
           {questions.map((q) => (
             <li key={q.questionId}>{q.questionText}</li>
           ))}
@@ -520,11 +520,11 @@ export default function NumericMockWorkflow({ section }) {
         }
       >
         <div>
-          <h1 className="text-[length:calc(32*var(--review-pixel))] leading-[calc(45*var(--review-pixel))] font-semibold">
+          <h1 className="text-[length:calc(32*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(45*var(--review-pixel))] font-semibold">
             {heading}
           </h1>
           {description && (
-            <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
+            <p className="mt-[calc(4*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
               {description}
             </p>
           )}

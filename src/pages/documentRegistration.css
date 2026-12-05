@@ -62,9 +62,9 @@
 }
 
 .document-upload-card {
-  min-height: calc(310 * var(--review-pixel));
-  padding: calc(17 * var(--review-pixel)) calc(14 * var(--review-pixel))
-    calc(25 * var(--review-pixel));
+  min-height: calc(310 * var(--review-pixel) + 8 * var(--workspace-room, 0px));
+  padding: calc(17 * var(--review-pixel) + var(--workspace-room, 0px))
+    calc(14 * var(--review-pixel)) calc(25 * var(--review-pixel) + var(--workspace-room, 0px));
 }
 
 .document-card-heading {

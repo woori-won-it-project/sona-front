@@ -11,7 +11,7 @@ export default function LoginField({ id, label, error, className, type, ...input
     <div className={className}>
       <label
         htmlFor={id}
-        className="block text-[length:calc(15*var(--login-pixel))] leading-[calc(18*var(--login-pixel))]"
+        className="block text-[length:calc(15*var(--login-pixel)*var(--sona-font-scale))] leading-[calc(18*var(--login-pixel))]"
       >
         {label}
       </label>
@@ -22,7 +22,7 @@ export default function LoginField({ id, label, error, className, type, ...input
           type={isPassword && passwordVisible ? 'text' : type}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          className={`login-field workflow-control block h-[calc(47*var(--login-pixel))] w-full rounded-[calc(10*var(--login-pixel))] border border-[#e2e8f0] bg-(--color-surface) pl-[calc(15*var(--login-pixel))] text-[length:calc(16*var(--login-pixel))] font-medium text-(color:--color-sub-text) placeholder:text-(color:--color-sub-text) disabled:opacity-60 ${isPassword ? 'pr-[calc(48*var(--login-pixel))]' : 'pr-[calc(15*var(--login-pixel))]'}`}
+          className={`login-field workflow-control block h-[calc(47*var(--login-pixel))] w-full rounded-[calc(10*var(--login-pixel))] border border-[#e2e8f0] bg-(--color-surface) pl-[calc(15*var(--login-pixel))] text-[length:calc(16*var(--login-pixel)*var(--sona-font-scale))] font-medium text-(color:--color-sub-text) placeholder:text-(color:--color-sub-text) disabled:opacity-60 ${isPassword ? 'pr-[calc(48*var(--login-pixel))]' : 'pr-[calc(15*var(--login-pixel))]'}`}
         />
         {isPassword && (
           <button
@@ -46,7 +46,7 @@ export default function LoginField({ id, label, error, className, type, ...input
       {error && (
         <p
           id={errorId}
-          className="workflow-feedback mt-[calc(4*var(--login-pixel))] text-[length:calc(14*var(--login-pixel))] leading-[calc(21*var(--login-pixel))] text-[#dc2626]"
+          className="workflow-feedback mt-[calc(4*var(--login-pixel))] text-[length:calc(14*var(--login-pixel)*var(--sona-font-scale))] leading-[calc(21*var(--login-pixel))] text-[#dc2626]"
         >
           {error}
         </p>

@@ -41,7 +41,7 @@ const PersonaHandoffDemo = import.meta.env.DEV
   : null;
 const reportDelay = 2000;
 const backClass =
-  'review-header-previous workflow-control workflow-press mr-auto text-left text-[length:calc(14*var(--review-pixel))] font-bold text-(color:--color-sub-text) hover:enabled:text-(color:--color-link) focus-visible:outline-2 focus-visible:outline-(--color-primary)';
+  'review-header-previous workflow-control workflow-press mr-auto text-left text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-bold text-(color:--color-sub-text) hover:enabled:text-(color:--color-link) focus-visible:outline-2 focus-visible:outline-(--color-primary)';
 
 function QueryNotice({ query, label }) {
   if (query.isError) {
@@ -306,14 +306,14 @@ function PersonaConfiguration({
           </div>
         </div>
       ) : (
-        <div className="workflow-enter">
-          <div className="min-h-0">
+        <div className="persona-configure workflow-enter">
+          <div className="persona-configure-content min-h-0">
             <div className="persona-page-heading">
               <div>
                 <h1 ref={heading} tabIndex={-1} className="review-design-title focus:outline-none">
                   실험 페르소나 선택
                 </h1>
-                <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
+                <p className="mt-[calc(6*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(23*var(--review-pixel))] text-(color:--color-sub-text)">
                   보험상품 이해도 검증에 참여할 페르소나를 선택해 주세요.
                 </p>
               </div>

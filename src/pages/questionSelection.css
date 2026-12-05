@@ -58,8 +58,7 @@
   position: relative;
   /* 패널 끝까지 스크롤해도 바깥(본문·페이지)으로 넘기지 않는다 */
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-accent) transparent;
+  scrollbar-gutter: stable;
 }
 
 .question-selection :is([data-question-action='add'], [data-question-action='editor-save']) {
@@ -71,6 +70,11 @@
   --question-action-bg: #e8eff5;
   --question-action-ink: #365c7c;
   --question-action-border: #d4e0ea;
+}
+
+.question-selection [data-question-action='evidence'] {
+  padding-inline: calc(10 * var(--q));
+  white-space: nowrap;
 }
 
 .question-selection [data-question-action='evidence'][aria-expanded='true'] {
@@ -90,35 +94,36 @@
   --question-action-ink: #ffffff;
 }
 
-.question-selection [data-question-action='next'] {
-  --question-action-bg: #365c7c;
-  --question-action-ink: #ffffff;
-}
-
-.question-selection [data-question-action].sona-clay {
+.question-selection [data-question-action]:not([data-question-action='next']).sona-clay {
   border: 1px solid var(--question-action-border, var(--question-action-bg));
   background: var(--question-action-bg);
   color: var(--question-action-ink);
 }
 
-.question-selection [data-question-action].sona-clay:enabled:hover {
+.question-selection
+  [data-question-action]:not([data-question-action='next']).sona-clay:enabled:hover {
   background-color: color-mix(in srgb, var(--question-action-bg), #000 5%);
 }
 
-.question-selection [data-question-action].sona-clay:enabled:active {
+.question-selection
+  [data-question-action]:not([data-question-action='next']).sona-clay:enabled:active {
   background-color: color-mix(in srgb, var(--question-action-bg), #000 9%);
 }
 
-.question-selection [data-question-action].sona-clay:disabled {
+.question-selection [data-question-action]:not([data-question-action='next']).sona-clay:disabled {
   border-color: var(--color-disabled-bg);
   background: var(--color-disabled-bg);
   color: var(--color-sub-text);
 }
 
-.question-selection [data-question-action='next'].sona-clay:disabled {
-  border-color: #e1e7ed;
-  background: #e1e7ed;
-  color: #8899aa;
+.question-selection
+  :is([data-question-action='select-all'], [data-question-action='add']).sona-clay:enabled {
+  border-color: transparent;
+  background-image: linear-gradient(180deg, #ffffff0d, #29405708);
+  box-shadow:
+    0 2px 5px #29405726,
+    inset 0 1px 2px #ffffff29,
+    inset 0 -1px 2px #29405726;
 }
 
 .question-evidence-section + .question-evidence-section {

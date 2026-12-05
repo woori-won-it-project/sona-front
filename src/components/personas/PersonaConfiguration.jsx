@@ -49,7 +49,9 @@ function PersonaDialog({ open, title, busy, onDismiss, children, footer, detail 
             {title}
           </h2>
         </header>
-        <div className="min-h-0 overflow-y-auto">{children}</div>
+        <div className="min-h-0 [scrollbar-gutter:stable] overflow-y-auto pr-(--sona-scroll-gap)">
+          {children}
+        </div>
         <footer className="persona-dialog-actions">{footer}</footer>
       </div>
     </dialog>
