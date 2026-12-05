@@ -94,7 +94,16 @@ const registrationErrors = {
   INVALID_CSRF_TOKEN: '로그인 연결을 확인한 뒤 다시 시도해 주세요.',
 };
 
+const pendingRegistrationCode = 'REGISTRATION_PREVIOUS_ATTEMPT_UNCONFIRMED';
+
 export function registrationFailure(error) {
+  if (error?.code === pendingRegistrationCode) {
+    return {
+      uncertain: true,
+      message:
+        '앞서 이 파일로 보낸 등록 요청의 응답을 확인하지 못했어요. 검수 목록에서 새 검수가 생겼는지 확인해 주세요.',
+    };
+  }
   if (error?.code === 'REGISTRATION_GUARD_UNAVAILABLE') {
     return {
       uncertain: false,
@@ -116,8 +125,7 @@ export function registrationFailure(error) {
   }
   return {
     uncertain: true,
-    message:
-      '같은 첨부의 등록 여부를 확인하지 못했어요. 검수 목록이나 담당자에게 등록 상태를 확인해 주세요.',
+    message: '파일 등록 응답을 확인하지 못했어요. 검수 목록에서 새 검수가 생겼는지 확인해 주세요.',
   };
 }
 
@@ -149,7 +157,7 @@ export function createRegistrationSubmission(scope = 'server') {
       try {
         const attempt = await registrationAttempt(scope, files);
         controller.signal.throwIfAborted();
-        if (attempt.isPending()) throw { code: 'REGISTRATION_UNCONFIRMED' };
+        if (attempt.isPending()) throw { code: pendingRegistrationCode };
         attempt.mark();
         try {
           const review = await createReview({ files, signal: controller.signal, onProgress });
