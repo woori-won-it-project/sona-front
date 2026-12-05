@@ -174,4 +174,9 @@ export function documentSize(bytes) {
     new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(value);
   return bytes < 1024 ** 2 ? `${format(bytes / 1024)} KB` : `${format(bytes / 1024 ** 2)} MB`;
 }
+
+export async function checkPendingRegistration(scope, files) {
+  const attempt = await registrationAttempt(scope, files);
+  if (attempt.isPending()) throw { code: 'REGISTRATION_PREVIOUS_ATTEMPT_UNCONFIRMED' };
+}
 import { pendingReviewWrite } from '@/hooks/pendingReviewWrites';

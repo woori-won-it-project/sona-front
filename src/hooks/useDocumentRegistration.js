@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { documentRegistrationApi } from '@/api/documentRegistration';
 import {
+  checkPendingRegistration,
   createRegistrationSubmission,
   documentReviewKey,
   hasRequiredDocuments,
@@ -17,9 +18,8 @@ export function useDocumentRegistration({ reviewId, mock, scenario, fromQuestion
   const [fileErrors, setFileErrors] = useState({});
   const [progress, setProgress] = useState(null);
   const [failure, setFailure] = useState(null);
-  const [submission] = useState(() =>
-    createRegistrationSubmission(mock ? ['mock', scenario] : 'server'),
-  );
+  const scope = mock ? ['mock', scenario] : 'server';
+  const [submission] = useState(() => createRegistrationSubmission(scope));
 
   useEffect(() => () => submission.abort(), [submission]);
 
@@ -88,6 +88,12 @@ export function useDocumentRegistration({ reviewId, mock, scenario, fromQuestion
     setFailure(null);
   }
 
+  function reportRegistrationFailure(error) {
+    if (error?.code !== 'ERR_CANCELED' && error?.name !== 'AbortError') {
+      setFailure(registrationFailure(error));
+    }
+  }
+
   async function register() {
     if (
       reviewId ||
@@ -111,9 +117,7 @@ export function useDocumentRegistration({ reviewId, mock, scenario, fromQuestion
       }
       return review;
     } catch (error) {
-      if (error?.code !== 'ERR_CANCELED' && error?.name !== 'AbortError') {
-        setFailure(registrationFailure(error));
-      }
+      reportRegistrationFailure(error);
       return null;
     }
   }
@@ -135,6 +139,8 @@ export function useDocumentRegistration({ reviewId, mock, scenario, fromQuestion
       !mutation.isPending &&
       hasRequiredDocuments(files),
     hasPendingWork: submission.isPending,
+    checkPendingRegistration: () => checkPendingRegistration(scope, files),
+    reportRegistrationFailure,
     attach,
     remove,
     register,

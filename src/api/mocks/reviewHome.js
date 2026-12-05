@@ -66,9 +66,18 @@ export function createMockReviewHomeApi(scenario) {
     ];
     const registered = saved
       .filter((review) => review.reviewId !== 1)
-      .map((review) =>
-        sample(review.reviewId, review.title, review.currentStep, 'IN_PROGRESS', 50),
-      );
+      .map((review) => {
+        const guide = review.documents?.find(
+          (document) => document.documentType === 'PRODUCT_GUIDE' && document.version === 1,
+        );
+        return sample(
+          review.reviewId,
+          guide?.filename ?? null,
+          review.currentStep,
+          'IN_PROGRESS',
+          50,
+        );
+      });
     const examples =
       scenario === 'empty'
         ? []
