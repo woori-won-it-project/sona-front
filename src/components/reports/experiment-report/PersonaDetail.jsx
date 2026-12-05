@@ -73,8 +73,10 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
               </strong>
               <span className={muted}> / {questions.length}문항 정답</span>
               {p.criticalCount > 0 && (
-                <div>
-                  <Pill tone="result-critical">치명적 오답 {p.criticalCount}개</Pill>
+                <div className="[&>span]:rounded-[calc(7*var(--r))]">
+                  <Pill tone="result-critical" className="report-answer-badge result-critical">
+                    치명적 오답 {p.criticalCount}개
+                  </Pill>
                 </div>
               )}
             </div>
