@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   hasApprovedSelection,
   personaExperimentApi,
@@ -17,6 +17,7 @@ export function usePersonaExperiment({
   approvalMock,
 }) {
   const mockApi = useRef(null);
+  const queryClient = useQueryClient();
   // 실서버는 페르소나 저장·실험 시작 API 로 실행한다 (이슈 #59 후속). 목업 실행은 개발 환경에서만
   const canExecute = mock ? import.meta.env.DEV : true;
   const scope = [
@@ -159,8 +160,19 @@ export function usePersonaExperiment({
     networkMode: 'always',
   });
 
+  /** 검수 상세를 캐시와 상관없이 다시 읽는다. 진행 화면 복원(serverRecovery)과 같은 캐시를 갱신한다 (이슈 #210) */
+  async function reloadReview() {
+    return queryClient.fetchQuery({
+      queryKey: [...scope, 'review'],
+      queryFn: async ({ signal }) => (await getApi()).getReview({ reviewId, signal }),
+      staleTime: 0,
+      retry: false,
+    });
+  }
+
   return {
     review,
+    reloadReview,
     questions,
     approved,
     catalog,

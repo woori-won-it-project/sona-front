@@ -22,6 +22,7 @@ import { approvalFromPersonaRoute } from './questionApprovalState';
 import {
   activeRerunHandoff,
   activeRerunPath,
+  restartPath,
   resumePath,
   reviewHomeRoute,
 } from './reviewHomeState';
@@ -86,8 +87,10 @@ function PersonaConfiguration({
   const [experimentId, setExperimentId] = useState(activeExperimentId ?? null);
   const [uncertain, setUncertain] = useState(null);
   const [startState, setStartState] = useState(null);
+  const [restartState, setRestartState] = useState(null);
   const {
     review,
+    reloadReview,
     questions,
     approved,
     catalog,
@@ -141,6 +144,9 @@ function PersonaConfiguration({
     experiment.isSuccess &&
     experiment.data?.status === 'FAILED' &&
     experiment.data.retryable === true;
+  // 실서버는 실패한 실험에 retryable 을 주지 않는다: 검수의 지금 단계 화면으로 돌아가 다시 실험한다 (이슈 #210)
+  const canRestart =
+    !canRetry && !uncertain && experiment.isSuccess && experiment.data?.status === 'FAILED';
   const completed =
     !uncertain && experiment.isSuccess && hasSavedExperimentResults(experiment.data);
   const reportPath = completed
@@ -233,6 +239,25 @@ function PersonaConfiguration({
     }
   }
 
+  async function restartExperiment() {
+    if (restartState === 'pending') return;
+    setRestartState('pending');
+    try {
+      const latest = await reloadReview();
+      const path = restartPath(latest);
+      if (path) {
+        navigate(path, { replace: true });
+        return;
+      }
+      // 페르소나 선택 단계: 진행 화면을 닫고 고른 페르소나가 남은 설정 화면으로 돌아간다
+      setExperimentId(null);
+      setStartState(null);
+      setRestartState(null);
+    } catch {
+      setRestartState('failed');
+    }
+  }
+
   const headerStart =
     screen === 'configure' ? (
       approvalPath ? (
@@ -274,6 +299,9 @@ function PersonaConfiguration({
               starting={starting}
               retrying={executing && !starting}
               onRetry={canRetry ? () => void runExperiment(currentExperimentId) : undefined}
+              restarting={restartState === 'pending'}
+              restartFailed={restartState === 'failed'}
+              onRestart={canRestart ? () => void restartExperiment() : undefined}
             />
           </div>
         </div>

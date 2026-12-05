@@ -3,6 +3,7 @@ import {
   canDeleteReview,
   hasReport,
   resumePath,
+  restartPath,
   activeRerunHandoff,
   activeRerunPath,
   isRunningStep,
@@ -158,5 +159,39 @@ describe('검수 목록 구분 정보', () => {
 
   it('버전·시간이 없으면 검수 번호만 보여준다', () => {
     expect(reviewMeta({ reviewId: 3, latestVersion: null, updatedAt: null })).toBe('검수 #3');
+  });
+});
+
+describe('restartPath (이슈 #210)', () => {
+  const review = { reviewId: 7, status: 'IN_PROGRESS' };
+
+  it('stays on 07 when the failed first experiment sent the review back to persona selection', () => {
+    expect(restartPath({ ...review, currentStep: 'PERSONA_SELECT' })).toBeNull();
+  });
+
+  it('follows the review to another screen when it has moved on', () => {
+    expect(restartPath({ ...review, currentStep: 'REUPLOAD' })).toBe('/reviews/7/report');
+    expect(
+      restartPath({
+        ...review,
+        currentStep: 'EXPERIMENT',
+        activeExperiment: {
+          experimentType: 'RERUN',
+          experimentId: 12,
+          parentExperimentId: 9,
+          documentVersion: 2,
+        },
+      }),
+    ).toBe('/reviews/7/experiments/12/rerun/2');
+  });
+
+  it('keeps 07 for a first experiment that is already running again', () => {
+    expect(
+      restartPath({
+        ...review,
+        currentStep: 'EXPERIMENT',
+        activeExperiment: { experimentType: 'INITIAL', experimentId: 13 },
+      }),
+    ).toBeNull();
   });
 });

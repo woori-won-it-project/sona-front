@@ -74,6 +74,9 @@ export default function PersonaExperimentStatus({
   onCheck,
   retrying,
   onRetry,
+  restarting = false,
+  restartFailed = false,
+  onRestart,
   starting,
   rerun = false,
 }) {
@@ -117,9 +120,13 @@ export default function PersonaExperimentStatus({
       : '페르소나 실험을 완료하지 못했어요.';
     description = onRetry
       ? '기존 실험 조건으로 다시 시도할 수 있어요.'
-      : onCheck
-        ? '기존 실험 상태를 확인해 주세요.'
-        : homeNote;
+      : onRestart
+        ? restartFailed
+          ? '검수 상태를 확인하지 못했어요. 다시 실험하기를 다시 눌러 주세요.'
+          : '다시 실험하기를 누르면 실험 전 단계로 돌아가요.'
+        : onCheck
+          ? '기존 실험 상태를 확인해 주세요.'
+          : homeNote;
   } else if (disconnected) {
     label = '실험 상태 조회 실패';
     title = '실험 상태를 확인하지 못했어요.';
@@ -133,7 +140,7 @@ export default function PersonaExperimentStatus({
     <section
       className={`persona-status-card mt-[calc(20*var(--review-pixel))] rounded-[calc(16*var(--review-pixel))] bg-(--color-surface) px-[calc(27*var(--review-pixel))] pt-[calc(26*var(--review-pixel))] pb-[calc(36*var(--review-pixel))] ${rerun ? 'min-h-[calc(278*var(--review-pixel))]' : ''}`}
       data-state={completed ? 'completed' : failed ? 'failed' : undefined}
-      aria-busy={checking || retrying || starting}
+      aria-busy={checking || retrying || restarting || starting}
     >
       <div role={hasError ? 'alert' : 'status'}>
         <p
@@ -181,17 +188,34 @@ export default function PersonaExperimentStatus({
           {retrying ? '다시 시도 중…' : '다시 시도'}
         </button>
       )}
-      {!starting && !completed && !onRetry && onCheck && (hasError || !mock) && (
+      {/* 실패한 실험: 검수의 지금 단계(실험 전 단계)에 맞는 화면으로 돌아가 다시 실험한다 (이슈 #210) */}
+      {failed && !onRetry && onRestart && (
         <button
           type="button"
-          data-tone="mist"
+          data-tone="primary"
           className={recheckButton + ' workflow-control workflow-press workflow-swap'}
-          onClick={() => void onCheck()}
-          disabled={checking || retrying}
+          onClick={onRestart}
+          disabled={restarting || checking}
         >
-          {checking ? '상태 확인 중…' : '실험 상태 확인'}
+          {restarting ? '이동 중…' : '다시 실험하기'}
         </button>
       )}
+      {!starting &&
+        !completed &&
+        !onRetry &&
+        !(failed && onRestart) &&
+        onCheck &&
+        (hasError || !mock) && (
+          <button
+            type="button"
+            data-tone="mist"
+            className={recheckButton + ' workflow-control workflow-press workflow-swap'}
+            onClick={() => void onCheck()}
+            disabled={checking || retrying}
+          >
+            {checking ? '상태 확인 중…' : '실험 상태 확인'}
+          </button>
+        )}
     </section>
   );
 }

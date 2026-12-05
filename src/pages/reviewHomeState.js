@@ -115,6 +115,15 @@ export function resumePath(review) {
   return null;
 }
 
+/**
+ * 실패한 첫 실험의 "다시 실험하기"가 갈 곳 (이슈 #210). 다시 읽은 검수 상세의 지금 단계로 정한다.
+ * 페르소나 선택(07) 단계면 null: 07 화면 안에서 설정 화면으로 돌아간다. 다른 단계면 그 화면 경로
+ */
+export function restartPath(review) {
+  const path = activeRerunPath(review) ?? resumePath(review);
+  return path === '/personas/' + review?.reviewId ? null : path;
+}
+
 /** 같은 상품을 여러 번 검수해도 구분되게: "검수 #12 · V2 · 12월 2일 18:05" */
 export function reviewMeta({ reviewId, latestVersion, updatedAt }) {
   const parts = [`검수 #${reviewId}`];
