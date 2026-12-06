@@ -55,15 +55,19 @@ jobs:
         env:
           BUCKET: ${{ vars.WEB_BUCKET }}
         run: |
-          # 1) JS·CSS 등: 파일 이름에 해시가 붙어 바뀔 때마다 이름이 달라지므로 오래 캐시해도 된다
+          # 1) assets/ (Vite 가 만든 JS·CSS 등): 파일 이름에 해시가 붙어 바뀔 때마다 이름이 달라지므로 오래 캐시해도 된다
           #    --delete 는 쓰지 않는다: 배포 중 열려 있던 탭이 옛 해시 파일을 늦게 불러도 깨지지 않게 옛 파일을 남긴다
-          aws s3 sync dist "s3://${BUCKET}" --exclude index.html \
+          aws s3 sync dist/assets "s3://${BUCKET}/assets" \
             --cache-control "public,max-age=31536000,immutable"
-          # 2) index.html 은 마지막에, 캐시하지 않게 올린다 (새 JS 를 가리키는 입구라서)
+          # 2) public/ 에서 온 파일 (favicon.svg, fonts/ 등): 이름이 고정이라 바꿔도 주소가 같다.
+          #    immutable 로 올리면 옛 사본이 1년 남으므로 5분만 캐시한다 (fonts/ 도 위치 그대로 5분)
+          aws s3 sync dist "s3://${BUCKET}" --exclude "assets/*" --exclude index.html \
+            --cache-control "public,max-age=300"
+          # 3) index.html 은 마지막에, 캐시하지 않게 올린다 (새 JS 를 가리키는 입구라서)
           aws s3 cp dist/index.html "s3://${BUCKET}/index.html" --cache-control "no-cache"
 
-      - name: CloudFront 캐시 비우기 (index.html)
+      - name: CloudFront 캐시 비우기 (index.html, 파비콘)
         run: |
           aws cloudfront create-invalidation \
             --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
-            --paths "/" "/index.html"
+            --paths "/" "/index.html" "/favicon.svg" "/sona-symbol-favicon.png"
