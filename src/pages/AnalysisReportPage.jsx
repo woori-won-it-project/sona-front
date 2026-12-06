@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import FigmaImage from '@/components/FigmaImage';
+import { DeleteDialog, ReviewDeleteButton } from '@/components/ReviewDeleteControls';
 import documentIcon from '@/assets/figma-icons/home-document.png';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import ReportComparisonModal from '@/components/reports/ReportComparisonModal';
@@ -11,6 +12,7 @@ import { reviewHomeApi } from '@/api/reviewHome';
 import wave from '@/assets/analysis-progress/wave.svg';
 import { isReportId } from '@/api/analysisReport';
 import { useExperimentReport } from '@/hooks/useExperimentReport';
+import { useDeleteReview } from '@/hooks/useReviewHome';
 import { useReportVersions } from '@/hooks/useReportVersions';
 import { useReportPdfDownload } from '@/hooks/useReportPdfDownload';
 import SummaryView from '@/components/reports/experiment-report/SummaryView';
@@ -27,7 +29,7 @@ import {
   segmentReturnSearch,
   withoutSegmentState,
 } from './experimentReportState';
-import { hasReport, reviewHomeRoute, reviewMeta } from './reviewHomeState';
+import { canDeleteReview, hasReport, reviewHomeRoute, reviewMeta } from './reviewHomeState';
 import './analysisReport.css';
 import { reportResultColorVariables } from '@/components/reports/reportResultColors';
 import ReportHeader, { ReportTabs } from '@/components/reports/experiment-report/ReportHeader';
@@ -130,7 +132,13 @@ export default function AnalysisReportPage() {
   const [howToOpen, setHowToOpen] = useState(false);
   const mock = import.meta.env.DEV && search.get('mock') === '1';
   const scenario = mock ? search.get('scenario') : null;
-  const query = useExperimentReport({ reviewId, experimentId, mock, scenario });
+  const query = useExperimentReport({
+    reviewId,
+    experimentId,
+    mock,
+    scenario,
+    homeScenario: mock ? search.get('homeScenario') : null,
+  });
   // 같은 검수의 완료된 버전(V1, V2 …). 제목 옆에서 골라 그 버전의 리포트로 이동한다
   const versionList = useReportVersions({ reviewId, experimentId, mock, scenario });
   const navigate = useNavigate();
@@ -379,14 +387,41 @@ function LatestReportRedirect({ reviewId }) {
 
 /** 사이드바 분석 내역: 리포트가 있는 검수(실험이 끝난 검수) 목록 */
 function ReportList() {
+  const [target, setTarget] = useState(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const locked = useRef(false);
+  const heading = useRef(null);
+  const remove = useDeleteReview(reviewHomeApi, 'server');
   const reviews = useQuery({
     queryKey: ['report-entry', 'reviews'],
     queryFn: ({ signal }) => reviewHomeApi.list({ signal }),
     retry: false,
   });
   const rows = (reviews.data ?? []).filter(hasReport);
+
+  function openDelete(review) {
+    if (locked.current || deleteOpen) return;
+    remove.reset();
+    setTarget({ review });
+    setDeleteOpen(true);
+  }
+
+  async function confirmDelete() {
+    if (locked.current) return;
+    locked.current = true;
+    try {
+      await remove.mutateAsync(target.review);
+      setDeleteOpen(false);
+      requestAnimationFrame(() => heading.current?.focus());
+    } catch {
+      // The mutation error is shown in the shared confirmation dialog.
+    } finally {
+      locked.current = false;
+    }
+  }
+
   return (
-    <ReportEntryLayout history>
+    <ReportEntryLayout history headingRef={heading}>
       <p className="report-page-description shrink-0">완료된 검수의 분석 결과를 확인하세요.</p>
       {reviews.isPending ? (
         <p className="mt-6 text-(color:--color-sub-text)" role="status">
@@ -409,7 +444,7 @@ function ReportList() {
           {rows.map((review) => (
             <li
               key={review.reviewId}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-[calc(12*var(--review-pixel))] bg-(--color-surface) px-5 py-4"
+              className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[calc(12*var(--review-pixel))] bg-(--color-surface) px-5 py-4"
             >
               <span className="flex min-w-0 items-center gap-[calc(12*var(--review-pixel))]">
                 <FigmaImage
@@ -428,22 +463,47 @@ function ReportList() {
                   </span>
                 </span>
               </span>
-              <Link
-                to={`/reviews/${encodeURIComponent(review.reviewId)}/report`}
-                className="workflow-control workflow-press sona-action sona-clay px-4"
-                data-tone="mist"
-              >
-                리포트 보기 <span aria-hidden="true">›</span>
-              </Link>
+              <div className="ms-auto me-1.5 grid shrink-0 grid-cols-[auto_1.5rem] items-center gap-2">
+                <Link
+                  to={`/reviews/${encodeURIComponent(review.reviewId)}/report`}
+                  className="workflow-control workflow-press sona-action sona-clay px-4"
+                  data-tone="mist"
+                >
+                  리포트 보기 <span aria-hidden="true">›</span>
+                </Link>
+                {canDeleteReview(review, 'COMPLETED') && (
+                  <ReviewDeleteButton
+                    review={review}
+                    disabled={remove.isPending}
+                    onClick={openDelete}
+                    className="w-6! [&_img]:scale-y-[.875]"
+                  />
+                )}
+              </div>
             </li>
           ))}
         </ul>
+      )}
+      {target && (
+        <DeleteDialog
+          open={deleteOpen}
+          target={target}
+          pending={remove.isPending}
+          error={
+            remove.isError &&
+            (remove.error?.message || '검수를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.')
+          }
+          onCancel={() => {
+            if (!locked.current) setDeleteOpen(false);
+          }}
+          onConfirm={confirmDelete}
+        />
       )}
     </ReportEntryLayout>
   );
 }
 
-function ReportEntryLayout({ children, history = false }) {
+function ReportEntryLayout({ children, history = false, headingRef }) {
   return (
     <ReviewWorkspaceLayout
       homePath="/reviews"
@@ -458,7 +518,11 @@ function ReportEntryLayout({ children, history = false }) {
         className={history ? 'flex min-h-0 flex-1 flex-col' : undefined}
         style={{ '--r': 'var(--review-pixel)' }}
       >
-        <h1 className={history ? 'report-page-title shrink-0' : title}>
+        <h1
+          ref={headingRef}
+          tabIndex={history ? -1 : undefined}
+          className={history ? 'report-page-title shrink-0' : title}
+        >
           {history ? '분석 내역' : '분석 리포트'}
         </h1>
         {children}
