@@ -63,9 +63,6 @@ function LoginForm({ mock, onLoginSuccess }) {
             <br />
             81개의 시선
           </h1>
-          <p className="login-intro-copy mt-2 text-[length:calc(13px*var(--sona-font-scale))] leading-snug break-keep text-(color:--color-link) lg:mt-[calc(17*var(--login-pixel))] lg:text-[length:calc(16*var(--login-pixel)*var(--sona-font-scale))]">
-            가상 고객과 함께 상품설명서의 오해를 발견하세요.
-          </p>
           <div className="flex w-full flex-col items-center">
             <div
               aria-hidden="true"
@@ -87,7 +84,7 @@ function LoginForm({ mock, onLoginSuccess }) {
               ))}
             </div>
             <p className="login-intro-copy mt-2 text-[length:calc(11px*var(--sona-font-scale))] tracking-[0.025em] text-(color:--color-link) lg:mt-[calc(20.7*var(--login-pixel))] lg:text-[length:calc(12*var(--login-pixel)*var(--sona-font-scale))] lg:leading-[calc(18*var(--login-pixel))]">
-              SONA 페르소나 패널 · 81명
+              직접 선택한 가상 고객과 함께 상품설명서의 오해를 발견해보세요
             </p>
           </div>
         </section>
