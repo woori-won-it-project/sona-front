@@ -1,4 +1,5 @@
 import FigmaImage from '@/components/FigmaImage';
+import sonaBrandReference from '@/assets/sona-brand-reference.png';
 import { Link, useSearchParams } from 'react-router';
 import homeWhite from '@/assets/document-registration/home-white.svg';
 import reportIcon from '@/assets/document-registration/report.svg';
@@ -57,8 +58,18 @@ export default function ReviewWorkspaceLayout({
   const footer = sidebarFooter ?? (clay && <ApprovalLogout mock={mock} disabled={!homePath} />);
   const account = useCurrentMember(mock, Boolean(footer));
   const member = account.isSuccess ? account.data : null;
-  const logoClass =
-    'block px-[calc(12*var(--review-pixel))] pt-[calc(30*var(--review-pixel))] text-[length:calc(25*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(30*var(--review-pixel))] font-bold';
+  const logoClass = 'block px-[calc(12*var(--review-pixel))] pt-[calc(24*var(--review-pixel))]';
+  // 원본의 심볼과 워드마크를 함께 표시해 글자 모양과 질감을 보존한다.
+  const brandLogo = (
+    <svg
+      viewBox="420 35 700 225"
+      role="img"
+      aria-label="Sona"
+      className="block h-auto w-[calc(164*var(--review-pixel))] max-w-full"
+    >
+      <image href={sonaBrandReference} width="1536" height="1024" />
+    </svg>
+  );
   return (
     <div className="@container min-h-dvh bg-(--color-background)">
       <div
@@ -72,14 +83,14 @@ export default function ReviewWorkspaceLayout({
         >
           {homePath ? (
             <Link to={homePath} className={logoClass}>
-              Sona
+              {brandLogo}
             </Link>
           ) : (
-            <p className={logoClass}>Sona</p>
+            <p className={logoClass}>{brandLogo}</p>
           )}
           <nav
             aria-label="검수 메뉴"
-            className="relative z-10 mt-3 flex gap-2 pb-3 lg:mt-[calc(44*var(--review-pixel))] lg:grid"
+            className="relative z-10 mt-3 flex gap-2 pb-3 lg:mt-[calc(28*var(--review-pixel))] lg:grid"
           >
             <Destination
               to={homePath}
