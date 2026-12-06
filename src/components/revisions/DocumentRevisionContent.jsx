@@ -350,12 +350,12 @@ function Source({ original }) {
 function RevisionNote({ title, children, className = '' }) {
   return (
     <section
-      className={`${card} workflow-swap flex flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(18*var(--review-pixel))] text-(color:--color-sub-text) ${className}`}
+      className={`${card} workflow-swap flex flex-col gap-[calc(6*var(--review-pixel))] px-[calc(20*var(--review-pixel))] py-[calc(15*var(--review-pixel))] text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))] leading-normal text-(color:--color-sub-text) ${className}`}
     >
       <h2 className="shrink-0 border-b border-(--color-control-border) pb-[calc(6*var(--review-pixel))] font-medium text-(color:--color-text)">
         {title}
       </h2>
-      <div className="flex-1 text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] leading-normal wrap-anywhere whitespace-pre-line">
+      <div className="flex-1 text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))] leading-normal wrap-anywhere whitespace-pre-line">
         {children}
       </div>
     </section>
@@ -489,11 +489,11 @@ export function RevisionComparison({ revision, questionId }) {
         </div>
         {failure && <div className="mt-[calc(14*var(--review-pixel))]">{failure}</div>}
         <div className="mt-[calc(16*var(--review-pixel))] grid gap-[calc(4*var(--review-pixel))] rounded-[calc(12*var(--review-pixel))] bg-[#f5f0e7] px-[calc(12*var(--review-pixel))] py-[calc(8*var(--review-pixel))] sm:px-[calc(16*var(--review-pixel))] sm:py-[calc(10*var(--review-pixel))]">
-          <p className="text-[length:calc(12*var(--review-pixel)*var(--sona-font-scale))] leading-snug wrap-anywhere text-(color:--color-sub-text) sm:text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))]">
+          <p className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] leading-normal wrap-anywhere text-(color:--color-sub-text) sm:text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))]">
             제안은 원본 문서를 바꾸지 않아요. 제안을 참고해 상품설명서를 직접 고친 뒤 수정 문서를
             등록하면 같은 조건으로 재실험할 수 있어요.
           </p>
-          <p className="flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] leading-snug font-semibold text-[#a34439] sm:text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]">
+          <p className="flex items-center gap-[calc(8*var(--review-pixel))] text-[length:calc(15*var(--review-pixel)*var(--sona-font-scale))] leading-normal font-semibold text-[#a34439] sm:text-[length:calc(16*var(--review-pixel)*var(--sona-font-scale))]">
             <FigmaImage
               src={warningIcon}
               className="size-[calc(26*var(--review-pixel))] shrink-0"
