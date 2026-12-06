@@ -34,6 +34,41 @@ describe('persona portrait assets', () => {
     }
   });
 
+  it('shows the portrait for the 18 panel members whose server age moved to the 30s or 50s', () => {
+    const newAges = {
+      2: ['박채미', 29, 33],
+      8: ['송지은', 27, 31],
+      11: ['이동규', 27, 31],
+      13: ['최은비', 28, 32],
+      18: ['김연수', 27, 31],
+      19: ['박설', 29, 33],
+      23: ['노예원', 29, 33],
+      24: ['문다경', 27, 31],
+      25: ['양소현', 28, 32],
+      28: ['박자영', 47, 51],
+      32: ['최은희', 47, 51],
+      34: ['윤한진', 45, 50],
+      37: ['이현정', 44, 50],
+      42: ['송희도', 48, 52],
+      43: ['진상희', 46, 50],
+      47: ['박은정', 49, 53],
+      50: ['최이진', 44, 50],
+      54: ['류영란', 47, 51],
+    };
+    expect(Object.keys(newAges)).toHaveLength(18);
+    for (const [personaId, [name, oldAge, age]] of Object.entries(newAges)) {
+      const entry = portraits.panel.find((panel) => panel.personaId === Number(personaId));
+      expect(entry).toMatchObject({ name, age });
+      expect(entry.asset).toBeTruthy();
+      // 서버 응답 모양: 새 나이, gender 필드, 다른 시퀀스 ID, 예전 나이 캐시 모두 같은 사진
+      const fromServer = { personaId: entry.personaId, name, age, gender: entry.sex, sex: null };
+      expect(personaPortraitAsset(fromServer)).toBe(entry.asset);
+      expect(personaPortraitAsset({ ...fromServer, personaId: 400 })).toBe(entry.asset);
+      expect(personaPortraitAsset({ ...fromServer, age: oldAge })).toBe(entry.asset);
+      expect(personaPortraitAsset({ ...fromServer, age: undefined })).toBe(entry.asset);
+    }
+  });
+
   it('requires a catalog ID and the same name and sex rather than inferring a face', () => {
     const persona = portraits.panel[0];
     expect(personaPortraitAsset({ ...persona, sex: '남성' })).toBeNull();
