@@ -271,11 +271,6 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
             '이 실험은 답할 때 본 메모 줄 기록이 없어 표시하지 않아요. 메모에 없는 내용은 기억하지 못한 것으로 봐요.'
           )}
         </div>
-        {p.memo?.firstImpression && (
-          <p className="text-[length:calc(14*var(--r)*var(--sona-font-scale))]">
-            <b>첫인상</b> <span className={muted}>“{p.memo.firstImpression}”</span>
-          </p>
-        )}
       </section>
       <section className={`${panel} min-w-0 p-[calc(18*var(--r))]`}>
         <h2 className={`${cardTitle} mb-[calc(8*var(--r))]`}>문항별 답</h2>
