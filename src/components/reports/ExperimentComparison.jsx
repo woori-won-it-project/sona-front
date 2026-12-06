@@ -21,7 +21,13 @@ function versionLabel(roundNumber) {
 
 export function ComparisonSummary({ baseline, target }) {
   const numeric = baseline.rates && target.rates;
-  const metric = numeric ? '치명적 오답' : '오답 응답';
+  const metric = '전체 오답';
+  const wrongCount = ({ incorrectCount, criticalCount }) =>
+    Number.isSafeInteger(incorrectCount) && (!numeric || Number.isSafeInteger(criticalCount))
+      ? incorrectCount + (numeric ? criticalCount : 0)
+      : null;
+  const before = wrongCount(baseline);
+  const after = wrongCount(target);
   const types = numeric
     ? [
         { key: 'correctCount', label: '정답', dot: 'bg-(--report-result-correct)' },
@@ -39,15 +45,15 @@ export function ComparisonSummary({ baseline, target }) {
       >
         <h2 className={heading}>{metric} 변화</h2>
         <div className="mt-[calc(24*var(--review-pixel))] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[calc(24*var(--review-pixel))]">
-          {[baseline, target].map(({ roundNumber, incorrectCount, criticalCount }, index) => (
+          {[baseline, target].map(({ roundNumber }, index) => (
             <div key={roundNumber} className={index ? 'col-start-3 row-start-1' : ''}>
               <p className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]">
                 V{roundNumber} {metric} 수
               </p>
               <p className="mt-1 font-bold">
-                {count(numeric ? criticalCount : incorrectCount) ? (
+                {count(index ? after : before) ? (
                   <span className="text-[length:calc(44*var(--review-pixel)*var(--sona-font-scale))] leading-tight wrap-anywhere tabular-nums">
-                    {count(numeric ? criticalCount : incorrectCount)}
+                    {count(index ? after : before)}
                   </span>
                 ) : (
                   '집계 없음'
@@ -61,12 +67,12 @@ export function ComparisonSummary({ baseline, target }) {
             className="col-start-2 row-start-1 mt-[calc(16*var(--review-pixel))] h-[calc(32*var(--review-pixel))] w-[calc(40*var(--review-pixel))] object-contain"
           />
         </div>
-        {numeric && (
+        {before != null && after != null && (
           <div className="mt-auto flex justify-end pt-2">
             <p className="rounded-full bg-(--color-secondary-hover) px-[calc(9*var(--review-pixel))] text-[length:calc(12*var(--review-pixel)*var(--sona-font-scale))] leading-[calc(21*var(--review-pixel))] text-(color:--color-body) shadow-[0_1px_2px_#29405712,inset_0_1px_0_#ffffffa6]">
               차이{' '}
               <strong className="text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-bold tabular-nums">
-                {target.criticalCount - baseline.criticalCount}건
+                {after - before}건
               </strong>
             </p>
           </div>
