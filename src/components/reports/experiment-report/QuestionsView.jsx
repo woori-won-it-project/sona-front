@@ -1,6 +1,7 @@
 import FigmaImage from '@/components/FigmaImage';
 import { useLayoutEffect, useRef } from 'react';
-import { Link, useLocation, useNavigationType } from 'react-router';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router';
+import { readReportQuestion, rememberReportQuestion } from '@/pages/reportQuestionMemory';
 import filterChevron from '@/assets/analysis-report/filter-chevron.svg';
 import bookIcon from '@/assets/figma-icons/report-book.png';
 import notepadIcon from '@/assets/figma-icons/report-notepad.png';
@@ -163,12 +164,25 @@ function QuestionBody({ question, personaCount }) {
 }
 
 /** 문항별: Q1부터 순서대로, 누르면 펼친다 (주소: report/questions/:questionId) */
-export default function QuestionsView({ report, openId, paths }) {
+export default function QuestionsView({ report, openId, paths, memoryKey }) {
   const { state } = useLocation();
+  const navigate = useNavigate();
   const navigationType = useNavigationType();
   // 목록과 상세 사이에서 카드가 다시 마운트되어도 클릭 직전 방향에서 회전을 시작한다.
   const previousOpenId = navigationType === 'REPLACE' ? state?.questionChevronFrom : undefined;
   const openedQuestion = useRef(null);
+
+  useLayoutEffect(() => {
+    if (openId != null) {
+      if (report.questions.some((question) => String(question.questionId) === String(openId))) {
+        rememberReportQuestion(memoryKey, openId);
+      }
+      return;
+    }
+    const remembered = readReportQuestion(memoryKey, report.questions);
+    if (remembered)
+      navigate(paths.question(remembered), { replace: true, preventScrollReset: true });
+  }, [memoryKey, navigate, openId, paths, report.questions]);
 
   useLayoutEffect(() => {
     const question = openedQuestion.current;
@@ -214,6 +228,16 @@ export default function QuestionsView({ report, openId, paths }) {
             >
               <Link
                 to={open ? paths.view('questions') : paths.question(q.questionId)}
+                onClick={(event) => {
+                  if (
+                    event.button === 0 &&
+                    !event.metaKey &&
+                    !event.ctrlKey &&
+                    !event.shiftKey &&
+                    !event.altKey
+                  )
+                    rememberReportQuestion(memoryKey, open ? null : q.questionId);
+                }}
                 state={{ questionChevronFrom: openId ?? null }}
                 replace
                 preventScrollReset
