@@ -174,7 +174,9 @@ export default function ReviewWorkspaceLayout({
                   <SidebarProfileImage src={member.profileImageUrl} />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{member.name}님</p>
-                    <p className="truncate">사번 {member.employeeNumber}</p>
+                    <p className="truncate text-[90%] leading-[1lh]">
+                      사번 {member.employeeNumber}
+                    </p>
                   </div>
                 </div>
               )}
