@@ -189,8 +189,6 @@ export default function QuestionsView({ report, openId, paths, memoryKey }) {
     if (!question) return;
     const viewport = question.closest('.report-body-scroll');
     if (viewport && ['auto', 'scroll'].includes(getComputedStyle(viewport).overflowY)) {
-      // 마지막 문항도 본문 상단까지 올릴 수 있도록 펼친 영역의 최소 높이를 확보한다.
-      question.style.minHeight = `${viewport.clientHeight}px`;
       viewport.scrollTo({
         top:
           viewport.scrollTop +
@@ -199,9 +197,7 @@ export default function QuestionsView({ report, openId, paths, memoryKey }) {
           viewport.clientTop,
         behavior: 'instant',
       });
-      return () => {
-        question.style.minHeight = '';
-      };
+      return;
     }
     question.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [openId, report]);
