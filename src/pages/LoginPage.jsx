@@ -61,7 +61,7 @@ function LoginForm({ mock, onLoginSuccess }) {
           <h1 className="login-intro-copy text-[length:calc(clamp(26px,6.4vw,36px)*var(--sona-font-scale))] leading-[1.08] font-bold tracking-[-0.075em] lg:text-[length:calc(56*var(--login-pixel)*var(--sona-font-scale))]">
             한 문서,
             <br />
-            81개의 시선.
+            81개의 시선
           </h1>
           <p className="login-intro-copy mt-2 text-[length:calc(13px*var(--sona-font-scale))] leading-snug break-keep text-(color:--color-link) lg:mt-[calc(17*var(--login-pixel))] lg:text-[length:calc(16*var(--login-pixel)*var(--sona-font-scale))]">
             가상 고객과 함께 상품설명서의 오해를 발견하세요.
