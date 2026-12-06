@@ -130,7 +130,7 @@ export default function ReportHeader({
 const tabs = [
   ['', '요약'],
   ['questions', '문항별 상세'],
-  ['segments', '고객 유형별'],
+  ['segments', '고객 유형별 상세'],
   ['personas', '전체 페르소나'],
 ];
 
