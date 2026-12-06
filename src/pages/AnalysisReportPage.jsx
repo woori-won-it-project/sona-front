@@ -15,6 +15,7 @@ import { useReportVersions } from '@/hooks/useReportVersions';
 import { useReportPdfDownload } from '@/hooks/useReportPdfDownload';
 import SummaryView from '@/components/reports/experiment-report/SummaryView';
 import QuestionsView from '@/components/reports/experiment-report/QuestionsView';
+import { reportQuestionMemoryKey } from './reportQuestionMemory';
 import SegmentsView from '@/components/reports/experiment-report/SegmentsView';
 import PersonasView from '@/components/reports/experiment-report/PersonasView';
 import PersonaDetail from '@/components/reports/experiment-report/PersonaDetail';
@@ -279,7 +280,12 @@ export default function AnalysisReportPage() {
           ) : !report.personas.length || !report.questions.length ? (
             <ReportNotice>저장된 실험 응답이 없어요.</ReportNotice>
           ) : tab === 'questions' ? (
-            <QuestionsView report={report} openId={questionId} paths={paths} />
+            <QuestionsView
+              report={report}
+              openId={questionId}
+              paths={paths}
+              memoryKey={reportQuestionMemoryKey({ reviewId, experimentId, mock, scenario })}
+            />
           ) : reviewPersonaId != null ? (
             persona ? (
               <PersonaDetail
