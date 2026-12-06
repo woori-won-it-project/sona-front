@@ -1,5 +1,5 @@
 import FigmaImage from '@/components/FigmaImage';
-import sonaSymbol from '@/assets/sona-symbol.svg';
+import sonaBrandTransparent from '@/assets/sona-brand-transparent.png';
 import sonaWordmark from '@/assets/sona-wordmark.svg';
 import { Link, useSearchParams } from 'react-router';
 import homeWhite from '@/assets/document-registration/home-white.svg';
@@ -60,7 +60,7 @@ export default function ReviewWorkspaceLayout({
   const account = useCurrentMember(mock, Boolean(footer));
   const member = account.isSuccess ? account.data : null;
   const logoClass = 'block px-[calc(12*var(--review-pixel))] pt-[calc(24*var(--review-pixel))]';
-  // 심볼과 워드마크 모두 실제 벡터 경로로 표시한다.
+  // 심볼 크기는 유지하고 워드마크는 실제 벡터 경로로 표시한다.
   const brandLogo = (
     <svg
       viewBox="420 35 700 225"
@@ -68,7 +68,9 @@ export default function ReviewWorkspaceLayout({
       aria-label="Sona"
       className="block h-auto w-[calc(164*var(--review-pixel))] max-w-full"
     >
-      <image href={sonaSymbol} x="420" y="35" width="230" height="225" />
+      <svg x="420" y="35" width="230" height="225" viewBox="420 35 230 225">
+        <image href={sonaBrandTransparent} width="1536" height="1024" />
+      </svg>
       <image href={sonaWordmark} x="665" y="80" width="420" height="140" />
     </svg>
   );
