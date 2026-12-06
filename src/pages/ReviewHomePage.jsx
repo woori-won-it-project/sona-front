@@ -198,7 +198,7 @@ function ReviewHistory({ reviews, onReport, busy }) {
               role="row"
               className="history-grid min-h-[calc(35*var(--u))] items-center rounded-[calc(8*var(--u))] bg-(--color-selected) font-medium"
             >
-              <span role="columnheader" className="pl-[calc(32*var(--u))]">
+              <span role="columnheader" className="text-center">
                 파일명
               </span>
               <span role="columnheader" className="text-center">
