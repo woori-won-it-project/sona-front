@@ -118,7 +118,16 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
             </p>
           ) : (
             <>
-              <ComparisonSummary baseline={query.data.baseline} target={query.data.target} />
+              {query.data.rows?.length ? (
+                <>
+                  <p className="mb-3">수정된 문구가 확인된 {query.data.rows.length}개 문항 기준</p>
+                  <ComparisonSummary baseline={query.data.baseline} target={query.data.target} />
+                </>
+              ) : (
+                <p role="status" className={notice}>
+                  두 문서에서 변경을 확인할 수 있는 제안 문항이 없어요.
+                </p>
+              )}
               <ClauseComparison {...query.data} />
             </>
           )}
