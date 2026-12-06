@@ -10,7 +10,7 @@
     {
       "personaId": 2,
       "name": "박채미",
-      "age": 29,
+      "age": 33,
       "sex": "여성",
       "asset": "kr-4-32.png"
     },
@@ -52,7 +52,7 @@
     {
       "personaId": 8,
       "name": "송지은",
-      "age": 27,
+      "age": 31,
       "sex": "여성",
       "asset": "kr-1-34.png"
     },
@@ -73,7 +73,7 @@
     {
       "personaId": 11,
       "name": "이동규",
-      "age": 27,
+      "age": 31,
       "sex": "남성",
       "asset": "kr-3-52.png"
     },
@@ -87,7 +87,7 @@
     {
       "personaId": 13,
       "name": "최은비",
-      "age": 28,
+      "age": 32,
       "sex": "여성",
       "asset": "kr-2-32.png"
     },
@@ -122,14 +122,14 @@
     {
       "personaId": 18,
       "name": "김연수",
-      "age": 27,
+      "age": 31,
       "sex": "남성",
       "asset": "kr-1-35.png"
     },
     {
       "personaId": 19,
       "name": "박설",
-      "age": 29,
+      "age": 33,
       "sex": "여성",
       "asset": "kr-1-32.png"
     },
@@ -157,21 +157,21 @@
     {
       "personaId": 23,
       "name": "노예원",
-      "age": 29,
+      "age": 33,
       "sex": "여성",
       "asset": "kr-3-12.png"
     },
     {
       "personaId": 24,
       "name": "문다경",
-      "age": 27,
+      "age": 31,
       "sex": "여성",
       "asset": "kr-3-53.png"
     },
     {
       "personaId": 25,
       "name": "양소현",
-      "age": 28,
+      "age": 32,
       "sex": "여성",
       "asset": "kr-3-25.png"
     },
@@ -192,7 +192,7 @@
     {
       "personaId": 28,
       "name": "박자영",
-      "age": 47,
+      "age": 51,
       "sex": "여성",
       "asset": "kr-3-34.png"
     },
@@ -220,7 +220,7 @@
     {
       "personaId": 32,
       "name": "최은희",
-      "age": 47,
+      "age": 51,
       "sex": "여성",
       "asset": "kr-1-41.png"
     },
@@ -234,7 +234,7 @@
     {
       "personaId": 34,
       "name": "윤한진",
-      "age": 45,
+      "age": 50,
       "sex": "여성",
       "asset": "kr-2-34.png"
     },
@@ -255,7 +255,7 @@
     {
       "personaId": 37,
       "name": "이현정",
-      "age": 44,
+      "age": 50,
       "sex": "여성",
       "asset": "kr-4-41.png"
     },
@@ -290,14 +290,14 @@
     {
       "personaId": 42,
       "name": "송희도",
-      "age": 48,
+      "age": 52,
       "sex": "남성",
       "asset": "kr-1-33.png"
     },
     {
       "personaId": 43,
       "name": "진상희",
-      "age": 46,
+      "age": 50,
       "sex": "남성",
       "asset": "kr-5-12.png"
     },
@@ -325,7 +325,7 @@
     {
       "personaId": 47,
       "name": "박은정",
-      "age": 49,
+      "age": 53,
       "sex": "여성",
       "asset": "kr-3-51.png"
     },
@@ -346,7 +346,7 @@
     {
       "personaId": 50,
       "name": "최이진",
-      "age": 44,
+      "age": 50,
       "sex": "여성",
       "asset": "kr-2-42.png"
     },
@@ -374,7 +374,7 @@
     {
       "personaId": 54,
       "name": "류영란",
-      "age": 47,
+      "age": 51,
       "sex": "여성",
       "asset": "kr-1-14.png"
     },
