@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import trashIcon from '@/assets/review-home/trash.svg';
+import trashIcon from '@/assets/review-home/clay-trash.png';
 
 const action = 'workflow-control workflow-press sona-action sona-clay';
 
@@ -15,7 +15,7 @@ export function ReviewDeleteButton({ review, disabled, onClick, className = '' }
         className
       }
     >
-      <img src={trashIcon} alt="" className="h-[calc(16*var(--review-pixel))] w-auto" />
+      <img src={trashIcon} alt="" className="size-[calc(20*var(--review-pixel))] object-contain" />
     </button>
   );
 }
