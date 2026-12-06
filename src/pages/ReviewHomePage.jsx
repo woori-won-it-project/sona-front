@@ -1,7 +1,7 @@
 import { clearCurrentMember } from '@/hooks/useCurrentMember';
 import FigmaImage from '@/components/FigmaImage';
 import { Spinner } from '@/components/LoadingSpinner';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { reviewHomeApi } from '@/api/reviewHome';
 import { createMockReviewHomeApi } from '@/api/mocks/reviewHome';
@@ -11,6 +11,7 @@ import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import documentIcon from '@/assets/figma-icons/home-document.png';
 import clayLogout from '@/assets/figma-icons/logout.png';
 import clayLounge from '@/assets/review-home/clay-lounge.png';
+import { DeleteDialog, ReviewDeleteButton } from '@/components/ReviewDeleteControls';
 import { analysisWriteMarkers } from './analysisProgressState';
 import {
   activeRerunHandoff,
@@ -102,93 +103,14 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
   );
 }
 
-function DeleteDialog({ open, target, pending, error, onCancel, onConfirm }) {
-  const dialog = useRef(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (!open) return;
-    element.showModal();
-    return () => element.close();
-  }, [open]);
-
-  return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="delete-title"
-      aria-describedby="delete-filename delete-description"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!pending) onCancel();
-      }}
-      className="workflow-dialog fixed inset-0 m-auto max-h-[90dvh] w-[calc(460*var(--u))] max-w-[95vw] overflow-y-auto rounded-[calc(16*var(--u))] bg-(--color-surface) px-[calc(28*var(--u))] py-[calc(22*var(--u))] text-(color:--color-text) backdrop:bg-[#293f56]/[.26]"
-    >
-      <h2
-        id="delete-title"
-        className="text-[length:calc(23*var(--u)*var(--sona-font-scale))] leading-[calc(27*var(--u))] font-bold"
-      >
-        진행 중인 검수를 삭제할까요?
-      </h2>
-      <p
-        id="delete-filename"
-        className="mt-[calc(11*var(--u))] text-[length:calc(16*var(--u)*var(--sona-font-scale))] leading-[calc(19*var(--u))] wrap-anywhere"
-      >
-        {filename(target.review)}
-      </p>
-      <p
-        id="delete-description"
-        className="mt-[calc(13*var(--u))] rounded-[calc(8*var(--u))] bg-[#faeae7] px-[calc(12*var(--u))] py-[calc(9*var(--u))] text-[length:calc(14*var(--u)*var(--sona-font-scale))] leading-[calc(18*var(--u))] text-[#913936]"
-      >
-        {target.replace
-          ? '새 문서를 등록하면 이 검수의 진행 내용이 삭제돼요.'
-          : '이 문서의 검수 진행 내용은 삭제돼요.'}
-      </p>
-      {error && (
-        <p
-          role="alert"
-          className="mt-[calc(7*var(--u))] text-[length:calc(14*var(--u)*var(--sona-font-scale))] leading-[calc(17*var(--u))] font-medium text-[#883f3b]"
-        >
-          {error}
-        </p>
-      )}
-      <div
-        className="mt-[calc(14*var(--u))] flex flex-wrap justify-end gap-[calc(12*var(--u))]"
-        aria-busy={pending}
-      >
-        <button
-          type="button"
-          autoFocus
-          disabled={pending}
-          onClick={onCancel}
-          className={action + ' min-w-[calc(84*var(--u))]'}
-          data-tone="mist"
-        >
-          취소
-        </button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={onConfirm}
-          className={
-            action +
-            (target.replace ? ' min-w-[calc(192*var(--u))]' : ' min-w-[calc(108*var(--u))]')
-          }
-          data-tone="danger-solid"
-        >
-          {pending ? '삭제 중…' : target.replace ? '삭제하고 새 문서 등록' : '검수 삭제'}
-        </button>
-      </div>
-    </dialog>
-  );
-}
-
-function ReviewHistory({ reviews, onReport, busy }) {
+function ReviewHistory({ reviews, onReport, onDelete, busy }) {
   return (
     <section
       data-review-position="history"
       className="review-home-history mt-[calc(33*var(--u))]"
       aria-labelledby="history-title"
     >
-      <h2 id="history-title" className={sectionTitle}>
+      <h2 id="history-title" tabIndex={-1} className={sectionTitle}>
         이전 검수 내역 <span aria-live="polite">{reviews.length}건</span>
       </h2>
       <div className="review-history-panel mt-[calc(12*var(--u))] min-w-0 bg-(--color-surface)">
@@ -224,13 +146,15 @@ function ReviewHistory({ reviews, onReport, busy }) {
                   role="cell"
                   className="flex min-w-0 items-center gap-[calc(12*var(--u))] text-[length:calc(15*var(--u)*var(--sona-font-scale))] text-[#173657]"
                 >
-                  <FigmaImage
-                    src={documentIcon}
-                    alt=""
-                    width={20}
-                    height={20}
-                    className="size-[calc(20*var(--u))] shrink-0 object-contain"
-                  />
+                  <span className="hidden shrink-0 sm:flex">
+                    <FigmaImage
+                      src={documentIcon}
+                      alt=""
+                      width={20}
+                      height={20}
+                      className="size-[calc(20*var(--u))] object-contain"
+                    />
+                  </span>
                   <span className="grid min-w-0 flex-1">
                     <span className="truncate" title={filename(review)}>
                       {filename(review)}
@@ -247,17 +171,23 @@ function ReviewHistory({ reviews, onReport, busy }) {
                       ? '보험 약관'
                       : '—'}
                 </span>
-                <span role="cell">
+                <span role="cell" className="review-history-actions">
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => onReport(review.reviewId)}
                     aria-label={filename(review) + ' 리포트 보기'}
-                    className={action + ' review-history-action w-full'}
+                    className={action + ' review-history-action col-start-2 w-full'}
                     data-tone="mist"
                   >
                     리포트 보기 <span aria-hidden="true">›</span>
                   </button>
+                  <ReviewDeleteButton
+                    review={review}
+                    disabled={busy || !canDeleteReview(review, 'COMPLETED')}
+                    onClick={onDelete}
+                    className="review-history-delete justify-self-center"
+                  />
                 </span>
               </div>
             ))}
@@ -400,6 +330,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
   }
 
   function openDelete(review, replace = false) {
+    if (locked.current || deleteOpen) return;
     remove.reset();
     setFeedback('');
     setTarget({ review, replace });
@@ -421,20 +352,25 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
         };
       }
       try {
-        await remove.mutateAsync(id);
+        await remove.mutateAsync(target.review);
       } catch (error) {
         deletionLayout.current = null;
         throw error;
       }
       setDeleteOpen(false);
       if (target.replace) navigate(createPath, { viewTransition: workflowMotionAllowed() });
-      else requestAnimationFrame(() => document.getElementById('active-reviews-title')?.focus());
+      else {
+        const title =
+          target.review.status === 'COMPLETED' ? 'history-title' : 'active-reviews-title';
+        requestAnimationFrame(() => document.getElementById(title)?.focus());
+      }
     }, '검수를 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
   }
 
   function showReport(reviewId) {
+    if (locked.current || deleteOpen) return;
     if (mock && list.data?.some((review) => review.reviewId === reviewId && review.numeric)) {
-      navigate('/reviews/' + reviewId + '/experiments/1/report?mock=1&scenario=numeric');
+      navigate('/reviews/' + reviewId + '/experiments/1/report' + suffix + '&scenario=numeric');
       return;
     }
     const destination = resolveReportPath?.(reviewId);
@@ -605,7 +541,12 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
                 </div>
               )}
             </section>
-            <ReviewHistory reviews={history} onReport={showReport} busy={busy} />
+            <ReviewHistory
+              reviews={history}
+              onReport={showReport}
+              onDelete={openDelete}
+              busy={busy}
+            />
           </div>
         )}
         {target && (
@@ -613,8 +554,11 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
             open={deleteOpen}
             target={target}
             pending={remove.isPending}
-            error={feedback}
+            error={
+              target.review.status === 'COMPLETED' ? remove.error?.message || feedback : feedback
+            }
             onCancel={() => {
+              if (locked.current) return;
               setDeleteOpen(false);
               setFeedback('');
             }}
