@@ -132,9 +132,13 @@ describe('review home actions', () => {
     }
   });
 
-  it('blocks deletion of completed, processing, and unknown reviews', () => {
+  it('allows completed report stages and blocks processing or stale stages', () => {
     expect(canDeleteReview(review)).toBe(true);
     expect(canDeleteReview({ ...review, status: 'COMPLETED' })).toBe(false);
+    const completed = { ...review, status: 'COMPLETED', currentStep: 'REPORT' };
+    expect(canDeleteReview(completed, 'COMPLETED')).toBe(true);
+    expect(canDeleteReview(completed, 'IN_PROGRESS')).toBe(false);
+    expect(canDeleteReview({ ...completed, activeExperiment: { experimentId: 1 } })).toBe(false);
     for (const currentStep of ['ANALYZING', 'EXPERIMENT', 'unknown']) {
       expect(canDeleteReview({ ...review, currentStep })).toBe(false);
     }

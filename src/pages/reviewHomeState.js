@@ -52,11 +52,15 @@ export function reviewHomeRoute(mock, search = '') {
   return '/reviews?' + query;
 }
 
-export function canDeleteReview(review) {
+export function canDeleteReview(review, status = review?.status) {
   return (
-    review.status === 'IN_PROGRESS' &&
-    Object.hasOwn(stages, review.currentStep) &&
-    !['ANALYZING', 'EXPERIMENT'].includes(review.currentStep)
+    (status === 'IN_PROGRESS' || status === 'COMPLETED') &&
+    review?.status === status &&
+    (status === 'COMPLETED'
+      ? ['REPORT', 'REVISION', 'REUPLOAD'].includes(review.currentStep)
+      : Object.hasOwn(stages, review.currentStep)) &&
+    !isRunningStep(review.currentStep) &&
+    !review.activeExperiment
   );
 }
 

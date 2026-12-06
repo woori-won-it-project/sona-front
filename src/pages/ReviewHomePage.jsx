@@ -421,7 +421,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
         };
       }
       try {
-        await remove.mutateAsync(id);
+        await remove.mutateAsync(target.review);
       } catch (error) {
         deletionLayout.current = null;
         throw error;

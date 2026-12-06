@@ -43,6 +43,10 @@ const completedPolicy = {
 };
 const removedByScenario = new Map();
 
+export function isMockReviewRemoved(reviewId, scenario) {
+  return removedByScenario.get(scenario)?.has(Number(reviewId)) ?? false;
+}
+
 export function createMockReviewHomeApi(scenario) {
   const documents = createMockDocumentRegistrationApi();
   const removed = removedByScenario.get(scenario) ?? new Set();
@@ -88,7 +92,11 @@ export function createMockReviewHomeApi(scenario) {
     const recheck = scenario === 'recheck' || scenario === 'recheck-completed';
     const additional = recheck ? [persona, analyzing] : scenario === 'persona' ? [persona] : [];
     if (scenario === 'recheck') additional.push(experimenting);
-    const history = recheck ? [completedPolicy, ...completed] : completed;
+    const history = recheck
+      ? [completedPolicy, ...completed]
+      : scenario === 'delete-last'
+        ? completed.slice(0, 1)
+        : completed;
     const rows = [...examples, ...registered, ...additional].map((review) => {
       const snapshot = getMockAnalysis(review.reviewId);
       const current = snapshot ? { ...review, ...snapshot, progress: snapshot.progress } : review;
@@ -120,7 +128,9 @@ export function createMockReviewHomeApi(scenario) {
   async function getReview({ reviewId }) {
     const review = (await list()).find((item) => item.reviewId === reviewId);
     if (!review) throw { status: 404, code: 'NOT_FOUND' };
-    return review;
+    return scenario === 'delete-active-experiment' && review.status === 'COMPLETED'
+      ? { ...review, activeExperiment: { experimentId: 2, experimentType: 'RERUN' } }
+      : review;
   }
 
   return {
@@ -129,13 +139,17 @@ export function createMockReviewHomeApi(scenario) {
     async remove(reviewId) {
       const review = await getReview({ reviewId });
       if (!canDeleteReview(review) || scenario === 'delete-error') {
-        throw { message: '검수를 삭제하지 못했습니다.' };
+        throw { status: 409, message: '진행 중인 작업이 있어 검수를 삭제할 수 없습니다.' };
       }
+      if (scenario === 'delete-network-error')
+        throw { status: null, message: '서버에 연결할 수 없습니다.' };
       removed.add(reviewId);
       documents.removeReview(reviewId);
       removeMockQuestionReview(reviewId);
       removeMockAnalysis(reviewId);
       removeNumericReview(reviewId);
+      if (scenario === 'delete-not-found') throw { status: 404 };
+      if (scenario === 'delete-response-lost') throw { status: null };
     },
     async logout() {},
   };
