@@ -246,22 +246,31 @@ export default function PersonaDetail({ report, persona: p, backTo, paths }) {
             <p className={muted}>메모가 없어요.</p>
           )}
         </div>
-        <p className={`text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}>
+        <div
+          className={`grid gap-[calc(6*var(--r))] text-[length:calc(13*var(--r)*var(--sona-font-scale))] ${muted}`}
+        >
           {evidence ? (
             <>
-              <span className="rounded-[3px] bg-[#fff1a6] px-[3px] text-(color:--color-text)">
-                노란 줄
-              </span>
-              은 이 사람이 그 문항에 답할 때 떠올린 메모 줄이에요.{' '}
-              <mark className="rounded-[3px] bg-[#ffd84d] px-[3px] font-bold text-inherit">
-                진한 표시
-              </mark>
-              는 그 줄에 남은 정답 숫자예요. 떠올린 줄이 없는 문항은 짐작으로 고른 것으로 봐요.
+              <p className="flex items-center gap-[calc(8*var(--r))] text-(color:--color-text)">
+                <span
+                  aria-hidden="true"
+                  className="size-[calc(12*var(--r))] shrink-0 rounded-full bg-[#fff1a6]"
+                />
+                참고 내용 — 응답 과정에서 참고한 정보
+              </p>
+              <p className="flex items-center gap-[calc(8*var(--r))] text-(color:--color-text)">
+                <span
+                  aria-hidden="true"
+                  className="size-[calc(12*var(--r))] shrink-0 rounded-full bg-[#ffd84d]"
+                />
+                핵심 정보 — 답변에 직접 활용한 정보
+              </p>
+              <p>참고 내용이 없는 문항은 추론에 기반한 응답일 수 있습니다.</p>
             </>
           ) : (
             '이 실험은 답할 때 본 메모 줄 기록이 없어 표시하지 않아요. 메모에 없는 내용은 기억하지 못한 것으로 봐요.'
           )}
-        </p>
+        </div>
         {p.memo?.firstImpression && (
           <p className="text-[length:calc(14*var(--r)*var(--sona-font-scale))]">
             <b>첫인상</b> <span className={muted}>“{p.memo.firstImpression}”</span>
