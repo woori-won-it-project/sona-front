@@ -551,12 +551,6 @@
   box-shadow: var(--persona-shadow);
 }
 
-.persona-workspace .persona-status-card[data-state='completed'] {
-  box-shadow:
-    0 calc(4 * var(--p)) calc(7 * var(--p)) #293f560c,
-    inset 0 calc(-1.5 * var(--p)) calc(3 * var(--p)) #293f5607;
-}
-
 .persona-experiment-progress:has(.persona-status-card:not([data-state]) [role='progressbar']) {
   --persona-experiment-room: clamp(
     calc(10 * var(--p)),
