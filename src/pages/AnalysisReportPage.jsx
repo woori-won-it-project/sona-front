@@ -476,7 +476,7 @@ function ReportList() {
                     review={review}
                     disabled={remove.isPending}
                     onClick={openDelete}
-                    className="w-6! [&_img]:scale-y-[.875]"
+                    className="w-6!"
                   />
                 )}
               </div>
