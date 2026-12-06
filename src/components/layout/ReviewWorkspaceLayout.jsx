@@ -1,5 +1,7 @@
 import FigmaImage from '@/components/FigmaImage';
 import sonaBrandTransparent from '@/assets/sona-brand-transparent.png';
+import sonaWordmarkReference from '@/assets/sona-wordmark-reference.png';
+import { useId } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import homeWhite from '@/assets/document-registration/home-white.svg';
 import reportIcon from '@/assets/document-registration/report.svg';
@@ -58,8 +60,9 @@ export default function ReviewWorkspaceLayout({
   const footer = sidebarFooter ?? (clay && <ApprovalLogout mock={mock} disabled={!homePath} />);
   const account = useCurrentMember(mock, Boolean(footer));
   const member = account.isSuccess ? account.data : null;
+  const wordmarkId = useId();
   const logoClass = 'block px-[calc(12*var(--review-pixel))] pt-[calc(24*var(--review-pixel))]';
-  // 투명 로고의 심볼 크기를 유지하고 워드마크만 5% 줄인다.
+  // 심볼 크기는 유지하고 첨부 워드마크의 윤곽만 기존 남색으로 표시한다.
   const brandLogo = (
     <svg
       viewBox="420 35 700 225"
@@ -70,10 +73,32 @@ export default function ReviewWorkspaceLayout({
       <svg x="420" y="35" width="230" height="225" viewBox="420 35 230 225">
         <image href={sonaBrandTransparent} width="1536" height="1024" />
       </svg>
-      <svg x="650" y="35" width="470" height="225" viewBox="650 35 470 225">
-        <g transform="translate(665 147) scale(0.95) translate(-665 -147)">
-          <image href={sonaBrandTransparent} width="1536" height="1024" />
-        </g>
+      <svg x="665" y="80" width="420" height="140" viewBox="25 15 110 34">
+        <defs>
+          <filter id={`${wordmarkId}-ink`} colorInterpolationFilters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.45 -0.9 -0.15 0 1.45"
+            />
+          </filter>
+          <mask
+            id={`${wordmarkId}-mask`}
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="149"
+            height="59"
+            style={{ maskType: 'alpha' }}
+          >
+            <image
+              href={sonaWordmarkReference}
+              width="149"
+              height="59"
+              filter={`url(#${wordmarkId}-ink)`}
+            />
+          </mask>
+        </defs>
+        <rect width="149" height="59" fill="#0c2843" mask={`url(#${wordmarkId}-mask)`} />
       </svg>
     </svg>
   );
