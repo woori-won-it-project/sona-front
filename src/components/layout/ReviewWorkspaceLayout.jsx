@@ -1,5 +1,5 @@
 import FigmaImage from '@/components/FigmaImage';
-import sonaBrandReference from '@/assets/sona-brand-reference.png';
+import sonaBrandTransparent from '@/assets/sona-brand-transparent.png';
 import { Link, useSearchParams } from 'react-router';
 import homeWhite from '@/assets/document-registration/home-white.svg';
 import reportIcon from '@/assets/document-registration/report.svg';
@@ -59,7 +59,7 @@ export default function ReviewWorkspaceLayout({
   const account = useCurrentMember(mock, Boolean(footer));
   const member = account.isSuccess ? account.data : null;
   const logoClass = 'block px-[calc(12*var(--review-pixel))] pt-[calc(24*var(--review-pixel))]';
-  // 원본의 심볼과 워드마크를 함께 표시해 글자 모양과 질감을 보존한다.
+  // 투명 로고의 심볼 크기를 유지하고 워드마크만 5% 줄인다.
   const brandLogo = (
     <svg
       viewBox="420 35 700 225"
@@ -67,7 +67,14 @@ export default function ReviewWorkspaceLayout({
       aria-label="Sona"
       className="block h-auto w-[calc(164*var(--review-pixel))] max-w-full"
     >
-      <image href={sonaBrandReference} width="1536" height="1024" />
+      <svg x="420" y="35" width="230" height="225" viewBox="420 35 230 225">
+        <image href={sonaBrandTransparent} width="1536" height="1024" />
+      </svg>
+      <svg x="650" y="35" width="470" height="225" viewBox="650 35 470 225">
+        <g transform="translate(665 147) scale(0.95) translate(-665 -147)">
+          <image href={sonaBrandTransparent} width="1536" height="1024" />
+        </g>
+      </svg>
     </svg>
   );
   return (
