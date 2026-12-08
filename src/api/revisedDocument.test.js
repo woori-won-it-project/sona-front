@@ -90,6 +90,33 @@ describe('수정 문서 API 계약 (응답 대역)', () => {
       { timeout: 120_000 },
     );
   });
+  it('실서버: 수정본 등록 때 기준 실험을 함께 보내 서버가 저장 전에 검사하게 한다', async () => {
+    client.post.mockImplementation(async (path) =>
+      path === '/reviews/31/documents'
+        ? { data: { data: { documentId: 9, version: 2 } } }
+        : { data: { data: { experimentId: 12 } } },
+    );
+    await startRevisedExperiment({ ...scope, file: new File(['%PDF-'], 'v2.pdf') });
+    const body = client.post.mock.calls[0][1];
+    expect(body.get('parentExperimentId')).toBe('7');
+  });
+  it('실서버: 재실험 시작이 실패하면 등록한 문서를 오류에 붙이고, 그 문서로는 시작만 다시 한다', async () => {
+    client.post
+      .mockResolvedValueOnce({ data: { data: { documentId: 9, version: 2 } } })
+      .mockRejectedValueOnce({ status: 409, code: 'REVIEW_PROCESSING' });
+    const file = new File(['%PDF-'], 'v2.pdf');
+    await expect(startRevisedExperiment({ ...scope, file })).rejects.toMatchObject({
+      status: 409,
+      registered: { documentId: 9, version: 2 },
+    });
+    client.post.mockClear();
+    client.post.mockResolvedValueOnce({ data: { data: { experimentId: 12 } } });
+    await expect(
+      startRevisedExperiment({ ...scope, file, registered: { documentId: 9, version: 2 } }),
+    ).resolves.toMatchObject({ experimentId: '12', documentVersion: '2' });
+    expect(client.post).toHaveBeenCalledTimes(1);
+    expect(client.post.mock.calls[0][0]).toBe('/reviews/31/experiments');
+  });
   it('실서버: 수정본 등록이 실패하면 재실험을 시작하지 않는다', async () => {
     client.post.mockRejectedValueOnce({ status: 409, code: 'INVALID_REVIEW_STATUS' });
     const file = new File(['%PDF-'], 'v2.pdf', { type: 'application/pdf' });

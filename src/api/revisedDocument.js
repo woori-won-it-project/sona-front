@@ -38,9 +38,11 @@ export async function getRevisedDocumentContext({ reviewId, experimentId, signal
   };
 }
 
-export async function registerRevisedDocument({ reviewId, file, signal }) {
+export async function registerRevisedDocument({ reviewId, file, parentExperimentId, signal }) {
   const body = new FormData();
   body.append('documentType', 'PRODUCT_GUIDE');
+  // 서버가 문서를 저장하기 전에 이 실험을 재실험 기준으로 쓸 수 있는지 먼저 본다 (sona-server#215)
+  if (parentExperimentId != null) body.append('parentExperimentId', String(parentExperimentId));
   body.append('files', file);
   const { data } = await client.post(`/reviews/${encodeURIComponent(reviewId)}/documents`, body, {
     signal,
@@ -60,16 +62,34 @@ export async function registerRevisedDocument({ reviewId, file, signal }) {
 /**
  * 10 → 11: 수정본을 등록하고 이전 실험을 기준으로 재실험(RERUN)을 시작한다.
  * 11 화면은 돌려준 인계 정보(handoff)로 상태를 조회한다.
+ *
+ * registered 를 주면 이미 등록한 문서로 재실험 시작만 다시 한다. 재실험 시작이 실패하면 오류에 등록한 문서를
+ * registered 로 붙여 돌려준다. 다시 누를 때 같은 파일을 새 버전으로 또 올리지 않으려는 것이다 (sona-server#215)
  */
-export async function startRevisedExperiment({ reviewId, experimentId, file, participantCount }) {
-  const registered = await registerRevisedDocument({ reviewId, file });
-  const { data } = await client.post(
-    `/reviews/${encodeURIComponent(reviewId)}/experiments`,
-    { experimentType: 'RERUN', parentExperimentId: Number(experimentId) },
-    { timeout: START_TIMEOUT },
-  );
-  const started = data?.data;
-  if (!Number.isSafeInteger(started?.experimentId)) throw { code: 'RERUN_START_UNCONFIRMED' };
+export async function startRevisedExperiment({
+  reviewId,
+  experimentId,
+  file,
+  participantCount,
+  registered: alreadyRegistered,
+}) {
+  const registered =
+    alreadyRegistered ??
+    (await registerRevisedDocument({ reviewId, file, parentExperimentId: Number(experimentId) }));
+  let started;
+  try {
+    const { data } = await client.post(
+      `/reviews/${encodeURIComponent(reviewId)}/experiments`,
+      { experimentType: 'RERUN', parentExperimentId: Number(experimentId) },
+      { timeout: START_TIMEOUT },
+    );
+    started = data?.data;
+  } catch (error) {
+    throw withRegistered(error, registered);
+  }
+  if (!Number.isSafeInteger(started?.experimentId)) {
+    throw { code: 'RERUN_START_UNCONFIRMED', registered };
+  }
   return {
     experimentType: 'RERUN',
     reviewId: String(reviewId),
@@ -79,4 +99,12 @@ export async function startRevisedExperiment({ reviewId, experimentId, file, par
     parentExperimentId: String(experimentId),
     participantCount,
   };
+}
+
+function withRegistered(error, registered) {
+  if (error && typeof error === 'object' && Object.isExtensible(error)) {
+    error.registered = registered;
+    return error;
+  }
+  return { code: error?.code, status: error?.status, cause: error, registered };
 }

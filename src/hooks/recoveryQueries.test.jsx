@@ -159,6 +159,24 @@ it('수정본 등록은 기준 실험과 읽어 온 참가자 수를 유지하�
     experimentId: '8',
     file,
     participantCount: 12,
+    registered: undefined,
   });
   expect(useMutation.mock.lastCall[0].retry).toBe(false);
+});
+
+it('재실험 시작만 실패했으면 같은 파일로 다시 누를 때 등록 없이 시작만 다시 한다', async () => {
+  const file = new File(['sample'], '수정본.pdf', { type: 'application/pdf' });
+  const registered = { documentId: 40, version: 3 };
+  useQuery.mockReturnValue({ data: { participantCount: 12 } });
+  startRevisedExperiment
+    .mockRejectedValueOnce({ status: 409, code: 'REVIEW_PROCESSING', registered })
+    .mockResolvedValueOnce({ experimentId: 9 });
+  const { start } = read(() => useRevisedDocument(scope));
+  await expect(start.mutateAsync(file)).rejects.toMatchObject({ status: 409 });
+  await expect(start.mutateAsync(file)).resolves.toEqual({ experimentId: 9 });
+  expect(startRevisedExperiment.mock.lastCall[0].registered).toBe(registered);
+  // 다른 파일을 고르면 다시 올린다
+  startRevisedExperiment.mockResolvedValueOnce({ experimentId: 10 });
+  await start.mutateAsync(new File(['other'], '다른수정본.pdf', { type: 'application/pdf' }));
+  expect(startRevisedExperiment.mock.lastCall[0].registered).toBeUndefined();
 });
