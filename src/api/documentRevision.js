@@ -55,6 +55,9 @@ export function toRevisionDetail(data) {
       accuracy: data.accuracy,
     },
     personaCount: data.personaCount,
+    // 수정 제안 진단: 틀린 원인별 인원, 가장 많이 고른 오답
+    causes: data.causes ?? null,
+    misread: data.misread ?? null,
     original: source
       ? {
           text: source.text,
