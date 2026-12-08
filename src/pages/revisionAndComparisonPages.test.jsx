@@ -114,6 +114,21 @@ describe('수정 제안 및 실험 버전 비교', () => {
     expect(state.hooks.comparisonOptions.enabled).toBe(false);
   });
 
+  it('비교할 문항이 없으면 비교 조건과 다음 할 일 링크를 보인다 (이슈 #285)', async () => {
+    const scope = { reviewId: '1301', baselineExperimentId: '1', targetExperimentId: '2' };
+    state.params.reviewId = scope.reviewId;
+    state.search = 'baselineExperimentId=1&targetExperimentId=2&from=12';
+    const data = await createMockExperimentComparison()(scope);
+    state.hooks.comparison = { data: { ...data, rows: [] } };
+    const html = render(<ExperimentComparisonPage />);
+    expect(html).toContain('V1 실험에서 수정 제안을 받은 문항이 없어 비교할 항목이 없어요.');
+    expect(html).toContain('AI 수정 제안을 연 문항만');
+    expect(html).toContain('href="/reviews/1301/experiments/1/revision?from=08"');
+    expect(html).toContain('제안 문구를 상품설명서에 반영해 수정본 PDF 만들기');
+    expect(html).toContain('href="/reviews/1301/experiments/1/upload?from=12"');
+    expect(html).not.toContain('수정본에서 바뀐 곳 확인');
+  });
+
   it('같은 검수의 V1과 V2 비교에서 변경 문항과 돌아갈 기준 버전을 표시한다', async () => {
     const scope = { reviewId: '1301', baselineExperimentId: '1', targetExperimentId: '2' };
     state.params.reviewId = scope.reviewId;
