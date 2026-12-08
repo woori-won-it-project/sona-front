@@ -248,9 +248,16 @@ export function ClauseComparison({ baseline, target, rows }) {
                   <td role="cell" className={`${cell} text-left`}>
                     {row.before || '등록 원문을 확인할 수 없어요.'}
                   </td>
-                  <td role="cell" className={`${cell} text-left text-(color:--color-hover)`}>
-                    {row.after || '등록 원문을 확인할 수 없어요.'}
-                  </td>
+                  {row.revised === false ? (
+                    // 수정 제안을 받았지만 수정본에서 바뀐 곳을 찾지 못한 문항도 오답률 비교는 보여 준다
+                    <td role="cell" className={`${cell} text-left`}>
+                      수정본에서 바뀐 곳을 찾지 못했어요.
+                    </td>
+                  ) : (
+                    <td role="cell" className={`${cell} text-left text-(color:--color-hover)`}>
+                      {row.after || '등록 원문을 확인할 수 없어요.'}
+                    </td>
+                  )}
                   <td role="cell" className={`${cell} text-center`}>
                     <RowResult result={row.result} />
                   </td>

@@ -49,6 +49,26 @@ describe('조항별 비교의 결과 배지', () => {
     expect(markup).not.toContain('data-result=');
   });
 
+  it('수정본에서 바뀐 곳을 못 찾은 제안 문항도 오답률과 함께 표시한다', () => {
+    const markup = renderToStaticMarkup(
+      <ClauseComparison
+        baseline={{ roundNumber: 1 }}
+        target={{ roundNumber: 2 }}
+        rows={[
+          {
+            questionId: 4,
+            before: '입원 1일당 지급합니다.',
+            after: '입원 1일당 지급합니다.',
+            revised: false,
+            result: { before: 22.2, after: 55.6 },
+          },
+        ]}
+      />,
+    );
+    expect(markup).toContain('수정본에서 바뀐 곳을 찾지 못했어요.');
+    expect(markup).toContain('22.2% → 55.6%');
+  });
+
   it('조항 결과가 없으면 기존 안내를 표시한다', () => {
     const markup = renderResult(null);
     expect(markup).toContain('비교 결과를 확인할 수 없어요.');
