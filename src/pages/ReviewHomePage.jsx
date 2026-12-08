@@ -18,6 +18,8 @@ import {
   canDeleteReview,
   isRunningStep,
   resumePath,
+  activeRerunPath,
+  rerunInProgress,
   reviewMeta,
   stageLabel,
   stepProgress,
@@ -103,7 +105,7 @@ function ReviewCard({ review, busy, onResume, onDelete }) {
   );
 }
 
-function ReviewHistory({ reviews, onReport, onDelete, busy }) {
+function ReviewHistory({ reviews, onReport, onResume, onDelete, busy }) {
   return (
     <section
       data-review-position="history"
@@ -162,6 +164,17 @@ function ReviewHistory({ reviews, onReport, onDelete, busy }) {
                     <span className="truncate text-[length:calc(12.6*var(--u)*var(--sona-font-scale))] text-(color:--color-sub-text)">
                       {reviewMeta(review).replace(/ \d{2}:\d{2}$/, '')}
                     </span>
+                    {rerunInProgress(review) && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => onResume(review)}
+                        aria-label={filename(review) + ' 재실험 진행 화면으로'}
+                        className="justify-self-start text-left text-[length:calc(12.6*var(--u)*var(--sona-font-scale))] font-semibold text-(color:--color-link) underline-offset-2 hover:underline disabled:cursor-not-allowed"
+                      >
+                        재실험 진행 중 · 진행 화면으로 <span aria-hidden="true">›</span>
+                      </button>
+                    )}
                   </span>
                 </span>
                 <span role="cell" className="text-center text-[#173657]">
@@ -306,7 +319,8 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
         ? '/analysis/' + detail.reviewId
         : mock && detail.numeric && detail.currentStep === 'EXPERIMENT'
           ? '/personas/' + detail.reviewId
-          : (resolveResumePath?.(detail) ?? resumePath(detail));
+          : // 재실험 중인 완료 검수는 resumePath 가 없다 (이슈 #283)
+            (resolveResumePath?.(detail) ?? resumePath(detail) ?? activeRerunPath(detail));
       if (!destination) {
         await list.refetch();
         setFeedback(
@@ -544,6 +558,7 @@ function ReviewHome({ mock, scenario, reportPath, resolveReportPath, resolveResu
             <ReviewHistory
               reviews={history}
               onReport={showReport}
+              onResume={resumeReview}
               onDelete={openDelete}
               busy={busy}
             />

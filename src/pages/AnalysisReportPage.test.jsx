@@ -3,6 +3,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildMockExperimentReport } from '@/api/mocks/experimentReport';
 import AnalysisReportPage, { AnalysisReportEntryPage } from './AnalysisReportPage';
 
+const rerunDetail = {
+  ...completed,
+  currentStep: 'EXPERIMENT',
+  activeExperiment: {
+    experimentId: 12,
+    experimentType: 'RERUN',
+    parentExperimentId: 11,
+    roundNumber: 2,
+    status: 'RUNNING',
+    documentId: 7,
+    documentVersion: 2,
+  },
+};
+
 describe('분석 리포트', () => {
   let report;
 
@@ -61,6 +75,24 @@ describe('분석 리포트', () => {
     expect(render(<AnalysisReportEntryPage />)).toContain(
       'data-destination="/reviews/31/experiments/8/report"',
     );
+  });
+
+  it('재실험 중이면 리포트 위에 진행 화면으로 가는 안내를 보인다 (이슈 #283)', () => {
+    state.hooks['active-rerun'] = { data: rerunDetail };
+    const html = render(<AnalysisReportPage />);
+    expect(html).toContain('이 검수는 수정본으로 재실험하고 있어요.');
+    expect(html).toContain('href="/reviews/32/experiments/12/rerun/2"');
+    state.hooks['active-rerun'] = { data: { ...completed, activeExperiment: null } };
+    expect(render(<AnalysisReportPage />)).not.toContain('재실험 진행 중');
+  });
+
+  it('리포트 목록의 재실험 중인 검수에 진행 화면 링크를 보인다 (이슈 #283)', () => {
+    state.params = {};
+    state.hooks['report-entry'] = { data: [{ ...completed, currentStep: 'EXPERIMENT' }] };
+    state.hooks['active-rerun'] = { data: rerunDetail };
+    const html = render(<AnalysisReportEntryPage />);
+    expect(html).toContain('/reviews/32/report');
+    expect(html).toContain('href="/reviews/32/experiments/12/rerun/2"');
   });
 
   it('리포트 목록에는 실험이 완료된 검수만 표시한다', () => {

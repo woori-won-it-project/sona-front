@@ -2,6 +2,20 @@ import { state, render, button, uploaded, completed } from '../../test/workflowP
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ReviewHomePage from './ReviewHomePage';
 
+const rerunDetail = {
+  ...completed,
+  currentStep: 'EXPERIMENT',
+  activeExperiment: {
+    experimentId: 12,
+    experimentType: 'RERUN',
+    parentExperimentId: 11,
+    roundNumber: 2,
+    status: 'RUNNING',
+    documentId: 7,
+    documentVersion: 2,
+  },
+};
+
 describe('검수 홈', () => {
   beforeEach(() => {
     state.hooks.home = {
@@ -33,6 +47,44 @@ describe('검수 홈', () => {
     );
     button('완료.pdf 리포트 보기').onClick();
     expect(state.navigate).toHaveBeenLastCalledWith('/reviews/32/report');
+  });
+
+  it('재실험 중인 이전 검수는 진행 화면으로 돌아간다 (이슈 #283)', async () => {
+    state.hooks.home.list.data = [{ ...completed, currentStep: 'EXPERIMENT' }];
+    state.hooks.home.resume.mutateAsync.mockResolvedValue(rerunDetail);
+    const html = render(<ReviewHomePage />);
+    expect(html).toContain('재실험 진행 중 · 진행 화면으로');
+    button('완료.pdf 재실험 진행 화면으로').onClick();
+    await vi.waitFor(() =>
+      expect(state.navigate).toHaveBeenCalledWith('/reviews/32/experiments/12/rerun/2', {
+        state: {
+          resumedReviewId: '32',
+          handoff: {
+            experimentType: 'RERUN',
+            reviewId: '32',
+            experimentId: '12',
+            documentVersion: '2',
+            documentId: 7,
+            parentExperimentId: 11,
+          },
+        },
+        viewTransition: false,
+      }),
+    );
+  });
+
+  it('재실험이 그 사이 끝났으면 이동하지 않고 목록을 갱신한다', async () => {
+    state.hooks.home.list.data = [{ ...completed, currentStep: 'EXPERIMENT' }];
+    state.hooks.home.resume.mutateAsync.mockResolvedValue({ ...completed, activeExperiment: null });
+    render(<ReviewHomePage />);
+    button('완료.pdf 재실험 진행 화면으로').onClick();
+    await vi.waitFor(() => expect(state.hooks.home.list.refetch).toHaveBeenCalledOnce());
+    expect(state.navigate).not.toHaveBeenCalled();
+  });
+
+  it('끝난 이전 검수에는 재실험 진행 링크를 보이지 않는다', () => {
+    state.hooks.home.list.data = [completed];
+    expect(render(<ReviewHomePage />)).not.toContain('재실험 진행 중');
   });
 
   it('상세 응답의 검수 ID가 다르면 다른 검수로 이동하지 않는다', async () => {
