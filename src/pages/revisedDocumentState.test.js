@@ -1,5 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { fileFormat, inspectRevisedFile, megabytes } from './revisedDocumentState';
+import {
+  fileFormat,
+  inspectRevisedFile,
+  megabytes,
+  rerunErrorMessage,
+} from './revisedDocumentState';
+
+describe('수정 문서 등록 실패 안내', () => {
+  it('원인을 아는 오류는 따로 알린다', () => {
+    expect(rerunErrorMessage({ code: 'REVIEW_PROCESSING' })).toContain('진행 중');
+    expect(rerunErrorMessage({ code: 'INVALID_PARENT_EXPERIMENT' })).toContain('기준 실험');
+  });
+
+  it('문서는 등록되고 시작만 실패했으면 다시 누르면 시작만 한다고 알린다', () => {
+    expect(rerunErrorMessage({ code: 'AI_CALL_FAILED', registered: { version: 3 } })).toContain(
+      '재실험만 다시 시작',
+    );
+  });
+
+  it('모르는 오류는 기본 문구에 맡긴다', () => {
+    expect(rerunErrorMessage({ code: 'INTERNAL_ERROR' })).toBeNull();
+    expect(rerunErrorMessage(null)).toBeNull();
+  });
+});
 
 const pdf = (content, name = '상품설명서.PDF') =>
   new File([content], name, { type: 'application/pdf' });
