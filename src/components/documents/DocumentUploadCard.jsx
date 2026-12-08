@@ -12,6 +12,7 @@ export default function DocumentUploadCard({
   kind,
   title,
   description,
+  note,
   document,
   uploading,
   saved,
@@ -91,6 +92,11 @@ export default function DocumentUploadCard({
               <p className="mt-2 text-(color:--color-sub-text)">
                 PDF · 최대 {maxDocumentMegabytes}MB
               </p>
+              {note && (
+                <p className="mt-1 text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] leading-normal break-keep text-(color:--color-sub-text)">
+                  {note}
+                </p>
+              )}
             </>
           )}
           {document && error && (
