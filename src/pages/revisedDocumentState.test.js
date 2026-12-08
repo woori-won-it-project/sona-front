@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { fileFormat, inspectRevisedFile, megabytes } from './revisedDocumentState';
+import {
+  baselineDocumentText,
+  fileFormat,
+  inspectRevisedFile,
+  megabytes,
+} from './revisedDocumentState';
 
 const pdf = (content, name = '상품설명서.PDF') =>
   new File([content], name, { type: 'application/pdf' });
@@ -55,5 +60,22 @@ describe('수정 문서 사전 검사', () => {
   });
   it('대문자 확장자를 허용하되 표식만으로 검증 완료를 선언하지 않는다', async () => {
     expect((await inspectRevisedFile(pdf('%PDF-1.7\n%%EOF'))).state).toBe('unverified');
+  });
+});
+
+describe('baselineDocumentText (이슈 #284)', () => {
+  it('기준 실험 회차와 문서 버전으로 제목과 라벨을 만든다', () => {
+    expect(baselineDocumentText({ roundNumber: 1, documentVersion: 1 })).toEqual({
+      title: '최초 실험에 사용한 문서',
+      label: '원본 · 문서 버전 1',
+    });
+    expect(baselineDocumentText({ roundNumber: 3, documentVersion: 4 })).toEqual({
+      title: 'V3 실험에 사용한 문서',
+      label: '수정본 · 문서 버전 4',
+    });
+    expect(baselineDocumentText(null)).toEqual({
+      title: '재실험 기준 문서',
+      label: '가장 최근 등록본',
+    });
   });
 });
