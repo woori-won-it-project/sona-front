@@ -14,6 +14,7 @@ export async function getMockRevisedContext({ reviewId, experimentId, scenario, 
       original: {
         name: run.document ?? '가상 암 주요치료비 상품설명서.pdf',
         size: run.version === 1 ? guide?.fileSize : review.revised?.size,
+        version: run.version,
       },
       nextVersion: run.version === 1 ? 2 : null,
     };
@@ -30,6 +31,7 @@ export async function getMockRevisedContext({ reviewId, experimentId, scenario, 
       documentId: `mock-${reviewId}-original`,
       name: '엔젤New암치료_설명서_V1.pdf',
       size: 2202010,
+      version: parent ? Number(parent.documentVersion) : 1,
     },
     nextVersion: parent ? Number(parent.documentVersion) + 1 : scenario === 'versions' ? 3 : 2,
   };

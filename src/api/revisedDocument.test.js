@@ -123,6 +123,44 @@ describe('수정 문서 API 계약 (응답 대역)', () => {
     await expect(startRevisedExperiment({ ...scope, file })).rejects.toMatchObject({ status: 409 });
     expect(client.post).toHaveBeenCalledTimes(1);
   });
+  it('실서버: V2까지 올린 뒤 V1 리포트에서 열면 V1 실험이 쓴 문서를 보여 준다', async () => {
+    client.get.mockImplementation(async (path) => ({
+      data: {
+        data:
+          path === '/reviews/31'
+            ? {
+                reviewId: 31,
+                title: 'WON 암보험',
+                documents: [
+                  {
+                    documentId: 2,
+                    documentType: 'PRODUCT_GUIDE',
+                    filename: '원본.pdf',
+                    version: 1,
+                    fileSize: 10,
+                  },
+                  {
+                    documentId: 5,
+                    documentType: 'PRODUCT_GUIDE',
+                    filename: '수정본.pdf',
+                    version: 2,
+                    fileSize: 20,
+                  },
+                ],
+              }
+            : path === '/reviews/31/experiments'
+              ? [
+                  { experimentId: 7, roundNumber: 1, documentVersion: 1 },
+                  { experimentId: 8, roundNumber: 2, documentVersion: 2 },
+                ]
+              : { reviewId: 31, experimentId: 7, summary: { personaCount: 81 } },
+      },
+    }));
+    await expect(getRevisedDocumentContext(scope)).resolves.toMatchObject({
+      original: { documentId: 2, name: '원본.pdf', version: 1 },
+      nextVersion: 3,
+    });
+  });
   it.each([
     { reviewId: 32, experimentId: 7 },
     { reviewId: 31, experimentId: 8 },

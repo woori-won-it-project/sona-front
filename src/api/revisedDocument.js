@@ -6,12 +6,20 @@ const START_TIMEOUT = 120_000;
 
 /**
  * 10 수정본 등록 화면 정보: 재실험 기준이 되는 실험이 이 검수의 것인지 리포트로 확인하고,
- * 지금 상품설명서 최신 버전(원본)과 다음 버전 번호를 돌려준다.
+ * 기준 실험이 실제로 쓴 상품설명서(original)와 다음 버전 번호를 돌려준다.
+ * 최신 문서를 보여 주면 수정본을 올린 뒤부터 V1 리포트에서도 최신 수정본이 원본처럼 보인다.
  */
 export async function getRevisedDocumentContext({ reviewId, experimentId, signal }) {
-  const [review, response] = await Promise.all([
+  const [review, response, experiments] = await Promise.all([
     documentRegistrationApi.getReview({ reviewId, signal }),
     client.get(`/experiments/${encodeURIComponent(experimentId)}/report`, { signal }),
+    // 기준 실험 문서 버전을 찾는 데만 쓴다. 못 읽어도 화면은 연다
+    (async () => {
+      const response = await client.get(`/reviews/${encodeURIComponent(reviewId)}/experiments`, {
+        signal,
+      });
+      return Array.isArray(response?.data?.data) ? response.data.data : [];
+    })().catch(() => []),
   ]);
   const report = response.data.data;
   if (String(report.reviewId) !== reviewId || String(report.experimentId) !== experimentId) {
@@ -24,14 +32,19 @@ export async function getRevisedDocumentContext({ reviewId, experimentId, signal
   if (!latest || !Number.isSafeInteger(latest.version)) {
     return { productName: review.title, available: false };
   }
+  const baseVersion = experiments.find(
+    (row) => String(row.experimentId) === experimentId,
+  )?.documentVersion;
+  // 기준 실험의 문서를 못 찾으면(예전 응답) 최신 문서를 보이되, 라벨은 그 문서의 실제 버전으로 보인다
+  const base = guides.find((guide) => guide.version === baseVersion) ?? latest;
   return {
     productName: review.title,
     available: true,
     original: {
-      documentId: latest.documentId,
-      name: latest.filename,
-      size: latest.fileSize,
-      version: latest.version,
+      documentId: base.documentId,
+      name: base.filename,
+      size: base.fileSize,
+      version: base.version,
     },
     nextVersion: latest.version + 1,
     participantCount: report.summary?.personaCount ?? null,

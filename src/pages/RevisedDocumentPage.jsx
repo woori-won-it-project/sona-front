@@ -151,10 +151,17 @@ function Upload({ reviewId, experimentId, search }) {
         className={`${card} mt-[calc(19*var(--review-pixel))] min-h-[calc(156*var(--review-pixel))]`}
         aria-busy={context.isFetching}
       >
-        <h2 className={heading}>최초 실험에 사용한 문서</h2>
+        <h2 className={heading}>기준 실험에 사용한 문서</h2>
         {original ? (
           <div className="workflow-swap">
-            <FileRow {...original} version="V1 · 원본" />
+            <FileRow
+              {...original}
+              version={
+                Number.isSafeInteger(original.version)
+                  ? `V${original.version} · ${original.version === 1 ? '원본' : '수정본'}`
+                  : '원본'
+              }
+            />
           </div>
         ) : (
           <p
