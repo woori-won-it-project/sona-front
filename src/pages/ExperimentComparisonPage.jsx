@@ -8,13 +8,49 @@ import { RevisionLink } from '@/components/revisions/DocumentRevisionContent';
 import '@/components/personas/personaMotion.css';
 import { isComparisonSelectionValid, isComparisonUnavailable } from '@/api/experimentComparison';
 import { useExperimentComparison } from '@/hooks/useExperimentComparison';
-import { reportRoute } from './analysisReportState';
+import { comparisonNextSteps, reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
 
 const reportButton =
   'sona-clay inline-flex min-h-[calc(38*var(--review-pixel))] min-w-[calc(166*var(--review-pixel))] items-center justify-center rounded-[calc(14*var(--review-pixel))] px-3 text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))] font-semibold';
 const notice =
   'rounded-[calc(12*var(--review-pixel))] bg-(--color-cream) px-[calc(20*var(--review-pixel))] py-[calc(18*var(--review-pixel))] text-[length:calc(14*var(--review-pixel)*var(--sona-font-scale))]';
+
+/** 비교할 문항이 없을 때: 비교 조건과 다음 할 일 (이슈 #285) */
+function EmptyComparisonGuide({ scope, baselineRound, search }) {
+  const { revisionPath, uploadPath } = comparisonNextSteps({
+    reviewId: scope.reviewId,
+    baselineExperimentId: scope.baselineExperimentId,
+    baselineRound,
+    search,
+  });
+  const version = `V${baselineRound}`;
+  const step = 'font-semibold text-(color:--color-link) underline-offset-2 hover:underline';
+  return (
+    <div role="status" className={notice}>
+      <p className="font-semibold">
+        {version} 실험에서 수정 제안을 받은 문항이 없어 비교할 항목이 없어요.
+      </p>
+      <p className="mt-2">
+        전후 비교는 수정 전 실험({version})에서 AI 수정 제안을 연 문항만 보여 줘요. 아래 순서로
+        진행하면 다음 재실험부터 비교할 수 있어요.
+      </p>
+      <ol className="mt-2 list-decimal ps-5">
+        <li>
+          <Link to={revisionPath} className={step}>
+            {version} 리포트에서 수정 제안 열기
+          </Link>
+        </li>
+        <li>제안 문구를 상품설명서에 반영해 수정본 PDF 만들기</li>
+        <li>
+          <Link to={uploadPath} className={step}>
+            {version} 기준으로 수정본 올리고 재실험하기
+          </Link>
+        </li>
+      </ol>
+    </div>
+  );
+}
 
 function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) {
   const valid = isComparisonSelectionValid(scope);
@@ -127,9 +163,11 @@ function ExperimentComparison({ scope, mock, scenario, search, getReportPath }) 
                   <ComparisonSummary baseline={query.data.baseline} target={query.data.target} />
                 </>
               ) : (
-                <p role="status" className={notice}>
-                  수정 전 실험에서 수정 제안을 받은 문항이 없어요.
-                </p>
+                <EmptyComparisonGuide
+                  scope={scope}
+                  baselineRound={query.data.baseline.roundNumber}
+                  search={search}
+                />
               )}
               <ClauseComparison {...query.data} />
             </>
