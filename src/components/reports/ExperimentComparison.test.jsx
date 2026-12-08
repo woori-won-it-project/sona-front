@@ -19,6 +19,9 @@ describe('조항별 비교의 결과 배지', () => {
     [30, 30, 'unchanged', '개선 없음'],
     [0, 0, 'unchanged', '개선 없음'],
     [0, 100, 'worse', '오해 증가'],
+    [50, 60, 'worse', '오해 증가'],
+    [66.7, 69.1, 'unchanged', '변동 적음'],
+    [50, 59.9, 'unchanged', '변동 적음'],
   ])('%s%% → %s%%의 배지를 표시한다', (before, after, tone, text) => {
     const result = Object.freeze({ before, after, label: '오해 해소' });
     const markup = renderResult(result);
