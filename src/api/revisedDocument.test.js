@@ -18,7 +18,9 @@ describe('수정 문서 API 계약 (응답 대역)', () => {
         data:
           path === '/reviews/31'
             ? { reviewId: 31, title: '테스트 상품', documents: [{ version: 4 }] }
-            : { reviewId: 31, experimentId: 7 },
+            : path === '/reviews/31/experiments'
+              ? []
+              : { reviewId: 31, experimentId: 7 },
       },
     }));
     await expect(getRevisedDocumentContext({ ...scope, signal })).resolves.toEqual({
@@ -55,16 +57,71 @@ describe('수정 문서 API 계약 (응답 대역)', () => {
                   },
                 ],
               }
-            : { reviewId: 31, experimentId: 7, summary: { personaCount: 81 } },
+            : path === '/reviews/31/experiments'
+              ? [{ experimentId: 7, roundNumber: 2, documentVersion: 2 }]
+              : { reviewId: 31, experimentId: 7, roundNumber: 2, summary: { personaCount: 81 } },
       },
     }));
     await expect(getRevisedDocumentContext(scope)).resolves.toEqual({
       productName: 'WON 암보험',
       available: true,
       original: { documentId: 5, name: 'g2.pdf', size: 20, version: 2 },
+      baseline: { roundNumber: 2, documentVersion: 2 },
       nextVersion: 3,
       participantCount: 81,
     });
+  });
+  it('이전 회차가 기준이면 최신 문서가 아니라 그 실험이 쓴 문서를 돌려준다 (이슈 #284)', async () => {
+    const guide = (documentId, version) => ({
+      documentId,
+      documentType: 'PRODUCT_GUIDE',
+      filename: `g${version}.pdf`,
+      version,
+      fileSize: version * 10,
+    });
+    client.get.mockImplementation(async (path) => ({
+      data: {
+        data:
+          path === '/reviews/31'
+            ? {
+                reviewId: 31,
+                title: 'WON 암보험',
+                documents: [guide(2, 1), guide(5, 2), guide(8, 3)],
+              }
+            : path === '/reviews/31/experiments'
+              ? [
+                  { experimentId: 7, roundNumber: 1, documentVersion: 1 },
+                  { experimentId: 9, roundNumber: 2, documentVersion: 3 },
+                ]
+              : { reviewId: 31, experimentId: 7, roundNumber: 1 },
+      },
+    }));
+    const context = await getRevisedDocumentContext(scope);
+    expect(context.original).toEqual({ documentId: 2, name: 'g1.pdf', size: 10, version: 1 });
+    expect(context.baseline).toEqual({ roundNumber: 1, documentVersion: 1 });
+    // 다음 버전 번호는 가장 최근 문서 다음
+    expect(context.nextVersion).toBe(4);
+  });
+  it('기준 실험을 실험 목록에서 못 찾으면 최신 문서를 보이고 기준 정보는 비운다', async () => {
+    client.get.mockImplementation(async (path) => ({
+      data: {
+        data:
+          path === '/reviews/31'
+            ? {
+                reviewId: 31,
+                title: 'WON 암보험',
+                documents: [
+                  { documentId: 5, documentType: 'PRODUCT_GUIDE', filename: 'g2.pdf', version: 2 },
+                ],
+              }
+            : path === '/reviews/31/experiments'
+              ? []
+              : { reviewId: 31, experimentId: 7 },
+      },
+    }));
+    const context = await getRevisedDocumentContext(scope);
+    expect(context.original.version).toBe(2);
+    expect(context.baseline).toBeNull();
   });
   it('실서버: 수정본을 등록한 뒤 이전 실험을 기준으로 재실험을 시작하고 인계 정보를 돌려준다', async () => {
     client.post.mockImplementation(async (path) =>
@@ -129,7 +186,8 @@ describe('수정 문서 API 계약 (응답 대역)', () => {
   ])('다른 문맥의 응답을 거부한다: %j', async (report) => {
     client.get
       .mockResolvedValueOnce({ data: { data: {} } })
-      .mockResolvedValueOnce({ data: { data: report } });
+      .mockResolvedValueOnce({ data: { data: report } })
+      .mockResolvedValueOnce({ data: { data: [] } });
     await expect(getRevisedDocumentContext(scope)).rejects.toMatchObject({
       code: 'REVISION_CONTEXT_MISMATCH',
     });

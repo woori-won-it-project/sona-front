@@ -5,7 +5,12 @@ import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react
 import useDocumentDropZone from '@/components/documents/useDocumentDropZone';
 import ReviewWorkspaceLayout from '@/components/layout/ReviewWorkspaceLayout';
 import { useRevisedDocument } from '@/hooks/useRevisedDocument';
-import { createRevisedFileSelection, fileFormat, megabytes } from './revisedDocumentState';
+import {
+  baselineDocumentText,
+  createRevisedFileSelection,
+  fileFormat,
+  megabytes,
+} from './revisedDocumentState';
 import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
 import { fileErrors, serverMismatchMessage } from './documentRegistrationState';
@@ -100,6 +105,7 @@ function Upload({ reviewId, experimentId, search }) {
   }
   const reportPath = reportRoute({ reviewId, experimentId, search });
   const original = context.data?.original;
+  const baselineText = baselineDocumentText(context.data?.baseline);
   const version = context.data?.nextVersion;
   const canStart =
     context.isSuccess &&
@@ -151,10 +157,10 @@ function Upload({ reviewId, experimentId, search }) {
         className={`${card} mt-[calc(19*var(--review-pixel))] min-h-[calc(156*var(--review-pixel))]`}
         aria-busy={context.isFetching}
       >
-        <h2 className={heading}>최초 실험에 사용한 문서</h2>
+        <h2 className={heading}>{original ? baselineText.title : '재실험 기준 문서'}</h2>
         {original ? (
           <div className="workflow-swap">
-            <FileRow {...original} version="V1 · 원본" />
+            <FileRow {...original} version={baselineText.label} />
           </div>
         ) : (
           <p
@@ -162,10 +168,10 @@ function Upload({ reviewId, experimentId, search }) {
             className="my-3 text-(color:--color-sub-text)"
           >
             {context.isPending
-              ? '최초 실험 정보를 불러오고 있어요.'
+              ? '기준 실험 정보를 불러오고 있어요.'
               : context.isError
-                ? '최초 실험 정보를 불러오지 못했어요.'
-                : '최초 실험에 사용한 문서를 확인할 수 없어요.'}
+                ? '기준 실험 정보를 불러오지 못했어요.'
+                : '기준 실험에 사용한 문서를 확인할 수 없어요.'}
           </p>
         )}
         {context.isError && (
