@@ -148,9 +148,16 @@ function isValidErrorRate(rate) {
   return Number.isFinite(rate) && rate >= 0 && rate <= 100;
 }
 
+/** 오답률이 이만큼(%p) 미만으로 오르면 실험마다 생기는 흔들림으로 보고 '오해 증가'라 하지 않는다 */
+const SMALL_RISE = 10;
+
 function getClauseBadge(before, after) {
   if (before === after) return { tone: 'unchanged', text: '개선 없음' };
-  if (after > before) return { tone: 'worse', text: '오해 증가' };
+  if (after > before) {
+    return after - before < SMALL_RISE - 1e-9
+      ? { tone: 'unchanged', text: '변동 적음' }
+      : { tone: 'worse', text: '오해 증가' };
+  }
   if (after === 0) return { tone: 'resolved', text: '개선 완료' };
   return { tone: 'improved', text: '일부 개선' };
 }
