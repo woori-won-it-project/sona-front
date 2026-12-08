@@ -60,6 +60,7 @@ function compareNumericRuns(scope) {
     clause: item.clause,
     before: item.original,
     after: after.affected.includes(item.questionId) ? item.suggestion : item.original,
+    revised: after.affected.includes(item.questionId),
     result: {
       before: Number(rate(before, item.questionId).toFixed(1)),
       after: Number(rate(after, item.questionId).toFixed(1)),
@@ -192,6 +193,7 @@ export function createMockExperimentComparison(scenario, options) {
         clause: `제${index + 2}조`,
         before: text(baseline.roundNumber),
         after: partial ? null : text(target.roundNumber),
+        revised: !partial,
         result: partial ? null : { before, after, label: after === 0 ? '오해 해소' : '일부 남음' },
       };
     });

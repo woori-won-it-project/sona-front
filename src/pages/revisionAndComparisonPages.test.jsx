@@ -120,7 +120,8 @@ describe('수정 제안 및 실험 버전 비교', () => {
     state.search = 'baselineExperimentId=1&targetExperimentId=2&from=12&returnToBaseline=1';
     state.hooks.comparison = { data: await createMockExperimentComparison()(scope) };
     const html = render(<ExperimentComparisonPage />);
-    expect(html).toContain('수정된 문구가 확인된');
+    expect(html).toContain('수정 제안');
+    expect(html).toContain('수정본에서 바뀐 곳 확인');
     expect(html).toContain('V1');
     expect(html).toContain('V2');
     expect(html).toContain('/reviews/1301/experiments/1/report');
