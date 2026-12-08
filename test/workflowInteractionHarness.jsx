@@ -73,6 +73,10 @@ vi.mock('@/hooks/useReviewHome', () => ({
   useDeleteReview: () => fixture.home.remove,
 }));
 
+vi.mock('@/hooks/useActiveRerun', () => ({
+  useActiveRerun: () => fixture.activeRerun ?? null,
+}));
+
 vi.mock('@tanstack/react-query', async (original) => ({
   ...(await original()),
   useQueryClient: () => ({}),

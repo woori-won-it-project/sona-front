@@ -96,6 +96,14 @@ export function activeRerunHandoff({ reviewId, activeExperiment: active } = {}) 
   };
 }
 
+/**
+ * 재실험 중인 완료 검수 (이슈 #283). 첫 실험이 끝나 COMPLETED 가 된 뒤 재실험을 시작하면 단계만 EXPERIMENT 로 바뀐다.
+ * 이 검수는 "이전 검수"에 있어 진행 중 목록·이어하기로는 진행 화면을 찾을 수 없다.
+ */
+export function rerunInProgress(review) {
+  return review?.status === 'COMPLETED' && review?.currentStep === 'EXPERIMENT';
+}
+
 /** 검수 홈 카드의 "진행 중": 서버가 뒤에서 작업하고 있는 단계 */
 export function isRunningStep(step) {
   return step === 'ANALYZING' || step === 'EXPERIMENT';

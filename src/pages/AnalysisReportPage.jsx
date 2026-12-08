@@ -29,7 +29,14 @@ import {
   segmentReturnSearch,
   withoutSegmentState,
 } from './experimentReportState';
-import { canDeleteReview, hasReport, reviewHomeRoute, reviewMeta } from './reviewHomeState';
+import {
+  canDeleteReview,
+  hasReport,
+  rerunInProgress,
+  reviewHomeRoute,
+  reviewMeta,
+} from './reviewHomeState';
+import ActiveRerunLink from '@/components/reports/ActiveRerunLink';
 import './analysisReport.css';
 import { reportResultColorVariables } from '@/components/reports/reportResultColors';
 import ReportHeader, { ReportTabs } from '@/components/reports/experiment-report/ReportHeader';
@@ -262,6 +269,8 @@ export default function AnalysisReportPage() {
           downloadDisabled={invalid || !pdf.canDownload}
           downloading={pdf.pending}
         />
+        {/* 재실험 중이면 진행 화면으로 돌아갈 길 (이슈 #283) */}
+        <ActiveRerunLink reviewId={reviewId} enabled={!mock && !invalid} notice />
         {!invalid && pdf.failed && (
           <ReportNotice retry={pdf.download} pending={!pdf.canDownload}>
             PDF를 만들지 못했어요. 잠시 후 다시 시도해 주세요.
@@ -461,6 +470,11 @@ function ReportList() {
                   <span className="text-sm text-(color:--color-sub-text)">
                     {reviewMeta(review)}
                   </span>
+                  <ActiveRerunLink
+                    reviewId={review.reviewId}
+                    enabled={rerunInProgress(review)}
+                    label={(review.filename ?? '파일명 없음') + ' 재실험 진행 화면으로'}
+                  />
                 </span>
               </span>
               <div className="ms-auto me-1.5 grid shrink-0 grid-cols-[auto_1.5rem] items-center gap-2">
