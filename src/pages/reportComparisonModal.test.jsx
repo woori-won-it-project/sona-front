@@ -21,6 +21,31 @@ describe('리포트 비교 모달', () => {
     fixture.versions = { refetch: vi.fn() };
   });
 
+  it('재실험 리포트면 바로 앞 회차보다 기준 실험을 먼저(기본으로) 고른다', () => {
+    const rerun = { reviewId: 31, experimentId: 96, roundNumber: 5 };
+    const version = (experimentId, roundNumber, parentExperimentId = '92') => ({
+      reviewId: 31,
+      experimentId,
+      roundNumber,
+      parentExperimentId,
+      status: 'COMPLETED',
+    });
+    fixture.versions.data = {
+      supported: true,
+      versions: [version('92', 1, null), version('93', 2), version('95', 4), version('96', 5)],
+    };
+    const html = render(
+      <ReportComparisonModal
+        report={rerun}
+        search={new URLSearchParams()}
+        styles={{}}
+        onClose={onClose}
+      />,
+    );
+    const order = [...html.matchAll(/<option value="(\d+)">/g)].map((m) => m[1]);
+    expect(order).toEqual(['92', '95', '93']);
+  });
+
   it('조회 및 오류 상태에서 비교를 잠그고 재시도 요청을 전달한다', () => {
     Object.assign(fixture.versions, { isPending: true, isFetching: true });
     expect(render(page)).toContain('비교 가능한 버전을 불러오고 있어요.');

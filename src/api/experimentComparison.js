@@ -63,6 +63,8 @@ export async function listCompletedExperiments({ reviewId, signal }) {
     experimentId: String(row.experimentId),
     roundNumber: row.roundNumber,
     documentVersion: row.documentVersion,
+    // 재실험의 기준 실험. 비교 창이 이 실험을 먼저 고르게 한다
+    parentExperimentId: row.parentExperimentId == null ? null : String(row.parentExperimentId),
     status: 'COMPLETED',
   }));
 }
