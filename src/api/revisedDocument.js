@@ -1,17 +1,20 @@
 import client from './client';
 import { documentRegistrationApi } from './documentRegistration';
+import { listCompletedExperiments } from './experimentComparison';
 
 /** 수정본 등록과 재실험 시작은 서버가 PDF 를 검사·저장하고 설명서 글을 만들어 일반 요청보다 오래 걸린다 */
 const START_TIMEOUT = 120_000;
 
 /**
  * 10 수정본 등록 화면 정보: 재실험 기준이 되는 실험이 이 검수의 것인지 리포트로 확인하고,
- * 지금 상품설명서 최신 버전(원본)과 다음 버전 번호를 돌려준다.
+ * 그 실험이 실제로 쓴 상품설명서(baseline: 회차·문서 버전)와 다음 버전 번호를 돌려준다.
+ * 이전 회차에서도 재실험할 수 있어 최신 문서가 기준 문서가 아닐 수 있다 (이슈 #284).
  */
 export async function getRevisedDocumentContext({ reviewId, experimentId, signal }) {
-  const [review, response] = await Promise.all([
+  const [review, response, experiments] = await Promise.all([
     documentRegistrationApi.getReview({ reviewId, signal }),
     client.get(`/experiments/${encodeURIComponent(experimentId)}/report`, { signal }),
+    listCompletedExperiments({ reviewId, signal }),
   ]);
   const report = response.data.data;
   if (String(report.reviewId) !== reviewId || String(report.experimentId) !== experimentId) {
@@ -24,15 +27,22 @@ export async function getRevisedDocumentContext({ reviewId, experimentId, signal
   if (!latest || !Number.isSafeInteger(latest.version)) {
     return { productName: review.title, available: false };
   }
+  // 기준 실험이 쓴 문서. 실험 목록에서 못 찾으면 최신 문서를 보이되 기준 정보(baseline)는 비운다
+  const parent = experiments.find((row) => row.experimentId === experimentId);
+  const used = parent && guides.find(({ version }) => version === parent.documentVersion);
+  const shown = used ?? latest;
   return {
     productName: review.title,
     available: true,
     original: {
-      documentId: latest.documentId,
-      name: latest.filename,
-      size: latest.fileSize,
-      version: latest.version,
+      documentId: shown.documentId,
+      name: shown.filename,
+      size: shown.fileSize,
+      version: shown.version,
     },
+    baseline: used
+      ? { roundNumber: report.roundNumber ?? parent.roundNumber, documentVersion: used.version }
+      : null,
     nextVersion: latest.version + 1,
     participantCount: report.summary?.personaCount ?? null,
   };

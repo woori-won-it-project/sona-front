@@ -37,6 +37,20 @@ export function revisedDocumentRoute({ reviewId, experimentId, search }) {
   return path + (query.size ? `?${query}` : '');
 }
 
+/**
+ * 전후 비교에 보일 문항이 없을 때의 다음 할 일 경로 (이슈 #285). 비교 문항은 수정 전(기준) 실험에서
+ * AI 수정 제안을 연 문항이라, 기준 실험의 수정 제안 화면과 그 실험을 기준으로 한 수정본 등록 화면으로 보낸다.
+ */
+export function comparisonNextSteps({ reviewId, baselineExperimentId, baselineRound, search }) {
+  const query = reportSearchParams(search);
+  query.set('from', baselineRound > 1 ? '12' : '08');
+  const experiment = `/reviews/${encodeURIComponent(reviewId)}/experiments/${encodeURIComponent(baselineExperimentId)}`;
+  return {
+    revisionPath: `${experiment}/revision?${query}`,
+    uploadPath: revisedDocumentRoute({ reviewId, experimentId: baselineExperimentId, search }),
+  };
+}
+
 /** 분석 리포트 목록(/reports). mock 확인 중이면 mock·홈 시나리오만 유지한다 */
 export function reportListRoute({ mock = false, search = '' } = {}) {
   const query = new URLSearchParams(search);

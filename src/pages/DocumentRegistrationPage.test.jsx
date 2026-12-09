@@ -18,6 +18,15 @@ describe('문서 등록 화면', () => {
     state.hooks.filename = { start: vi.fn() };
   });
 
+  it('첨부 전에 파일 한도와 큰 약관 처리 방식을 안내한다 (이슈 #286)', () => {
+    const html = render(<DocumentRegistrationPage />);
+    expect(html).toContain('PDF · 최대 50MB');
+    expect(html).toContain('1,000쪽이 넘는 통합약관도 올릴 수 있어요.');
+    expect(html).toContain('직접 작성 질문은 질문과 관련된 쪽만 골라 확인해요.');
+    // 상품설명서 칸에는 약관 안내를 붙이지 않는다
+    expect(html.split('1,000쪽이 넘는 통합약관').length).toBe(2);
+  });
+
   it('약관이 없으면 분석 시작을 차단하고 필요한 문서를 안내한다', () => {
     state.hooks.registration.documents = { summary };
     state.hooks.registration.errors = { policy: 'mismatch' };

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createMockAnalysisReportApi } from '../api/mocks/analysisReport';
 import { createMockPersonaExperimentApi } from '../api/mocks/personaExperiment';
 import {
+  comparisonNextSteps,
   comparisonReportVersions,
   formatReportPercentage,
   percentage,
@@ -255,5 +256,29 @@ describe('reportListRoute', () => {
       reportListRoute({ mock: true, search: 'mock=1&homeScenario=replace&scenario=numeric' }),
     ).toBe('/reports?mock=1&homeScenario=replace');
     expect(reportListRoute({ mock: true, search: 'mock=1' })).toBe('/reports?mock=1');
+  });
+});
+
+describe('comparisonNextSteps (이슈 #285)', () => {
+  it('기준 실험의 수정 제안 화면과 그 실험 기준 수정본 등록 화면으로 보낸다', () => {
+    expect(
+      comparisonNextSteps({
+        reviewId: '31',
+        baselineExperimentId: '7',
+        baselineRound: 1,
+        search: 'mock=1&baselineExperimentId=7&targetExperimentId=9',
+      }),
+    ).toEqual({
+      revisionPath: '/reviews/31/experiments/7/revision?mock=1&from=08',
+      uploadPath: '/reviews/31/experiments/7/upload?mock=1',
+    });
+    expect(
+      comparisonNextSteps({
+        reviewId: '31',
+        baselineExperimentId: '9',
+        baselineRound: 2,
+        search: '',
+      }).revisionPath,
+    ).toBe('/reviews/31/experiments/9/revision?from=12');
   });
 });

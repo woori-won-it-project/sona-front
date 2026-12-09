@@ -8,6 +8,7 @@ import {
   activeRerunHandoff,
   activeRerunPath,
   isRunningStep,
+  rerunInProgress,
   reviewMeta,
   stepProgress,
 } from './reviewHomeState';
@@ -227,5 +228,16 @@ describe('reviewStepPath (이슈 #210: 07·11 진입 시 지금 단계 화면)',
     expect(
       reviewStepPath({ reviewId: 7, status: 'IN_PROGRESS', currentStep: 'UNKNOWN' }),
     ).toBeNull();
+  });
+});
+
+describe('rerunInProgress (이슈 #283)', () => {
+  it('첫 실험이 끝난 뒤 재실험 중인 검수만 고른다', () => {
+    expect(rerunInProgress({ status: 'COMPLETED', currentStep: 'EXPERIMENT' })).toBe(true);
+    expect(rerunInProgress({ status: 'COMPLETED', currentStep: 'REPORT' })).toBe(false);
+    expect(rerunInProgress({ status: 'COMPLETED', currentStep: 'REUPLOAD' })).toBe(false);
+    // 첫 실험 중인 검수는 진행 중 목록에서 이어하기로 간다
+    expect(rerunInProgress({ status: 'IN_PROGRESS', currentStep: 'EXPERIMENT' })).toBe(false);
+    expect(rerunInProgress(undefined)).toBe(false);
   });
 });

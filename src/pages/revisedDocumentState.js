@@ -82,3 +82,16 @@ export async function inspectRevisedFile(file) {
     return { state: 'invalid', message: unreadablePdf };
   }
 }
+
+/**
+ * 10 화면 "기준 문서" 칸의 제목과 라벨 (이슈 #284). 재실험 기준 실험의 회차와 그 실험이 쓴 문서 버전으로 정한다.
+ * 기준 정보를 모르면(실험 목록에서 못 찾음) 최신 문서를 보인다는 것을 그대로 적는다.
+ */
+export function baselineDocumentText(baseline) {
+  if (!baseline) return { title: '재실험 기준 문서', label: '가장 최근 등록본' };
+  const { roundNumber, documentVersion } = baseline;
+  return {
+    title: roundNumber > 1 ? `V${roundNumber} 실험에 사용한 문서` : '최초 실험에 사용한 문서',
+    label: documentVersion > 1 ? `수정본 · 문서 버전 ${documentVersion}` : '원본 · 문서 버전 1',
+  };
+}

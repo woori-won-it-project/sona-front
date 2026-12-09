@@ -42,7 +42,7 @@ describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
       '상품설명서 업로드',
       '최초 실험에 사용한 문서',
       '엔젤New암치료_설명서_V1.pdf',
-      'V1 · 원본',
+      '원본 · 문서 버전 1',
       '2.1 MB',
       'V2 · 수정본',
       'PDF 선택하기',
@@ -55,10 +55,24 @@ describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
     expect(html).not.toContain('첨부 해제');
     expect(html).not.toContain('PDF 선택 후 이용 가능');
   });
+  it('이전 회차를 기준으로 하면 그 회차와 그 실험이 쓴 문서 버전을 표시한다 (이슈 #284)', () => {
+    state.context.data = {
+      ...state.context.data,
+      original: { name: '설명서_수정본2.pdf', size: 1024, version: 3 },
+      baseline: { roundNumber: 3, documentVersion: 3 },
+      nextVersion: 6,
+    };
+    const html = renderPage();
+    expect(html).toContain('V3 실험에 사용한 문서');
+    expect(html).toContain('설명서_수정본2.pdf');
+    expect(html).toContain('수정본 · 문서 버전 3');
+    expect(html).not.toContain('최초 실험에 사용한 문서');
+    expect(html).toContain('V6 · 수정본');
+  });
   it('조회 실패 시 원본을 꾸며내지 않고 재시도를 표시한다', () => {
     state.context = { data: undefined, isError: true };
     const html = renderPage();
-    expect(html).toContain('최초 실험 정보를 불러오지 못했어요.');
+    expect(html).toContain('기준 실험 정보를 불러오지 못했어요.');
     expect(html).toContain('다시 시도');
     expect(html).not.toContain('엔젤New암치료_설명서_V1.pdf');
     expect(html).toMatch(/disabled=""[^>]*>재실험 하기/);
@@ -66,7 +80,7 @@ describe('10.1 원본 목데이터의 초기 HTML 렌더링', () => {
   it('원본 조회 중 등록을 차단한다', () => {
     state.context = { data: undefined, isPending: true, isFetching: true };
     const html = renderPage();
-    expect(html).toContain('최초 실험 정보를 불러오고 있어요.');
+    expect(html).toContain('기준 실험 정보를 불러오고 있어요.');
     expect(html).toContain('aria-busy="true"');
     expect(html).toMatch(/disabled=""[^>]*>재실험 하기/);
   });
