@@ -9,6 +9,7 @@ import { reconnectingMessage, useReconnecting } from '@/hooks/statusPolling';
 import {
   canSelectRevisionQuestion,
   changeLabel,
+  diagnosis,
   diffText,
   evidenceLine,
   revisionProgressLabel,
@@ -437,7 +438,8 @@ export function RevisionComparison({ revision, questionId }) {
     useRevisionQuestion(revision, questionId);
   // 일시 오류는 2분까지 마지막으로 읽은 내용을 두고 다시 연결 안내만 보여 준다
   const { reconnecting } = useReconnecting(detail);
-  const { original, suggestion, nextVersion, personaCount } = detail.data ?? {};
+  const { original, suggestion, nextVersion, personaCount, causes, misread, question } =
+    detail.data ?? {};
   const panel = `${card} ${comparisonSize} flex flex-col gap-[calc(16*var(--review-pixel))] p-[calc(22*var(--review-pixel))]`;
   const failure =
     failed && !generating ? (
@@ -447,23 +449,48 @@ export function RevisionComparison({ revision, questionId }) {
     ) : null;
 
   if (suggestion) {
-    const readingEvidence = evidenceLine({
-      readCount: original?.readCount,
+    // 진단: 무엇을 오해했나 · 왜 놓쳤나 · 어떻게 고쳤나 (사람 수는 실험 결과에서만)
+    const rows = diagnosis({
       personaCount,
+      misread,
+      correctAnswer: question?.correctAnswer,
+      causes,
+      readCount: original?.readCount,
       aside: original?.aside,
+      changeType: suggestion.changeType,
+      reason: suggestion.reason,
     });
-    const evidence = [readingEvidence, ...(suggestion.changes ?? [])].filter(Boolean);
-    const showReason = Boolean(suggestion.reason || evidence.length);
+    const evidence = (suggestion.changes ?? []).filter(Boolean);
+    const showReason = Boolean(rows.length || evidence.length);
     return (
       <SuggestionView original={original} suggestion={suggestion} generating={generating}>
         <div className="mt-[calc(18*var(--review-pixel))] grid gap-[calc(20*var(--review-pixel))] md:grid-cols-2">
           {showReason && (
             <RevisionNote title="수정 제안 이유" className="md:col-span-2">
-              <div className="grid gap-[calc(8*var(--review-pixel))]">
-                {suggestion.reason && <p>{suggestion.reason}</p>}
+              <div className="grid gap-[calc(10*var(--review-pixel))]">
+                {rows.length > 0 && (
+                  <dl aria-label="진단" className="grid gap-[calc(10*var(--review-pixel))]">
+                    {rows.map((row) => (
+                      <div
+                        key={row.label}
+                        className="grid gap-[calc(2*var(--review-pixel))] sm:grid-cols-[calc(120*var(--review-pixel))_1fr] sm:gap-[calc(12*var(--review-pixel))]"
+                      >
+                        <dt className="font-semibold text-(color:--color-text)">{row.label}</dt>
+                        <dd>
+                          {row.tag && (
+                            <span className="mr-[calc(6*var(--review-pixel))] inline-block rounded-[calc(6*var(--review-pixel))] bg-[#e8eef8] px-[calc(6*var(--review-pixel))] text-[length:calc(13*var(--review-pixel)*var(--sona-font-scale))] font-medium text-[#3b5b8c]">
+                              {row.tag}
+                            </span>
+                          )}
+                          {row.text}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 {evidence.length > 0 && (
                   <ul
-                    aria-label="근거"
+                    aria-label="바꾼 점"
                     className="list-disc space-y-[calc(4*var(--review-pixel))] pl-[calc(18*var(--review-pixel))]"
                   >
                     {evidence.map((item, index) => (

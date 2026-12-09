@@ -191,6 +191,12 @@ export function createMockDocumentRevisionApi(
     return {
       question,
       personaCount: MOCK_PERSONA_COUNT,
+      // 수정 제안 진단용 (서버 detail 의 causes · misread 와 같은 모양)
+      causes:
+        scenario === 'numeric'
+          ? null
+          : { notSeen: 12, notRemembered: 5, rememberedButWrong: 3, unknown: 0 },
+      misread: scenario === 'numeric' ? null : { option: '목업 오답 보기', count: 14 },
       original,
       sourceUnavailableReason,
       nextVersion:

@@ -120,6 +120,59 @@ export function diffText(original = '', revised = '') {
   return { before, after };
 }
 
+/** 틀린 원인 중 가장 많은 것 → 설명 문장 */
+const CAUSE_TEXT = {
+  notSeen: (n) => `틀린 사람 중 ${n}명은 이 문장을 아예 보지 못했어요.`,
+  notRemembered: (n) => `틀린 사람 중 ${n}명은 문장을 봤지만 답할 때 기억하지 못했어요.`,
+  rememberedButWrong: (n) => `틀린 사람 중 ${n}명은 내용을 기억했는데도 잘못 이해했어요.`,
+};
+
+/**
+ * 수정 제안 진단: 무엇을 오해했나 · 왜 놓쳤나 · 어떻게 고쳤나.
+ * 사람 수는 서버 실험 결과에서만 가져온다 (AI 가 쓴 숫자를 쓰지 않는다). 재료가 없으면 그 줄은 뺀다.
+ */
+export function diagnosis({
+  personaCount,
+  misread,
+  correctAnswer,
+  causes,
+  readCount,
+  aside,
+  changeType,
+  reason,
+}) {
+  const rows = [];
+  if (misread?.option && misread.count > 0) {
+    rows.push({
+      label: '무엇을 오해했나',
+      text:
+        `${personaCount ? `${personaCount}명 중 ` : ''}${misread.count}명이 "${misread.option}" 보기를 골랐어요.` +
+        (correctAnswer ? ` 정답은 "${correctAnswer}"예요.` : ''),
+    });
+  }
+  const why = [];
+  const top = Object.keys(CAUSE_TEXT)
+    .filter((key) => (causes?.[key] ?? 0) > 0)
+    .sort((a, b) => causes[b] - causes[a])[0];
+  if (top) why.push(CAUSE_TEXT[top](causes[top]));
+  if (readCount != null && personaCount) {
+    why.push(
+      `원문 이 부분을 ${personaCount}명 중 ${readCount}명${readCount < personaCount ? '만' : ''} 읽었어요${aside ? ' (괄호 속 문장)' : ''}.`,
+    );
+  } else if (aside) {
+    why.push('원문이 괄호 속 문장이라 덜 읽혔어요.');
+  }
+  if (why.length) rows.push({ label: '왜 놓쳤나', text: why.join(' ') });
+  if (reason || changeType) {
+    rows.push({
+      label: '어떻게 고쳤나',
+      tag: changeType ? changeLabel(changeType) : null,
+      text: reason ?? '',
+    });
+  }
+  return rows;
+}
+
 /** 근거 줄: '원문 이 부분을 81명 중 58명만 읽음 · 바꾼 점' */
 export function evidenceLine({ readCount, personaCount, aside, changes = [] }) {
   const parts = [];
