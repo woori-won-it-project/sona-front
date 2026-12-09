@@ -21,7 +21,6 @@
   .comparison-clause-region {
     display: flex;
     flex-direction: column;
-    min-height: 0;
   }
 
   .comparison-results > :first-child,
@@ -39,6 +38,8 @@
 
   .comparison-clause-table .comparison-clause-body {
     flex: 1;
+    /* Keep the rows out of the flex layout's intrinsic height calculation. */
+    contain: size;
     min-height: calc(112 * var(--review-pixel));
     max-height: none;
   }
@@ -47,7 +48,6 @@
 .comparison-clause-table {
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 
 .comparison-clause-table tr {

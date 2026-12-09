@@ -216,7 +216,7 @@ export function ClauseComparison({ baseline, target, rows }) {
         tabIndex={0}
         role="region"
         aria-labelledby="clause-comparison"
-        className="comparison-clause-region overflow-x-auto rounded-[calc(6*var(--review-pixel))] focus-visible:outline-2 focus-visible:outline-(--color-primary)"
+        className="comparison-clause-region overflow-x-auto rounded-[calc(6*var(--review-pixel))] focus-visible:outline-2 focus-visible:outline-(--color-primary) lg:overflow-visible"
       >
         <table
           aria-labelledby="clause-comparison"
