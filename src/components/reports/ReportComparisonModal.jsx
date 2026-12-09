@@ -15,7 +15,16 @@ function getCandidates(entries, report) {
   const later = comparisonReportVersions({ ...report, versions: available })
     .filter((version) => version.roundNumber > report.roundNumber)
     .reverse();
-  return [...earlier, ...later];
+  // 재실험이면 기준 실험(수정 제안을 받은 회차)을 맨 앞에 둬 기본으로 고른다.
+  // V1 에서 다시 재실험한 V5 를 바로 앞 V4 와 비교하면 수정 제안과 상관없는 비교가 된다
+  const parentId = (entries ?? []).find(
+    (entry) => String(entry?.experimentId) === String(report.experimentId),
+  )?.parentExperimentId;
+  const candidates = [...earlier, ...later];
+  const parent = candidates.find(
+    (v) => parentId != null && String(v.experimentId) === String(parentId),
+  );
+  return parent ? [parent, ...candidates.filter((v) => v !== parent)] : candidates;
 }
 
 export default function ReportComparisonModal({

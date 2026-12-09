@@ -163,6 +163,17 @@ describe('검수 목록 구분 정보', () => {
     ).toBe('검수 #7 · V1 · 12월 3일 03:05');
   });
 
+  it('V 번호는 문서 버전이 아니라 리포트와 같은 실험 회차를 쓴다', () => {
+    // 검수 115: 수정본 문서는 V7 까지 쌓였지만 끝난 실험은 5회차
+    expect(reviewMeta({ reviewId: 115, latestVersion: 7, latestRound: 5, updatedAt: null })).toBe(
+      '검수 #115 · V5',
+    );
+    // 실험 전이면 문서 버전
+    expect(
+      reviewMeta({ reviewId: 116, latestVersion: 1, latestRound: null, updatedAt: null }),
+    ).toBe('검수 #116 · V1');
+  });
+
   it('버전·시간이 없으면 검수 번호만 보여준다', () => {
     expect(reviewMeta({ reviewId: 3, latestVersion: null, updatedAt: null })).toBe('검수 #3');
   });

@@ -149,11 +149,15 @@ export function restartPath(review) {
   return path === '/personas/' + review?.reviewId ? null : path;
 }
 
-/** 같은 상품을 여러 번 검수해도 구분되게: "검수 #12 · V2 · 12월 2일 18:05" */
-export function reviewMeta({ reviewId, latestVersion, updatedAt }) {
+/**
+ * 같은 상품을 여러 번 검수해도 구분되게: "검수 #12 · V2 · 12월 2일 18:05".
+ * V 번호는 리포트와 같은 실험 회차(latestRound)다. 문서 버전은 등록만 하고 실험을 못 한 수정본까지 세어
+ * 리포트(V5)와 다르게 V7 처럼 보였다. 회차가 없으면(실험 전) 문서 버전을 쓴다.
+ */
+export function reviewMeta({ reviewId, latestVersion, latestRound, updatedAt }) {
   const parts = [`검수 #${reviewId}`];
-  if (latestVersion > 1) parts.push(`V${latestVersion}`);
-  else if (latestVersion === 1) parts.push('V1');
+  const version = latestRound ?? latestVersion;
+  if (version >= 1) parts.push(`V${version}`);
   // 서버 시각은 한국 시간으로 보여 준다 (시간대가 없으면 적힌 그대로)
   const time = kstParts(updatedAt);
   if (time) parts.push(`${Number(time.month)}월 ${Number(time.day)}일 ${time.hour}:${time.minute}`);
