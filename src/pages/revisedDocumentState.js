@@ -28,6 +28,23 @@ export function createRevisedFileSelection(onChange, inspect = inspectRevisedFil
     },
   };
 }
+/** 수정 문서 등록·재실험 시작 실패 안내. 원인을 알 수 있는 오류만 따로 알리고 나머지는 null (기본 문구) */
+const RERUN_ERRORS = {
+  REVIEW_PROCESSING: '이 검수에서 분석이나 실험이 아직 진행 중이에요. 끝난 뒤 다시 시도해 주세요.',
+  INVALID_PARENT_EXPERIMENT:
+    '기준 실험을 재실험에 쓸 수 없어요. 끝난 실험의 분석 리포트에서 다시 등록해 주세요.',
+};
+
+export function rerunErrorMessage(error) {
+  const known = RERUN_ERRORS[error?.code];
+  if (known) return known;
+  // 문서는 저장됐고 재실험 시작만 실패한 경우: 같은 파일로 다시 누르면 시작만 다시 한다
+  if (error?.registered) {
+    return '수정 문서는 등록됐지만 재실험을 시작하지 못했어요. 다시 누르면 같은 문서로 재실험만 다시 시작해요.';
+  }
+  return null;
+}
+
 export function fileFormat(name) {
   return name.includes('.') ? name.split('.').pop().toUpperCase() : 'FILE';
 }

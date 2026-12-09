@@ -10,6 +10,7 @@ import {
   createRevisedFileSelection,
   fileFormat,
   megabytes,
+  rerunErrorMessage,
 } from './revisedDocumentState';
 import { reportRoute } from './analysisReportState';
 import { reviewHomeRoute } from './reviewHomeState';
@@ -122,6 +123,7 @@ function Upload({ reviewId, experimentId, search }) {
     (error
       ? ((error.state === 'invalid' ? error.message : null) ??
         serverMismatchMessage(error) ??
+        rerunErrorMessage(error) ??
         '수정 문서를 등록하지 못했어요. 다시 시도해 주세요.')
       : validation?.message);
 
